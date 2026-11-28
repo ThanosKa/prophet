@@ -6,7 +6,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { useUIStore } from "@/store/uiStore";
+import { useUIStore } from "@/store/ui-store";
 import { MODEL_CONFIG } from "@prophet/shared/schemas/agent";
 import { cn } from "@/lib/utils";
 

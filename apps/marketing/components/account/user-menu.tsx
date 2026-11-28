@@ -11,7 +11,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUser as useClerkUser, useAuth } from "@clerk/nextjs";
-import { useUserOptional } from "@/contexts/UserContext";
+import { useUserOptional } from "@/contexts/user-context";
 import Link from "next/link";
 import {
   LayoutDashboard,

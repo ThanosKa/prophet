@@ -1,6 +1,6 @@
-import { Header } from "@/components/Header";
-import { FAQ } from "@/components/FAQ";
-import { Footer } from "@/components/Footer";
+import { Header } from "@/components/header";
+import { FAQ } from "@/components/faq";
+import { Footer } from "@/components/footer";
 import { breadcrumbNode, graphJsonLd } from "@/lib/structured-data";
 import { homeFaqs, faqNode } from "@/lib/faqs";
 import type { Metadata } from "next";

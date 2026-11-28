@@ -19,7 +19,7 @@ import {
   SidebarSeparator,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { NavUser } from "./NavUser";
+import { NavUser } from "./nav-user";
 
 const navItems = [
   {

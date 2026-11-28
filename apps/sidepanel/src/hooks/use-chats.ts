@@ -5,7 +5,7 @@ import {
   useQueryClient,
   type InfiniteData,
 } from "@tanstack/react-query";
-import { useChatStore } from "@/store/chatStore";
+import { useChatStore } from "@/store/chat-store";
 import { apiClient } from "@/lib/api";
 import { USER_FACING_TEXT, UserFacingError } from "@/lib/user-facing-errors";
 

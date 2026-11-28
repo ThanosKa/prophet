@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, type ComponentProps } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { EnhancedMessageList } from "./EnhancedMessageList";
+import { EnhancedMessageList } from "./enhanced-message-list";
 
 vi.mock("@/lib/config", () => ({
   config: {

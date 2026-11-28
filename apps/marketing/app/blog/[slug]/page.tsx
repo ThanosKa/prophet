@@ -1,6 +1,6 @@
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { InstallCta } from "@/components/InstallCta";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { InstallCta } from "@/components/install-cta";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,

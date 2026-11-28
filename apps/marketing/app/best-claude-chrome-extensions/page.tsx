@@ -1,7 +1,7 @@
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { InstallCta } from "@/components/InstallCta";
-import { RelatedLinks } from "@/components/RelatedLinks";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { InstallCta } from "@/components/install-cta";
+import { RelatedLinks } from "@/components/related-links";
 import {
   breadcrumbNode,
   graphJsonLd,

@@ -2,11 +2,11 @@ import { useRef, useEffect } from "react";
 import {
   EnhancedMessageList,
   type EnhancedMessageListHandle,
-} from "./EnhancedMessageList";
-import { EnhancedChatInput, type OnSend } from "./EnhancedChatInput";
-import { ChatBanner, type ChatBannerProps } from "./ChatBanner";
-import { ReviewPrompt } from "./ReviewPrompt";
-import type { ToolCallView } from "./ToolCallCollapsible";
+} from "./enhanced-message-list";
+import { EnhancedChatInput, type OnSend } from "./enhanced-chat-input";
+import { ChatBanner, type ChatBannerProps } from "./chat-banner";
+import { ReviewPrompt } from "./review-prompt";
+import type { ToolCallView } from "./tool-call-collapsible";
 import { Suggestions, Suggestion } from "@/components/ai-elements/suggestion";
 import type { Message } from "@prophet/shared/types";
 

@@ -1,6 +1,6 @@
-import { Header } from "@/components/Header";
-import { Pricing } from "@/components/Pricing";
-import { Footer } from "@/components/Footer";
+import { Header } from "@/components/header";
+import { Pricing } from "@/components/pricing";
+import { Footer } from "@/components/footer";
 import {
   breadcrumbNode,
   graphJsonLd,

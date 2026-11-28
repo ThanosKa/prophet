@@ -1,7 +1,7 @@
 import { ArrowUp, Brain } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { ModelSelector } from "./ModelSelector";
+import { ModelSelector } from "./model-selector";
 import {
   Context,
   ContextContent,
@@ -14,7 +14,7 @@ import {
   ContextReasoningUsage,
   ContextTrigger,
 } from "@/components/ai-elements/context";
-import { selectMaxContextTokens, useUIStore } from "@/store/uiStore";
+import { selectMaxContextTokens, useUIStore } from "@/store/ui-store";
 import {
   PromptInput,
   PromptInputActionAddAttachments,

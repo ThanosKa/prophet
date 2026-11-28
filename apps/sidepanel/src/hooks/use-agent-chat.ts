@@ -1,8 +1,8 @@
 import { useState, useCallback, useRef, useMemo, useEffect } from "react";
-import { useChatStore } from "@/store/chatStore";
-import { useUIStore } from "@/store/uiStore";
-import { useAgentStore } from "@/store/agentStore";
-import { useReviewPromptStore } from "@/store/reviewPromptStore";
+import { useChatStore } from "@/store/chat-store";
+import { useUIStore } from "@/store/ui-store";
+import { useAgentStore } from "@/store/agent-store";
+import { useReviewPromptStore } from "@/store/review-prompt-store";
 import { runAgentLoop } from "@/lib/agent/agent-loop";
 import { config } from "@/lib/config";
 import { logger } from "@/lib/logger";
@@ -18,7 +18,7 @@ import {
 import type { ImageData } from "@prophet/shared/schemas/agent";
 import type { Message } from "@prophet/shared/types";
 import type { AgentStatus } from "@prophet/shared/types/agent";
-import type { ToolCallView } from "@/components/chat/ToolCallCollapsible";
+import type { ToolCallView } from "@/components/chat/tool-call-collapsible";
 
 export type AgentMessage = {
   streamingContent?: string;

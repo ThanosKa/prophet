@@ -12,10 +12,12 @@ vi.mock("@/lib/config", () => ({
     useMockApi: false,
   },
 }));
-vi.mock("@/hooks/useAuth", () => ({
+vi.mock("@/hooks/use-auth", () => ({
   useAuth: () => ({ isSignedIn: true, user: { creditsRemaining: 100 } }),
 }));
-vi.mock("@/components/auth/SignInButton", () => ({ SignInButton: () => null }));
+vi.mock("@/components/auth/sign-in-button", () => ({
+  SignInButton: () => null,
+}));
 
 const listener = () => ({ addListener: vi.fn(), removeListener: vi.fn() });
 vi.stubGlobal("chrome", {
@@ -41,9 +43,9 @@ vi.stubGlobal("chrome", {
 });
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-const { App } = await import("./App");
+const { App } = await import("./app");
 const { runAgentLoop } = await import("@/lib/agent/agent-loop");
-const { useChatStore } = await import("@/store/chatStore");
+const { useChatStore } = await import("@/store/chat-store");
 
 async function waitFor<T>({
   what,

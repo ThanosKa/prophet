@@ -6,15 +6,15 @@ import { SignInButton, SignedIn, SignedOut } from "@clerk/nextjs";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
 import { Check, Zap } from "lucide-react";
-import { UpgradeButton } from "./UpgradeButton";
-import { BuyCreditsButton } from "./BuyCreditsButton";
+import { UpgradeButton } from "./upgrade-button";
+import { BuyCreditsButton } from "./buy-credits-button";
 import {
   EXTRA_CREDITS,
   TIER_CONFIG,
   hasLivePlan,
   type TierName,
 } from "@/lib/pricing";
-import { useUserOptional } from "@/contexts/UserContext";
+import { useUserOptional } from "@/contexts/user-context";
 import { type User } from "@prophet/shared/types";
 import { formatDollars } from "@prophet/shared/utils/balance";
 

@@ -10,7 +10,7 @@ const auth = vi.hoisted(() => {
   return state;
 });
 
-vi.mock("@/hooks/useAuth", () => ({
+vi.mock("@/hooks/use-auth", () => ({
   useAuth: () => ({
     clerkUser: { firstName: "Ada", lastName: "Lovelace" },
     user: auth.user,

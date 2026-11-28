@@ -9,7 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Shimmer } from "@/components/ai-elements/shimmer";
-import { useAgentStore } from "@/store/agentStore";
+import { useAgentStore } from "@/store/agent-store";
 import { cn } from "@/lib/utils";
 import {
   Conversation,
@@ -23,7 +23,10 @@ import {
   MessageActions,
   MessageResponse,
 } from "@/components/ai-elements/message";
-import { ToolCallCollapsible, type ToolCallView } from "./ToolCallCollapsible";
+import {
+  ToolCallCollapsible,
+  type ToolCallView,
+} from "./tool-call-collapsible";
 import { useStickToBottomContext } from "use-stick-to-bottom";
 import { readStoredToolCalls } from "@prophet/shared/schemas/stored-tool-call";
 import { type Message as MessageType } from "@prophet/shared/types";

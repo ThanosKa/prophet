@@ -7,8 +7,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { UserMenu } from "@/components/account/UserMenu";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { UserMenu } from "@/components/account/user-menu";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export function Header() {
   const [open, setOpen] = useState(false);

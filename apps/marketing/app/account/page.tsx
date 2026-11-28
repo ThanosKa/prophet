@@ -16,8 +16,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { format } from "date-fns";
-import { useUser } from "@/contexts/UserContext";
-import { SubscriptionAlerts } from "@/components/account/SubscriptionAlerts";
+import { useUser } from "@/contexts/user-context";
+import { SubscriptionAlerts } from "@/components/account/subscription-alerts";
 import { describeAccountBalance } from "@/lib/credit-balance";
 
 export default function AccountOverviewPage() {

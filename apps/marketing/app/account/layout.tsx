@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
-import { AccountSidebar } from "@/components/account/AccountSidebar";
-import { AccountHeader } from "@/components/account/AccountHeader";
+import { AccountSidebar } from "@/components/account/account-sidebar";
+import { AccountHeader } from "@/components/account/account-header";
 import { ensureDbUser } from "@/lib/db/user";
-import { UserProvider } from "@/contexts/UserContext";
+import { UserProvider } from "@/contexts/user-context";
 import { balanceOf } from "@/lib/credit-balance";
 import { logger } from "@/lib/logger";
 

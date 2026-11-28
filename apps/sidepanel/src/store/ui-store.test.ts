@@ -3,7 +3,7 @@ import {
   CLAUDE_MODELS,
   DEFAULT_AGENT_MODEL,
 } from "@prophet/shared/schemas/agent";
-import { selectMaxContextTokens, useUIStore } from "./uiStore";
+import { selectMaxContextTokens, useUIStore } from "./ui-store";
 
 async function rehydrateFrom(state: unknown) {
   localStorage.setItem(

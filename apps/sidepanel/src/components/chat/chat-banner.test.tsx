@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, type ComponentProps } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { ChatBanner } from "./ChatBanner";
-import { useUIStore } from "@/store/uiStore";
+import { ChatBanner } from "./chat-banner";
+import { useUIStore } from "@/store/ui-store";
 
 vi.mock("@/lib/config", () => ({
   config: {

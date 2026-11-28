@@ -1,6 +1,6 @@
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { RelatedLinks } from "@/components/RelatedLinks";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { RelatedLinks } from "@/components/related-links";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
 import {
   useCases,

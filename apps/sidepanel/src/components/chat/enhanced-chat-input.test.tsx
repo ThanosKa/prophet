@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { EnhancedChatInput, type OnSend } from "./EnhancedChatInput";
+import { EnhancedChatInput, type OnSend } from "./enhanced-chat-input";
 
 vi.mock("@/lib/config", () => ({
   config: {

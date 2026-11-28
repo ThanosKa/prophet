@@ -33,10 +33,10 @@ vi.stubGlobal("chrome", {
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const { runAgentLoop } = await import("@/lib/agent/agent-loop");
-const { useAgentChat } = await import("./useAgentChat");
-const { useChatStore } = await import("@/store/chatStore");
-const { useAgentStore } = await import("@/store/agentStore");
-const { useUIStore } = await import("@/store/uiStore");
+const { useAgentChat } = await import("./use-agent-chat");
+const { useChatStore } = await import("@/store/chat-store");
+const { useAgentStore } = await import("@/store/agent-store");
+const { useUIStore } = await import("@/store/ui-store");
 
 function deferred() {
   let resolve = () => {};

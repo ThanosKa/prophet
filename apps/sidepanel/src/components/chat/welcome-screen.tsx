@@ -1,5 +1,5 @@
-import { EnhancedChatInput, type OnSend } from "./EnhancedChatInput";
-import { ChatBanner, type ChatBannerProps } from "./ChatBanner";
+import { EnhancedChatInput, type OnSend } from "./enhanced-chat-input";
+import { ChatBanner, type ChatBannerProps } from "./chat-banner";
 
 type WelcomeScreenProps = {
   onSend: OnSend;

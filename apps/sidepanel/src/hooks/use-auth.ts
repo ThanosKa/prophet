@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useUser, useAuth as useClerkAuth } from "@clerk/chrome-extension";
-import { useAuthStore } from "@/store/authStore";
+import { useAuthStore } from "@/store/auth-store";
 import { apiClient } from "@/lib/api";
 import type { User } from "@prophet/shared/types";
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SiteStatus } from "@/components/SiteStatus";
+import { SiteStatus } from "@/components/site-status";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();

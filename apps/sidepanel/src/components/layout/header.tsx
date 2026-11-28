@@ -2,7 +2,7 @@ import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { useUIStore } from "@/store/uiStore";
+import { useUIStore } from "@/store/ui-store";
 import { cn } from "@/lib/utils";
 
 type HeaderProps = {

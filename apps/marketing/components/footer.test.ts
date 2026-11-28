@@ -1,7 +1,7 @@
 import * as React from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Footer } from "./Footer";
+import { Footer } from "./footer";
 
 function statusLink(): string | undefined {
   vi.stubGlobal("React", React);

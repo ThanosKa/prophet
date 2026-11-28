@@ -1,8 +1,8 @@
 import { Brain, ExternalLink, Info, X, Zap } from "lucide-react";
 import { MODEL_CONFIG } from "@prophet/shared/schemas/agent";
-import { RateLimitError } from "./RateLimitError";
+import { RateLimitError } from "./rate-limit-error";
 import { config } from "@/lib/config";
-import { useUIStore } from "@/store/uiStore";
+import { useUIStore } from "@/store/ui-store";
 import type { ErrorInfo } from "@/lib/user-facing-errors";
 
 export type ChatBannerProps = {

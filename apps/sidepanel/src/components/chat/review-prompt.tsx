@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Star, X } from "lucide-react";
 import { CWS_REVIEWS_URL } from "@/lib/review-prompt";
-import { useReviewPromptStore } from "@/store/reviewPromptStore";
+import { useReviewPromptStore } from "@/store/review-prompt-store";
 
 type ReviewPromptProps = {
   isRunning: boolean;

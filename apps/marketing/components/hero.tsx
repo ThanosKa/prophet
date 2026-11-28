@@ -6,7 +6,7 @@ import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { BGPattern } from "./BGPattern";
+import { BGPattern } from "./bg-pattern";
 import Image from "next/image";
 import { CHROME_STORE_URL } from "@/lib/constants";
 
