@@ -1,6 +1,10 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "extends": ["./tooling/oxlint/base.json", "./tooling/oxlint/style.json"],
+  "extends": [
+    "./tooling/oxlint/base.json",
+    "./tooling/oxlint/style.json",
+    "./tooling/oxlint/bugs.json"
+  ],
   "plugins": ["typescript", "import", "react"],
   "env": {
     "builtin": true,
@@ -10,9 +14,6 @@
   },
   "globals": {
     "chrome": "readonly"
-  },
-  "options": {
-    "typeAware": true
   },
   "ignorePatterns": [
     ".agents/skills/**",
@@ -39,19 +40,6 @@
     ]
   },
   "overrides": [
-    {
-      "files": ["**/*.ts", "**/*.tsx"],
-      "rules": {
-        "typescript/consistent-type-assertions": [
-          "error",
-          {
-            "assertionStyle": "never"
-          }
-        ],
-        "typescript/no-non-null-assertion": "error",
-        "typescript/switch-exhaustiveness-check": "error"
-      }
-    },
     {
       "files": ["apps/sidepanel/**"],
       "rules": {
@@ -99,9 +87,7 @@
         "**/__tests__/**"
       ],
       "rules": {
-        "typescript/no-explicit-any": "off",
-        "typescript/consistent-type-assertions": "off",
-        "typescript/no-non-null-assertion": "off"
+        "typescript/no-explicit-any": "off"
       }
     },
     {

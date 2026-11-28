@@ -97,7 +97,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (isExecuteToolRequest(message)) {
-    handleToolExecution({ request: message, sendResponse });
+    void handleToolExecution({ request: message, sendResponse });
     return true;
   }
 
@@ -161,14 +161,15 @@ async function handleToolExecution({
     string,
     (input: Record<string, unknown>) => string
   > = {
-    navigate: (input) => `Navigating to ${input.url}...`,
+    navigate: (input) => `Navigating to ${String(input.url)}...`,
     take_snapshot: () => "Analyzing page elements...",
     click_element_by_uid: () => "Clicking element...",
-    fill_element_by_uid: (input) => `Filling input with "${input.value}"...`,
+    fill_element_by_uid: (input) =>
+      `Filling input with "${String(input.value)}"...`,
     hover_element_by_uid: () => "Hovering over element...",
-    scroll_page: (input) => `Scrolling ${input.direction}...`,
+    scroll_page: (input) => `Scrolling ${String(input.direction)}...`,
     get_page_content: () => "Reading page content...",
-    search_snapshot: (input) => `Searching for "${input.query}"...`,
+    search_snapshot: (input) => `Searching for "${String(input.query)}"...`,
   };
 
   const statusMessage =

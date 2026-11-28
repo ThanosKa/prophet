@@ -186,7 +186,7 @@ export function App() {
         if (newTitle) {
           const { updateChat } = useChatStore.getState();
           updateChat(chatId, { title: newTitle });
-          queryClient.invalidateQueries({ queryKey: ["chats"] });
+          void queryClient.invalidateQueries({ queryKey: ["chats"] });
         }
       } catch (err) {
         logger.error("App", "Failed to auto-generate title:", err);

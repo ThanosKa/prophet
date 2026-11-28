@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SiteStatus } from "@/components/site-status";
 
 export function Footer() {
+  // oxlint-disable-next-line react/purity -- server component, renders once per request
   const currentYear = new Date().getFullYear();
 
   return (

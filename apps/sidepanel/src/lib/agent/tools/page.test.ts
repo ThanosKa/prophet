@@ -1,4 +1,14 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import {
+  describe,
+  it,
+  expect,
+  vi,
+  beforeEach,
+  afterEach,
+  type Mock,
+} from "vitest";
+
+type AsyncMock = Mock<() => Promise<unknown>>;
 
 const cdp = vi.hoisted(() => ({ enable: vi.fn(), sendCommand: vi.fn() }));
 vi.mock("@/lib/agent/cdp-commander", () => ({ cdpCommander: cdp }));
@@ -20,12 +30,12 @@ const TAB_ID = 7;
 let listeners: Set<UpdateListener>;
 let chromeStub: {
   tabs: {
-    query: ReturnType<typeof vi.fn>;
-    update: ReturnType<typeof vi.fn>;
-    goBack: ReturnType<typeof vi.fn>;
-    goForward: ReturnType<typeof vi.fn>;
-    reload: ReturnType<typeof vi.fn>;
-    get: ReturnType<typeof vi.fn>;
+    query: AsyncMock;
+    update: AsyncMock;
+    goBack: AsyncMock;
+    goForward: AsyncMock;
+    reload: AsyncMock;
+    get: AsyncMock;
     onUpdated: {
       addListener: ReturnType<typeof vi.fn>;
       removeListener: ReturnType<typeof vi.fn>;
@@ -34,7 +44,7 @@ let chromeStub: {
 };
 
 function emit(tabId: number, status: string) {
-  for (const listener of [...listeners]) listener(tabId, { status });
+  for (const listener of Array.from(listeners)) listener(tabId, { status });
 }
 
 function useActiveTab(
@@ -590,12 +600,7 @@ describe("waiting for a page to load", () => {
 
 describe("a load that finishes while the navigation is being requested", () => {
   const requests: Array<
-    [
-      string,
-      () => Promise<{ success: boolean }>,
-      () => ReturnType<typeof vi.fn>,
-      number,
-    ]
+    [string, () => Promise<{ success: boolean }>, () => AsyncMock, number]
   > = [
     [
       "navigate",

@@ -31,7 +31,7 @@ ReactDOM.createRoot(root).render(
       publishableKey={config.clerkPublishableKey}
       syncHost={config.clerkSyncHost}
       appearance={{
-        baseTheme: dark,
+        theme: dark,
       }}
     >
       <QueryClientProvider client={queryClient}>

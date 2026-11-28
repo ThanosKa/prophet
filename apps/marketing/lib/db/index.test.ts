@@ -32,7 +32,7 @@ describe("db", () => {
 
   it("uses the shared pool under Next.js and in scripts, where no request scope exists", async () => {
     const { db } = await import("./index");
-    expect(db.select).toBeTypeOf("function");
+    expect(Reflect.get(db, "select")).toBeTypeOf("function");
   });
 
   it("refuses the shared pool on a Worker, where a connection cannot outlive its request", async () => {
@@ -44,12 +44,12 @@ describe("db", () => {
       handle: async () => new Response(null, { status: 204 }),
     });
 
-    expect(() => db.select).toThrow("outside a request");
+    expect(() => Reflect.get(db, "select")).toThrow("outside a request");
   });
 
   it("reports a missing DATABASE_URL when first used, not when imported", async () => {
     vi.stubEnv("DATABASE_URL", "");
     const { db } = await import("./index");
-    expect(() => db.select).toThrow("DATABASE_URL");
+    expect(() => Reflect.get(db, "select")).toThrow("DATABASE_URL");
   });
 });

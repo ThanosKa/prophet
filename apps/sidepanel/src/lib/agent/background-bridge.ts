@@ -4,6 +4,7 @@ import { logger } from "@/lib/logger";
 import type { AgentState, ToolExecutionResponse } from "./messages";
 import { isAgentEventMessage, isAgentStateResponse } from "./messages";
 
+// oxlint-disable-next-line typescript/no-redundant-type-constituents -- oxlint-tsgolint does not resolve @types/chrome, so chrome.* types read as errors
 let backgroundPort: chrome.runtime.Port | null = null;
 const eventListeners: Set<(event: AgentLoopEvent) => void> = new Set();
 const stateListeners: Set<(state: AgentState) => void> = new Set();

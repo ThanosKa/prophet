@@ -188,7 +188,7 @@ export default function SecurityPage() {
                 ref={fileInputRef}
                 type="file"
                 accept="image/*"
-                onChange={handleAvatarChange}
+                onChange={(e) => void handleAvatarChange(e)}
                 className="hidden"
               />
             </div>
@@ -236,7 +236,7 @@ export default function SecurityPage() {
               >
                 Cancel
               </Button>
-              <Button onClick={handleSave} disabled={isSaving}>
+              <Button onClick={() => void handleSave()} disabled={isSaving}>
                 {isSaving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                 Save changes
               </Button>
@@ -357,7 +357,7 @@ export default function SecurityPage() {
                   </Button>
                   <Button
                     variant="destructive"
-                    onClick={handleDeleteAccount}
+                    onClick={() => void handleDeleteAccount()}
                     disabled={isDeleting}
                   >
                     {isDeleting && (

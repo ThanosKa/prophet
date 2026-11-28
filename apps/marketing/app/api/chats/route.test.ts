@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { GET } from "./route";
 
+const mocks = vi.hoisted(() => ({
+  chatsFindMany: vi.fn(),
+}));
+
 vi.mock("@clerk/nextjs/server", () => ({
   auth: vi.fn(),
 }));
@@ -9,7 +13,7 @@ vi.mock("@/lib/db", () => ({
   db: {
     query: {
       chats: {
-        findMany: vi.fn(),
+        findMany: mocks.chatsFindMany,
       },
     },
     insert: vi.fn(() => ({
@@ -32,7 +36,6 @@ vi.mock("@/lib/logger", () => ({
 }));
 
 const { auth } = await import("@clerk/nextjs/server");
-const { db } = await import("@/lib/db");
 const { checkRateLimit } = await import("@/lib/ratelimit");
 
 describe("GET /api/chats", () => {
@@ -87,7 +90,7 @@ describe("GET /api/chats", () => {
       createdAt: new Date(Date.now() - i * 1000),
     }));
 
-    vi.mocked(db.query.chats.findMany).mockResolvedValue(mockChats as any);
+    mocks.chatsFindMany.mockResolvedValue(mockChats as any);
 
     const request = new Request("http://localhost:3000/api/chats");
     const response = await GET(request);
@@ -109,7 +112,7 @@ describe("GET /api/chats", () => {
       createdAt: new Date(Date.now() - i * 1000),
     }));
 
-    vi.mocked(db.query.chats.findMany).mockResolvedValue(mockChats as any);
+    mocks.chatsFindMany.mockResolvedValue(mockChats as any);
 
     const request = new Request(
       `http://localhost:3000/api/chats?limit=${limit}`,
@@ -136,7 +139,7 @@ describe("GET /api/chats", () => {
       createdAt: new Date(Date.now() - i * 1000),
     }));
 
-    vi.mocked(db.query.chats.findMany).mockResolvedValue(mockChats as any);
+    mocks.chatsFindMany.mockResolvedValue(mockChats as any);
 
     const request = new Request(
       `http://localhost:3000/api/chats?limit=${limit}`,
@@ -160,7 +163,7 @@ describe("GET /api/chats", () => {
       createdAt: new Date(cursorDate.getTime() - (i + 1) * 1000),
     }));
 
-    vi.mocked(db.query.chats.findMany).mockResolvedValue(mockChats as any);
+    mocks.chatsFindMany.mockResolvedValue(mockChats as any);
 
     const request = new Request(
       `http://localhost:3000/api/chats?beforeUpdatedAt=${cursorDate.toISOString()}`,
@@ -171,7 +174,7 @@ describe("GET /api/chats", () => {
     expect(response.status).toBe(200);
     expect(data.data.chats).toHaveLength(5);
 
-    expect(db.query.chats.findMany).toHaveBeenCalledWith(
+    expect(mocks.chatsFindMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.anything(),
         orderBy: expect.anything(),
@@ -189,7 +192,7 @@ describe("GET /api/chats", () => {
       createdAt: new Date(Date.now() - i * 1000),
     }));
 
-    vi.mocked(db.query.chats.findMany).mockResolvedValue(mockChats as any);
+    mocks.chatsFindMany.mockResolvedValue(mockChats as any);
 
     const request = new Request("http://localhost:3000/api/chats?limit=500");
     const response = await GET(request);
@@ -199,7 +202,7 @@ describe("GET /api/chats", () => {
     expect(data.data.chats).toHaveLength(200);
     expect(data.data.hasMore).toBe(true);
 
-    expect(db.query.chats.findMany).toHaveBeenCalledWith(
+    expect(mocks.chatsFindMany).toHaveBeenCalledWith(
       expect.objectContaining({
         limit: 201,
       }),
@@ -224,7 +227,7 @@ describe("GET /api/chats", () => {
       },
     ];
 
-    vi.mocked(db.query.chats.findMany).mockResolvedValue(mockChats as any);
+    mocks.chatsFindMany.mockResolvedValue(mockChats as any);
 
     const request = new Request("http://localhost:3000/api/chats");
     const response = await GET(request);
@@ -245,7 +248,7 @@ describe("GET /api/chats", () => {
         detail: "Key (id)=(user_123) already exists.",
       },
     );
-    vi.mocked(db.query.chats.findMany).mockRejectedValue(dbError);
+    mocks.chatsFindMany.mockRejectedValue(dbError);
 
     const response = await GET(new Request("http://localhost:3000/api/chats"));
     const body = await response.text();

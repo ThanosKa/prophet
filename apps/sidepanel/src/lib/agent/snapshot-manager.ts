@@ -18,6 +18,19 @@ import { keepChars } from "@prophet/shared/utils/text";
 const UID_ATTRIBUTE = "data-prophet-nodeid";
 const UID_LENGTH = 8;
 
+function describeAxValue(value: unknown): string | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value === "string") return value;
+  if (
+    typeof value === "number" ||
+    typeof value === "boolean" ||
+    typeof value === "bigint"
+  ) {
+    return String(value);
+  }
+  return JSON.stringify(value);
+}
+
 function generateUid(): string {
   const chars =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -357,7 +370,7 @@ class SnapshotManagerClass {
       uid,
       role,
       name,
-      value: value !== undefined ? String(value) : undefined,
+      value: describeAxValue(value),
       backendDOMNodeId: axNode.backendDOMNodeId,
       focused: properties.focused,
       disabled: properties.disabled,

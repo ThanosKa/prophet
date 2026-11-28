@@ -29,7 +29,11 @@ export const useReasoning = () => {
   return context;
 };
 
-export type ReasoningProps = React.ComponentProps<typeof Collapsible> & {
+export type ReasoningProps = Omit<
+  React.ComponentProps<typeof Collapsible>,
+  "onOpenChange"
+> & {
+  onOpenChange?: (open: boolean) => void;
   isStreaming?: boolean;
   duration?: number;
 };
@@ -52,8 +56,15 @@ export const Reasoning = React.memo(
     const [duration, setDuration] = React.useState<number | undefined>(
       durationProp,
     );
+    const [lastDurationProp, setLastDurationProp] =
+      React.useState(durationProp);
     const [hasAutoClosed, setHasAutoClosed] = React.useState(false);
-    const [startTime, setStartTime] = React.useState<number | null>(null);
+    const startTimeRef = React.useRef<number | null>(null);
+
+    if (lastDurationProp !== durationProp) {
+      setLastDurationProp(durationProp);
+      if (durationProp !== undefined) setDuration(durationProp);
+    }
 
     const isOpen = openProp !== undefined ? openProp : internalOpen;
     const setIsOpen = React.useCallback(
@@ -65,23 +76,14 @@ export const Reasoning = React.memo(
     );
 
     React.useEffect(() => {
-      if (durationProp !== undefined) {
-        // oxlint-disable-next-line react/set-state-in-effect
-        setDuration(durationProp);
-      }
-    }, [durationProp]);
-
-    React.useEffect(() => {
       if (isStreaming) {
-        if (startTime === null) {
-          // oxlint-disable-next-line react/set-state-in-effect
-          setStartTime(Date.now());
-        }
-      } else if (startTime !== null) {
-        setDuration(Math.ceil((Date.now() - startTime) / MS_IN_S));
-        setStartTime(null);
+        startTimeRef.current ??= Date.now();
+      } else if (startTimeRef.current !== null) {
+        const elapsed = Date.now() - startTimeRef.current;
+        startTimeRef.current = null;
+        setDuration(Math.ceil(elapsed / MS_IN_S));
       }
-    }, [isStreaming, startTime]);
+    }, [isStreaming]);
 
     React.useEffect(() => {
       if (defaultOpen && !isStreaming && isOpen && !hasAutoClosed) {

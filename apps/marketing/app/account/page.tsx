@@ -9,13 +9,13 @@ import {
   BarChart3,
   CreditCard,
   ChevronRight,
-  Chrome,
   CheckCircle2,
   AlertCircle,
   Clock,
   XCircle,
 } from "lucide-react";
 import { format } from "date-fns";
+import { ChromeIcon } from "@/components/chrome-icon";
 import { useUser } from "@/contexts/user-context";
 import { SubscriptionAlerts } from "@/components/account/subscription-alerts";
 import { describeAccountBalance } from "@/lib/credit-balance";
@@ -227,7 +227,7 @@ export default function AccountOverviewPage() {
 
       <div className="flex items-center justify-between p-4 rounded-lg border bg-muted/30">
         <div className="flex items-center gap-3">
-          <Chrome className="h-5 w-5 text-muted-foreground" />
+          <ChromeIcon className="h-5 w-5 text-muted-foreground" />
           <p className="text-sm text-muted-foreground">
             Get the Chrome extension to use Prophet in your browser
           </p>

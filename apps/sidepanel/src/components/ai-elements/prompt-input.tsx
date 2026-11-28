@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
+import { logger } from "@/lib/logger";
 import { cn } from "@/lib/utils";
 
 export type PromptInputMessage = {
@@ -142,6 +143,8 @@ export function PromptInput({
           files: attachments.map((a) => a.file),
         });
         if (accepted !== false) clear();
+      } catch (error) {
+        logger.error("PromptInput", "Failed to submit:", error);
       } finally {
         isSubmittingRef.current = false;
       }
@@ -183,7 +186,7 @@ export function PromptInput({
   return (
     <PromptInputContext.Provider value={ctx}>
       <form
-        onSubmit={handleSubmit}
+        onSubmit={(e) => void handleSubmit(e)}
         className={cn(
           "relative flex flex-col",
           "bg-[var(--chatbot-muted)] rounded-lg border-2 border-border/60",

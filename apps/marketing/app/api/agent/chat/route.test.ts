@@ -1,6 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { POST } from "./route";
 
+const mocks = vi.hoisted(() => ({
+  chatsFindFirst: vi.fn(),
+  usersFindFirst: vi.fn(),
+  messagesFindMany: vi.fn(),
+  stream: vi.fn(),
+}));
+
 vi.mock("@clerk/nextjs/server", () => ({
   auth: vi.fn(),
 }));
@@ -9,13 +16,13 @@ vi.mock("@/lib/db", () => ({
   db: {
     query: {
       chats: {
-        findFirst: vi.fn(),
+        findFirst: mocks.chatsFindFirst,
       },
       users: {
-        findFirst: vi.fn(),
+        findFirst: mocks.usersFindFirst,
       },
       messages: {
-        findMany: vi.fn(),
+        findMany: mocks.messagesFindMany,
       },
     },
     insert: vi.fn(() => ({
@@ -78,7 +85,7 @@ vi.mock("@/lib/agent/run-record", async (importOriginal) => {
 vi.mock("@/lib/anthropic", () => ({
   anthropic: {
     messages: {
-      stream: vi.fn(),
+      stream: mocks.stream,
     },
   },
 }));
@@ -93,9 +100,7 @@ vi.mock("@/lib/logger", () => ({
 }));
 
 const { auth } = await import("@clerk/nextjs/server");
-const { db } = await import("@/lib/db");
 const { checkRateLimit } = await import("@/lib/ratelimit");
-const { anthropic } = await import("@/lib/anthropic");
 const { reserveCredits } = await import("@/lib/credit-reservation");
 
 describe("POST /api/agent/chat", () => {
@@ -190,7 +195,7 @@ describe("POST /api/agent/chat", () => {
         remaining: 9,
         reset: 60,
       });
-      vi.mocked(db.query.chats.findFirst).mockResolvedValue({
+      mocks.chatsFindFirst.mockResolvedValue({
         id: "550e8400-e29b-41d4-a716-446655440000",
         userId: "user1",
         title: "Chat",
@@ -202,13 +207,13 @@ describe("POST /api/agent/chat", () => {
         createdAt: new Date(),
         updatedAt: new Date(),
       });
-      vi.mocked(db.query.users.findFirst).mockResolvedValue({
+      mocks.usersFindFirst.mockResolvedValue({
         id: "user1",
         email: "test@example.com",
         creditsRemaining: 1000,
         purchasedCredits: 0,
       } as any);
-      vi.mocked(db.query.messages.findMany).mockResolvedValue([]);
+      mocks.messagesFindMany.mockResolvedValue([]);
 
       const mockStream = {
         [Symbol.asyncIterator]: async function* () {
@@ -235,7 +240,7 @@ describe("POST /api/agent/chat", () => {
         },
         finalMessage: vi.fn(() => Promise.resolve({ stop_reason: "end_turn" })),
       };
-      vi.mocked(anthropic.messages.stream).mockResolvedValue(mockStream as any);
+      mocks.stream.mockResolvedValue(mockStream as any);
 
       const request = new Request("http://localhost:3000/api/agent/chat", {
         method: "POST",
@@ -260,7 +265,7 @@ describe("POST /api/agent/chat", () => {
         remaining: 9,
         reset: 60,
       });
-      vi.mocked(db.query.chats.findFirst).mockResolvedValue({
+      mocks.chatsFindFirst.mockResolvedValue({
         id: "550e8400-e29b-41d4-a716-446655440000",
         userId: "user1",
         title: "Chat",
@@ -272,13 +277,13 @@ describe("POST /api/agent/chat", () => {
         createdAt: new Date(),
         updatedAt: new Date(),
       });
-      vi.mocked(db.query.users.findFirst).mockResolvedValue({
+      mocks.usersFindFirst.mockResolvedValue({
         id: "user1",
         email: "test@example.com",
         creditsRemaining: 1000,
         purchasedCredits: 0,
       } as any);
-      vi.mocked(db.query.messages.findMany).mockResolvedValue([]);
+      mocks.messagesFindMany.mockResolvedValue([]);
 
       const mockStream = {
         [Symbol.asyncIterator]: async function* () {
@@ -294,7 +299,7 @@ describe("POST /api/agent/chat", () => {
         },
         finalMessage: vi.fn(() => Promise.resolve({ stop_reason: "end_turn" })),
       };
-      vi.mocked(anthropic.messages.stream).mockResolvedValue(mockStream as any);
+      mocks.stream.mockResolvedValue(mockStream as any);
 
       const request = new Request("http://localhost:3000/api/agent/chat", {
         method: "POST",
@@ -330,7 +335,7 @@ describe("POST /api/agent/chat", () => {
         remaining: 9,
         reset: 60,
       });
-      vi.mocked(db.query.chats.findFirst).mockResolvedValue({
+      mocks.chatsFindFirst.mockResolvedValue({
         id: "550e8400-e29b-41d4-a716-446655440000",
         userId: "user1",
         title: "Chat",
@@ -342,13 +347,13 @@ describe("POST /api/agent/chat", () => {
         createdAt: new Date(),
         updatedAt: new Date(),
       });
-      vi.mocked(db.query.users.findFirst).mockResolvedValue({
+      mocks.usersFindFirst.mockResolvedValue({
         id: "user1",
         email: "test@example.com",
         creditsRemaining: 1000,
         purchasedCredits: 0,
       } as any);
-      vi.mocked(db.query.messages.findMany).mockResolvedValue([]);
+      mocks.messagesFindMany.mockResolvedValue([]);
 
       const request = new Request("http://localhost:3000/api/agent/chat", {
         method: "POST",
@@ -377,7 +382,7 @@ describe("POST /api/agent/chat", () => {
         remaining: 9,
         reset: 60,
       });
-      vi.mocked(db.query.chats.findFirst).mockResolvedValue({
+      mocks.chatsFindFirst.mockResolvedValue({
         id: "550e8400-e29b-41d4-a716-446655440000",
         userId: "user1",
         title: "Chat",
@@ -389,13 +394,13 @@ describe("POST /api/agent/chat", () => {
         createdAt: new Date(),
         updatedAt: new Date(),
       });
-      vi.mocked(db.query.users.findFirst).mockResolvedValue({
+      mocks.usersFindFirst.mockResolvedValue({
         id: "user1",
         email: "test@example.com",
         creditsRemaining: 1000,
         purchasedCredits: 0,
       } as any);
-      vi.mocked(db.query.messages.findMany).mockResolvedValue([]);
+      mocks.messagesFindMany.mockResolvedValue([]);
       vi.mocked(reserveCredits).mockResolvedValueOnce(null);
 
       const request = new Request("http://localhost:3000/api/agent/chat", {
@@ -418,7 +423,7 @@ describe("POST /api/agent/chat", () => {
         code: "BALANCE_HELD",
         details: { retryAfter: 5 },
       });
-      expect(anthropic.messages.stream).not.toHaveBeenCalled();
+      expect(mocks.stream).not.toHaveBeenCalled();
     });
 
     it("rejects requests when the balance cannot cover the smallest allowed turn", async () => {
@@ -429,7 +434,7 @@ describe("POST /api/agent/chat", () => {
         remaining: 9,
         reset: 60,
       });
-      vi.mocked(db.query.chats.findFirst).mockResolvedValue({
+      mocks.chatsFindFirst.mockResolvedValue({
         id: "550e8400-e29b-41d4-a716-446655440000",
         userId: "user1",
         title: "Chat",
@@ -441,13 +446,13 @@ describe("POST /api/agent/chat", () => {
         createdAt: new Date(),
         updatedAt: new Date(),
       });
-      vi.mocked(db.query.users.findFirst).mockResolvedValue({
+      mocks.usersFindFirst.mockResolvedValue({
         id: "user1",
         email: "test@example.com",
         creditsRemaining: 0,
         purchasedCredits: 0,
       } as any);
-      vi.mocked(db.query.messages.findMany).mockResolvedValue([]);
+      mocks.messagesFindMany.mockResolvedValue([]);
 
       const request = new Request("http://localhost:3000/api/agent/chat", {
         method: "POST",
@@ -476,7 +481,7 @@ describe("POST /api/agent/chat", () => {
         remaining: 9,
         reset: 60,
       });
-      vi.mocked(db.query.chats.findFirst).mockResolvedValue({
+      mocks.chatsFindFirst.mockResolvedValue({
         id: "550e8400-e29b-41d4-a716-446655440000",
         userId: "user1",
         title: "Chat",
@@ -488,13 +493,13 @@ describe("POST /api/agent/chat", () => {
         createdAt: new Date(),
         updatedAt: new Date(),
       });
-      vi.mocked(db.query.users.findFirst).mockResolvedValue({
+      mocks.usersFindFirst.mockResolvedValue({
         id: "user1",
         email: "test@example.com",
         creditsRemaining: 10,
         purchasedCredits: 0,
       } as any);
-      vi.mocked(db.query.messages.findMany).mockResolvedValue([]);
+      mocks.messagesFindMany.mockResolvedValue([]);
 
       const mockStream = {
         [Symbol.asyncIterator]: async function* () {
@@ -510,7 +515,7 @@ describe("POST /api/agent/chat", () => {
         },
         finalMessage: vi.fn(() => Promise.resolve({ stop_reason: "end_turn" })),
       };
-      vi.mocked(anthropic.messages.stream).mockResolvedValue(mockStream as any);
+      mocks.stream.mockResolvedValue(mockStream as any);
 
       const request = new Request("http://localhost:3000/api/agent/chat", {
         method: "POST",
@@ -536,7 +541,7 @@ describe("POST /api/agent/chat", () => {
         remaining: 9,
         reset: 60,
       });
-      vi.mocked(db.query.chats.findFirst).mockResolvedValue(undefined);
+      mocks.chatsFindFirst.mockResolvedValue(undefined);
 
       const request = new Request("http://localhost:3000/api/agent/chat", {
         method: "POST",
@@ -564,7 +569,7 @@ describe("POST /api/agent/chat", () => {
         remaining: 9,
         reset: 60,
       });
-      vi.mocked(db.query.chats.findFirst).mockResolvedValue({
+      mocks.chatsFindFirst.mockResolvedValue({
         id: "550e8400-e29b-41d4-a716-446655440000",
         userId: "user1",
         title: "Chat",
@@ -576,7 +581,7 @@ describe("POST /api/agent/chat", () => {
         createdAt: new Date(),
         updatedAt: new Date(),
       });
-      vi.mocked(db.query.users.findFirst).mockResolvedValue(undefined);
+      mocks.usersFindFirst.mockResolvedValue(undefined);
 
       const request = new Request("http://localhost:3000/api/agent/chat", {
         method: "POST",
@@ -604,7 +609,7 @@ describe("POST /api/agent/chat", () => {
         remaining: 9,
         reset: 60,
       });
-      vi.mocked(db.query.chats.findFirst).mockResolvedValue({
+      mocks.chatsFindFirst.mockResolvedValue({
         id: "550e8400-e29b-41d4-a716-446655440000",
         userId: "user1",
         title: "Chat",
@@ -616,14 +621,14 @@ describe("POST /api/agent/chat", () => {
         createdAt: new Date(),
         updatedAt: new Date(),
       });
-      vi.mocked(db.query.users.findFirst).mockResolvedValue({
+      mocks.usersFindFirst.mockResolvedValue({
         id: "user1",
         email: "test@example.com",
         creditsRemaining: 1000,
         purchasedCredits: 0,
       } as any);
 
-      vi.mocked(db.query.messages.findMany).mockResolvedValue([
+      mocks.messagesFindMany.mockResolvedValue([
         {
           id: "msg1",
           chatId: "550e8400-e29b-41d4-a716-446655440000",
@@ -663,7 +668,7 @@ describe("POST /api/agent/chat", () => {
           }),
         ),
       };
-      vi.mocked(anthropic.messages.stream).mockImplementation((params: any) => {
+      mocks.stream.mockImplementation((params: any) => {
         capturedMessages = params.messages;
         return mockStream as any;
       });

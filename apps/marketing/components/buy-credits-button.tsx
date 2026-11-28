@@ -44,7 +44,7 @@ export function BuyCreditsButton({
 
   return (
     <Button
-      onClick={handleBuyCredits}
+      onClick={() => void handleBuyCredits()}
       disabled={isProcessing}
       variant={variant}
       size={size}

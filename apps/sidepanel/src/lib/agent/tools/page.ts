@@ -64,7 +64,9 @@ export const scrollPage = activeTabTool<{
         scrollExpression = `window.scrollTo(0, document.body.scrollHeight)`;
         break;
       default:
-        return { error: `Invalid scroll direction: ${input.direction}` };
+        return {
+          error: `Invalid scroll direction: ${String(input.direction)}`,
+        };
     }
 
     await cdpCommander.sendCommand(tab.id, "Runtime.evaluate", {

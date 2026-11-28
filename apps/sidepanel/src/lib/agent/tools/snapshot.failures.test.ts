@@ -66,6 +66,7 @@ describe("snapshot tools: no tab, failures and timing", () => {
       throw new Error("cache broken");
     });
     vi.spyOn(snapshotManager, "getSnapshot").mockImplementationOnce(() => {
+      // oxlint-disable-next-line typescript/only-throw-error -- the test checks how a non-Error throw is reported
       throw "boom";
     });
     expect(await searchSnapshot({ query: "buy" })).toEqual({

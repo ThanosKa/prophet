@@ -101,13 +101,12 @@ export const MessageBranch = ({
   isStreaming = false,
 }: MessageBranchProps) => {
   const [currentIndex, setCurrentIndex] = React.useState(defaultIndex);
+  const [lastDefaultIndex, setLastDefaultIndex] = React.useState(defaultIndex);
 
-  React.useEffect(() => {
-    if (defaultIndex !== currentIndex) {
-      // oxlint-disable-next-line react/set-state-in-effect
-      setCurrentIndex(defaultIndex);
-    }
-  }, [defaultIndex, currentIndex]);
+  if (lastDefaultIndex !== defaultIndex) {
+    setLastDefaultIndex(defaultIndex);
+    setCurrentIndex(defaultIndex);
+  }
 
   const value = React.useMemo(
     () => ({ currentIndex, totalCount, setCurrentIndex, isStreaming }),

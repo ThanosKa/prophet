@@ -148,6 +148,7 @@ describe("activeTabTool", () => {
     const throwing = (thrown: unknown) =>
       activeTabTool<{ uid: string }>({
         failure: "Failed to act",
+        // oxlint-disable-next-line typescript/prefer-promise-reject-errors -- the test passes both Error and non-Error reasons
         run: async () => Promise.reject(thrown),
       });
 
