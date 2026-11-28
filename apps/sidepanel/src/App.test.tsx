@@ -41,7 +41,7 @@ vi.stubGlobal("chrome", {
 });
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-const { default: App } = await import("./App");
+const { App } = await import("./App");
 const { runAgentLoop } = await import("@/lib/agent/agent-loop");
 const { useChatStore } = await import("@/store/chatStore");
 

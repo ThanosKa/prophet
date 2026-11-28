@@ -1,6 +1,6 @@
 import { defineManifest } from "@crxjs/vite-plugin";
 
-const manifest = defineManifest({
+export const manifest = defineManifest({
   manifest_version: 3,
   name: "Prophet: AI Side Panel Agent",
   version: "1.0.9",
@@ -49,5 +49,3 @@ const manifest = defineManifest({
     },
   ],
 });
-
-export default manifest;

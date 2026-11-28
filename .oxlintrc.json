@@ -103,6 +103,12 @@
         "typescript/consistent-type-assertions": "off",
         "typescript/no-non-null-assertion": "off"
       }
+    },
+    {
+      "files": ["apps/marketing/worker/index.ts", "apps/marketing/proxy.ts"],
+      "rules": {
+        "import/no-default-export": "off"
+      }
     }
   ]
 }

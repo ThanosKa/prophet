@@ -20,7 +20,7 @@ import { shouldReloadForSessionCookie } from "@/lib/clerk-session-cookie";
 import { config } from "@/lib/config";
 import type { ImageData } from "@prophet/shared/schemas/agent";
 
-export default function App() {
+export function App() {
   const queryClient = useQueryClient();
   const { isSignedIn, user } = useAuth();
   const {
