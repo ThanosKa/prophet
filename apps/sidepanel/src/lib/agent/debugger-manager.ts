@@ -166,7 +166,7 @@ class DebuggerManagerClass {
   private scheduleAutoDetach(tabId: number): void {
     const timer = setTimeout(() => {
       if (this.attachedTabs.has(tabId)) {
-        this.detach(tabId);
+        void this.detach(tabId);
       }
     }, AUTO_DETACH_TIMEOUT_MS);
 

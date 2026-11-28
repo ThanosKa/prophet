@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { useAgentStore } from "@/store/agent-store";
+import { logger } from "@/lib/logger";
 import { cn } from "@/lib/utils";
 import {
   Conversation,
@@ -61,7 +62,7 @@ function ScrollTrigger({
 
   useEffect(() => {
     if (scrollRef.current === null) {
-      scrollRef.current = { scrollToBottom };
+      scrollRef.current = { scrollToBottom: () => void scrollToBottom() };
     }
   }, [scrollToBottom, scrollRef]);
 
@@ -89,7 +90,12 @@ function MessageWithActions({
     hasThinking && isStreaming && !displayContent && !hasParts;
 
   const handleCopy = async () => {
-    await navigator.clipboard.writeText(displayContent);
+    try {
+      await navigator.clipboard.writeText(displayContent);
+    } catch (error) {
+      logger.warn("MessageList", "Failed to copy message:", error);
+      return;
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -171,7 +177,7 @@ function MessageWithActions({
             variant="ghost"
             size="icon"
             className="h-6 w-6"
-            onClick={handleCopy}
+            onClick={() => void handleCopy()}
           >
             {copied ? (
               <Check className="h-3 w-3 text-green-500" />

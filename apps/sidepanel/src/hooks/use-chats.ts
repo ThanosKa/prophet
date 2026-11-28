@@ -60,7 +60,7 @@ export function useChats() {
     onSuccess: (response) => {
       if (response.data) {
         addChat(response.data);
-        queryClient.invalidateQueries({ queryKey: ["chats"] });
+        void queryClient.invalidateQueries({ queryKey: ["chats"] });
       }
     },
   });
@@ -72,7 +72,7 @@ export function useChats() {
       removeChat(chatId);
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["chats"] });
+      void queryClient.invalidateQueries({ queryKey: ["chats"] });
     },
   });
 
@@ -85,7 +85,7 @@ export function useChats() {
 
   const loadMore = () => {
     if (hasNextPage && !isFetchingNextPage) {
-      fetchNextPage();
+      void fetchNextPage();
     }
   };
 

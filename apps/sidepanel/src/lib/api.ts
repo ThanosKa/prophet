@@ -42,12 +42,14 @@ class ApiClient {
         headers["Authorization"] = `Bearer ${token}`;
       }
 
+      const mergedHeaders = new Headers(headers);
+      new Headers(options?.headers).forEach((value, key) => {
+        mergedHeaders.set(key, value);
+      });
+
       const response = await fetch(url, {
         ...options,
-        headers: {
-          ...headers,
-          ...(typeof options?.headers === "object" ? options.headers : {}),
-        },
+        headers: mergedHeaders,
       });
 
       if (!response.ok) {

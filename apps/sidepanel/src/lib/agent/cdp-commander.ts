@@ -35,7 +35,7 @@ export class CdpCommander {
         },
         reject: (reason: unknown) => {
           clearTimeout(timeoutId);
-          reject(reason);
+          reject(reason instanceof Error ? reason : new Error(String(reason)));
         },
       };
 

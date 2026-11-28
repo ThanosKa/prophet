@@ -64,7 +64,7 @@ export function useMessages(chatId: string | null) {
 
   const loadOlder = () => {
     if (hasNextPage && !isFetchingNextPage) {
-      fetchNextPage().then((result) => {
+      void fetchNextPage().then((result) => {
         if (result.data && chatId) {
           const lastPage = result.data.pages[result.data.pages.length - 1];
           if (lastPage) {

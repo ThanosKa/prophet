@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { Check, Copy } from "lucide-react";
+import { logger } from "@/lib/logger";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 
@@ -15,7 +16,12 @@ export function CodeBlock({ language, children, className }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
-    await navigator.clipboard.writeText(children);
+    try {
+      await navigator.clipboard.writeText(children);
+    } catch (error) {
+      logger.warn("CodeBlock", "Failed to copy code:", error);
+      return;
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -30,7 +36,7 @@ export function CodeBlock({ language, children, className }: CodeBlockProps) {
           variant="ghost"
           size="icon"
           className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
-          onClick={handleCopy}
+          onClick={() => void handleCopy()}
         >
           {copied ? (
             <Check className="h-3.5 w-3.5 text-green-500" />
