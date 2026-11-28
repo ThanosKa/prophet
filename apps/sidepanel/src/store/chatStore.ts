@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Chat, Message } from "@prophet/shared";
+import type { Chat, Message } from "@prophet/shared/types";
 import type { MessagePart, ToolPartView } from "@/lib/agent/chat-adapter";
 
 export type StoredMessage = Message & {

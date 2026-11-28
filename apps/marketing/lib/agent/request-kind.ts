@@ -1,4 +1,7 @@
-import type { AgentChatRequest, AgentTurn } from "@prophet/shared";
+import type {
+  AgentChatRequest,
+  AgentTurn,
+} from "@prophet/shared/schemas/agent";
 import type { RunOpening, RunRequest } from "@/lib/agent/run-record";
 import { resolveRunTurns } from "@/lib/agent/conversation";
 

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
-import { MAX_AGENT_TURNS, type AgentStreamEvent } from "@prophet/shared";
+import { MAX_AGENT_TURNS } from "@prophet/shared/schemas/agent";
+import { type AgentStreamEvent } from "@prophet/shared/types/agent";
 import {
   runAgentLoop,
   type AgentRunEvent,

@@ -25,10 +25,8 @@ import {
 } from "@/components/ai-elements/message";
 import { ToolCallCollapsible, type ToolCallView } from "./ToolCallCollapsible";
 import { useStickToBottomContext } from "use-stick-to-bottom";
-import {
-  readStoredToolCalls,
-  type Message as MessageType,
-} from "@prophet/shared";
+import { readStoredToolCalls } from "@prophet/shared/schemas/stored-tool-call";
+import { type Message as MessageType } from "@prophet/shared/types";
 import { toolPartView, type MessagePart } from "@/lib/agent/chat-adapter";
 
 type AgentMessage = {

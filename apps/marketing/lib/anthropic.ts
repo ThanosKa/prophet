@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { CLAUDE_MODELS } from "@prophet/shared";
+import { CLAUDE_MODELS } from "@prophet/shared/schemas/agent";
 
 export { CLAUDE_MODELS };
 

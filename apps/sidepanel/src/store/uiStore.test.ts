@@ -1,5 +1,8 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { CLAUDE_MODELS, DEFAULT_AGENT_MODEL } from "@prophet/shared";
+import {
+  CLAUDE_MODELS,
+  DEFAULT_AGENT_MODEL,
+} from "@prophet/shared/schemas/agent";
 import { selectMaxContextTokens, useUIStore } from "./uiStore";
 
 async function rehydrateFrom(state: unknown) {

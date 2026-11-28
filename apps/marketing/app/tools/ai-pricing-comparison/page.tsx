@@ -30,7 +30,7 @@ import {
   calculateCostInCredits,
   type ModelName,
 } from "@/lib/pricing";
-import { formatDollars } from "@prophet/shared";
+import { formatDollars } from "@prophet/shared/utils/balance";
 
 const MODEL_OPTIONS = {
   "claude-haiku": {

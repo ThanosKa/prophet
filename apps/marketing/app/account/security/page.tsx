@@ -3,7 +3,7 @@
 import { useState, useRef } from "react";
 import { useUser, useClerk } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
-import { attemptAsync } from "@prophet/shared";
+import { attemptAsync } from "@prophet/shared/utils/attempt";
 import { motion } from "framer-motion";
 import {
   Card,

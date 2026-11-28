@@ -1,5 +1,5 @@
 import { Resend } from "resend";
-import { formatDollars } from "@prophet/shared";
+import { formatDollars } from "@prophet/shared/utils/balance";
 import { logger } from "@/lib/logger";
 
 let _resend: Resend | null = null;

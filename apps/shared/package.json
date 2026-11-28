@@ -3,13 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "main": "./index.ts",
-  "types": "./index.ts",
   "exports": {
-    ".": "./index.ts",
     "./types": "./types/index.ts",
     "./utils": "./utils/index.ts",
-    "./schemas/agent": "./schemas/agent.ts"
+    "./schemas": "./schemas/index.ts",
+    "./*": "./*.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

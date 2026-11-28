@@ -15,7 +15,8 @@ import {
   type TierName,
 } from "@/lib/pricing";
 import { useUserOptional } from "@/contexts/UserContext";
-import { formatDollars, type User } from "@prophet/shared";
+import { type User } from "@prophet/shared/types";
+import { formatDollars } from "@prophet/shared/utils/balance";
 
 const plans: Array<{
   name: string;

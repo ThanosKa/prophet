@@ -36,7 +36,7 @@ import {
   AGENT_SIZE_LIMITS,
   imageDataSchema,
   type ImageData,
-} from "@prophet/shared";
+} from "@prophet/shared/schemas/agent";
 import { USER_FACING_TEXT } from "@/lib/user-facing-errors";
 
 export type OnSend = (args: {

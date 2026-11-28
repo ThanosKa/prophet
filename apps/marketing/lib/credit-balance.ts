@@ -1,4 +1,7 @@
-import { describeBalance, type BalanceDisplay } from "@prophet/shared";
+import {
+  describeBalance,
+  type BalanceDisplay,
+} from "@prophet/shared/utils/balance";
 import type { User } from "@/lib/db/schema";
 
 type BalanceColumns = Pick<User, "creditsRemaining" | "purchasedCredits">;

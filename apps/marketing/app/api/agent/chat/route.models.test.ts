@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { POST } from "./route";
-import { LEGACY_MODEL_ALIASES } from "@prophet/shared";
+import { LEGACY_MODEL_ALIASES } from "@prophet/shared/schemas/agent";
 import {
   calculateCostInCredits,
   calculateWebSearchCostInCredits,

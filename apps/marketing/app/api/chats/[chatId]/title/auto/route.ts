@@ -5,7 +5,7 @@ import { chats, messages, users } from "@/lib/db/schema";
 import { and, eq, asc } from "drizzle-orm";
 import { checkRateLimit } from "@/lib/ratelimit";
 import { anthropic } from "@/lib/anthropic";
-import { CLAUDE_MODELS } from "@prophet/shared";
+import { CLAUDE_MODELS } from "@prophet/shared/schemas/agent";
 import { error, success, INTERNAL_ERROR_MESSAGE } from "@/types";
 import { logger } from "@/lib/logger";
 import { totalCredits } from "@/lib/credit-balance";

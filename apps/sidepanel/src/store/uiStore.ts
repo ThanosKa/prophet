@@ -7,8 +7,8 @@ import {
   agentModelSchema,
   getModelContextWindow,
   resolveAgentModel,
-} from "@prophet/shared";
-import type { AgentModel } from "@prophet/shared";
+} from "@prophet/shared/schemas/agent";
+import type { AgentModel } from "@prophet/shared/schemas/agent";
 
 export function selectMaxContextTokens(
   state: Pick<UIState, "selectedModel">,

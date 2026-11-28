@@ -1,4 +1,4 @@
-import { attemptAsync } from "@prophet/shared";
+import { attemptAsync } from "@prophet/shared/utils/attempt";
 import { writeFile, appendFile, mkdir } from "fs/promises";
 import { join, resolve } from "path";
 import type { MessageParam } from "@anthropic-ai/sdk/resources/messages";

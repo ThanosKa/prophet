@@ -3,7 +3,7 @@ import { act, useEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { AgentRunEvent } from "@/lib/agent/agent-loop";
 
-vi.mock("@/lib/agent", () => ({ runAgentLoop: vi.fn() }));
+vi.mock("@/lib/agent/agent-loop", () => ({ runAgentLoop: vi.fn() }));
 vi.mock("@/lib/config", () => ({
   config: {
     apiUrl: "http://localhost:3000",
@@ -32,7 +32,7 @@ vi.stubGlobal("chrome", {
 });
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-const { runAgentLoop } = await import("@/lib/agent");
+const { runAgentLoop } = await import("@/lib/agent/agent-loop");
 const { useAgentChat } = await import("./useAgentChat");
 const { useChatStore } = await import("@/store/chatStore");
 const { useAgentStore } = await import("@/store/agentStore");

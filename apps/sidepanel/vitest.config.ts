@@ -22,7 +22,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
-      "@prophet/shared": path.resolve(__dirname, "../shared/index.ts"),
+      "@prophet/shared": path.resolve(__dirname, "../shared"),
     },
   },
 });

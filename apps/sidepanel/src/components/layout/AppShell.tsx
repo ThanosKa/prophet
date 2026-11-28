@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Header } from "./Header";
-import type { Chat } from "@prophet/shared";
+import type { Chat } from "@prophet/shared/types";
 import { ChatHistory } from "./ChatHistory";
 
 type AppShellProps = {

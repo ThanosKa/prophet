@@ -1,4 +1,4 @@
-import type { ToolName } from "@prophet/shared";
+import type { ToolName } from "@prophet/shared/schemas/agent";
 import type { TurnSource, ToolRunner } from "./agent-loop";
 
 const ALL_TOOLS: ToolName[] = [

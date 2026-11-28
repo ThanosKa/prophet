@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { MODEL_CONFIG } from "@prophet/shared";
+import { MODEL_CONFIG } from "@prophet/shared/schemas/agent";
 
 type ContextProps = {
   maxTokens: number;

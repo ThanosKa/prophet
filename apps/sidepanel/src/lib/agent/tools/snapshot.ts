@@ -1,4 +1,4 @@
-import { AGENT_SIZE_LIMITS } from "@prophet/shared";
+import { AGENT_SIZE_LIMITS } from "@prophet/shared/schemas/agent";
 import { capNodeText, snapshotManager } from "../snapshot-manager";
 import { type ToolExecutionResult } from "../types";
 import { activeTabTool } from "./tab-tool";

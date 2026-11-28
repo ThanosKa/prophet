@@ -7,11 +7,9 @@ import type {
   RefusalStopDetails,
   StopReason,
 } from "@anthropic-ai/sdk/resources/messages";
-import {
-  errorMessage,
-  type RunEnd,
-  type StoredToolCall,
-} from "@prophet/shared";
+import { type RunEnd } from "@prophet/shared/schemas/agent";
+import { type StoredToolCall } from "@prophet/shared/schemas/stored-tool-call";
+import { errorMessage } from "@prophet/shared/utils/text";
 import { isToolInput } from "@/lib/agent/run-record";
 import { toEchoableContent } from "@/lib/agent/web-search";
 import { logger } from "@/lib/logger";

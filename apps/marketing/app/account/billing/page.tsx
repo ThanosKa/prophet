@@ -26,7 +26,7 @@ import { toast } from "sonner";
 import { redirectToStripeSession } from "@/lib/billing-requests";
 import { useUser } from "@/contexts/UserContext";
 import { SubscriptionAlerts } from "@/components/account/SubscriptionAlerts";
-import { formatDollars } from "@prophet/shared";
+import { formatDollars } from "@prophet/shared/utils/balance";
 import { describeAccountBalance } from "@/lib/credit-balance";
 import { EXTRA_CREDITS } from "@/lib/pricing";
 

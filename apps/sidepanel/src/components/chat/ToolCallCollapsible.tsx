@@ -26,7 +26,8 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
-import { toolNameSchema, type ToolCall, type ToolName } from "@prophet/shared";
+import { toolNameSchema, type ToolName } from "@prophet/shared/schemas/agent";
+import { type ToolCall } from "@prophet/shared/types/agent";
 
 export type ToolCallView = Omit<ToolCall, "name"> & { name: string };
 

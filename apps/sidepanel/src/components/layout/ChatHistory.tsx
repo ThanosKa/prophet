@@ -11,7 +11,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { useUIStore } from "@/store/uiStore";
-import type { Chat } from "@prophet/shared";
+import type { Chat } from "@prophet/shared/types";
 
 type ChatHistoryProps = {
   chats: Chat[];

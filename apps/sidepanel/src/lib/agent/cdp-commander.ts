@@ -1,4 +1,4 @@
-import { attemptAsync } from "@prophet/shared";
+import { attemptAsync } from "@prophet/shared/utils/attempt";
 import { debuggerManager } from "./debugger-manager";
 
 export type {

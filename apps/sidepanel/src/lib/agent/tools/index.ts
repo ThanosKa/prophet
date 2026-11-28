@@ -12,7 +12,7 @@ import {
   waitForNavigationInputSchema,
   waitForSelectorInputSchema,
   waitForTimeoutInputSchema,
-} from "@prophet/shared";
+} from "@prophet/shared/schemas/agent";
 import { type ToolExecutionResult } from "../types";
 import { takeSnapshot, searchSnapshot } from "./snapshot";
 import {

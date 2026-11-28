@@ -8,7 +8,7 @@ import { ChatBanner, type ChatBannerProps } from "./ChatBanner";
 import { ReviewPrompt } from "./ReviewPrompt";
 import type { ToolCallView } from "./ToolCallCollapsible";
 import { Suggestions, Suggestion } from "@/components/ai-elements/suggestion";
-import type { Message } from "@prophet/shared";
+import type { Message } from "@prophet/shared/types";
 
 type AgentMessage = {
   toolCalls?: ToolCallView[];

@@ -6,7 +6,7 @@ import { and, eq, desc, lt } from "drizzle-orm";
 import { checkRateLimit } from "@/lib/ratelimit";
 import { error, success, INTERNAL_ERROR_MESSAGE } from "@/types";
 import { logger } from "@/lib/logger";
-import { parseStoredToolCalls } from "@prophet/shared";
+import { parseStoredToolCalls } from "@prophet/shared/schemas/stored-tool-call";
 
 export async function GET(
   req: Request,

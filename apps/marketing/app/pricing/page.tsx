@@ -8,7 +8,7 @@ import {
 } from "@/lib/structured-data";
 import Link from "next/link";
 import { TIER_CONFIG } from "@/lib/pricing";
-import { formatDollars } from "@prophet/shared";
+import { formatDollars } from "@prophet/shared/utils/balance";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {

@@ -1,5 +1,5 @@
 import { Brain, ExternalLink, Info, X, Zap } from "lucide-react";
-import { MODEL_CONFIG } from "@prophet/shared";
+import { MODEL_CONFIG } from "@prophet/shared/schemas/agent";
 import { RateLimitError } from "./RateLimitError";
 import { config } from "@/lib/config";
 import { useUIStore } from "@/store/uiStore";

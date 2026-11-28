@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { User } from "@prophet/shared";
+import type { User } from "@prophet/shared/types";
 
 type AuthState = {
   user: User | null;

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import type { User } from "@prophet/shared";
+import type { User } from "@prophet/shared/types";
 
 const auth = vi.hoisted(() => {
   const state: {

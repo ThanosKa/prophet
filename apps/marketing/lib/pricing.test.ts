@@ -21,7 +21,7 @@ import {
   LEGACY_MODEL_ALIASES,
   LEGACY_MODEL_IDS,
   resolveAgentModel,
-} from "@prophet/shared";
+} from "@prophet/shared/schemas/agent";
 
 describe("Margin, rounding and the Minimum charge", () => {
   const haikuInput = (inputTokens: number) => ({

@@ -11,7 +11,7 @@ import {
   toolInputSchemas,
   toolNameSchema,
   type RunEnd,
-} from "@prophet/shared";
+} from "@prophet/shared/schemas/agent";
 import {
   USER_FACING_TEXT,
   describeHttpFailure,
@@ -20,13 +20,15 @@ import {
   type ErrorDetails,
 } from "@/lib/user-facing-errors";
 import type {
-  AgentStreamEvent,
   AgentModel,
   ToolResult,
   ContentBlock,
   ImageData,
+} from "@prophet/shared/schemas/agent";
+import type {
+  AgentStreamEvent,
   AgentLoopEvent,
-} from "@prophet/shared";
+} from "@prophet/shared/types/agent";
 import type { ToolExecutionResult } from "./types";
 
 type StreamAgentChatOptions = {

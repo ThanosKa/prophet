@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
-import type { User } from "@prophet/shared";
+import type { User } from "@prophet/shared/types";
 import type { Balance } from "@/lib/credit-balance";
 
 type UserContextValue = {

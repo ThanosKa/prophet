@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { useUIStore } from "@/store/uiStore";
-import { MODEL_CONFIG } from "@prophet/shared";
+import { MODEL_CONFIG } from "@prophet/shared/schemas/agent";
 import { cn } from "@/lib/utils";
 
 type ModelSelectorProps = {

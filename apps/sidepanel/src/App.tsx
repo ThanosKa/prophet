@@ -8,7 +8,7 @@ import { useAgentChat } from "@/hooks/useAgentChat";
 import { useChatStore } from "@/store/chatStore";
 import { useUIStore } from "@/store/uiStore";
 import { useAgentStore } from "@/store/agentStore";
-import { AppShell } from "@/components/layout";
+import { AppShell } from "@/components/layout/AppShell";
 import { WelcomeScreen } from "@/components/chat/WelcomeScreen";
 import { ChatView } from "@/components/chat/ChatView";
 import { SignInButton } from "@/components/auth/SignInButton";
@@ -18,7 +18,7 @@ import { apiClient } from "@/lib/api";
 import { describeThrownError } from "@/lib/user-facing-errors";
 import { shouldReloadForSessionCookie } from "@/lib/clerk-session-cookie";
 import { config } from "@/lib/config";
-import type { ImageData } from "@prophet/shared";
+import type { ImageData } from "@prophet/shared/schemas/agent";
 
 export default function App() {
   const queryClient = useQueryClient();

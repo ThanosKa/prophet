@@ -1,7 +1,7 @@
 import type {
   ToolCall,
   AgentLoopEvent as SharedAgentLoopEvent,
-} from "@prophet/shared";
+} from "@prophet/shared/types/agent";
 
 export type SnapshotNode = {
   uid: string;

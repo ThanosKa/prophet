@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/useAuth";
 import { config } from "@/lib/config";
-import { describeBalance } from "@prophet/shared";
+import { describeBalance } from "@prophet/shared/utils/balance";
 
 export function UserAvatar() {
   const { clerkUser, user } = useAuth();

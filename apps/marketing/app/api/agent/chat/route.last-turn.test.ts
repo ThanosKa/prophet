@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeAll, beforeEach } from "vitest";
 import { asc, eq } from "drizzle-orm";
-import { HISTORY_BUDGET_TOKENS, RUN_BUDGET_TOKENS } from "@prophet/shared";
+import {
+  HISTORY_BUDGET_TOKENS,
+  RUN_BUDGET_TOKENS,
+} from "@prophet/shared/schemas/agent";
 import * as schema from "@/lib/db/schema";
 import { estimateInputTokens } from "@/lib/credit-reservation";
 import { AGENT_SYSTEM_PROMPT } from "@/lib/agent/system-prompt";

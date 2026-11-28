@@ -3,7 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-vi.mock("@/lib/agent", () => ({ runAgentLoop: vi.fn() }));
+vi.mock("@/lib/agent/agent-loop", () => ({ runAgentLoop: vi.fn() }));
 vi.mock("@/lib/config", () => ({
   config: {
     apiUrl: "http://localhost:3000",
@@ -42,7 +42,7 @@ vi.stubGlobal("chrome", {
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const { default: App } = await import("./App");
-const { runAgentLoop } = await import("@/lib/agent");
+const { runAgentLoop } = await import("@/lib/agent/agent-loop");
 const { useChatStore } = await import("@/store/chatStore");
 
 async function waitFor<T>({

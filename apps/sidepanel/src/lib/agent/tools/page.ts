@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AGENT_SIZE_LIMITS } from "@prophet/shared";
+import { AGENT_SIZE_LIMITS } from "@prophet/shared/schemas/agent";
 import { cdpCommander } from "../cdp-commander";
 import { evaluateResultSchema } from "../cdp-results";
 import { activeTabTool, navigateAndWaitForLoad } from "./tab-tool";

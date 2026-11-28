@@ -18,7 +18,6 @@
     "noFallthroughCasesInSwitch": true,
     "paths": {
       "@/*": ["./src/*"],
-      "@prophet/shared": ["../shared/index.ts"],
       "@prophet/shared/*": ["../shared/*"]
     }
   },

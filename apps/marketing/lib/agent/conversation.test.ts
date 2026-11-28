@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import type { AgentTurn } from "@prophet/shared";
+import type { AgentTurn } from "@prophet/shared/schemas/agent";
 import { buildAgentMessages } from "./conversation";
 
 function replay(turn: AgentTurn) {

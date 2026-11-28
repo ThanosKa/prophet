@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MAX_AGENT_TURNS } from "@prophet/shared";
+import { MAX_AGENT_TURNS } from "@prophet/shared/schemas/agent";
 import { runAgentLoop, type AgentRunEvent } from "./agent-loop";
 import { createMockAdapters } from "./mock-agent";
 

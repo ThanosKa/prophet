@@ -1,10 +1,10 @@
 import { and, asc, desc, eq, gt, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
+import { type AgentTurn } from "@prophet/shared/schemas/agent";
 import {
   parseStoredToolCalls,
-  type AgentTurn,
   type StoredToolCall,
-} from "@prophet/shared";
+} from "@prophet/shared/schemas/stored-tool-call";
 import { chats, messages } from "@/lib/db/schema";
 
 type RecordStore = Pick<

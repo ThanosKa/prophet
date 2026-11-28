@@ -1,4 +1,4 @@
-import { attempt } from "@prophet/shared";
+import { attempt } from "@prophet/shared/utils/attempt";
 import type { ToolExecutionResult, AgentLoopEvent } from "./types";
 import { logger } from "../logger";
 import type { AgentState, ToolExecutionResponse } from "./messages";

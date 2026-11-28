@@ -20,7 +20,8 @@ import {
   LogOut,
   Shield,
 } from "lucide-react";
-import { describeBalance, type User } from "@prophet/shared";
+import { type User } from "@prophet/shared/types";
+import { describeBalance } from "@prophet/shared/utils/balance";
 import { describeAccountBalance } from "@/lib/credit-balance";
 
 export function UserMenu() {

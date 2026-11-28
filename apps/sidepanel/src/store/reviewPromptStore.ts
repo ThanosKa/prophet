@@ -1,4 +1,4 @@
-import { attemptAsync } from "@prophet/shared";
+import { attemptAsync } from "@prophet/shared/utils/attempt";
 import { create } from "zustand";
 import {
   INITIAL_REVIEW_PROMPT_STATE,

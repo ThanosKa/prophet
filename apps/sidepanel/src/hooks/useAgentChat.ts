@@ -3,7 +3,7 @@ import { useChatStore } from "@/store/chatStore";
 import { useUIStore } from "@/store/uiStore";
 import { useAgentStore } from "@/store/agentStore";
 import { useReviewPromptStore } from "@/store/reviewPromptStore";
-import { runAgentLoop } from "@/lib/agent";
+import { runAgentLoop } from "@/lib/agent/agent-loop";
 import { config } from "@/lib/config";
 import { logger } from "@/lib/logger";
 import { isRecord } from "@/lib/utils";
@@ -15,7 +15,9 @@ import {
   parseErrorDetails,
   type ErrorInfo,
 } from "@/lib/user-facing-errors";
-import type { Message, ImageData, AgentStatus } from "@prophet/shared";
+import type { ImageData } from "@prophet/shared/schemas/agent";
+import type { Message } from "@prophet/shared/types";
+import type { AgentStatus } from "@prophet/shared/types/agent";
 import type { ToolCallView } from "@/components/chat/ToolCallCollapsible";
 
 export type AgentMessage = {
