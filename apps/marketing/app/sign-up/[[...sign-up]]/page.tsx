@@ -19,7 +19,7 @@ export default function SignUpPage() {
     <div className="flex items-center justify-center min-h-screen bg-background">
       <SignUp
         appearance={{
-          baseTheme: isDark ? dark : undefined,
+          theme: isDark ? dark : undefined,
           elements: {
             rootBox: "mx-auto",
             card: "shadow-lg",

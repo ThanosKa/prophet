@@ -19,7 +19,7 @@ export default function SignInPage() {
     <div className="flex items-center justify-center min-h-screen bg-background">
       <SignIn
         appearance={{
-          baseTheme: isDark ? dark : undefined,
+          theme: isDark ? dark : undefined,
           elements: {
             rootBox: "mx-auto",
             card: "shadow-lg",

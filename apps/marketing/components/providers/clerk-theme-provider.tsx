@@ -18,7 +18,7 @@ export function ClerkThemeProvider({ children }: { children: ReactNode }) {
   return (
     <ClerkProvider
       appearance={{
-        baseTheme: isDark ? dark : undefined,
+        theme: isDark ? dark : undefined,
       }}
     >
       {children}
