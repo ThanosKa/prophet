@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from "zod";
 
 /**
  * One tool call of a Run as `messages.tool_calls` stores it: a call the server released
@@ -7,32 +7,32 @@ import { z } from 'zod'
  * results never are.
  */
 export const storedToolCallSchema = z.object({
-  type: z.literal('tool_use'),
+  type: z.literal("tool_use"),
   id: z.string(),
   name: z.string(),
   input: z.record(z.unknown()),
   isError: z.boolean().optional(),
-})
+});
 
-export type StoredToolCall = z.infer<typeof storedToolCallSchema>
+export type StoredToolCall = z.infer<typeof storedToolCallSchema>;
 
 /**
  * Keeps the entries of a stored tool-call list that match the schema, so one bad entry
  * never hides the rest; anything but a list reads as no calls.
  */
 export function readStoredToolCalls(value: unknown): StoredToolCall[] {
-  if (!Array.isArray(value)) return []
+  if (!Array.isArray(value)) return [];
   return value.flatMap((item: unknown) => {
-    const parsed = storedToolCallSchema.safeParse(item)
-    return parsed.success ? [parsed.data] : []
-  })
+    const parsed = storedToolCallSchema.safeParse(item);
+    return parsed.success ? [parsed.data] : [];
+  });
 }
 
 export function parseStoredToolCalls(column: string | null): StoredToolCall[] {
-  if (column === null) return []
+  if (column === null) return [];
   try {
-    return readStoredToolCalls(JSON.parse(column))
+    return readStoredToolCalls(JSON.parse(column));
   } catch {
-    return []
+    return [];
   }
 }

@@ -1,7 +1,11 @@
-import { captureException, flush } from '@sentry/core'
-import type { Instrumentation } from 'next'
+import { captureException, flush } from "@sentry/core";
+import type { Instrumentation } from "next";
 
-export const onRequestError: Instrumentation.onRequestError = async (error, request, context) => {
+export const onRequestError: Instrumentation.onRequestError = async (
+  error,
+  request,
+  context,
+) => {
   captureException(error, {
     tags: {
       routerKind: context.routerKind,
@@ -9,6 +13,6 @@ export const onRequestError: Instrumentation.onRequestError = async (error, requ
       routeType: context.routeType,
       method: request.method,
     },
-  })
-  await flush(2000)
-}
+  });
+  await flush(2000);
+};

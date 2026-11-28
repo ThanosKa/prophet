@@ -1,87 +1,114 @@
-'use client'
+"use client";
 
-import React from 'react'
-import { Button } from '@/components/ui/button'
-import { SignInButton, SignedIn, SignedOut } from '@clerk/nextjs'
-import { Badge } from '@/components/ui/badge'
-import { motion } from 'framer-motion'
-import { Check, Zap } from 'lucide-react'
-import { UpgradeButton } from './UpgradeButton'
-import { BuyCreditsButton } from './BuyCreditsButton'
-import { EXTRA_CREDITS, TIER_CONFIG, hasLivePlan, type TierName } from '@/lib/pricing'
-import { useUserOptional } from '@/contexts/UserContext'
-import { formatDollars, type User } from '@prophet/shared'
+import React from "react";
+import { Button } from "@/components/ui/button";
+import { SignInButton, SignedIn, SignedOut } from "@clerk/nextjs";
+import { Badge } from "@/components/ui/badge";
+import { motion } from "framer-motion";
+import { Check, Zap } from "lucide-react";
+import { UpgradeButton } from "./UpgradeButton";
+import { BuyCreditsButton } from "./BuyCreditsButton";
+import {
+  EXTRA_CREDITS,
+  TIER_CONFIG,
+  hasLivePlan,
+  type TierName,
+} from "@/lib/pricing";
+import { useUserOptional } from "@/contexts/UserContext";
+import { formatDollars, type User } from "@prophet/shared";
 
 const plans: Array<{
-  name: string
-  tier: TierName
-  price: string
-  credits: string
-  features: string[]
-  popular?: boolean
-  ctaSignedOut: string
-  ctaUpgrade: string
+  name: string;
+  tier: TierName;
+  price: string;
+  credits: string;
+  features: string[];
+  popular?: boolean;
+  ctaSignedOut: string;
+  ctaUpgrade: string;
 }> = [
   {
-    name: 'Free',
-    tier: 'free',
-    price: '$0',
+    name: "Free",
+    tier: "free",
+    price: "$0",
     credits: `${formatDollars(TIER_CONFIG.free.credits)} in credits, one-time`,
-    features: ['Enough to try Haiku', 'Full browser automation', 'No credit card required', 'Community support'],
-    ctaSignedOut: 'Start Free',
-    ctaUpgrade: 'Free Tier',
+    features: [
+      "Enough to try Haiku",
+      "Full browser automation",
+      "No credit card required",
+      "Community support",
+    ],
+    ctaSignedOut: "Start Free",
+    ctaUpgrade: "Free Tier",
   },
   {
-    name: 'Pro',
-    tier: 'pro',
-    price: '$9.99',
+    name: "Pro",
+    tier: "pro",
+    price: "$9.99",
     credits: `${formatDollars(TIER_CONFIG.pro.credits)} in credits every month`,
-    features: ['Best for daily tasks', 'All Claude models included', 'Credits renew monthly', 'Priority email support'],
-    ctaSignedOut: 'Get Started',
-    ctaUpgrade: 'Choose Pro',
+    features: [
+      "Best for daily tasks",
+      "All Claude models included",
+      "Credits renew monthly",
+      "Priority email support",
+    ],
+    ctaSignedOut: "Get Started",
+    ctaUpgrade: "Choose Pro",
   },
   {
-    name: 'Premium',
-    tier: 'premium',
-    price: '$29.99',
+    name: "Premium",
+    tier: "premium",
+    price: "$29.99",
     credits: `${formatDollars(TIER_CONFIG.premium.credits)} in credits every month`,
-    features: ['Best for power users', 'All Claude models included', 'Credits renew monthly', 'Priority support', 'Early feature access'],
+    features: [
+      "Best for power users",
+      "All Claude models included",
+      "Credits renew monthly",
+      "Priority support",
+      "Early feature access",
+    ],
     popular: true,
-    ctaSignedOut: 'Get Started',
-    ctaUpgrade: 'Choose Premium',
+    ctaSignedOut: "Get Started",
+    ctaUpgrade: "Choose Premium",
   },
   {
-    name: 'Ultra',
-    tier: 'ultra',
-    price: '$59.99',
+    name: "Ultra",
+    tier: "ultra",
+    price: "$59.99",
     credits: `${formatDollars(TIER_CONFIG.ultra.credits)} in credits every month`,
-    features: ['Best for heavy usage', 'All Claude models included', 'Credits renew monthly', 'Priority support', 'Early feature access'],
-    ctaSignedOut: 'Get Started',
-    ctaUpgrade: 'Choose Ultra',
+    features: [
+      "Best for heavy usage",
+      "All Claude models included",
+      "Credits renew monthly",
+      "Priority support",
+      "Early feature access",
+    ],
+    ctaSignedOut: "Get Started",
+    ctaUpgrade: "Choose Ultra",
   },
-]
+];
 
 interface PricingProps {
-  showHeader?: boolean
+  showHeader?: boolean;
 }
 
 export function Pricing({ showHeader = true }: PricingProps) {
-  const userContext = useUserOptional()
-  const [fetchedUser, setFetchedUser] = React.useState<User | null>(null)
+  const userContext = useUserOptional();
+  const [fetchedUser, setFetchedUser] = React.useState<User | null>(null);
 
   React.useEffect(() => {
-    if (userContext?.user) return
-    fetch('/api/auth/user')
+    if (userContext?.user) return;
+    fetch("/api/auth/user")
       .then((res) => res.json())
       .then((data) => {
-        if (data.data) setFetchedUser(data.data)
+        if (data.data) setFetchedUser(data.data);
       })
-      .catch(() => {})
-  }, [userContext?.user])
+      .catch(() => {});
+  }, [userContext?.user]);
 
-  const dbUser = userContext?.user || fetchedUser
-  const userTier = dbUser?.tier
-  const hasPlan = dbUser ? hasLivePlan(dbUser) : false
+  const dbUser = userContext?.user || fetchedUser;
+  const userTier = dbUser?.tier;
+  const hasPlan = dbUser ? hasLivePlan(dbUser) : false;
 
   return (
     <section id="pricing" className="py-20 px-4">
@@ -101,9 +128,7 @@ export function Pricing({ showHeader = true }: PricingProps) {
           </motion.div>
         )}
 
-        {!showHeader && (
-          <h2 className="sr-only">Plans</h2>
-        )}
+        {!showHeader && <h2 className="sr-only">Plans</h2>}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {plans.map((plan, index) => (
             <motion.div
@@ -113,7 +138,9 @@ export function Pricing({ showHeader = true }: PricingProps) {
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
               className={`p-6 rounded-lg border relative ${
-                plan.popular ? 'border-primary bg-primary/5 ring-2 ring-primary' : 'bg-card'
+                plan.popular
+                  ? "border-primary bg-primary/5 ring-2 ring-primary"
+                  : "bg-card"
               }`}
             >
               {plan.popular && (
@@ -123,10 +150,19 @@ export function Pricing({ showHeader = true }: PricingProps) {
               )}
               <h3 className="text-2xl font-bold mb-2 mt-2">{plan.name}</h3>
               <p className="text-3xl font-bold mb-2">{plan.price}</p>
-              <p className="text-sm text-muted-foreground mb-6">{plan.credits}</p>
+              <p className="text-sm text-muted-foreground mb-6">
+                {plan.credits}
+              </p>
               <SignedOut>
-                <SignInButton mode="modal" forceRedirectUrl="/account" signUpForceRedirectUrl="/account">
-                  <Button className="w-full mb-6" variant={plan.popular ? 'default' : 'outline'}>
+                <SignInButton
+                  mode="modal"
+                  forceRedirectUrl="/account"
+                  signUpForceRedirectUrl="/account"
+                >
+                  <Button
+                    className="w-full mb-6"
+                    variant={plan.popular ? "default" : "outline"}
+                  >
                     {plan.ctaSignedOut}
                   </Button>
                 </SignInButton>
@@ -136,7 +172,7 @@ export function Pricing({ showHeader = true }: PricingProps) {
                   <Button className="w-full mb-6" variant="outline" disabled>
                     Current Plan
                   </Button>
-                ) : plan.tier === 'free' ? (
+                ) : plan.tier === "free" ? (
                   <Button className="w-full mb-6" variant="outline" disabled>
                     {plan.ctaUpgrade}
                   </Button>
@@ -145,7 +181,7 @@ export function Pricing({ showHeader = true }: PricingProps) {
                     tier={plan.tier}
                     priceId={TIER_CONFIG[plan.tier].priceId}
                     hasPlan={hasPlan}
-                    variant={plan.popular ? 'default' : 'outline'}
+                    variant={plan.popular ? "default" : "outline"}
                     className="w-full mb-6"
                   >
                     {plan.ctaUpgrade}
@@ -176,11 +212,19 @@ export function Pricing({ showHeader = true }: PricingProps) {
             <h3 className="text-xl font-bold">Need a one-time top-up?</h3>
           </div>
           <p className="text-muted-foreground mb-4">
-            Buy <span className="font-semibold text-foreground">{formatDollars(EXTRA_CREDITS.credits)} in credits</span> anytime without a subscription.
-            They never expire, so they suit occasional use or topping up before your next billing cycle.
+            Buy{" "}
+            <span className="font-semibold text-foreground">
+              {formatDollars(EXTRA_CREDITS.credits)} in credits
+            </span>{" "}
+            anytime without a subscription. They never expire, so they suit
+            occasional use or topping up before your next billing cycle.
           </p>
           <SignedOut>
-            <SignInButton mode="modal" forceRedirectUrl="/account/billing" signUpForceRedirectUrl="/account/billing">
+            <SignInButton
+              mode="modal"
+              forceRedirectUrl="/account/billing"
+              signUpForceRedirectUrl="/account/billing"
+            >
               <Button variant="outline" size="lg">
                 Buy Extra Credits - {formatDollars(EXTRA_CREDITS.price)}
               </Button>
@@ -194,5 +238,5 @@ export function Pricing({ showHeader = true }: PricingProps) {
         </motion.div>
       </div>
     </section>
-  )
+  );
 }

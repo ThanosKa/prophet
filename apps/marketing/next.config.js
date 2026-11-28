@@ -1,12 +1,12 @@
-import { noindexPaths } from './lib/seo/pruned.mjs'
-import { permanentRedirects } from './lib/seo/redirects.mjs'
+import { noindexPaths } from "./lib/seo/pruned.mjs";
+import { permanentRedirects } from "./lib/seo/redirects.mjs";
 
 const nextConfig = {
   reactStrictMode: process.env.NODE_ENV === "production",
   htmlLimitedBots: /.*/,
 
   images: {
-    formats: ['image/avif', 'image/webp'],
+    formats: ["image/avif", "image/webp"],
   },
 
   devIndicators: {
@@ -31,7 +31,7 @@ const nextConfig = {
   },
 
   async redirects() {
-    return permanentRedirects
+    return permanentRedirects;
   },
 };
 

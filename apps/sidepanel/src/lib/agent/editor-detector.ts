@@ -1,17 +1,21 @@
-import { cdpCommander } from './cdp-commander'
-import { evaluateResultSchema } from './cdp-results'
-import { logger } from '../logger'
+import { cdpCommander } from "./cdp-commander";
+import { evaluateResultSchema } from "./cdp-results";
+import { logger } from "../logger";
 
-const UID_ATTRIBUTE = 'data-prophet-nodeid'
+const UID_ATTRIBUTE = "data-prophet-nodeid";
 
-export type EditorType = 'monaco' | 'codemirror' | 'ace' | 'none'
+export type EditorType = "monaco" | "codemirror" | "ace" | "none";
 
-export async function detectEditor({ tabId, uid }: { tabId: number; uid: string }): Promise<EditorType> {
+export async function detectEditor({
+  tabId,
+  uid,
+}: {
+  tabId: number;
+  uid: string;
+}): Promise<EditorType> {
   try {
-    const result = evaluateResultSchema.parse(await cdpCommander.sendCommand(
-      tabId,
-      'Runtime.evaluate',
-      {
+    const result = evaluateResultSchema.parse(
+      await cdpCommander.sendCommand(tabId, "Runtime.evaluate", {
         expression: `
           (function() {
             const el = document.querySelector('[${UID_ATTRIBUTE}="${uid}"]');
@@ -36,18 +40,23 @@ export async function detectEditor({ tabId, uid }: { tabId: number; uid: string 
           })()
         `,
         returnByValue: true,
-      }
-    ))
+      }),
+    );
 
     if (result.exceptionDetails) {
-      return 'none'
+      return "none";
     }
 
-    const detected = result.result.value
-    if (detected === 'monaco' || detected === 'codemirror' || detected === 'ace') return detected
-    return 'none'
+    const detected = result.result.value;
+    if (
+      detected === "monaco" ||
+      detected === "codemirror" ||
+      detected === "ace"
+    )
+      return detected;
+    return "none";
   } catch {
-    return 'none'
+    return "none";
   }
 }
 
@@ -56,21 +65,19 @@ export async function fillMonaco({
   uid,
   value,
 }: {
-  tabId: number
-  uid: string
-  value: string
+  tabId: number;
+  uid: string;
+  value: string;
 }): Promise<boolean> {
   try {
     const escapedValue = value
-      .replace(/\\/g, '\\\\')
+      .replace(/\\/g, "\\\\")
       .replace(/'/g, "\\'")
-      .replace(/\n/g, '\\n')
-      .replace(/\r/g, '\\r')
+      .replace(/\n/g, "\\n")
+      .replace(/\r/g, "\\r");
 
-    const result = evaluateResultSchema.parse(await cdpCommander.sendCommand(
-      tabId,
-      'Runtime.evaluate',
-      {
+    const result = evaluateResultSchema.parse(
+      await cdpCommander.sendCommand(tabId, "Runtime.evaluate", {
         expression: `
           (function() {
             const el = document.querySelector('[${UID_ATTRIBUTE}="${uid}"]');
@@ -108,12 +115,12 @@ export async function fillMonaco({
           })()
         `,
         returnByValue: true,
-      }
-    ))
+      }),
+    );
 
-    return result.result.value === true
+    return result.result.value === true;
   } catch {
-    return false
+    return false;
   }
 }
 
@@ -122,21 +129,19 @@ export async function fillCodeMirror({
   uid,
   value,
 }: {
-  tabId: number
-  uid: string
-  value: string
+  tabId: number;
+  uid: string;
+  value: string;
 }): Promise<boolean> {
   try {
     const escapedValue = value
-      .replace(/\\/g, '\\\\')
+      .replace(/\\/g, "\\\\")
       .replace(/'/g, "\\'")
-      .replace(/\n/g, '\\n')
-      .replace(/\r/g, '\\r')
+      .replace(/\n/g, "\\n")
+      .replace(/\r/g, "\\r");
 
-    const result = evaluateResultSchema.parse(await cdpCommander.sendCommand(
-      tabId,
-      'Runtime.evaluate',
-      {
+    const result = evaluateResultSchema.parse(
+      await cdpCommander.sendCommand(tabId, "Runtime.evaluate", {
         expression: `
           (function() {
             const el = document.querySelector('[${UID_ATTRIBUTE}="${uid}"]');
@@ -172,12 +177,12 @@ export async function fillCodeMirror({
           })()
         `,
         returnByValue: true,
-      }
-    ))
+      }),
+    );
 
-    return result.result.value === true
+    return result.result.value === true;
   } catch {
-    return false
+    return false;
   }
 }
 
@@ -186,21 +191,19 @@ export async function fillAce({
   uid,
   value,
 }: {
-  tabId: number
-  uid: string
-  value: string
+  tabId: number;
+  uid: string;
+  value: string;
 }): Promise<boolean> {
   try {
     const escapedValue = value
-      .replace(/\\/g, '\\\\')
+      .replace(/\\/g, "\\\\")
       .replace(/'/g, "\\'")
-      .replace(/\n/g, '\\n')
-      .replace(/\r/g, '\\r')
+      .replace(/\n/g, "\\n")
+      .replace(/\r/g, "\\r");
 
-    const result = evaluateResultSchema.parse(await cdpCommander.sendCommand(
-      tabId,
-      'Runtime.evaluate',
-      {
+    const result = evaluateResultSchema.parse(
+      await cdpCommander.sendCommand(tabId, "Runtime.evaluate", {
         expression: `
           (function() {
             const el = document.querySelector('[${UID_ATTRIBUTE}="${uid}"]');
@@ -233,12 +236,12 @@ export async function fillAce({
           })()
         `,
         returnByValue: true,
-      }
-    ))
+      }),
+    );
 
-    return result.result.value === true
+    return result.result.value === true;
   } catch {
-    return false
+    return false;
   }
 }
 
@@ -247,23 +250,26 @@ export async function tryFillEditor({
   uid,
   value,
 }: {
-  tabId: number
-  uid: string
-  value: string
+  tabId: number;
+  uid: string;
+  value: string;
 }): Promise<boolean> {
-  const editorType = await detectEditor({ tabId, uid })
+  const editorType = await detectEditor({ tabId, uid });
 
   switch (editorType) {
-    case 'monaco':
-      logger.log('EditorDetector', 'Monaco editor detected, using setValue')
-      return fillMonaco({ tabId, uid, value })
-    case 'codemirror':
-      logger.log('EditorDetector', 'CodeMirror editor detected, using setValue')
-      return fillCodeMirror({ tabId, uid, value })
-    case 'ace':
-      logger.log('EditorDetector', 'Ace editor detected, using setValue')
-      return fillAce({ tabId, uid, value })
-    case 'none':
-      return false
+    case "monaco":
+      logger.log("EditorDetector", "Monaco editor detected, using setValue");
+      return fillMonaco({ tabId, uid, value });
+    case "codemirror":
+      logger.log(
+        "EditorDetector",
+        "CodeMirror editor detected, using setValue",
+      );
+      return fillCodeMirror({ tabId, uid, value });
+    case "ace":
+      logger.log("EditorDetector", "Ace editor detected, using setValue");
+      return fillAce({ tabId, uid, value });
+    case "none":
+      return false;
   }
 }

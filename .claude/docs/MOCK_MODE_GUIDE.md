@@ -21,11 +21,11 @@ VITE_USE_DEV_API=true
 
 ### 2. Available Modes
 
-| Mode | Value | Behavior |
-|------|-------|----------|
-| **Mock** | `VITE_USE_DEV_API=mock` | Simulated responses, no API calls, instant agent UI |
-| **Dev API** | `VITE_USE_DEV_API=true` | Real Anthropic calls via `/api/agent/chat/dev`, no Credits deducted; the route answers 403 outside `NODE_ENV=development` |
-| **Production** | Not set or any other value | Real API via `/api/agent/chat`, credits deducted |
+| Mode           | Value                      | Behavior                                                                                                                  |
+| -------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Mock**       | `VITE_USE_DEV_API=mock`    | Simulated responses, no API calls, instant agent UI                                                                       |
+| **Dev API**    | `VITE_USE_DEV_API=true`    | Real Anthropic calls via `/api/agent/chat/dev`, no Credits deducted; the route answers 403 outside `NODE_ENV=development` |
+| **Production** | Not set or any other value | Real API via `/api/agent/chat`, credits deducted                                                                          |
 
 The dev route reads Claude's stream with the same Turn stream module as production, so a developer sees the frames a user would: tool calls only at the end of a clean `tool_use` Turn, web search frames and citations, a `runId` on `session_created`, a `runEnd` on a Run's last Turn, and production's wording for errors. It differs only in billing: it takes no Hold and writes no `usageRecords` rows. `apps/marketing/app/api/agent/chat/dev/route.parity.test.ts` pins this against the production route.
 
@@ -64,6 +64,7 @@ A normal message gets a random entry from `MOCK_RESPONSES` in `apps/sidepanel/sr
 ### Test Different Scenarios
 
 Send several messages to see different mock responses:
+
 - Some with tool calls
 - Some without
 - Different text lengths
@@ -83,24 +84,24 @@ Edit `apps/sidepanel/src/lib/agent/mock-agent.ts`:
 const MOCK_RESPONSES = [
   {
     text: "Your custom response here",
-    tools: ['tool_name_1', 'tool_name_2'],
+    tools: ["tool_name_1", "tool_name_2"],
   },
   // Add more...
-]
+];
 ```
 
 Tool names must be real tool names (`ToolName`), because the real loop and the type-checker see them.
 
 ## Comparison Table
 
-| Feature | Mock Mode | Dev API | Production |
-|---------|-----------|---------|------------|
-| API Calls | ❌ None | ✅ Real | ✅ Real |
-| Credits Deducted | ❌ No | ❌ No | ✅ Yes |
-| Response Speed | ⚡ Instant (fake stream) | 🐢 Real LLM | 🐢 Real LLM |
-| Tool Execution | 🎭 Simulated | ✅ Real | ✅ Real |
-| UI/UX Testing | ✅ Perfect | ⚠️ Slow | ⚠️ Slow + Costly |
-| Cost per Test | $0.00 | Anthropic usage | Anthropic usage + Credits |
+| Feature          | Mock Mode                | Dev API         | Production                |
+| ---------------- | ------------------------ | --------------- | ------------------------- |
+| API Calls        | ❌ None                  | ✅ Real         | ✅ Real                   |
+| Credits Deducted | ❌ No                    | ❌ No           | ✅ Yes                    |
+| Response Speed   | ⚡ Instant (fake stream) | 🐢 Real LLM     | 🐢 Real LLM               |
+| Tool Execution   | 🎭 Simulated             | ✅ Real         | ✅ Real                   |
+| UI/UX Testing    | ✅ Perfect               | ⚠️ Slow         | ⚠️ Slow + Costly          |
+| Cost per Test    | $0.00                    | Anthropic usage | Anthropic usage + Credits |
 
 ## Recommended Workflow
 

@@ -1,5 +1,11 @@
 import { Copy, Check, Loader2 } from "lucide-react";
-import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from "react";
+import {
+  useState,
+  useEffect,
+  useRef,
+  forwardRef,
+  useImperativeHandle,
+} from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Shimmer } from "@/components/ai-elements/shimmer";
@@ -19,7 +25,10 @@ import {
 } from "@/components/ai-elements/message";
 import { ToolCallCollapsible, type ToolCallView } from "./ToolCallCollapsible";
 import { useStickToBottomContext } from "use-stick-to-bottom";
-import { readStoredToolCalls, type Message as MessageType } from "@prophet/shared";
+import {
+  readStoredToolCalls,
+  type Message as MessageType,
+} from "@prophet/shared";
 import { toolPartView, type MessagePart } from "@/lib/agent/chat-adapter";
 
 interface AgentMessage extends MessageType {
@@ -42,7 +51,11 @@ interface EnhancedMessageListProps {
   onLoadOlder?: () => void;
 }
 
-function ScrollTrigger({ scrollRef }: { scrollRef: React.RefObject<{ scrollToBottom: () => void } | null> }) {
+function ScrollTrigger({
+  scrollRef,
+}: {
+  scrollRef: React.RefObject<{ scrollToBottom: () => void } | null>;
+}) {
   const { scrollToBottom } = useStickToBottomContext();
 
   useEffect(() => {
@@ -67,9 +80,12 @@ function MessageWithActions({
   const isAssistant = message.role === "assistant";
   const displayContent = message.content;
   const hasParts = message.parts && message.parts.length > 0;
-  const storedToolCalls = hasParts ? [] : readStoredToolCalls(message.toolCalls);
+  const storedToolCalls = hasParts
+    ? []
+    : readStoredToolCalls(message.toolCalls);
   const hasThinking = Boolean(message.thinkingContent);
-  const showThinking = hasThinking && isStreaming && !displayContent && !hasParts;
+  const showThinking =
+    hasThinking && isStreaming && !displayContent && !hasParts;
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(displayContent);
@@ -107,11 +123,10 @@ function MessageWithActions({
             />
           );
         })}
-        {currentToolCall && !message.parts.some(
-          (p) => p.type === "tool" && p.toolCallId === currentToolCall.id
-        ) && (
-            <ToolCallCollapsible toolCall={currentToolCall} isExecuting />
-          )}
+        {currentToolCall &&
+          !message.parts.some(
+            (p) => p.type === "tool" && p.toolCallId === currentToolCall.id,
+          ) && <ToolCallCollapsible toolCall={currentToolCall} isExecuting />}
       </div>
     );
   };
@@ -132,13 +147,17 @@ function MessageWithActions({
             renderInlineParts()
           ) : displayContent || storedToolCalls.length > 0 ? (
             <div className="space-y-2">
-              {displayContent && <MessageResponse>{displayContent}</MessageResponse>}
+              {displayContent && (
+                <MessageResponse>{displayContent}</MessageResponse>
+              )}
               {storedToolCalls.map((call) => (
                 <ToolCallCollapsible key={call.id} toolCall={call} />
               ))}
             </div>
           ) : isStreaming ? (
-            <Shimmer duration={1.5} className="text-sm">Working…</Shimmer>
+            <Shimmer duration={1.5} className="text-sm">
+              Working…
+            </Shimmer>
           ) : null
         ) : displayContent ? (
           <MessageResponse>{displayContent}</MessageResponse>
@@ -165,157 +184,158 @@ function MessageWithActions({
   );
 }
 
-export const EnhancedMessageList = forwardRef<EnhancedMessageListHandle, EnhancedMessageListProps>(
-  function EnhancedMessageList(
-    {
-      messages,
-      isLoading,
-      isStreaming,
-      currentToolCall,
-      hasMore,
-      isLoadingOlder,
-      onLoadOlder,
-    },
-    ref
-  ) {
-    const sentinelRef = useRef<HTMLDivElement>(null);
-    const scrollRef = useRef<{ scrollToBottom: () => void } | null>(null);
+export const EnhancedMessageList = forwardRef<
+  EnhancedMessageListHandle,
+  EnhancedMessageListProps
+>(function EnhancedMessageList(
+  {
+    messages,
+    isLoading,
+    isStreaming,
+    currentToolCall,
+    hasMore,
+    isLoadingOlder,
+    onLoadOlder,
+  },
+  ref,
+) {
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<{ scrollToBottom: () => void } | null>(null);
 
-    useImperativeHandle(ref, () => ({
-      scrollToBottom: () => scrollRef.current?.scrollToBottom(),
-    }));
+  useImperativeHandle(ref, () => ({
+    scrollToBottom: () => scrollRef.current?.scrollToBottom(),
+  }));
 
-    useEffect(() => {
-      if (!hasMore || isLoadingOlder || !onLoadOlder) return;
+  useEffect(() => {
+    if (!hasMore || isLoadingOlder || !onLoadOlder) return;
 
-      const observer = new IntersectionObserver(
-        (entries) => {
-          if (entries[0].isIntersecting) {
-            onLoadOlder();
-          }
-        },
-        { threshold: 0.1 }
-      );
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          onLoadOlder();
+        }
+      },
+      { threshold: 0.1 },
+    );
 
-      if (sentinelRef.current) {
-        observer.observe(sentinelRef.current);
-      }
+    if (sentinelRef.current) {
+      observer.observe(sentinelRef.current);
+    }
 
-      return () => observer.disconnect();
-    }, [hasMore, isLoadingOlder, onLoadOlder]);
+    return () => observer.disconnect();
+  }, [hasMore, isLoadingOlder, onLoadOlder]);
 
-    if (isLoading && messages.length === 0) {
-      return (
-        <div className="flex-1 flex flex-col justify-end gap-4 p-4 overflow-hidden">
-          <div className="flex justify-end">
-            <div className="max-w-[85%] space-y-2">
-              <Skeleton className="h-4 w-48 ml-auto" />
-              <Skeleton className="h-4 w-32 ml-auto" />
-            </div>
-          </div>
-          <div className="flex justify-start">
-            <div className="max-w-[85%] space-y-2">
-              <Skeleton className="h-4 w-64" />
-              <Skeleton className="h-4 w-56" />
-              <Skeleton className="h-4 w-40" />
-            </div>
-          </div>
-          <div className="flex justify-end">
-            <div className="max-w-[85%] space-y-2">
-              <Skeleton className="h-4 w-36 ml-auto" />
-            </div>
-          </div>
-          <div className="flex justify-start">
-            <div className="max-w-[85%] space-y-2">
-              <Skeleton className="h-4 w-72" />
-              <Skeleton className="h-4 w-52" />
-              <Skeleton className="h-4 w-44" />
-            </div>
-          </div>
-          <div className="flex justify-end">
-            <div className="max-w-[85%] space-y-2">
-              <Skeleton className="h-4 w-40 ml-auto" />
-              <Skeleton className="h-4 w-28 ml-auto" />
-            </div>
-          </div>
-          <div className="flex justify-start">
-            <div className="max-w-[85%] space-y-2">
-              <Skeleton className="h-4 w-60" />
-              <Skeleton className="h-4 w-48" />
-              <Skeleton className="h-4 w-56" />
-            </div>
-          </div>
-          <div className="flex justify-end">
-            <div className="max-w-[85%] space-y-2">
-              <Skeleton className="h-4 w-32 ml-auto" />
-            </div>
-          </div>
-          <div className="flex justify-start">
-            <div className="max-w-[85%] space-y-2">
-              <Skeleton className="h-4 w-64" />
-              <Skeleton className="h-4 w-48" />
-            </div>
-          </div>
-          <div className="flex justify-end">
-            <div className="max-w-[85%] space-y-2">
-              <Skeleton className="h-4 w-40 ml-auto" />
-              <Skeleton className="h-4 w-28 ml-auto" />
-            </div>
-          </div>
-          <div className="flex justify-start">
-            <div className="max-w-[85%] space-y-2">
-              <Skeleton className="h-4 w-60" />
-              <Skeleton className="h-4 w-48" />
-            </div>
+  if (isLoading && messages.length === 0) {
+    return (
+      <div className="flex-1 flex flex-col justify-end gap-4 p-4 overflow-hidden">
+        <div className="flex justify-end">
+          <div className="max-w-[85%] space-y-2">
+            <Skeleton className="h-4 w-48 ml-auto" />
+            <Skeleton className="h-4 w-32 ml-auto" />
           </div>
         </div>
-      );
-    }
-
-    if (messages.length === 0 && !isLoading) {
-      return (
-        <ConversationEmptyState
-          title="Start a conversation"
-          description="Ask Prophet anything to get started with your browser tasks."
-        />
-      );
-    }
-
-    return (
-      <Conversation>
-        <ScrollTrigger scrollRef={scrollRef} />
-        <ConversationContent>
-          <div ref={sentinelRef} className="h-1" />
-          {isLoadingOlder && (
-            <div className="flex items-center justify-center py-2">
-              <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-            </div>
-          )}
-          {!isLoadingOlder && hasMore && (
-            <div className="h-8 flex items-center justify-center">
-              <Loader2 className="h-4 w-4 animate-spin text-muted-foreground/20" />
-            </div>
-          )}
-          {messages.map((message, index) => {
-            const isLast = index === messages.length - 1;
-            const isLastAssistant = isLast && message.role === "assistant";
-
-            return (
-              <MessageWithActions
-                key={message.id}
-                message={message}
-                isStreaming={isLastAssistant && isStreaming}
-                currentToolCall={isLastAssistant ? currentToolCall : undefined}
-              />
-            );
-          })}
-          {isStreaming && <AgentStatusDisplay />}
-        </ConversationContent>
-        <ConversationScrollButton />
-      </Conversation>
+        <div className="flex justify-start">
+          <div className="max-w-[85%] space-y-2">
+            <Skeleton className="h-4 w-64" />
+            <Skeleton className="h-4 w-56" />
+            <Skeleton className="h-4 w-40" />
+          </div>
+        </div>
+        <div className="flex justify-end">
+          <div className="max-w-[85%] space-y-2">
+            <Skeleton className="h-4 w-36 ml-auto" />
+          </div>
+        </div>
+        <div className="flex justify-start">
+          <div className="max-w-[85%] space-y-2">
+            <Skeleton className="h-4 w-72" />
+            <Skeleton className="h-4 w-52" />
+            <Skeleton className="h-4 w-44" />
+          </div>
+        </div>
+        <div className="flex justify-end">
+          <div className="max-w-[85%] space-y-2">
+            <Skeleton className="h-4 w-40 ml-auto" />
+            <Skeleton className="h-4 w-28 ml-auto" />
+          </div>
+        </div>
+        <div className="flex justify-start">
+          <div className="max-w-[85%] space-y-2">
+            <Skeleton className="h-4 w-60" />
+            <Skeleton className="h-4 w-48" />
+            <Skeleton className="h-4 w-56" />
+          </div>
+        </div>
+        <div className="flex justify-end">
+          <div className="max-w-[85%] space-y-2">
+            <Skeleton className="h-4 w-32 ml-auto" />
+          </div>
+        </div>
+        <div className="flex justify-start">
+          <div className="max-w-[85%] space-y-2">
+            <Skeleton className="h-4 w-64" />
+            <Skeleton className="h-4 w-48" />
+          </div>
+        </div>
+        <div className="flex justify-end">
+          <div className="max-w-[85%] space-y-2">
+            <Skeleton className="h-4 w-40 ml-auto" />
+            <Skeleton className="h-4 w-28 ml-auto" />
+          </div>
+        </div>
+        <div className="flex justify-start">
+          <div className="max-w-[85%] space-y-2">
+            <Skeleton className="h-4 w-60" />
+            <Skeleton className="h-4 w-48" />
+          </div>
+        </div>
+      </div>
     );
   }
-);
+
+  if (messages.length === 0 && !isLoading) {
+    return (
+      <ConversationEmptyState
+        title="Start a conversation"
+        description="Ask Prophet anything to get started with your browser tasks."
+      />
+    );
+  }
+
+  return (
+    <Conversation>
+      <ScrollTrigger scrollRef={scrollRef} />
+      <ConversationContent>
+        <div ref={sentinelRef} className="h-1" />
+        {isLoadingOlder && (
+          <div className="flex items-center justify-center py-2">
+            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+          </div>
+        )}
+        {!isLoadingOlder && hasMore && (
+          <div className="h-8 flex items-center justify-center">
+            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground/20" />
+          </div>
+        )}
+        {messages.map((message, index) => {
+          const isLast = index === messages.length - 1;
+          const isLastAssistant = isLast && message.role === "assistant";
+
+          return (
+            <MessageWithActions
+              key={message.id}
+              message={message}
+              isStreaming={isLastAssistant && isStreaming}
+              currentToolCall={isLastAssistant ? currentToolCall : undefined}
+            />
+          );
+        })}
+        {isStreaming && <AgentStatusDisplay />}
+      </ConversationContent>
+      <ConversationScrollButton />
+    </Conversation>
+  );
+});
 
 function AgentStatusDisplay() {
   const actions = useAgentStore((state) => state.actions);
@@ -324,10 +344,15 @@ function AgentStatusDisplay() {
   return (
     <div className="flex items-center gap-3 px-4 py-2 mt-2 animate-in fade-in slide-in-from-bottom-2 duration-300">
       {actions.map((action, i) => (
-        <span key={i} className={cn(
-          "text-[11px] font-medium tracking-tight flex items-center gap-1.5",
-          i === actions.length - 1 ? "text-muted-foreground/90" : "text-muted-foreground/40"
-        )}>
+        <span
+          key={i}
+          className={cn(
+            "text-[11px] font-medium tracking-tight flex items-center gap-1.5",
+            i === actions.length - 1
+              ? "text-muted-foreground/90"
+              : "text-muted-foreground/40",
+          )}
+        >
           {i === actions.length - 1 ? (
             <Loader2 className="h-3 w-3 animate-spin text-primary/60" />
           ) : (

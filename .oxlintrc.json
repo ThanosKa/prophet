@@ -33,7 +33,10 @@
     {
       "files": ["**/*.ts", "**/*.tsx"],
       "rules": {
-        "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
+        "typescript/consistent-type-assertions": [
+          "error",
+          { "assertionStyle": "never" }
+        ],
         "typescript/no-non-null-assertion": "error",
         "typescript/switch-exhaustiveness-check": "error",
         "local/object-arguments": "error",
@@ -43,7 +46,10 @@
     {
       "files": ["apps/sidepanel/**"],
       "rules": {
-        "local/object-arguments": ["error", { "allow": ["listener", "onUpdated"] }],
+        "local/object-arguments": [
+          "error",
+          { "allow": ["listener", "onUpdated"] }
+        ],
         "react/rules-of-hooks": "error",
         "react/exhaustive-deps": "warn",
         "react/static-components": "error",
@@ -57,11 +63,15 @@
         "react/error-boundaries": "error",
         "react/purity": "error",
         "react/set-state-in-render": "error",
-        "react/unsupported-syntax": "warn",
+        "react/unsupported-syntax": "warn"
       }
     },
     {
-      "files": ["scripts/**", "apps/*/scripts/**", "apps/sidepanel/src/lib/logger.ts"],
+      "files": [
+        "scripts/**",
+        "apps/*/scripts/**",
+        "apps/sidepanel/src/lib/logger.ts"
+      ],
       "rules": { "no-console": "off" }
     },
     {
@@ -73,7 +83,14 @@
       "rules": { "typescript/no-explicit-any": "off" }
     },
     {
-      "files": ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "**/*.spec.tsx", "**/tests/**", "**/__tests__/**"],
+      "files": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/*.spec.ts",
+        "**/*.spec.tsx",
+        "**/tests/**",
+        "**/__tests__/**"
+      ],
       "rules": {
         "typescript/no-explicit-any": "off",
         "typescript/consistent-type-assertions": "off",

@@ -1,15 +1,15 @@
-import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { CHROME_STORE_URL } from '@/lib/seo/shared'
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { CHROME_STORE_URL } from "@/lib/seo/shared";
 
 interface SEOCTAProps {
-  title?: string
-  description?: string
+  title?: string;
+  description?: string;
 }
 
 export function SEOCTA({
-  title = 'Try Prophet Free',
-  description = 'Install the extension and start using Claude AI in your browser.',
+  title = "Try Prophet Free",
+  description = "Install the extension and start using Claude AI in your browser.",
 }: SEOCTAProps) {
   return (
     <section className="py-20">
@@ -25,5 +25,5 @@ export function SEOCTA({
         </Link>
       </div>
     </section>
-  )
+  );
 }

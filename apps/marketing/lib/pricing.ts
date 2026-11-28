@@ -41,15 +41,21 @@ export const MARGIN = 0.25;
 export const MINIMUM_CHARGE_CREDITS = 1;
 
 export const WEB_SEARCH_PRICE_PER_1K_USD = 10.0;
-export const WEB_SEARCH_PRICE_PER_SEARCH_USD = WEB_SEARCH_PRICE_PER_1K_USD / 1000;
+export const WEB_SEARCH_PRICE_PER_SEARCH_USD =
+  WEB_SEARCH_PRICE_PER_1K_USD / 1000;
 
-export const ALL_MODELS = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'] as const;
+export const ALL_MODELS = [
+  "claude-haiku-5-5",
+  "claude-sonnet-5-5",
+  "claude-opus-5-5",
+] as const;
 
 const STRIPE_PRICE_IDS = {
-  pro: process.env.STRIPE_PRICE_PRO || 'price_1SoTslK3NgGLoo5cqr6CQDJ9',
-  premium: process.env.STRIPE_PRICE_PREMIUM || 'price_1SoTsnK3NgGLoo5cgIrONmV2',
-  ultra: process.env.STRIPE_PRICE_ULTRA || 'price_1SoTsqK3NgGLoo5cZQM8Z1lH',
-  extraCredits: process.env.STRIPE_PRICE_EXTRA_CREDITS || 'price_1SoTsuK3NgGLoo5cZSh04y1U',
+  pro: process.env.STRIPE_PRICE_PRO || "price_1SoTslK3NgGLoo5cqr6CQDJ9",
+  premium: process.env.STRIPE_PRICE_PREMIUM || "price_1SoTsnK3NgGLoo5cgIrONmV2",
+  ultra: process.env.STRIPE_PRICE_ULTRA || "price_1SoTsqK3NgGLoo5cZQM8Z1lH",
+  extraCredits:
+    process.env.STRIPE_PRICE_EXTRA_CREDITS || "price_1SoTsuK3NgGLoo5cZSh04y1U",
 };
 export const TIER_CONFIG = {
   free: {
@@ -110,22 +116,39 @@ export function calculateUsageCostInCredits({
   }
 
   const promptTokens =
-    usage.inputTokens + usage.cacheCreationInputTokens + usage.cacheReadInputTokens;
+    usage.inputTokens +
+    usage.cacheCreationInputTokens +
+    usage.cacheReadInputTokens;
   const pricing =
-    modelPricing.longPrompt && promptTokens > modelPricing.longPrompt.thresholdTokens
+    modelPricing.longPrompt &&
+    promptTokens > modelPricing.longPrompt.thresholdTokens
       ? modelPricing.longPrompt
       : modelPricing;
 
-  const perToken = ({ tokens, usdPerMTok }: { tokens: number; usdPerMTok: number }) =>
-    (tokens / 1_000_000) * usdPerMTok;
+  const perToken = ({
+    tokens,
+    usdPerMTok,
+  }: {
+    tokens: number;
+    usdPerMTok: number;
+  }) => (tokens / 1_000_000) * usdPerMTok;
   const totalCostUSD =
     perToken({ tokens: usage.inputTokens, usdPerMTok: pricing.input }) +
-    perToken({ tokens: usage.cacheCreationInputTokens, usdPerMTok: pricing.cacheWrite }) +
-    perToken({ tokens: usage.cacheReadInputTokens, usdPerMTok: pricing.cacheRead }) +
+    perToken({
+      tokens: usage.cacheCreationInputTokens,
+      usdPerMTok: pricing.cacheWrite,
+    }) +
+    perToken({
+      tokens: usage.cacheReadInputTokens,
+      usdPerMTok: pricing.cacheRead,
+    }) +
     perToken({ tokens: usage.outputTokens, usdPerMTok: pricing.output }) +
     Math.max(0, usage.webSearchRequests ?? 0) * WEB_SEARCH_PRICE_PER_SEARCH_USD;
 
-  return Math.max(MINIMUM_CHARGE_CREDITS, centsWithMarginRoundedUp(totalCostUSD * 100));
+  return Math.max(
+    MINIMUM_CHARGE_CREDITS,
+    centsWithMarginRoundedUp(totalCostUSD * 100),
+  );
 }
 
 function centsWithMarginRoundedUp(costCents: number): number {
@@ -156,9 +179,13 @@ export function calculateCostInCredits({
   });
 }
 
-export function calculateWebSearchCostInCredits(webSearchRequests: number): number {
+export function calculateWebSearchCostInCredits(
+  webSearchRequests: number,
+): number {
   if (webSearchRequests <= 0) return 0;
-  return centsWithMarginRoundedUp(webSearchRequests * WEB_SEARCH_PRICE_PER_SEARCH_USD * 100);
+  return centsWithMarginRoundedUp(
+    webSearchRequests * WEB_SEARCH_PRICE_PER_SEARCH_USD * 100,
+  );
 }
 
 export function calculateCostInCents({
@@ -172,7 +199,12 @@ export function calculateCostInCents({
   outputTokens: number;
   webSearchRequests?: number;
 }): number {
-  return calculateCostInCredits({ model, inputTokens, outputTokens, webSearchRequests });
+  return calculateCostInCredits({
+    model,
+    inputTokens,
+    outputTokens,
+    webSearchRequests,
+  });
 }
 
 export const STRIPE_FEE_PERCENT = 2.9;
@@ -183,12 +215,16 @@ export const STRIPE_FEE_FIXED_CENTS = 30;
  * buyer spends every Credit. Anthropic's cost is then at most Credits / (1 + Margin):
  * rounding up and the Minimum charge only ever bill more than cost plus the Margin.
  */
-export function calculateWorstCaseProfit(plan: { price: number; credits: number }): {
+export function calculateWorstCaseProfit(plan: {
+  price: number;
+  credits: number;
+}): {
   stripeFeeCents: number;
   maxAnthropicCostCents: number;
   profitCents: number;
 } {
-  const stripeFeeCents = (plan.price * STRIPE_FEE_PERCENT) / 100 + STRIPE_FEE_FIXED_CENTS;
+  const stripeFeeCents =
+    (plan.price * STRIPE_FEE_PERCENT) / 100 + STRIPE_FEE_FIXED_CENTS;
   const maxAnthropicCostCents = plan.credits / (1 + MARGIN);
   const profitCents = plan.price - stripeFeeCents - maxAnthropicCostCents;
 
@@ -201,11 +237,12 @@ export function calculateWorstCaseProfit(plan: { price: number; credits: number 
  * so a failed first payment can be retried through Checkout.
  */
 export function hasLivePlan(user: {
-  stripeSubscriptionId?: string | null
-  subscriptionStatus?: string | null
+  stripeSubscriptionId?: string | null;
+  subscriptionStatus?: string | null;
 }): boolean {
   return (
     Boolean(user.stripeSubscriptionId) &&
-    (user.subscriptionStatus === 'active' || user.subscriptionStatus === 'past_due')
-  )
+    (user.subscriptionStatus === "active" ||
+      user.subscriptionStatus === "past_due")
+  );
 }

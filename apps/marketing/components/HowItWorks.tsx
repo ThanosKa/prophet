@@ -1,28 +1,31 @@
-'use client'
+"use client";
 
-import { motion } from 'framer-motion'
-import { Download, LogIn, MessageSquare } from 'lucide-react'
+import { motion } from "framer-motion";
+import { Download, LogIn, MessageSquare } from "lucide-react";
 
 const steps = [
   {
     number: 1,
-    title: 'Install Extension',
-    description: 'Add Prophet to your Chrome browser from the Web Store in just one click.',
+    title: "Install Extension",
+    description:
+      "Add Prophet to your Chrome browser from the Web Store in just one click.",
     icon: Download,
   },
   {
     number: 2,
-    title: 'Sign In',
-    description: 'Authenticate securely with your account and choose your plan.',
+    title: "Sign In",
+    description:
+      "Authenticate securely with your account and choose your plan.",
     icon: LogIn,
   },
   {
     number: 3,
-    title: 'Start Chatting',
-    description: 'Open the side panel and start chatting with Claude AI instantly.',
+    title: "Start Chatting",
+    description:
+      "Open the side panel and start chatting with Claude AI instantly.",
     icon: MessageSquare,
   },
-]
+];
 
 export function HowItWorks() {
   return (
@@ -43,7 +46,7 @@ export function HowItWorks() {
 
         <div className="grid md:grid-cols-3 gap-8 relative">
           {steps.map((step, index) => {
-            const Icon = step.icon
+            const Icon = step.icon;
             return (
               <motion.div
                 key={step.number}
@@ -64,10 +67,10 @@ export function HowItWorks() {
                   <p className="text-muted-foreground">{step.description}</p>
                 </div>
               </motion.div>
-            )
+            );
           })}
         </div>
       </div>
     </section>
-  )
+  );
 }

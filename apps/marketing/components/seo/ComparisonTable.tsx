@@ -1,4 +1,4 @@
-import { Check, X } from 'lucide-react'
+import { Check, X } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -6,24 +6,27 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table'
+} from "@/components/ui/table";
 
 interface ComparisonTableProps {
-  features: Array<{ feature: string; prophet: string; competitor: string }>
-  competitorName: string
+  features: Array<{ feature: string; prophet: string; competitor: string }>;
+  competitorName: string;
 }
 
 function CellContent({ value }: { value: string }) {
-  if (value === 'true' || value === 'yes') {
-    return <Check className="h-5 w-5 text-primary" />
+  if (value === "true" || value === "yes") {
+    return <Check className="h-5 w-5 text-primary" />;
   }
-  if (value === 'false' || value === 'no') {
-    return <X className="h-5 w-5 text-muted-foreground" />
+  if (value === "false" || value === "no") {
+    return <X className="h-5 w-5 text-muted-foreground" />;
   }
-  return <span>{value}</span>
+  return <span>{value}</span>;
 }
 
-export function ComparisonTable({ features, competitorName }: ComparisonTableProps) {
+export function ComparisonTable({
+  features,
+  competitorName,
+}: ComparisonTableProps) {
   return (
     <section className="py-16 px-4">
       <div className="max-w-4xl mx-auto">
@@ -53,5 +56,5 @@ export function ComparisonTable({ features, competitorName }: ComparisonTablePro
         </div>
       </div>
     </section>
-  )
+  );
 }

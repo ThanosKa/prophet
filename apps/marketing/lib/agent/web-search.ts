@@ -2,8 +2,8 @@ import type {
   ContentBlock,
   ContentBlockParam,
   ToolUnion,
-} from '@anthropic-ai/sdk/resources/messages'
-import { AGENT_MAX_TOKENS } from './system-prompt'
+} from "@anthropic-ai/sdk/resources/messages";
+import { AGENT_MAX_TOKENS } from "./system-prompt";
 
 /**
  * Anthropic-executed web search.
@@ -15,15 +15,15 @@ import { AGENT_MAX_TOKENS } from './system-prompt'
  * The basic version emits exactly `server_tool_use` + `web_search_tool_result`
  * on every model, at the cost of not filtering results before they enter context.
  */
-export const WEB_SEARCH_TOOL_TYPE = 'web_search_20250305' as const
+export const WEB_SEARCH_TOOL_TYPE = "web_search_20250305" as const;
 
-export const WEB_SEARCH_MAX_USES = 5
+export const WEB_SEARCH_MAX_USES = 5;
 
 export const WEB_SEARCH_TOOL: ToolUnion = {
   type: WEB_SEARCH_TOOL_TYPE,
-  name: 'web_search',
+  name: "web_search",
   max_uses: WEB_SEARCH_MAX_USES,
-}
+};
 
 /**
  * Server-side kill switch. Web search stays dormant until this is set, because
@@ -33,32 +33,32 @@ export const WEB_SEARCH_TOOL: ToolUnion = {
  * the `web_search_*` and `citations` SSE events.
  */
 export function isWebSearchEnabled(): boolean {
-  return process.env.ENABLE_WEB_SEARCH === 'true'
+  return process.env.ENABLE_WEB_SEARCH === "true";
 }
 
 export function shouldUseWebSearch(requested: boolean): boolean {
-  return requested && isWebSearchEnabled()
+  return requested && isWebSearchEnabled();
 }
 
 export function buildAgentTools({
   clientTools,
   enableWebSearch,
 }: {
-  clientTools: ToolUnion[]
-  enableWebSearch: boolean
+  clientTools: ToolUnion[];
+  enableWebSearch: boolean;
 }): ToolUnion[] {
   return shouldUseWebSearch(enableWebSearch)
     ? [...clientTools, WEB_SEARCH_TOOL]
-    : clientTools
+    : clientTools;
 }
 
-const THINKING_HEADROOM_TOKENS = 8000
+const THINKING_HEADROOM_TOKENS = 8000;
 
 /**
  * Thinking counts toward `max_tokens`, and every current model thinks even with
  * the toggle off, so every turn gets the thinking-sized limit.
  */
-export const AGENT_TURN_MAX_TOKENS = 16000
+export const AGENT_TURN_MAX_TOKENS = 16000;
 
 /**
  * Every current model (Haiku 5.5, Sonnet 5.5, Opus 5.5) thinks adaptively when
@@ -68,17 +68,21 @@ export const AGENT_TURN_MAX_TOKENS = 16000
  * so thinking-on asks for summaries explicitly.
  */
 export function buildThinkingConfig(
-  enableThinking: boolean
-): { type: 'adaptive'; display: 'summarized' } | null {
-  return enableThinking ? { type: 'adaptive', display: 'summarized' } : null
+  enableThinking: boolean,
+): { type: "adaptive"; display: "summarized" } | null {
+  return enableThinking ? { type: "adaptive", display: "summarized" } : null;
 }
 
-export function buildOutputConfig(enableThinking: boolean): { effort: 'low' } | null {
-  return enableThinking ? null : { effort: 'low' }
+export function buildOutputConfig(
+  enableThinking: boolean,
+): { effort: "low" } | null {
+  return enableThinking ? null : { effort: "low" };
 }
 
 export function getAgentMinTokens(enableThinking: boolean): number {
-  return enableThinking ? THINKING_HEADROOM_TOKENS + AGENT_MAX_TOKENS : AGENT_MAX_TOKENS
+  return enableThinking
+    ? THINKING_HEADROOM_TOKENS + AGENT_MAX_TOKENS
+    : AGENT_MAX_TOKENS;
 }
 
 /**
@@ -90,15 +94,15 @@ export function getAgentMinTokens(enableThinking: boolean): number {
 export function toEchoableContent(blocks: ContentBlock[]): ContentBlockParam[] {
   return blocks.flatMap((block): ContentBlockParam[] => {
     if (
-      block.type === 'thinking' ||
-      block.type === 'redacted_thinking' ||
-      block.type === 'text' ||
-      block.type === 'tool_use' ||
-      block.type === 'server_tool_use' ||
-      block.type === 'web_search_tool_result'
+      block.type === "thinking" ||
+      block.type === "redacted_thinking" ||
+      block.type === "text" ||
+      block.type === "tool_use" ||
+      block.type === "server_tool_use" ||
+      block.type === "web_search_tool_result"
     ) {
-      return [block]
+      return [block];
     }
-    return []
-  })
+    return [];
+  });
 }

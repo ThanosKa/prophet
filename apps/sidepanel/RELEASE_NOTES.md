@@ -9,6 +9,7 @@ The extension version lives in `manifest.ts`. Newest release first.
 - The agent no longer waits the full timeout when a page loads instantly: navigating, going back or forward, reloading, opening a new tab and the wait tools now notice a load that finishes right away.
 
 From 1.0.8:
+
 - Signing out reloads the side panel once. It used to reload repeatedly, for up to about a minute, until the web app refreshed its session cookie.
 
 ## 1.0.8
@@ -20,11 +21,13 @@ From 1.0.8:
 1.0.6 was never uploaded to the Chrome Web Store, so this release also carries its changes.
 
 From 1.0.6:
+
 - The agent runs up to 20 Turns before it pauses and waits for you to say "continue" (was 10). The pause message states the real Turn limit.
 - Claude Haiku 5.5 is the default model; saved model choices are migrated.
 - The balance in the account menu notes how much of it is Purchased credits that never expire.
 
 Agent loop:
+
 - The last Turn of a Run runs no tools, and Claude answers instead. Long Runs also pause at the Run budget before the prompt gets expensive. Both show a notice after the reply; send "continue" to keep going.
 - Every continuation of a Run carries its `runId` from `session_created`. A Run that another side panel replaced stops with a notice instead of an error.
 - A `pause_turn` no longer ends the Run: the extension resumes it.
@@ -32,6 +35,7 @@ Agent loop:
 - A request over 4 MB isn't sent; the Run stops with a "grew too large" notice instead of "That image is too large".
 
 Size limits and display:
+
 - Page snapshots are capped at 20,000 characters, with a hint for Claude to use `search_snapshot`; each element's name and value at 200 characters.
 - An image too large to send (over about 1.5 MB), or not JPEG, PNG, GIF or WebP, is refused when you attach it, with a message.
 - The context meter measures the chat against the model's real 1M-token window instead of 200K.

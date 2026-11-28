@@ -14,7 +14,8 @@ export function UserAvatar() {
   const { clerkUser, user } = useAuth();
 
   const initials = clerkUser
-    ? `${clerkUser.firstName?.[0] || ""}${clerkUser.lastName?.[0] || ""
+    ? `${clerkUser.firstName?.[0] || ""}${
+        clerkUser.lastName?.[0] || ""
       }`.toUpperCase() || "U"
     : "U";
 
@@ -25,8 +26,8 @@ export function UserAvatar() {
   });
 
   const handleSettingsClick = () => {
-    const optionsUrl = chrome.runtime.getURL('options.html')
-    chrome.tabs.create({ url: optionsUrl })
+    const optionsUrl = chrome.runtime.getURL("options.html");
+    chrome.tabs.create({ url: optionsUrl });
   };
 
   const handleAccountClick = () => {
@@ -57,7 +58,9 @@ export function UserAvatar() {
         <DropdownMenuItem className="pointer-events-none flex-col items-start gap-0.5">
           <span>Balance: {balance.total}</span>
           {balance.neverExpiresNote && (
-            <span className="text-xs text-muted-foreground">{balance.neverExpiresNote}</span>
+            <span className="text-xs text-muted-foreground">
+              {balance.neverExpiresNote}
+            </span>
           )}
         </DropdownMenuItem>
         <DropdownMenuSeparator />

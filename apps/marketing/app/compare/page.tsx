@@ -1,18 +1,18 @@
-import { Header } from '@/components/Header'
-import { Footer } from '@/components/Footer'
-import { breadcrumbJsonLd } from '@/lib/structured-data'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import Link from 'next/link'
-import type { Metadata } from 'next'
-import { comparisons } from '@/lib/seo/comparisons'
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { breadcrumbJsonLd } from "@/lib/structured-data";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { comparisons } from "@/lib/seo/comparisons";
 
 export const metadata: Metadata = {
-  title: { absolute: 'Prophet vs Sider, Monica, Claude in Chrome & 5 More' },
+  title: { absolute: "Prophet vs Sider, Monica, Claude in Chrome & 5 More" },
   description:
-    'Feature tables, real prices and honest cons for eight AI Chrome extensions against Prophet. Pick by what you need it to actually do.',
-  alternates: { canonical: '/compare' },
-}
+    "Feature tables, real prices and honest cons for eight AI Chrome extensions against Prophet. Pick by what you need it to actually do.",
+  alternates: { canonical: "/compare" },
+};
 
 export default function ComparePage() {
   return (
@@ -22,9 +22,9 @@ export default function ComparePage() {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(
             breadcrumbJsonLd([
-              { name: 'Home', url: 'https://prophetchrome.com' },
-              { name: 'Compare', url: 'https://prophetchrome.com/compare' },
-            ])
+              { name: "Home", url: "https://prophetchrome.com" },
+              { name: "Compare", url: "https://prophetchrome.com/compare" },
+            ]),
           ),
         }}
       />
@@ -64,7 +64,8 @@ export default function ComparePage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl font-bold mb-4">Ready to try Prophet?</h2>
           <p className="text-muted-foreground mb-6">
-            Install the extension and start using Claude AI in your browser. Free plan available.
+            Install the extension and start using Claude AI in your browser.
+            Free plan available.
           </p>
           <Button asChild>
             <Link href="https://chromewebstore.google.com/detail/prophet/febgdmgcdimmjfkfblbpjmkjfepmfkif">
@@ -76,5 +77,5 @@ export default function ComparePage() {
 
       <Footer />
     </main>
-  )
+  );
 }

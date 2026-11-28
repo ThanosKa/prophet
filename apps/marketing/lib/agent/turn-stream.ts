@@ -1,4 +1,4 @@
-import { APIError, BadRequestError } from '@anthropic-ai/sdk'
+import { APIError, BadRequestError } from "@anthropic-ai/sdk";
 import type {
   ContentBlock,
   ContentBlockParam,
@@ -6,99 +6,116 @@ import type {
   MessageStreamEvent,
   RefusalStopDetails,
   StopReason,
-} from '@anthropic-ai/sdk/resources/messages'
-import { errorMessage, type RunEnd, type StoredToolCall } from '@prophet/shared'
-import { isToolInput } from '@/lib/agent/run-record'
-import { toEchoableContent } from '@/lib/agent/web-search'
-import { logger } from '@/lib/logger'
+} from "@anthropic-ai/sdk/resources/messages";
+import {
+  errorMessage,
+  type RunEnd,
+  type StoredToolCall,
+} from "@prophet/shared";
+import { isToolInput } from "@/lib/agent/run-record";
+import { toEchoableContent } from "@/lib/agent/web-search";
+import { logger } from "@/lib/logger";
 import {
   calculateUsageCostInCredits,
   calculateWebSearchCostInCredits,
-  type ModelName, type TokenUsage,
-} from '@/lib/pricing'
-import type { PartialTurn } from '@/lib/turn-hold'
+  type ModelName,
+  type TokenUsage,
+} from "@/lib/pricing";
+import type { PartialTurn } from "@/lib/turn-hold";
 
 function searchQueryOf(input: unknown): string {
-  return isToolInput(input) && typeof input.query === 'string' ? input.query : ''
+  return isToolInput(input) && typeof input.query === "string"
+    ? input.query
+    : "";
 }
 
-export type TurnEventStream = AsyncIterable<MessageStreamEvent> & { finalMessage(): Promise<Message> }
+export type TurnEventStream = AsyncIterable<MessageStreamEvent> & {
+  finalMessage(): Promise<Message>;
+};
 
-export type SessionCreatedFrame = { type: 'session_created'; sessionId: string; runId?: string }
+export type SessionCreatedFrame = {
+  type: "session_created";
+  sessionId: string;
+  runId?: string;
+};
 
 export type ReportedUsage = {
-  inputTokens: number
-  cacheCreationInputTokens: number
-  cacheReadInputTokens: number
-  outputTokens: number
-  costCents: number
-}
+  inputTokens: number;
+  cacheCreationInputTokens: number;
+  cacheReadInputTokens: number;
+  outputTokens: number;
+  costCents: number;
+};
 
 export type LiveFrame =
-  | { type: 'content_delta'; delta: string }
-  | { type: 'thinking_delta'; delta: string }
-  | { type: 'web_search_start'; toolUseId: string; query: string }
+  | { type: "content_delta"; delta: string }
+  | { type: "thinking_delta"; delta: string }
+  | { type: "web_search_start"; toolUseId: string; query: string }
   | {
-      type: 'web_search_results'
-      toolUseId: string
-      sources: Array<{ url: string; title: string; pageAge: string | null }>
+      type: "web_search_results";
+      toolUseId: string;
+      sources: Array<{ url: string; title: string; pageAge: string | null }>;
     }
-  | { type: 'web_search_error'; toolUseId: string; errorCode: string }
-  | { type: 'metrics_update'; metrics: ReportedUsage }
+  | { type: "web_search_error"; toolUseId: string; errorCode: string }
+  | { type: "metrics_update"; metrics: ReportedUsage };
 
-export type Citation = { url: string; title: string; citedText: string }
+export type Citation = { url: string; title: string; citedText: string };
 
 export type FinishedTurn = {
-  stopReason: StopReason | null
-  usage: Required<TokenUsage>
-  text: string
-  clientToolCalls: StoredToolCall[]
-  echoableContent: ContentBlockParam[]
-  citations: Citation[]
-  refusalCategory: RefusalStopDetails['category']
-  runContinues: boolean
-}
+  stopReason: StopReason | null;
+  usage: Required<TokenUsage>;
+  text: string;
+  clientToolCalls: StoredToolCall[];
+  echoableContent: ContentBlockParam[];
+  citations: Citation[];
+  refusalCategory: RefusalStopDetails["category"];
+  runContinues: boolean;
+};
 
 export type TurnStreamResult =
-  | { ended: 'finished'; final: FinishedTurn; partial: PartialTurn }
-  | { ended: 'cut_short'; error: unknown; partial: PartialTurn }
+  | { ended: "finished"; final: FinishedTurn; partial: PartialTurn }
+  | { ended: "cut_short"; error: unknown; partial: PartialTurn };
 
 export type ErrorFrame = {
-  type: 'error'
-  error: string
-  code?: string
-  details?: Record<string, unknown>
-}
+  type: "error";
+  error: string;
+  code?: string;
+  details?: Record<string, unknown>;
+};
 
-function describeInvalidRequest(err: unknown): { message: string; code: string } | null {
-  if (!(err instanceof Error)) return null
+function describeInvalidRequest(
+  err: unknown,
+): { message: string; code: string } | null {
+  if (!(err instanceof Error)) return null;
   const isInvalidRequest =
     err instanceof BadRequestError ||
-    (err instanceof APIError && err.type === 'invalid_request_error') ||
-    err.message.includes('invalid_request')
-  if (!isInvalidRequest) return null
+    (err instanceof APIError && err.type === "invalid_request_error") ||
+    err.message.includes("invalid_request");
+  if (!isInvalidRequest) return null;
 
-  const text = err.message.toLowerCase()
+  const text = err.message.toLowerCase();
   if (
-    text.includes('prompt is too long') ||
-    text.includes('too many tokens') ||
-    text.includes('context')
+    text.includes("prompt is too long") ||
+    text.includes("too many tokens") ||
+    text.includes("context")
   ) {
     return {
-      message: 'This chat is too long for the model. Start a new chat to continue.',
-      code: 'CONTEXT_TOO_LONG',
-    }
+      message:
+        "This chat is too long for the model. Start a new chat to continue.",
+      code: "CONTEXT_TOO_LONG",
+    };
   }
-  if (text.includes('image')) {
+  if (text.includes("image")) {
     return {
-      message: 'That image is too large or unsupported. Try a smaller image.',
-      code: 'IMAGE_INVALID',
-    }
+      message: "That image is too large or unsupported. Try a smaller image.",
+      code: "IMAGE_INVALID",
+    };
   }
   return {
-    message: "Claude couldn't process this request. Start a new chat and try again.",
-    code: 'ANTHROPIC_INVALID_REQUEST',
-  }
+    message:
+      "Claude couldn't process this request. Start a new chat and try again.",
+    code: "ANTHROPIC_INVALID_REQUEST",
+  };
 }
 
 /**
@@ -106,78 +123,96 @@ function describeInvalidRequest(err: unknown): { message: string; code: string }
  * goes to the log instead.
  */
 export function describeTurnError(err: unknown): ErrorFrame {
-  let userFriendlyError = 'Something went wrong. Please try again.'
-  let errorCode: string | undefined
-  let errorDetails: Record<string, unknown> | undefined
+  let userFriendlyError = "Something went wrong. Please try again.";
+  let errorCode: string | undefined;
+  let errorDetails: Record<string, unknown> | undefined;
 
-  const invalidRequest = describeInvalidRequest(err)
+  const invalidRequest = describeInvalidRequest(err);
   if (invalidRequest) {
-    userFriendlyError = invalidRequest.message
-    errorCode = invalidRequest.code
+    userFriendlyError = invalidRequest.message;
+    errorCode = invalidRequest.code;
   } else if (err instanceof Error) {
-    const errMessage = err.message
+    const errMessage = err.message;
 
-    if (errMessage.includes('rate_limit_error') || errMessage.startsWith('429')) {
-      userFriendlyError = 'AI service is temporarily busy. Please wait a moment and try again.'
-      errorCode = 'ANTHROPIC_RATE_LIMIT'
-      const retryMatch = errMessage.match(/try again later/i)
+    if (
+      errMessage.includes("rate_limit_error") ||
+      errMessage.startsWith("429")
+    ) {
+      userFriendlyError =
+        "AI service is temporarily busy. Please wait a moment and try again.";
+      errorCode = "ANTHROPIC_RATE_LIMIT";
+      const retryMatch = errMessage.match(/try again later/i);
       if (retryMatch) {
-        errorDetails = { retryAfter: 60 }
+        errorDetails = { retryAfter: 60 };
       }
-    }
-    else if (errMessage.includes('overloaded') || errMessage.startsWith('529')) {
-      userFriendlyError = 'AI service is experiencing high demand. Please try again in a few minutes.'
-      errorCode = 'ANTHROPIC_OVERLOADED'
-    }
-    else if (errMessage.includes('authentication') || errMessage.includes('api_key')) {
-      userFriendlyError = 'Service configuration error. Please contact support.'
-      errorCode = 'ANTHROPIC_AUTH_ERROR'
-    }
-    else {
-      userFriendlyError = 'Something went wrong. Please try again.'
-      errorCode = 'STREAMING_ERROR'
+    } else if (
+      errMessage.includes("overloaded") ||
+      errMessage.startsWith("529")
+    ) {
+      userFriendlyError =
+        "AI service is experiencing high demand. Please try again in a few minutes.";
+      errorCode = "ANTHROPIC_OVERLOADED";
+    } else if (
+      errMessage.includes("authentication") ||
+      errMessage.includes("api_key")
+    ) {
+      userFriendlyError =
+        "Service configuration error. Please contact support.";
+      errorCode = "ANTHROPIC_AUTH_ERROR";
+    } else {
+      userFriendlyError = "Something went wrong. Please try again.";
+      errorCode = "STREAMING_ERROR";
     }
   }
 
   return {
-    type: 'error',
+    type: "error",
     error: userFriendlyError,
     code: errorCode,
     details: errorDetails,
-  }
+  };
 }
 
 /** The extension shows `inputTokens` as context size, so it carries the whole prompt;
  * Anthropic's own `input_tokens` is only the uncached remainder. */
-export function reportedUsage({ usage, costCents }: { usage: TokenUsage; costCents: number }): ReportedUsage {
+export function reportedUsage({
+  usage,
+  costCents,
+}: {
+  usage: TokenUsage;
+  costCents: number;
+}): ReportedUsage {
   return {
-    inputTokens: usage.inputTokens + usage.cacheCreationInputTokens + usage.cacheReadInputTokens,
+    inputTokens:
+      usage.inputTokens +
+      usage.cacheCreationInputTokens +
+      usage.cacheReadInputTokens,
     cacheCreationInputTokens: usage.cacheCreationInputTokens,
     cacheReadInputTokens: usage.cacheReadInputTokens,
     outputTokens: usage.outputTokens,
     costCents,
-  }
+  };
 }
 
 function extractCitations(blocks: ContentBlock[]): Citation[] {
-  const seen = new Set<string>()
-  const citations: Citation[] = []
+  const seen = new Set<string>();
+  const citations: Citation[] = [];
 
   for (const block of blocks) {
-    if (block.type !== 'text' || !block.citations) continue
+    if (block.type !== "text" || !block.citations) continue;
     for (const citation of block.citations) {
-      if (citation.type !== 'web_search_result_location') continue
-      if (seen.has(citation.url)) continue
-      seen.add(citation.url)
+      if (citation.type !== "web_search_result_location") continue;
+      if (seen.has(citation.url)) continue;
+      seen.add(citation.url);
       citations.push({
         url: citation.url,
         title: citation.title ?? citation.url,
         citedText: citation.cited_text,
-      })
+      });
     }
   }
 
-  return citations
+  return citations;
 }
 
 /**
@@ -192,19 +227,19 @@ export async function readTurnStream({
   model,
   send,
 }: {
-  open: () => Promise<TurnEventStream>
-  sessionFrame: SessionCreatedFrame
-  model: ModelName
-  send: (frame: LiveFrame | SessionCreatedFrame) => void
+  open: () => Promise<TurnEventStream>;
+  sessionFrame: SessionCreatedFrame;
+  model: ModelName;
+  send: (frame: LiveFrame | SessionCreatedFrame) => void;
 }): Promise<TurnStreamResult> {
-  let fullTextResponse = ''
-  let streamedOutput = ''
-  let inputTokens = 0
-  let cacheCreationInputTokens = 0
-  let cacheReadInputTokens = 0
-  let outputTokens = 0
-  let webSearchesStarted = 0
-  let usageReported = false
+  let fullTextResponse = "";
+  let streamedOutput = "";
+  let inputTokens = 0;
+  let cacheCreationInputTokens = 0;
+  let cacheReadInputTokens = 0;
+  let outputTokens = 0;
+  let webSearchesStarted = 0;
+  let usageReported = false;
 
   const turnUsage = (webSearchRequests: number): Required<TokenUsage> => ({
     inputTokens,
@@ -212,55 +247,56 @@ export async function readTurnStream({
     cacheReadInputTokens,
     outputTokens,
     webSearchRequests,
-  })
+  });
   const partialTurn = (): PartialTurn => ({
     usageReported,
     usage: turnUsage(webSearchesStarted),
     streamedOutput,
     text: fullTextResponse,
-  })
+  });
 
   try {
-    const anthropicStream = await open()
+    const anthropicStream = await open();
 
     let currentToolUse: {
-      id: string
-      name: string
-      input: string
-      isServerTool: boolean
-    } | null = null
-    const clientToolCalls: StoredToolCall[] = []
+      id: string;
+      name: string;
+      input: string;
+      isServerTool: boolean;
+    } | null = null;
+    const clientToolCalls: StoredToolCall[] = [];
 
-    send(sessionFrame)
+    send(sessionFrame);
 
     for await (const event of anthropicStream) {
-      if (event.type === 'message_start') {
-        inputTokens = event.message.usage.input_tokens
-        cacheCreationInputTokens = event.message.usage.cache_creation_input_tokens ?? 0
-        cacheReadInputTokens = event.message.usage.cache_read_input_tokens ?? 0
-        usageReported = true
-      } else if (event.type === 'content_block_start') {
-        if (event.content_block.type === 'tool_use') {
+      if (event.type === "message_start") {
+        inputTokens = event.message.usage.input_tokens;
+        cacheCreationInputTokens =
+          event.message.usage.cache_creation_input_tokens ?? 0;
+        cacheReadInputTokens = event.message.usage.cache_read_input_tokens ?? 0;
+        usageReported = true;
+      } else if (event.type === "content_block_start") {
+        if (event.content_block.type === "tool_use") {
           currentToolUse = {
             id: event.content_block.id,
             name: event.content_block.name,
-            input: '',
+            input: "",
             isServerTool: false,
-          }
-        } else if (event.content_block.type === 'server_tool_use') {
-          webSearchesStarted += 1
+          };
+        } else if (event.content_block.type === "server_tool_use") {
+          webSearchesStarted += 1;
           currentToolUse = {
             id: event.content_block.id,
             name: event.content_block.name,
-            input: '',
+            input: "",
             isServerTool: true,
-          }
-        } else if (event.content_block.type === 'web_search_tool_result') {
-          const result = event.content_block
+          };
+        } else if (event.content_block.type === "web_search_tool_result") {
+          const result = event.content_block;
           send(
             Array.isArray(result.content)
               ? {
-                  type: 'web_search_results',
+                  type: "web_search_results",
                   toolUseId: result.tool_use_id,
                   sources: result.content.map((r) => ({
                     url: r.url,
@@ -269,31 +305,31 @@ export async function readTurnStream({
                   })),
                 }
               : {
-                  type: 'web_search_error',
+                  type: "web_search_error",
                   toolUseId: result.tool_use_id,
                   errorCode: result.content.error_code,
-                }
-          )
+                },
+          );
         }
-      } else if (event.type === 'content_block_delta') {
-        if (event.delta.type === 'text_delta') {
-          const text = event.delta.text
-          fullTextResponse += text
-          streamedOutput += text
-          send({ type: 'content_delta', delta: text })
-        } else if (event.delta.type === 'thinking_delta') {
-          streamedOutput += event.delta.thinking
-          send({ type: 'thinking_delta', delta: event.delta.thinking })
-        } else if (event.delta.type === 'input_json_delta' && currentToolUse) {
-          currentToolUse.input += event.delta.partial_json
-          streamedOutput += event.delta.partial_json
+      } else if (event.type === "content_block_delta") {
+        if (event.delta.type === "text_delta") {
+          const text = event.delta.text;
+          fullTextResponse += text;
+          streamedOutput += text;
+          send({ type: "content_delta", delta: text });
+        } else if (event.delta.type === "thinking_delta") {
+          streamedOutput += event.delta.thinking;
+          send({ type: "thinking_delta", delta: event.delta.thinking });
+        } else if (event.delta.type === "input_json_delta" && currentToolUse) {
+          currentToolUse.input += event.delta.partial_json;
+          streamedOutput += event.delta.partial_json;
         }
-      } else if (event.type === 'content_block_stop') {
+      } else if (event.type === "content_block_stop") {
         if (currentToolUse) {
-          let parsedInput: unknown = {}
+          let parsedInput: unknown = {};
           try {
-            const rawInput = currentToolUse.input.trim()
-            parsedInput = rawInput ? JSON.parse(rawInput) : {}
+            const rawInput = currentToolUse.input.trim();
+            parsedInput = rawInput ? JSON.parse(rawInput) : {};
           } catch (e) {
             logger.warn(
               {
@@ -301,50 +337,55 @@ export async function readTurnStream({
                 input: currentToolUse.input,
                 error: errorMessage(e),
               },
-              'Failed to parse tool input, using empty object'
-            )
+              "Failed to parse tool input, using empty object",
+            );
           }
 
           if (currentToolUse.isServerTool) {
             send({
-              type: 'web_search_start',
+              type: "web_search_start",
               toolUseId: currentToolUse.id,
               query: searchQueryOf(parsedInput),
-            })
+            });
           } else {
             clientToolCalls.push({
-              type: 'tool_use',
+              type: "tool_use",
               id: currentToolUse.id,
               name: currentToolUse.name,
               input: isToolInput(parsedInput) ? parsedInput : {},
-            })
+            });
           }
-          currentToolUse = null
+          currentToolUse = null;
         }
-      } else if (event.type === 'message_delta') {
+      } else if (event.type === "message_delta") {
         if (event.usage) {
-          outputTokens = event.usage.output_tokens
+          outputTokens = event.usage.output_tokens;
           send({
-            type: 'metrics_update',
+            type: "metrics_update",
             metrics: reportedUsage({
               usage: turnUsage(webSearchesStarted),
-              costCents: calculateUsageCostInCredits({ model, usage: turnUsage(webSearchesStarted) }),
+              costCents: calculateUsageCostInCredits({
+                model,
+                usage: turnUsage(webSearchesStarted),
+              }),
             }),
-          })
+          });
         }
       }
     }
 
-    const finalMessage = await anthropicStream.finalMessage()
-    const stopReason = finalMessage.stop_reason
-    inputTokens = finalMessage.usage.input_tokens
-    cacheCreationInputTokens = finalMessage.usage.cache_creation_input_tokens ?? 0
-    cacheReadInputTokens = finalMessage.usage.cache_read_input_tokens ?? 0
-    outputTokens = finalMessage.usage.output_tokens
-    const webSearchRequests = finalMessage.usage.server_tool_use?.web_search_requests ?? 0
+    const finalMessage = await anthropicStream.finalMessage();
+    const stopReason = finalMessage.stop_reason;
+    inputTokens = finalMessage.usage.input_tokens;
+    cacheCreationInputTokens =
+      finalMessage.usage.cache_creation_input_tokens ?? 0;
+    cacheReadInputTokens = finalMessage.usage.cache_read_input_tokens ?? 0;
+    outputTokens = finalMessage.usage.output_tokens;
+    const webSearchRequests =
+      finalMessage.usage.server_tool_use?.web_search_requests ?? 0;
 
     return {
-      ended: 'finished',
+      ended: "finished",
       final: {
         stopReason,
         usage: turnUsage(webSearchRequests),
@@ -363,36 +404,39 @@ export async function readTurnStream({
          * the client has to replay the assistant turn, so it is not final either.
          * https://docs.claude.com/en/api/handling-stop-reasons
          */
-        runContinues: stopReason === 'tool_use' || stopReason === 'pause_turn',
+        runContinues: stopReason === "tool_use" || stopReason === "pause_turn",
       },
       partial: partialTurn(),
-    }
+    };
   } catch (error) {
-    return { ended: 'cut_short', error, partial: partialTurn() }
+    return { ended: "cut_short", error, partial: partialTurn() };
   }
 }
 
-type ClosingUsage = ReportedUsage & { webSearchRequests: number; webSearchCostCents: number }
+type ClosingUsage = ReportedUsage & {
+  webSearchRequests: number;
+  webSearchCostCents: number;
+};
 
 export type ClosingFrame =
-  | { type: 'error'; error: string; code: string }
-  | { type: 'tool_use'; toolUse: StoredToolCall }
-  | { type: 'citations'; citations: Citation[] }
+  | { type: "error"; error: string; code: string }
+  | { type: "tool_use"; toolUse: StoredToolCall }
+  | { type: "citations"; citations: Citation[] }
   | {
-      type: 'execution_complete'
-      stopReason: StopReason | null
-      finalOutput: string
-      metrics: ClosingUsage
+      type: "execution_complete";
+      stopReason: StopReason | null;
+      finalOutput: string;
+      metrics: ClosingUsage;
     }
   | {
-      type: 'done'
-      stopReason: StopReason | null
-      usage: ClosingUsage
-      citations: Citation[]
-      contentBlocks: ContentBlockParam[]
-      maxTokensReducedForBalance: boolean
-      runEnd?: RunEnd
-    }
+      type: "done";
+      stopReason: StopReason | null;
+      usage: ClosingUsage;
+      citations: Citation[];
+      contentBlocks: ContentBlockParam[];
+      maxTokensReducedForBalance: boolean;
+      runEnd?: RunEnd;
+    };
 
 /**
  * The client tool calls a finished Turn releases. Only a clean `tool_use` stop releases
@@ -405,10 +449,12 @@ export function releasedToolCalls({
   final,
   runEnd,
 }: {
-  final: FinishedTurn
-  runEnd: RunEnd | null
+  final: FinishedTurn;
+  runEnd: RunEnd | null;
 }): StoredToolCall[] {
-  return final.stopReason === 'tool_use' && runEnd === null ? final.clientToolCalls : []
+  return final.stopReason === "tool_use" && runEnd === null
+    ? final.clientToolCalls
+    : [];
 }
 
 /**
@@ -423,49 +469,57 @@ export function closingFrames({
   runEnd,
   maxTokensReducedForBalance,
 }: {
-  final: FinishedTurn
-  costCents: number
-  runEnd: RunEnd | null
-  maxTokensReducedForBalance: boolean
+  final: FinishedTurn;
+  costCents: number;
+  runEnd: RunEnd | null;
+  maxTokensReducedForBalance: boolean;
 }): ClosingFrame[] {
-  const { stopReason, citations } = final
+  const { stopReason, citations } = final;
 
   /*
    * Safety classifiers decline with HTTP 200 and no answer; without an error the
    * extension would end the run on a blank reply.
    * https://docs.claude.com/en/api/handling-stop-reasons
    */
-  if (stopReason === 'refusal') {
+  if (stopReason === "refusal") {
     return [
       {
-        type: 'error',
-        error: 'Claude declined this request. Try rephrasing it or start a new chat.',
-        code: 'MODEL_REFUSED',
+        type: "error",
+        error:
+          "Claude declined this request. Try rephrasing it or start a new chat.",
+        code: "MODEL_REFUSED",
       },
-    ]
+    ];
   }
 
   const usage: ClosingUsage = {
     ...reportedUsage({ usage: final.usage, costCents }),
     webSearchRequests: final.usage.webSearchRequests,
-    webSearchCostCents: calculateWebSearchCostInCredits(final.usage.webSearchRequests),
-  }
+    webSearchCostCents: calculateWebSearchCostInCredits(
+      final.usage.webSearchRequests,
+    ),
+  };
   const contentBlocks =
-    stopReason === 'max_tokens'
-      ? final.echoableContent.filter((block) => block.type !== 'tool_use')
-      : final.echoableContent
+    stopReason === "max_tokens"
+      ? final.echoableContent.filter((block) => block.type !== "tool_use")
+      : final.echoableContent;
 
   return [
-    ...releasedToolCalls({ final, runEnd }).map((toolUse): ClosingFrame => ({ type: 'tool_use', toolUse })),
-    ...(citations.length > 0 ? [{ type: 'citations', citations } as const] : []),
+    ...releasedToolCalls({ final, runEnd }).map((toolUse): ClosingFrame => ({
+      type: "tool_use",
+      toolUse,
+    })),
+    ...(citations.length > 0
+      ? [{ type: "citations", citations } as const]
+      : []),
     {
-      type: 'execution_complete',
+      type: "execution_complete",
       stopReason,
       finalOutput: final.text,
       metrics: usage,
     },
     {
-      type: 'done',
+      type: "done",
       stopReason,
       usage,
       citations,
@@ -473,5 +527,5 @@ export function closingFrames({
       maxTokensReducedForBalance,
       ...(runEnd && { runEnd }),
     },
-  ]
+  ];
 }

@@ -1,9 +1,9 @@
-import { describe, it, expect, beforeAll, beforeEach } from 'vitest'
-import { asc, eq } from 'drizzle-orm'
-import { HISTORY_BUDGET_TOKENS, RUN_BUDGET_TOKENS } from '@prophet/shared'
-import * as schema from '@/lib/db/schema'
-import { estimateInputTokens } from '@/lib/credit-reservation'
-import { AGENT_SYSTEM_PROMPT } from '@/lib/agent/system-prompt'
+import { describe, it, expect, beforeAll, beforeEach } from "vitest";
+import { asc, eq } from "drizzle-orm";
+import { HISTORY_BUDGET_TOKENS, RUN_BUDGET_TOKENS } from "@prophet/shared";
+import * as schema from "@/lib/db/schema";
+import { estimateInputTokens } from "@/lib/credit-reservation";
+import { AGENT_SYSTEM_PROMPT } from "@/lib/agent/system-prompt";
 import {
   anthropicTurn,
   createTables,
@@ -17,65 +17,86 @@ import {
   text,
   type ApiBlock,
   type Frame,
-} from './route-test-harness'
+} from "./route-test-harness";
 
-const USER_ID = 'user_last_turn'
-const CHAT_ID = '3e9b1c7a-5d2f-4a8e-b6c4-1f0e2d3c4b5a'
-const OPENING_ID = '8c4f2a1e-7b3d-4e5f-9a6b-0d1c2e3f4a5b'
+const USER_ID = "user_last_turn";
+const CHAT_ID = "3e9b1c7a-5d2f-4a8e-b6c4-1f0e2d3c4b5a";
+const OPENING_ID = "8c4f2a1e-7b3d-4e5f-9a6b-0d1c2e3f4a5b";
 
-beforeAll(createTables)
+beforeAll(createTables);
 
 beforeEach(async () => {
-  await resetAs(USER_ID)
-  await seedUserWithChat({ userId: USER_ID, chatId: CHAT_ID, credits: 100_000 })
-})
+  await resetAs(USER_ID);
+  await seedUserWithChat({
+    userId: USER_ID,
+    chatId: CHAT_ID,
+    credits: 100_000,
+  });
+});
 
 function post(body: Record<string, unknown>) {
-  return postAgentChat({ chatId: CHAT_ID, model: 'claude-haiku-5-5', ...body })
+  return postAgentChat({ chatId: CHAT_ID, model: "claude-haiku-5-5", ...body });
 }
 
-const snapshotCall = (id: string): ApiBlock => ({ type: 'tool_use', id, name: 'take_snapshot', input: {} })
+const snapshotCall = (id: string): ApiBlock => ({
+  type: "tool_use",
+  id,
+  name: "take_snapshot",
+  input: {},
+});
 
 function claudeCallsATool() {
   streamMock.mockReturnValue(
-    anthropicTurn({ content: [text('Taking another snapshot.'), snapshotCall('toolu_next')], stopReason: 'tool_use' })
-  )
+    anthropicTurn({
+      content: [text("Taking another snapshot."), snapshotCall("toolu_next")],
+      stopReason: "tool_use",
+    }),
+  );
 }
 
-function earlierTurn({ index, snapshot = 'Snapshot of the page' }: { index: number; snapshot?: string }) {
-  const id = `toolu_${index}`
+function earlierTurn({
+  index,
+  snapshot = "Snapshot of the page",
+}: {
+  index: number;
+  snapshot?: string;
+}) {
+  const id = `toolu_${index}`;
   return {
     content: [text(`Step ${index}.`), snapshotCall(id)],
-    toolResults: [{ type: 'tool_result', tool_use_id: id, content: snapshot }],
-  }
+    toolResults: [{ type: "tool_result", tool_use_id: id, content: snapshot }],
+  };
 }
 
 function earlierTurns(count: number) {
-  return Array.from({ length: count }, (_, index) => earlierTurn({ index: index + 1 }))
+  return Array.from({ length: count }, (_, index) =>
+    earlierTurn({ index: index + 1 }),
+  );
 }
 
 async function seedOpening() {
   await db.insert(schema.messages).values({
     id: OPENING_ID,
     chatId: CHAT_ID,
-    role: 'user',
-    content: 'Tidy my inbox',
+    role: "user",
+    content: "Tidy my inbox",
     createdAt: new Date(Date.UTC(2026, 0, 2)),
-  })
+  });
 }
 
 function realisticSnapshot(chars: number) {
   const lines = Array.from(
     { length: 1000 },
-    (_, i) => `[uid=1_${i}] link "Re: quarterly report thread ${i}" href="/mail/${i}"`
-  )
-  return lines.join('\n').slice(0, chars)
+    (_, i) =>
+      `[uid=1_${i}] link "Re: quarterly report thread ${i}" href="/mail/${i}"`,
+  );
+  return lines.join("\n").slice(0, chars);
 }
 
 const LONG_HISTORY = Array.from({ length: 30 }, (_, i) => ({
-  role: i % 2 === 0 ? ('user' as const) : ('assistant' as const),
-  content: `${i}`.padStart(2, '0') + 'x'.repeat(3988),
-}))
+  role: i % 2 === 0 ? ("user" as const) : ("assistant" as const),
+  content: `${i}`.padStart(2, "0") + "x".repeat(3988),
+}));
 
 async function seedLongHistory() {
   await db.insert(schema.messages).values(
@@ -83,252 +104,303 @@ async function seedLongHistory() {
       chatId: CHAT_ID,
       ...row,
       createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, i)),
-    }))
-  )
+    })),
+  );
 }
 
 async function openingRowId() {
   const rows = await db.query.messages.findMany({
     where: eq(schema.messages.chatId, CHAT_ID),
     orderBy: [asc(schema.messages.createdAt)],
-  })
-  const opening = rows.filter((row) => row.role === 'user').at(-1)
-  if (!opening) throw new Error('no opening row')
-  return opening.id
+  });
+  const opening = rows.filter((row) => row.role === "user").at(-1);
+  if (!opening) throw new Error("no opening row");
+  return opening.id;
 }
 
 async function continueRun(body: Record<string, unknown>) {
-  const response = await post(body)
-  expect(response.status).toBe(200)
-  return frames(await response.text())
+  const response = await post(body);
+  expect(response.status).toBe(200);
+  return frames(await response.text());
 }
 
 function doneOf(events: Frame[]) {
-  const done = events.find((event) => event.type === 'done')
-  if (!done) throw new Error('no done event')
-  return done
+  const done = events.find((event) => event.type === "done");
+  if (!done) throw new Error("no done event");
+  return done;
 }
 
-const releasedToolUses = (events: Frame[]) => events.filter((event) => event.type === 'tool_use')
+const releasedToolUses = (events: Frame[]) =>
+  events.filter((event) => event.type === "tool_use");
 const systemMessages = (call = 0): unknown[] =>
-  sentParams(call).messages.filter((message: { role: string }) => message.role === 'system')
+  sentParams(call).messages.filter(
+    (message: { role: string }) => message.role === "system",
+  );
 
 function estimateOfSentPrompt(call: number) {
-  const { tools, messages } = sentParams(call)
-  return estimateInputTokens({ system: AGENT_SYSTEM_PROMPT, tools, messages })
+  const { tools, messages } = sentParams(call);
+  return estimateInputTokens({ system: AGENT_SYSTEM_PROMPT, tools, messages });
 }
 
-describe('the Run budget in POST /api/agent/chat', () => {
+describe("the Run budget in POST /api/agent/chat", () => {
   const withSnapshot = (chars: number) => ({
     runId: OPENING_ID,
-    previousTurns: [earlierTurn({ index: 1, snapshot: 'x'.repeat(chars) })],
-  })
+    previousTurns: [earlierTurn({ index: 1, snapshot: "x".repeat(chars) })],
+  });
 
   async function charsForBudget() {
-    const probeChars = 1000
-    await continueRun(withSnapshot(probeChars))
-    return probeChars + 2 * (RUN_BUDGET_TOKENS - estimateOfSentPrompt(0))
+    const probeChars = 1000;
+    await continueRun(withSnapshot(probeChars));
+    return probeChars + 2 * (RUN_BUDGET_TOKENS - estimateOfSentPrompt(0));
   }
 
-  it('makes a continuation estimated at the Run budget its last Turn', async () => {
-    await seedOpening()
-    claudeCallsATool()
-    const chars = await charsForBudget()
+  it("makes a continuation estimated at the Run budget its last Turn", async () => {
+    await seedOpening();
+    claudeCallsATool();
+    const chars = await charsForBudget();
 
-    const events = await continueRun(withSnapshot(chars))
+    const events = await continueRun(withSnapshot(chars));
 
-    expect(systemMessages(1)).toHaveLength(1)
-    expect(releasedToolUses(events)).toEqual([])
-    expect(doneOf(events).runEnd).toBe('run_budget')
-  })
+    expect(systemMessages(1)).toHaveLength(1);
+    expect(releasedToolUses(events)).toEqual([]);
+    expect(doneOf(events).runEnd).toBe("run_budget");
+  });
 
-  it('lets a continuation estimated just under the Run budget go on', async () => {
-    await seedOpening()
-    claudeCallsATool()
-    const chars = await charsForBudget()
+  it("lets a continuation estimated just under the Run budget go on", async () => {
+    await seedOpening();
+    claudeCallsATool();
+    const chars = await charsForBudget();
 
-    const events = await continueRun(withSnapshot(chars - 2))
+    const events = await continueRun(withSnapshot(chars - 2));
 
-    expect(estimateOfSentPrompt(1)).toBe(RUN_BUDGET_TOKENS - 1)
-    expect(systemMessages(1)).toEqual([])
-    expect(releasedToolUses(events)).toHaveLength(1)
-    expect(doneOf(events)).not.toHaveProperty('runEnd')
-  })
+    expect(estimateOfSentPrompt(1)).toBe(RUN_BUDGET_TOKENS - 1);
+    expect(systemMessages(1)).toEqual([]);
+    expect(releasedToolUses(events)).toHaveLength(1);
+    expect(doneOf(events)).not.toHaveProperty("runEnd");
+  });
 
-  it('gives a Run of 20,000-character snapshots at least 5 tool Turns before the budget ends it', async () => {
-    await seedLongHistory()
-    claudeCallsATool()
+  it("gives a Run of 20,000-character snapshots at least 5 tool Turns before the budget ends it", async () => {
+    await seedLongHistory();
+    claudeCallsATool();
 
-    const first = await continueRun({ userMessage: 'Archive every old thread' })
-    let toolTurns = releasedToolUses(first).length
-    const runId = await openingRowId()
-    const turns = [earlierTurn({ index: 1, snapshot: realisticSnapshot(20_000) })]
+    const first = await continueRun({
+      userMessage: "Archive every old thread",
+    });
+    let toolTurns = releasedToolUses(first).length;
+    const runId = await openingRowId();
+    const turns = [
+      earlierTurn({ index: 1, snapshot: realisticSnapshot(20_000) }),
+    ];
     for (;;) {
-      const events = await continueRun({ runId, previousTurns: turns })
+      const events = await continueRun({ runId, previousTurns: turns });
       if (doneOf(events).runEnd) {
-        expect(doneOf(events).runEnd).toBe('run_budget')
-        break
+        expect(doneOf(events).runEnd).toBe("run_budget");
+        break;
       }
-      toolTurns += releasedToolUses(events).length
-      turns.push(earlierTurn({ index: turns.length + 1, snapshot: realisticSnapshot(20_000) }))
+      toolTurns += releasedToolUses(events).length;
+      turns.push(
+        earlierTurn({
+          index: turns.length + 1,
+          snapshot: realisticSnapshot(20_000),
+        }),
+      );
     }
 
-    expect(toolTurns).toBeGreaterThanOrEqual(5)
-  })
-})
+    expect(toolTurns).toBeGreaterThanOrEqual(5);
+  });
+});
 
-describe('the last Turn of a Run in POST /api/agent/chat', () => {
-  it('tells Claude to wrap up and releases no tool call on the Turn after 19 earlier Turns', async () => {
-    await seedOpening()
-    claudeCallsATool()
+describe("the last Turn of a Run in POST /api/agent/chat", () => {
+  it("tells Claude to wrap up and releases no tool call on the Turn after 19 earlier Turns", async () => {
+    await seedOpening();
+    claudeCallsATool();
 
-    const events = await continueRun({ runId: OPENING_ID, previousTurns: earlierTurns(19) })
+    const events = await continueRun({
+      runId: OPENING_ID,
+      previousTurns: earlierTurns(19),
+    });
 
-    const messages = sentParams().messages
-    expect(messages.at(-2).role).toBe('user')
-    expect(messages.at(-1)).toEqual({ role: 'system', content: expect.stringContaining('continue') })
-    expect(messages.at(-1).content).toMatch(/last Turn/i)
-    expect(messages.at(-1).content).toMatch(/not call (any )?tools/i)
-    expect(sentParams()).not.toHaveProperty('tool_choice')
-    expect(releasedToolUses(events)).toEqual([])
-    expect(doneOf(events).runEnd).toBe('turn_limit')
-  })
+    const messages = sentParams().messages;
+    expect(messages.at(-2).role).toBe("user");
+    expect(messages.at(-1)).toEqual({
+      role: "system",
+      content: expect.stringContaining("continue"),
+    });
+    expect(messages.at(-1).content).toMatch(/last Turn/i);
+    expect(messages.at(-1).content).toMatch(/not call (any )?tools/i);
+    expect(sentParams()).not.toHaveProperty("tool_choice");
+    expect(releasedToolUses(events)).toEqual([]);
+    expect(doneOf(events).runEnd).toBe("turn_limit");
+  });
 
-  it('carries on as usual after 18 earlier Turns', async () => {
-    await seedOpening()
-    claudeCallsATool()
+  it("carries on as usual after 18 earlier Turns", async () => {
+    await seedOpening();
+    claudeCallsATool();
 
-    const events = await continueRun({ runId: OPENING_ID, previousTurns: earlierTurns(18) })
+    const events = await continueRun({
+      runId: OPENING_ID,
+      previousTurns: earlierTurns(18),
+    });
 
-    expect(systemMessages()).toEqual([])
-    expect(releasedToolUses(events)).toHaveLength(1)
-    expect(doneOf(events)).not.toHaveProperty('runEnd')
-  })
+    expect(systemMessages()).toEqual([]);
+    expect(releasedToolUses(events)).toHaveLength(1);
+    expect(doneOf(events)).not.toHaveProperty("runEnd");
+  });
 
-  it('sends the same tools on a last Turn as on any other', async () => {
-    await seedOpening()
-    claudeCallsATool()
+  it("sends the same tools on a last Turn as on any other", async () => {
+    await seedOpening();
+    claudeCallsATool();
 
-    await continueRun({ runId: OPENING_ID, previousTurns: earlierTurns(18) })
-    await continueRun({ runId: OPENING_ID, previousTurns: earlierTurns(19) })
+    await continueRun({ runId: OPENING_ID, previousTurns: earlierTurns(18) });
+    await continueRun({ runId: OPENING_ID, previousTurns: earlierTurns(19) });
 
-    expect(JSON.stringify(sentParams(1).tools)).toBe(JSON.stringify(sentParams(0).tools))
-    expect(sentParams(1)).not.toHaveProperty('tool_choice')
-  })
+    expect(JSON.stringify(sentParams(1).tools)).toBe(
+      JSON.stringify(sentParams(0).tools),
+    );
+    expect(sentParams(1)).not.toHaveProperty("tool_choice");
+  });
 
-  it('ends a Run from a build without runId (1.0.5) after 9 earlier Turns', async () => {
-    await seedOpening()
-    claudeCallsATool()
+  it("ends a Run from a build without runId (1.0.5) after 9 earlier Turns", async () => {
+    await seedOpening();
+    claudeCallsATool();
 
-    const events = await continueRun({ previousTurns: earlierTurns(9) })
+    const events = await continueRun({ previousTurns: earlierTurns(9) });
 
-    expect(systemMessages()).toHaveLength(1)
-    expect(releasedToolUses(events)).toEqual([])
-    expect(doneOf(events).runEnd).toBe('turn_limit')
-  })
+    expect(systemMessages()).toHaveLength(1);
+    expect(releasedToolUses(events)).toEqual([]);
+    expect(doneOf(events).runEnd).toBe("turn_limit");
+  });
 
-  it('lets a Run that sends its runId go on after 9 earlier Turns', async () => {
-    await seedOpening()
-    claudeCallsATool()
+  it("lets a Run that sends its runId go on after 9 earlier Turns", async () => {
+    await seedOpening();
+    claudeCallsATool();
 
-    const events = await continueRun({ runId: OPENING_ID, previousTurns: earlierTurns(9) })
+    const events = await continueRun({
+      runId: OPENING_ID,
+      previousTurns: earlierTurns(9),
+    });
 
-    expect(systemMessages()).toEqual([])
-    expect(releasedToolUses(events)).toHaveLength(1)
-    expect(doneOf(events)).not.toHaveProperty('runEnd')
-  })
+    expect(systemMessages()).toEqual([]);
+    expect(releasedToolUses(events)).toHaveLength(1);
+    expect(doneOf(events)).not.toHaveProperty("runEnd");
+  });
 
-  it('never puts the notice after a paused Turn, which has no tool results to follow', async () => {
-    await seedOpening()
-    const paused = { content: [text('Still searching.')], toolResults: [] }
-    streamMock.mockReturnValue(anthropicTurn({ content: [text('Found it.')], stopReason: 'end_turn' }))
+  it("never puts the notice after a paused Turn, which has no tool results to follow", async () => {
+    await seedOpening();
+    const paused = { content: [text("Still searching.")], toolResults: [] };
+    streamMock.mockReturnValue(
+      anthropicTurn({ content: [text("Found it.")], stopReason: "end_turn" }),
+    );
 
-    const events = await continueRun({ runId: OPENING_ID, previousTurns: [...earlierTurns(18), paused] })
+    const events = await continueRun({
+      runId: OPENING_ID,
+      previousTurns: [...earlierTurns(18), paused],
+    });
 
-    expect(systemMessages()).toEqual([])
-    expect(sentParams().messages.at(-1)).toEqual({ role: 'assistant', content: paused.content })
-    expect(doneOf(events)).not.toHaveProperty('runEnd')
-  })
+    expect(systemMessages()).toEqual([]);
+    expect(sentParams().messages.at(-1)).toEqual({
+      role: "assistant",
+      content: paused.content,
+    });
+    expect(doneOf(events)).not.toHaveProperty("runEnd");
+  });
 
   it("saves the last Turn's text as the Run's reply, without the tool call Claude made anyway", async () => {
-    await seedOpening()
+    await seedOpening();
     streamMock.mockReturnValue(
       anthropicTurn({
-        content: [text('I archived 19 threads; 4 are left.'), snapshotCall('toolu_ignored')],
-        stopReason: 'tool_use',
-      })
-    )
+        content: [
+          text("I archived 19 threads; 4 are left."),
+          snapshotCall("toolu_ignored"),
+        ],
+        stopReason: "tool_use",
+      }),
+    );
 
-    await continueRun({ runId: OPENING_ID, previousTurns: earlierTurns(19) })
+    await continueRun({ runId: OPENING_ID, previousTurns: earlierTurns(19) });
 
     const rows = await db.query.messages.findMany({
       where: eq(schema.messages.chatId, CHAT_ID),
       orderBy: [asc(schema.messages.createdAt)],
-    })
-    const reply = rows.at(-1)
-    expect(reply?.role).toBe('assistant')
-    expect(reply?.content.endsWith('\nI archived 19 threads; 4 are left.')).toBe(true)
-    const storedIds = JSON.parse(reply?.toolCalls ?? '[]').map((call: { id: string }) => call.id)
-    expect(storedIds).toEqual(earlierTurns(19).map((turn) => turn.toolResults[0]?.tool_use_id))
-  })
-})
+    });
+    const reply = rows.at(-1);
+    expect(reply?.role).toBe("assistant");
+    expect(
+      reply?.content.endsWith("\nI archived 19 threads; 4 are left."),
+    ).toBe(true);
+    const storedIds = JSON.parse(reply?.toolCalls ?? "[]").map(
+      (call: { id: string }) => call.id,
+    );
+    expect(storedIds).toEqual(
+      earlierTurns(19).map((turn) => turn.toolResults[0]?.tool_use_id),
+    );
+  });
+});
 
-describe('the history window of a new Run in POST /api/agent/chat', () => {
-  const asSent = (rows: typeof LONG_HISTORY) => rows.map(({ role, content }) => ({ role, content }))
+describe("the history window of a new Run in POST /api/agent/chat", () => {
+  const asSent = (rows: typeof LONG_HISTORY) =>
+    rows.map(({ role, content }) => ({ role, content }));
 
-  it('sends only the newest earlier rows that fit, then the opening message', async () => {
-    await seedLongHistory()
-    claudeCallsATool()
+  it("sends only the newest earlier rows that fit, then the opening message", async () => {
+    await seedLongHistory();
+    claudeCallsATool();
 
-    await continueRun({ userMessage: 'Archive every old thread' })
+    await continueRun({ userMessage: "Archive every old thread" });
 
     expect(sentParams().messages).toEqual([
       ...asSent(LONG_HISTORY.slice(20)),
-      { role: 'user', content: 'Archive every old thread' },
-    ])
-  })
+      { role: "user", content: "Archive every old thread" },
+    ]);
+  });
 
-  it('sends Turn 1 and Turn 2 byte-identical messages up to the opening message', async () => {
-    await seedLongHistory()
-    claudeCallsATool()
+  it("sends Turn 1 and Turn 2 byte-identical messages up to the opening message", async () => {
+    await seedLongHistory();
+    claudeCallsATool();
 
-    await continueRun({ userMessage: 'Archive every old thread' })
-    const runId = await openingRowId()
-    await continueRun({ runId, previousTurns: [earlierTurn({ index: 1 })] })
+    await continueRun({ userMessage: "Archive every old thread" });
+    const runId = await openingRowId();
+    await continueRun({ runId, previousTurns: [earlierTurn({ index: 1 })] });
 
-    const turn1 = sentParams(0).messages
-    const turn2 = sentParams(1).messages
-    expect(JSON.stringify(turn2.slice(0, turn1.length))).toBe(JSON.stringify(turn1))
-    expect(turn2[turn1.length - 1]).toEqual({ role: 'user', content: 'Archive every old thread' })
-  })
+    const turn1 = sentParams(0).messages;
+    const turn2 = sentParams(1).messages;
+    expect(JSON.stringify(turn2.slice(0, turn1.length))).toBe(
+      JSON.stringify(turn1),
+    );
+    expect(turn2[turn1.length - 1]).toEqual({
+      role: "user",
+      content: "Archive every old thread",
+    });
+  });
 
-  it('does the same for a build without runId, whose opening is the newest user row', async () => {
-    await seedLongHistory()
-    claudeCallsATool()
+  it("does the same for a build without runId, whose opening is the newest user row", async () => {
+    await seedLongHistory();
+    claudeCallsATool();
 
-    await continueRun({ userMessage: 'Archive every old thread' })
-    await continueRun({ previousTurns: [earlierTurn({ index: 1 })] })
+    await continueRun({ userMessage: "Archive every old thread" });
+    await continueRun({ previousTurns: [earlierTurn({ index: 1 })] });
 
-    const turn1 = JSON.stringify(sentParams(0).messages)
-    expect(JSON.stringify(sentParams(1).messages).startsWith(turn1.slice(0, -1))).toBe(true)
-  })
+    const turn1 = JSON.stringify(sentParams(0).messages);
+    expect(
+      JSON.stringify(sentParams(1).messages).startsWith(turn1.slice(0, -1)),
+    ).toBe(true);
+  });
 
-  it('always keeps the newest earlier row, even when it alone is over the budget', async () => {
-    await seedLongHistory()
-    const huge = 'y'.repeat(2 * HISTORY_BUDGET_TOKENS + 2000)
+  it("always keeps the newest earlier row, even when it alone is over the budget", async () => {
+    await seedLongHistory();
+    const huge = "y".repeat(2 * HISTORY_BUDGET_TOKENS + 2000);
     await db.insert(schema.messages).values({
       chatId: CHAT_ID,
-      role: 'user',
+      role: "user",
       content: huge,
       createdAt: new Date(Date.UTC(2026, 0, 1, 0, 1)),
-    })
-    claudeCallsATool()
+    });
+    claudeCallsATool();
 
-    await continueRun({ userMessage: 'Try again' })
+    await continueRun({ userMessage: "Try again" });
 
     expect(sentParams().messages).toEqual([
-      { role: 'user', content: huge },
-      { role: 'user', content: 'Try again' },
-    ])
-  })
-})
+      { role: "user", content: huge },
+      { role: "user", content: "Try again" },
+    ]);
+  });
+});

@@ -1,30 +1,32 @@
 export function keepChars({
   text,
   count,
-  from = 'start',
+  from = "start",
 }: {
-  text: string
-  count: number
-  from?: 'start' | 'end'
+  text: string;
+  count: number;
+  from?: "start" | "end";
 }): string {
-  if (text.length <= count) return text
-  if (count <= 0) return ''
-  if (from === 'start') {
-    const head = text.slice(0, count)
-    return isHighSurrogate(head.charCodeAt(head.length - 1)) ? head.slice(0, -1) : head
+  if (text.length <= count) return text;
+  if (count <= 0) return "";
+  if (from === "start") {
+    const head = text.slice(0, count);
+    return isHighSurrogate(head.charCodeAt(head.length - 1))
+      ? head.slice(0, -1)
+      : head;
   }
-  const tail = text.slice(-count)
-  return isLowSurrogate(tail.charCodeAt(0)) ? tail.slice(1) : tail
+  const tail = text.slice(-count);
+  return isLowSurrogate(tail.charCodeAt(0)) ? tail.slice(1) : tail;
 }
 
 export function errorMessage(thrown: unknown): string {
-  return thrown instanceof Error ? thrown.message : String(thrown)
+  return thrown instanceof Error ? thrown.message : String(thrown);
 }
 
 function isHighSurrogate(code: number): boolean {
-  return code >= 0xd800 && code <= 0xdbff
+  return code >= 0xd800 && code <= 0xdbff;
 }
 
 function isLowSurrogate(code: number): boolean {
-  return code >= 0xdc00 && code <= 0xdfff
+  return code >= 0xdc00 && code <= 0xdfff;
 }

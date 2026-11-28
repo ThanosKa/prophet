@@ -1,8 +1,8 @@
-import type { Tool } from '@anthropic-ai/sdk/resources/messages'
+import type { Tool } from "@anthropic-ai/sdk/resources/messages";
 
 export const AGENT_TOOLS: Tool[] = [
   {
-    name: 'take_snapshot',
+    name: "take_snapshot",
     description: `Take an accessibility tree snapshot of the current browser tab. Returns a structured tree of all interactive elements on the page, each with a unique UID that can be used for subsequent interactions.
 
 IMPORTANT: Always call this tool first before attempting to interact with elements. The snapshot shows:
@@ -15,13 +15,13 @@ uid=Ab12Cd3E button "Submit" <button>
 uid=Xy98Zw7V textbox "Email" value="user@example.com" <input>
   uid=Mn45Op6Q link "Forgot password?" <a>`,
     input_schema: {
-      type: 'object' as const,
+      type: "object" as const,
       properties: {},
       required: [],
     },
   },
   {
-    name: 'click_element_by_uid',
+    name: "click_element_by_uid",
     description: `Click an element by its UID from the most recent snapshot.
 
 IMPORTANT: You must call take_snapshot first to get the UID of the element you want to click.
@@ -34,22 +34,24 @@ Use cases:
 
 If the element is not visible, it will be scrolled into view first.`,
     input_schema: {
-      type: 'object' as const,
+      type: "object" as const,
       properties: {
         uid: {
-          type: 'string',
-          description: 'The unique ID of the element from the snapshot (e.g., "Ab12Cd3E")',
+          type: "string",
+          description:
+            'The unique ID of the element from the snapshot (e.g., "Ab12Cd3E")',
         },
         doubleClick: {
-          type: 'boolean',
-          description: 'Whether to double-click instead of single-click. Default: false',
+          type: "boolean",
+          description:
+            "Whether to double-click instead of single-click. Default: false",
         },
       },
-      required: ['uid'],
+      required: ["uid"],
     },
   },
   {
-    name: 'fill_element_by_uid',
+    name: "fill_element_by_uid",
     description: `Fill a text input or textarea with a value, using its UID from the snapshot.
 
 IMPORTANT: You must call take_snapshot first to get the UID of the element.
@@ -68,22 +70,22 @@ Works with:
 - Email inputs
 - Number inputs`,
     input_schema: {
-      type: 'object' as const,
+      type: "object" as const,
       properties: {
         uid: {
-          type: 'string',
-          description: 'The unique ID of the input element from the snapshot',
+          type: "string",
+          description: "The unique ID of the input element from the snapshot",
         },
         value: {
-          type: 'string',
-          description: 'The text value to fill into the input',
+          type: "string",
+          description: "The text value to fill into the input",
         },
       },
-      required: ['uid', 'value'],
+      required: ["uid", "value"],
     },
   },
   {
-    name: 'hover_element_by_uid',
+    name: "hover_element_by_uid",
     description: `Hover over an element by its UID to trigger hover states or reveal hidden menus.
 
 Use cases:
@@ -91,18 +93,18 @@ Use cases:
 - Show tooltips
 - Trigger hover effects`,
     input_schema: {
-      type: 'object' as const,
+      type: "object" as const,
       properties: {
         uid: {
-          type: 'string',
-          description: 'The unique ID of the element from the snapshot',
+          type: "string",
+          description: "The unique ID of the element from the snapshot",
         },
       },
-      required: ['uid'],
+      required: ["uid"],
     },
   },
   {
-    name: 'navigate',
+    name: "navigate",
     description: `Navigate the browser to a specific URL.
 
 Use cases:
@@ -112,18 +114,19 @@ Use cases:
 
 The page will load and you should call take_snapshot afterward to see the new page content.`,
     input_schema: {
-      type: 'object' as const,
+      type: "object" as const,
       properties: {
         url: {
-          type: 'string',
-          description: 'The full URL to navigate to (e.g., "https://example.com")',
+          type: "string",
+          description:
+            'The full URL to navigate to (e.g., "https://example.com")',
         },
       },
-      required: ['url'],
+      required: ["url"],
     },
   },
   {
-    name: 'scroll_page',
+    name: "scroll_page",
     description: `Scroll the current page in a specified direction.
 
 Use when:
@@ -133,23 +136,25 @@ Use when:
 
 After scrolling, call take_snapshot to see the newly visible elements.`,
     input_schema: {
-      type: 'object' as const,
+      type: "object" as const,
       properties: {
         direction: {
-          type: 'string',
-          enum: ['up', 'down', 'left', 'right', 'top', 'bottom'],
-          description: 'Direction to scroll. "top" and "bottom" scroll to the very top/bottom of the page.',
+          type: "string",
+          enum: ["up", "down", "left", "right", "top", "bottom"],
+          description:
+            'Direction to scroll. "top" and "bottom" scroll to the very top/bottom of the page.',
         },
         pixels: {
-          type: 'number',
-          description: 'Number of pixels to scroll (ignored for "top"/"bottom"). Default: 500',
+          type: "number",
+          description:
+            'Number of pixels to scroll (ignored for "top"/"bottom"). Default: 500',
         },
       },
-      required: ['direction'],
+      required: ["direction"],
     },
   },
   {
-    name: 'get_page_content',
+    name: "get_page_content",
     description: `Extract the text content of the current page.
 
 Returns:
@@ -162,13 +167,13 @@ Useful for:
 - Understanding page context
 - Extracting information without needing to parse the snapshot`,
     input_schema: {
-      type: 'object' as const,
+      type: "object" as const,
       properties: {},
       required: [],
     },
   },
   {
-    name: 'search_snapshot',
+    name: "search_snapshot",
     description: `Search the current snapshot for elements matching a text query.
 
 Returns matching elements with their UIDs, roles, and context. Useful when:
@@ -176,135 +181,147 @@ Returns matching elements with their UIDs, roles, and context. Useful when:
 - Finding elements by text content
 - Narrowing down from a large snapshot`,
     input_schema: {
-      type: 'object' as const,
+      type: "object" as const,
       properties: {
         query: {
-          type: 'string',
-          description: 'Text to search for (case-insensitive, partial match)',
+          type: "string",
+          description: "Text to search for (case-insensitive, partial match)",
         },
       },
-      required: ['query'],
+      required: ["query"],
     },
   },
   {
-    name: 'wait_for_selector',
+    name: "wait_for_selector",
     description: `Wait for an element matching a CSS selector to appear in the DOM.
 Use this when you expect dynamic content to load, especially for SPAs (React, Vue, etc).`,
     input_schema: {
-      type: 'object' as const,
+      type: "object" as const,
       properties: {
-        selector: { type: 'string', description: 'CSS selector to wait for' },
-        timeout: { type: 'number', description: 'Timeout in ms (default 10000)' },
-        visible: { type: 'boolean', description: 'Wait for element to be visible (default false)' },
+        selector: { type: "string", description: "CSS selector to wait for" },
+        timeout: {
+          type: "number",
+          description: "Timeout in ms (default 10000)",
+        },
+        visible: {
+          type: "boolean",
+          description: "Wait for element to be visible (default false)",
+        },
       },
-      required: ['selector'],
+      required: ["selector"],
     },
   },
   {
-    name: 'wait_for_navigation',
+    name: "wait_for_navigation",
     description: `Wait for a page navigation to complete (readyState = complete).`,
     input_schema: {
-      type: 'object' as const,
+      type: "object" as const,
       properties: {
-        timeout: { type: 'number', description: 'Timeout in ms (default 30000)' },
+        timeout: {
+          type: "number",
+          description: "Timeout in ms (default 30000)",
+        },
       },
       required: [],
     },
   },
   {
-    name: 'wait_for_timeout',
+    name: "wait_for_timeout",
     description: `Pause execution for a specified duration in milliseconds.`,
     input_schema: {
-      type: 'object' as const,
+      type: "object" as const,
       properties: {
-        ms: { type: 'number', description: 'Milliseconds to wait' },
+        ms: { type: "number", description: "Milliseconds to wait" },
       },
-      required: ['ms'],
+      required: ["ms"],
     },
   },
   {
-    name: 'list_tabs',
+    name: "list_tabs",
     description: `List all open tabs to find one to switch to via switch_tab.`,
     input_schema: {
-      type: 'object' as const,
+      type: "object" as const,
       properties: {},
       required: [],
     },
   },
   {
-    name: 'switch_tab',
+    name: "switch_tab",
     description: `Switch focus to a specific tab by its ID.`,
     input_schema: {
-      type: 'object' as const,
+      type: "object" as const,
       properties: {
-        tabId: { type: 'number', description: 'ID of tab to switch to' },
+        tabId: { type: "number", description: "ID of tab to switch to" },
       },
-      required: ['tabId'],
+      required: ["tabId"],
     },
   },
   {
-    name: 'close_tab',
+    name: "close_tab",
     description: `Close a specific tab by its ID.`,
     input_schema: {
-      type: 'object' as const,
+      type: "object" as const,
       properties: {
-        tabId: { type: 'number', description: 'ID of tab to close' },
+        tabId: { type: "number", description: "ID of tab to close" },
       },
-      required: ['tabId'],
+      required: ["tabId"],
     },
   },
   {
-    name: 'open_new_tab',
+    name: "open_new_tab",
     description: `Open a URL in a new tab.`,
     input_schema: {
-      type: 'object' as const,
+      type: "object" as const,
       properties: {
-        url: { type: 'string', description: 'URL to open' },
-        active: { type: 'boolean', description: 'Make tab active immediately (default true)' },
+        url: { type: "string", description: "URL to open" },
+        active: {
+          type: "boolean",
+          description: "Make tab active immediately (default true)",
+        },
       },
-      required: ['url'],
+      required: ["url"],
     },
   },
   {
-    name: 'go_back',
+    name: "go_back",
     description: `Navigate back in history.`,
     input_schema: {
-      type: 'object' as const,
+      type: "object" as const,
       properties: {},
       required: [],
     },
   },
   {
-    name: 'go_forward',
+    name: "go_forward",
     description: `Navigate forward in history.`,
     input_schema: {
-      type: 'object' as const,
+      type: "object" as const,
       properties: {},
       required: [],
     },
   },
   {
-    name: 'reload_page',
+    name: "reload_page",
     description: `Reload the current page.`,
     input_schema: {
-      type: 'object' as const,
+      type: "object" as const,
       properties: {},
       required: [],
     },
   },
   {
-    name: 'get_page_info',
+    name: "get_page_info",
     description: `Get metadata about current page (URL, title, viewport).`,
     input_schema: {
-      type: 'object' as const,
+      type: "object" as const,
       properties: {},
       required: [],
     },
   },
-]
+];
 
 export function getToolByName(name: string): Tool | undefined {
-  return AGENT_TOOLS.find((tool) => tool.name === name)
+  return AGENT_TOOLS.find((tool) => tool.name === name);
 }
 
-export const TOOL_NAMES = AGENT_TOOLS.map((tool) => tool.name)
+export const TOOL_NAMES = AGENT_TOOLS.map((tool) => tool.name);

@@ -1,11 +1,11 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { Button } from "@/components/ui/button"
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
-import { cn } from "@/lib/utils"
+import * as React from "react";
+import { Button } from "@/components/ui/button";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { cn } from "@/lib/utils";
 
-export type SuggestionsProps = React.ComponentProps<typeof ScrollArea>
+export type SuggestionsProps = React.ComponentProps<typeof ScrollArea>;
 
 export const Suggestions = ({
   className,
@@ -18,12 +18,15 @@ export const Suggestions = ({
     </div>
     <ScrollBar className="hidden" orientation="horizontal" />
   </ScrollArea>
-)
+);
 
-export type SuggestionProps = Omit<React.ComponentProps<typeof Button>, "onClick"> & {
-  suggestion: string
-  onClick?: (suggestion: string) => void
-}
+export type SuggestionProps = Omit<
+  React.ComponentProps<typeof Button>,
+  "onClick"
+> & {
+  suggestion: string;
+  onClick?: (suggestion: string) => void;
+};
 
 export const Suggestion = ({
   suggestion,
@@ -35,8 +38,8 @@ export const Suggestion = ({
   ...props
 }: SuggestionProps) => {
   const handleClick = () => {
-    onClick?.(suggestion)
-  }
+    onClick?.(suggestion);
+  };
 
   return (
     <Button
@@ -49,5 +52,5 @@ export const Suggestion = ({
     >
       {children || suggestion}
     </Button>
-  )
-}
+  );
+};

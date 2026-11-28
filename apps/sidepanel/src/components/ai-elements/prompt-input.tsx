@@ -39,7 +39,7 @@ type PromptInputContextValue = {
 };
 
 const PromptInputContext = React.createContext<PromptInputContextValue | null>(
-  null
+  null,
 );
 
 function usePromptInputContext() {
@@ -61,7 +61,9 @@ export function PromptInput({
   className,
 }: {
   children: React.ReactNode;
-  onSubmit: (message: PromptInputMessage) => void | boolean | Promise<void | boolean>;
+  onSubmit: (
+    message: PromptInputMessage,
+  ) => void | boolean | Promise<void | boolean>;
   disabled?: boolean;
   inputDisabled?: boolean;
   submitDisabled?: boolean;
@@ -98,10 +100,10 @@ export function PromptInput({
         url: URL.createObjectURL(file),
       }));
       setAttachments((prev) =>
-        multiple ? [...prev, ...next] : next.slice(0, 1)
+        multiple ? [...prev, ...next] : next.slice(0, 1),
       );
     },
-    [multiple, validateFile]
+    [multiple, validateFile],
   );
 
   const removeAttachment = React.useCallback((id: string) => {
@@ -144,7 +146,7 @@ export function PromptInput({
         isSubmittingRef.current = false;
       }
     },
-    [attachments, clear, onSubmit, resolvedSubmitDisabled, text]
+    [attachments, clear, onSubmit, resolvedSubmitDisabled, text],
   );
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -175,7 +177,7 @@ export function PromptInput({
       resolvedInputDisabled,
       resolvedSubmitDisabled,
       text,
-    ]
+    ],
   );
 
   return (
@@ -187,7 +189,7 @@ export function PromptInput({
           "bg-[var(--chatbot-muted)] rounded-lg border-2 border-border/60",
           "focus-within:border-border focus-within:ring-[1px] focus-within:ring-ring/20",
           "transition-all duration-200",
-          className
+          className,
         )}
         data-global-drop={globalDrop ? "true" : "false"}
       >
@@ -277,7 +279,7 @@ export function PromptInputTextarea({
     ref.current.style.height = "auto";
     ref.current.style.height = `${Math.min(
       ref.current.scrollHeight,
-      maxHeight
+      maxHeight,
     )}px`;
   }, [maxHeight, text]);
 
@@ -302,7 +304,7 @@ export function PromptInputTextarea({
         "bg-transparent border-0 shadow-none focus-visible:ring-0",
         "px-4 pt-3 pb-1",
         "placeholder:text-muted-foreground/60",
-        className
+        className,
       )}
     />
   );
@@ -448,7 +450,7 @@ export function PromptInputSubmit({
       variant="ghost"
       className={cn(
         "flex items-center justify-center h-8 w-8 rounded-full bg-black text-white hover:bg-black/80 hover:text-white dark:bg-white dark:hover:bg-white/90 dark:text-black transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
-        className
+        className,
       )}
       disabled={shouldBeDisabled}
     >

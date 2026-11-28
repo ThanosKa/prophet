@@ -1,49 +1,53 @@
-'use client'
+"use client";
 
-import { Button } from '@/components/ui/button'
-import { Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
-import { useCheckout } from '@/hooks/use-checkout'
-import { startPlanChange } from '@/lib/billing-requests'
-import type { TierName } from '@/lib/pricing'
+import { Button } from "@/components/ui/button";
+import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { useCheckout } from "@/hooks/use-checkout";
+import { startPlanChange } from "@/lib/billing-requests";
+import type { TierName } from "@/lib/pricing";
 
 interface UpgradeButtonProps {
-  tier: Exclude<TierName, 'free'>
-  priceId: string
-  hasPlan?: boolean
-  variant?: 'default' | 'outline'
-  className?: string
-  children?: React.ReactNode
+  tier: Exclude<TierName, "free">;
+  priceId: string;
+  hasPlan?: boolean;
+  variant?: "default" | "outline";
+  className?: string;
+  children?: React.ReactNode;
 }
 
 export function UpgradeButton({
   tier,
   priceId,
   hasPlan = false,
-  variant = 'default',
+  variant = "default",
   className,
   children,
 }: UpgradeButtonProps) {
-  const { isProcessing, setProcessing } = useCheckout()
+  const { isProcessing, setProcessing } = useCheckout();
 
   const handleUpgrade = async () => {
-    setProcessing(true)
+    setProcessing(true);
     await startPlanChange({
       hasPlan,
       checkout: () =>
-        fetch('/api/stripe/checkout', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ priceId, tier, mode: 'subscription' }),
+        fetch("/api/stripe/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ priceId, tier, mode: "subscription" }),
         }),
-      portal: () => fetch('/api/stripe/portal', { method: 'POST' }),
-      redirect: url => { window.location.href = url },
-      notifyError: () => {
-        toast.error('Something went wrong', { description: 'Please try again later.' })
-        setProcessing(false)
+      portal: () => fetch("/api/stripe/portal", { method: "POST" }),
+      redirect: (url) => {
+        window.location.href = url;
       },
-    })
-  }
+      notifyError: () => {
+        toast.error("Something went wrong", {
+          description: "Please try again later.",
+        });
+        setProcessing(false);
+      },
+    });
+  };
 
   return (
     <Button
@@ -58,8 +62,8 @@ export function UpgradeButton({
           Processing...
         </>
       ) : (
-        children || 'Upgrade'
+        children || "Upgrade"
       )}
     </Button>
-  )
+  );
 }

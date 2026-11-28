@@ -1,113 +1,151 @@
-import { config } from './config'
-import { logger } from './logger'
-import { describeHttpFailure, describeThrownError, parseErrorBody } from './user-facing-errors'
-import type { ApiResponse, Chat, User, PaginatedMessages } from '@prophet/shared'
+import { config } from "./config";
+import { logger } from "./logger";
+import {
+  describeHttpFailure,
+  describeThrownError,
+  parseErrorBody,
+} from "./user-facing-errors";
+import type {
+  ApiResponse,
+  Chat,
+  User,
+  PaginatedMessages,
+} from "@prophet/shared";
 
 class ApiClient {
-  private _baseUrl: string
+  private _baseUrl: string;
 
   constructor(baseUrl: string) {
-    this._baseUrl = baseUrl
+    this._baseUrl = baseUrl;
   }
 
   get baseUrl(): string {
-    return this._baseUrl
+    return this._baseUrl;
   }
 
   private async request<T>(
     endpoint: string,
-    options?: RequestInit
+    options?: RequestInit,
   ): Promise<ApiResponse<T>> {
     try {
       const tokenResponse = await chrome.runtime.sendMessage({
-        type: 'GET_AUTH_TOKEN',
-      })
-      const token = tokenResponse?.token
+        type: "GET_AUTH_TOKEN",
+      });
+      const token = tokenResponse?.token;
 
-      const url = new URL(endpoint, this._baseUrl)
+      const url = new URL(endpoint, this._baseUrl);
       const headers: Record<string, string> = {
-        'Content-Type': 'application/json',
-      }
+        "Content-Type": "application/json",
+      };
 
       if (token) {
-        headers['Authorization'] = `Bearer ${token}`
+        headers["Authorization"] = `Bearer ${token}`;
       }
 
       const response = await fetch(url, {
         ...options,
-        headers: { ...headers, ...(typeof options?.headers === 'object' ? options.headers : {}) },
-      })
+        headers: {
+          ...headers,
+          ...(typeof options?.headers === "object" ? options.headers : {}),
+        },
+      });
 
       if (!response.ok) {
-        const errorData = parseErrorBody(await response.json().catch(() => ({})))
-        if (!errorData.error) logger.error('API', `${endpoint} failed with HTTP ${response.status}`)
+        const errorData = parseErrorBody(
+          await response.json().catch(() => ({})),
+        );
+        if (!errorData.error)
+          logger.error(
+            "API",
+            `${endpoint} failed with HTTP ${response.status}`,
+          );
         return {
-          error: describeHttpFailure({ status: response.status, body: errorData }),
-          code: errorData.code || 'HTTP_ERROR',
-        }
+          error: describeHttpFailure({
+            status: response.status,
+            body: errorData,
+          }),
+          code: errorData.code || "HTTP_ERROR",
+        };
       }
 
-      const data = await response.json()
-      return data
+      const data = await response.json();
+      return data;
     } catch (err) {
-      logger.error('API', `${endpoint} request failed:`, err)
+      logger.error("API", `${endpoint} request failed:`, err);
       return {
         error: describeThrownError(err),
-        code: 'NETWORK_ERROR',
-      }
+        code: "NETWORK_ERROR",
+      };
     }
   }
 
   async getUser(): Promise<ApiResponse<User>> {
-    return this.request('/api/auth/user')
+    return this.request("/api/auth/user");
   }
 
   async syncUser(): Promise<ApiResponse<{ success: boolean }>> {
-    return this.request('/api/auth/sync', {
-      method: 'POST',
-    })
+    return this.request("/api/auth/sync", {
+      method: "POST",
+    });
   }
 
-  async getChats(limit?: number, beforeUpdatedAt?: string): Promise<ApiResponse<{ chats: Chat[]; nextCursor?: { beforeUpdatedAt: string }; hasMore: boolean }>> {
-    const params = new URLSearchParams()
-    if (limit) params.append('limit', limit.toString())
-    if (beforeUpdatedAt) params.append('beforeUpdatedAt', beforeUpdatedAt)
-    const query = params.toString()
-    const endpoint = query ? `/api/chats?${query}` : '/api/chats'
-    return this.request(endpoint)
+  async getChats(
+    limit?: number,
+    beforeUpdatedAt?: string,
+  ): Promise<
+    ApiResponse<{
+      chats: Chat[];
+      nextCursor?: { beforeUpdatedAt: string };
+      hasMore: boolean;
+    }>
+  > {
+    const params = new URLSearchParams();
+    if (limit) params.append("limit", limit.toString());
+    if (beforeUpdatedAt) params.append("beforeUpdatedAt", beforeUpdatedAt);
+    const query = params.toString();
+    const endpoint = query ? `/api/chats?${query}` : "/api/chats";
+    return this.request(endpoint);
   }
 
   async createChat(title: string): Promise<ApiResponse<Chat>> {
-    return this.request('/api/chats', {
-      method: 'POST',
+    return this.request("/api/chats", {
+      method: "POST",
       body: JSON.stringify({ title }),
-    })
+    });
   }
 
   async getChat(chatId: string): Promise<ApiResponse<Chat>> {
-    return this.request(`/api/chats/${chatId}`)
+    return this.request(`/api/chats/${chatId}`);
   }
 
   async deleteChat(chatId: string): Promise<ApiResponse<{ deleted: boolean }>> {
     return this.request(`/api/chats/${chatId}`, {
-      method: 'DELETE',
-    })
+      method: "DELETE",
+    });
   }
 
-  async autoTitleChat(chatId: string): Promise<ApiResponse<{ chatId: string; title: string }>> {
+  async autoTitleChat(
+    chatId: string,
+  ): Promise<ApiResponse<{ chatId: string; title: string }>> {
     return this.request(`/api/chats/${chatId}/title/auto`, {
-      method: 'POST',
-    })
+      method: "POST",
+    });
   }
 
-  async getMessages(chatId: string, limit?: number, beforeCreatedAt?: string): Promise<ApiResponse<PaginatedMessages>> {
-    const params = new URLSearchParams()
-    if (limit) params.append('limit', limit.toString())
-    if (beforeCreatedAt) params.append('beforeCreatedAt', beforeCreatedAt)
-    const query = params.toString()
-    const endpoint = query ? `/api/chats/${chatId}/messages?${query}` : `/api/chats/${chatId}/messages`
-    return this.request(endpoint)
+  async getMessages(
+    chatId: string,
+    limit?: number,
+    beforeCreatedAt?: string,
+  ): Promise<ApiResponse<PaginatedMessages>> {
+    const params = new URLSearchParams();
+    if (limit) params.append("limit", limit.toString());
+    if (beforeCreatedAt) params.append("beforeCreatedAt", beforeCreatedAt);
+    const query = params.toString();
+    const endpoint = query
+      ? `/api/chats/${chatId}/messages?${query}`
+      : `/api/chats/${chatId}/messages`;
+    return this.request(endpoint);
   }
 }
 
-export const apiClient = new ApiClient(config.apiUrl)
+export const apiClient = new ApiClient(config.apiUrl);

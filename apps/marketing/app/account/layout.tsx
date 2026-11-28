@@ -1,29 +1,29 @@
-import { redirect } from "next/navigation"
-import { auth } from "@clerk/nextjs/server"
-import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
-import { AccountSidebar } from "@/components/account/AccountSidebar"
-import { AccountHeader } from "@/components/account/AccountHeader"
-import { ensureDbUser } from "@/lib/db/user"
-import { UserProvider } from "@/contexts/UserContext"
-import { balanceOf } from "@/lib/credit-balance"
-import { logger } from "@/lib/logger"
+import { redirect } from "next/navigation";
+import { auth } from "@clerk/nextjs/server";
+import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
+import { AccountSidebar } from "@/components/account/AccountSidebar";
+import { AccountHeader } from "@/components/account/AccountHeader";
+import { ensureDbUser } from "@/lib/db/user";
+import { UserProvider } from "@/contexts/UserContext";
+import { balanceOf } from "@/lib/credit-balance";
+import { logger } from "@/lib/logger";
 
 export default async function AccountLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
-  const { userId } = await auth()
+  const { userId } = await auth();
 
   if (!userId) {
-    redirect("/sign-in")
+    redirect("/sign-in");
   }
 
-  let user = null
+  let user = null;
   try {
-    user = await ensureDbUser()
+    user = await ensureDbUser();
   } catch (error) {
-    logger.error({ error, userId }, "Failed to ensure DB user in layout")
+    logger.error({ error, userId }, "Failed to ensure DB user in layout");
   }
 
   return (
@@ -34,13 +34,11 @@ export default async function AccountLayout({
           <AccountHeader />
           <div className="flex flex-1 flex-col">
             <div className="flex-1 px-4 py-4 md:px-6 md:py-6">
-              <div className="mx-auto w-full max-w-5xl">
-                {children}
-              </div>
+              <div className="mx-auto w-full max-w-5xl">{children}</div>
             </div>
           </div>
         </SidebarInset>
       </SidebarProvider>
     </UserProvider>
-  )
+  );
 }

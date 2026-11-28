@@ -1,19 +1,47 @@
-import { and, asc, desc, eq, gt, sql } from 'drizzle-orm'
-import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core'
-import { parseStoredToolCalls, type AgentTurn, type StoredToolCall } from '@prophet/shared'
-import { chats, messages } from '@/lib/db/schema'
+import { and, asc, desc, eq, gt, sql } from "drizzle-orm";
+import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
+import {
+  parseStoredToolCalls,
+  type AgentTurn,
+  type StoredToolCall,
+} from "@prophet/shared";
+import { chats, messages } from "@/lib/db/schema";
 
-type RecordStore = Pick<PgDatabase<PgQueryResultHKT>, 'select' | 'insert' | 'update'>
-type RecordDatabase = { transaction: <T>(run: (tx: RecordStore) => Promise<T>) => Promise<T> }
+type RecordStore = Pick<
+  PgDatabase<PgQueryResultHKT>,
+  "select" | "insert" | "update"
+>;
+type RecordDatabase = {
+  transaction: <T>(run: (tx: RecordStore) => Promise<T>) => Promise<T>;
+};
 
-export type HistoryRow = Pick<typeof messages.$inferSelect, 'role' | 'content' | 'toolCalls'>
-export type RunOpening = { id: string; createdAt: Date }
+export type HistoryRow = Pick<
+  typeof messages.$inferSelect,
+  "role" | "content" | "toolCalls"
+>;
+export type RunOpening = { id: string; createdAt: Date };
 
-async function lockChat({ tx, chatId }: { tx: RecordStore; chatId: string }): Promise<void> {
-  await tx.select({ id: chats.id }).from(chats).where(eq(chats.id, chatId)).for('update')
+async function lockChat({
+  tx,
+  chatId,
+}: {
+  tx: RecordStore;
+  chatId: string;
+}): Promise<void> {
+  await tx
+    .select({ id: chats.id })
+    .from(chats)
+    .where(eq(chats.id, chatId))
+    .for("update");
 }
 
-async function readHistory({ tx, chatId }: { tx: RecordStore; chatId: string }) {
+async function readHistory({
+  tx,
+  chatId,
+}: {
+  tx: RecordStore;
+  chatId: string;
+}) {
   return tx
     .select({
       id: messages.id,
@@ -24,7 +52,7 @@ async function readHistory({ tx, chatId }: { tx: RecordStore; chatId: string }) 
     })
     .from(messages)
     .where(eq(messages.chatId, chatId))
-    .orderBy(asc(messages.createdAt))
+    .orderBy(asc(messages.createdAt));
 }
 
 /**
@@ -37,18 +65,18 @@ export async function openRun({
   chatId,
   userMessage,
 }: {
-  db: RecordDatabase
-  chatId: string
-  userMessage: string
+  db: RecordDatabase;
+  chatId: string;
+  userMessage: string;
 }): Promise<{ history: HistoryRow[]; opening: RunOpening }> {
   return db.transaction(async (tx) => {
-    await lockChat({ tx, chatId })
-    const history = await readHistory({ tx, chatId })
+    await lockChat({ tx, chatId });
+    const history = await readHistory({ tx, chatId });
     const [opening] = await tx
       .insert(messages)
       .values({
         chatId,
-        role: 'user',
+        role: "user",
         content: userMessage,
         model: null,
         inputTokens: 0,
@@ -56,12 +84,12 @@ export async function openRun({
         costCents: 0,
         createdAt: sql`clock_timestamp()`,
       })
-      .returning({ id: messages.id, createdAt: messages.createdAt })
-    return { history, opening }
-  })
+      .returning({ id: messages.id, createdAt: messages.createdAt });
+    return { history, opening };
+  });
 }
 
-export const DECLINED_NOTE = 'Claude declined to continue this request.'
+export const DECLINED_NOTE = "Claude declined to continue this request.";
 
 /**
  * A continuation that names its Run by `runId` goes on only while that Run is live: its
@@ -73,67 +101,87 @@ export function resumeRun<Row extends HistoryRow & RunOpening>({
   history,
   runId,
 }: {
-  history: Row[]
-  runId: string
+  history: Row[];
+  runId: string;
 }): { opening: RunOpening; history: Row[] } | null {
-  const openingIndex = history.reduce((newest, row, index) => (row.role === 'user' ? index : newest), -1)
-  const opening = history[openingIndex]
-  if (!opening || opening.id !== runId) return null
+  const openingIndex = history.reduce(
+    (newest, row, index) => (row.role === "user" ? index : newest),
+    -1,
+  );
+  const opening = history[openingIndex];
+  if (!opening || opening.id !== runId) return null;
   return {
     opening: { id: opening.id, createdAt: opening.createdAt },
     history: history.slice(0, openingIndex + 1),
-  }
+  };
 }
 
 export type RunRequest =
-  | { type: 'first'; opening: RunOpening }
-  | { type: 'run'; opening: RunOpening; turns: AgentTurn[] }
-  | { type: 'continuation'; turns: AgentTurn[] }
-  | { type: 'legacy'; turns: AgentTurn[] }
+  | { type: "first"; opening: RunOpening }
+  | { type: "run"; opening: RunOpening; turns: AgentTurn[] }
+  | { type: "continuation"; turns: AgentTurn[] }
+  | { type: "legacy"; turns: AgentTurn[] };
 
 export type TurnEnding =
-  | { type: 'reply'; text: string; releasedToolCalls: StoredToolCall[] }
-  | { type: 'refused' }
+  | { type: "reply"; text: string; releasedToolCalls: StoredToolCall[] }
+  | { type: "refused" };
 
-type RunRecord = { content: string; toolCalls: StoredToolCall[] }
+type RunRecord = { content: string; toolCalls: StoredToolCall[] };
 
 export function isToolInput(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function appendText({ content, text }: { content: string; text: string }): string {
-  if (text.trim() === '') return content
-  if (content === '') return text
-  return `${content}\n${text}`
+function appendText({
+  content,
+  text,
+}: {
+  content: string;
+  text: string;
+}): string {
+  if (text.trim() === "") return content;
+  if (content === "") return text;
+  return `${content}\n${text}`;
 }
 
 function erroredToolCallIds(turns: AgentTurn[]): Set<string> {
   return new Set(
     turns.flatMap((turn) =>
-      turn.toolResults.filter((result) => result.is_error === true).map((result) => result.tool_use_id)
-    )
-  )
+      turn.toolResults
+        .filter((result) => result.is_error === true)
+        .map((result) => result.tool_use_id),
+    ),
+  );
 }
 
 function markErrors({
   toolCalls,
   errored,
 }: {
-  toolCalls: StoredToolCall[]
-  errored: Set<string>
+  toolCalls: StoredToolCall[];
+  errored: Set<string>;
 }): StoredToolCall[] {
-  return toolCalls.map((call) => (errored.has(call.id) ? { ...call, isError: true } : call))
+  return toolCalls.map((call) =>
+    errored.has(call.id) ? { ...call, isError: true } : call,
+  );
 }
 
 function requestToolCalls(turns: AgentTurn[]): StoredToolCall[] {
   const calls = turns.flatMap((turn) =>
     turn.content.flatMap((block) =>
-      block.type === 'tool_use'
-        ? [{ type: 'tool_use' as const, id: block.id, name: block.name, input: block.input }]
-        : []
-    )
-  )
-  return markErrors({ toolCalls: calls, errored: erroredToolCallIds(turns) })
+      block.type === "tool_use"
+        ? [
+            {
+              type: "tool_use" as const,
+              id: block.id,
+              name: block.name,
+              input: block.input,
+            },
+          ]
+        : [],
+    ),
+  );
+  return markErrors({ toolCalls: calls, errored: erroredToolCallIds(turns) });
 }
 
 function recordFromTurns(turns: AgentTurn[]): RunRecord {
@@ -141,47 +189,93 @@ function recordFromTurns(turns: AgentTurn[]): RunRecord {
     (text, turn) =>
       appendText({
         content: text,
-        text: turn.content.map((block) => (block.type === 'text' ? block.text : '')).join(''),
+        text: turn.content
+          .map((block) => (block.type === "text" ? block.text : ""))
+          .join(""),
       }),
-    ''
-  )
-  return { content, toolCalls: requestToolCalls(turns) }
+    "",
+  );
+  return { content, toolCalls: requestToolCalls(turns) };
 }
 
-function startsWith({ ids, prefix }: { ids: string[]; prefix: string[] }): boolean {
-  return prefix.length <= ids.length && prefix.every((id, index) => ids[index] === id)
+function startsWith({
+  ids,
+  prefix,
+}: {
+  ids: string[];
+  prefix: string[];
+}): boolean {
+  return (
+    prefix.length <= ids.length &&
+    prefix.every((id, index) => ids[index] === id)
+  );
 }
 
-function isThisRunsRecord({ request, stored }: { request: RunRequest; stored: StoredToolCall[] | null }): boolean {
-  const requestIds = request.type === 'first' ? [] : requestToolCalls(request.turns).map((call) => call.id)
-  if (stored === null) return request.type === 'first' || request.type === 'run' || requestIds.length === 0
-  const storedIds = stored.map((call) => call.id)
-  if (requestIds.length > 0 && storedIds.length === 0) return false
-  if (request.type === 'legacy') {
-    return startsWith({ ids: [...storedIds].reverse(), prefix: [...requestIds].reverse() })
+function isThisRunsRecord({
+  request,
+  stored,
+}: {
+  request: RunRequest;
+  stored: StoredToolCall[] | null;
+}): boolean {
+  const requestIds =
+    request.type === "first"
+      ? []
+      : requestToolCalls(request.turns).map((call) => call.id);
+  if (stored === null)
+    return (
+      request.type === "first" ||
+      request.type === "run" ||
+      requestIds.length === 0
+    );
+  const storedIds = stored.map((call) => call.id);
+  if (requestIds.length > 0 && storedIds.length === 0) return false;
+  if (request.type === "legacy") {
+    return startsWith({
+      ids: [...storedIds].reverse(),
+      prefix: [...requestIds].reverse(),
+    });
   }
-  return startsWith({ ids: requestIds, prefix: storedIds })
+  return startsWith({ ids: requestIds, prefix: storedIds });
 }
 
-function baseRecord({ request, stored }: { request: RunRequest; stored: RunRecord | null }): RunRecord {
-  if (request.type === 'first') return { content: '', toolCalls: [] }
-  if (request.type === 'legacy' && stored) {
+function baseRecord({
+  request,
+  stored,
+}: {
+  request: RunRequest;
+  stored: RunRecord | null;
+}): RunRecord {
+  if (request.type === "first") return { content: "", toolCalls: [] };
+  if (request.type === "legacy" && stored) {
     return {
       content: stored.content,
-      toolCalls: markErrors({ toolCalls: stored.toolCalls, errored: erroredToolCallIds(request.turns) }),
-    }
+      toolCalls: markErrors({
+        toolCalls: stored.toolCalls,
+        errored: erroredToolCallIds(request.turns),
+      }),
+    };
   }
-  return recordFromTurns(request.turns)
+  return recordFromTurns(request.turns);
 }
 
-function applyEnding({ record, ending }: { record: RunRecord; ending: TurnEnding }): RunRecord {
-  if (ending.type === 'refused') {
-    return { content: appendText({ content: record.content, text: DECLINED_NOTE }), toolCalls: record.toolCalls }
+function applyEnding({
+  record,
+  ending,
+}: {
+  record: RunRecord;
+  ending: TurnEnding;
+}): RunRecord {
+  if (ending.type === "refused") {
+    return {
+      content: appendText({ content: record.content, text: DECLINED_NOTE }),
+      toolCalls: record.toolCalls,
+    };
   }
   return {
     content: appendText({ content: record.content, text: ending.text }),
     toolCalls: [...record.toolCalls, ...ending.releasedToolCalls],
-  }
+  };
 }
 
 async function findLiveOpening({
@@ -189,22 +283,28 @@ async function findLiveOpening({
   chatId,
   request,
 }: {
-  tx: RecordStore
-  chatId: string
-  request: RunRequest
-}): Promise<{ status: 'live'; opening: RunOpening } | { status: 'superseded' } | { status: 'none' }> {
+  tx: RecordStore;
+  chatId: string;
+  request: RunRequest;
+}): Promise<
+  | { status: "live"; opening: RunOpening }
+  | { status: "superseded" }
+  | { status: "none" }
+> {
   const [newestUserRow] = await tx
     .select({ id: messages.id, createdAt: messages.createdAt })
     .from(messages)
-    .where(and(eq(messages.chatId, chatId), eq(messages.role, 'user')))
+    .where(and(eq(messages.chatId, chatId), eq(messages.role, "user")))
     .orderBy(desc(messages.createdAt))
-    .limit(1)
-  if (request.type === 'first' || request.type === 'run') {
+    .limit(1);
+  if (request.type === "first" || request.type === "run") {
     return newestUserRow?.id === request.opening.id
-      ? { status: 'live', opening: request.opening }
-      : { status: 'superseded' }
+      ? { status: "live", opening: request.opening }
+      : { status: "superseded" };
   }
-  return newestUserRow ? { status: 'live', opening: newestUserRow } : { status: 'none' }
+  return newestUserRow
+    ? { status: "live", opening: newestUserRow }
+    : { status: "none" };
 }
 
 /**
@@ -221,48 +321,58 @@ export async function writeRunRecord({
   model,
   usage,
 }: {
-  tx: RecordStore
-  chatId: string
-  request: RunRequest
-  ending: TurnEnding
-  model: string
-  usage: { inputTokens: number; outputTokens: number; costCents: number }
+  tx: RecordStore;
+  chatId: string;
+  request: RunRequest;
+  ending: TurnEnding;
+  model: string;
+  usage: { inputTokens: number; outputTokens: number; costCents: number };
 }): Promise<void> {
-  await lockChat({ tx, chatId })
-  const live = await findLiveOpening({ tx, chatId, request })
-  if (live.status !== 'live') return
-  const { opening } = live
+  await lockChat({ tx, chatId });
+  const live = await findLiveOpening({ tx, chatId, request });
+  if (live.status !== "live") return;
+  const { opening } = live;
 
   const [row] = await tx
-    .select({ id: messages.id, content: messages.content, toolCalls: messages.toolCalls })
+    .select({
+      id: messages.id,
+      content: messages.content,
+      toolCalls: messages.toolCalls,
+    })
     .from(messages)
     .where(
       and(
         eq(messages.chatId, chatId),
-        eq(messages.role, 'assistant'),
-        gt(messages.createdAt, opening.createdAt)
-      )
+        eq(messages.role, "assistant"),
+        gt(messages.createdAt, opening.createdAt),
+      ),
     )
     .orderBy(asc(messages.createdAt))
-    .limit(1)
-  const stored = row ? { content: row.content, toolCalls: parseStoredToolCalls(row.toolCalls) } : null
-  if (!isThisRunsRecord({ request, stored: stored?.toolCalls ?? null })) return
+    .limit(1);
+  const stored = row
+    ? { content: row.content, toolCalls: parseStoredToolCalls(row.toolCalls) }
+    : null;
+  if (!isThisRunsRecord({ request, stored: stored?.toolCalls ?? null })) return;
 
-  const record = applyEnding({ record: baseRecord({ request, stored }), ending })
-  const toolCalls = record.toolCalls.length > 0 ? JSON.stringify(record.toolCalls) : null
+  const record = applyEnding({
+    record: baseRecord({ request, stored }),
+    ending,
+  });
+  const toolCalls =
+    record.toolCalls.length > 0 ? JSON.stringify(record.toolCalls) : null;
 
   if (!row) {
-    if (record.content === '' && record.toolCalls.length === 0) return
+    if (record.content === "" && record.toolCalls.length === 0) return;
     await tx.insert(messages).values({
       chatId,
-      role: 'assistant',
+      role: "assistant",
       content: record.content,
       toolCalls,
       model,
       ...usage,
       createdAt: sql`clock_timestamp()`,
-    })
-    return
+    });
+    return;
   }
 
   await tx
@@ -275,5 +385,5 @@ export async function writeRunRecord({
       outputTokens: sql`coalesce(${messages.outputTokens}, 0) + ${usage.outputTokens}`,
       costCents: sql`coalesce(${messages.costCents}, 0) + ${usage.costCents}`,
     })
-    .where(eq(messages.id, row.id))
+    .where(eq(messages.id, row.id));
 }

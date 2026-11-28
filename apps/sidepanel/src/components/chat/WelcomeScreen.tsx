@@ -1,12 +1,16 @@
-import { EnhancedChatInput, type OnSend } from './EnhancedChatInput'
-import { ChatBanner, type ChatBannerProps } from './ChatBanner'
+import { EnhancedChatInput, type OnSend } from "./EnhancedChatInput";
+import { ChatBanner, type ChatBannerProps } from "./ChatBanner";
 
 interface WelcomeScreenProps extends ChatBannerProps {
-  onSend: OnSend
-  disabled?: boolean
+  onSend: OnSend;
+  disabled?: boolean;
 }
 
-export function WelcomeScreen({ onSend, disabled, ...bannerProps }: WelcomeScreenProps) {
+export function WelcomeScreen({
+  onSend,
+  disabled,
+  ...bannerProps
+}: WelcomeScreenProps) {
   return (
     <div className="flex flex-col h-full">
       <div className="flex-1 flex items-center justify-center">
@@ -20,5 +24,5 @@ export function WelcomeScreen({ onSend, disabled, ...bannerProps }: WelcomeScree
       <ChatBanner {...bannerProps} />
       <EnhancedChatInput onSend={onSend} disabled={disabled} />
     </div>
-  )
+  );
 }

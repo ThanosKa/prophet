@@ -1,68 +1,91 @@
-import { z } from 'zod'
-import { cdpCommander } from './cdp-commander'
-import { evaluateResultSchema } from './cdp-results'
-import { snapshotManager } from './snapshot-manager'
-import { tryFillEditor } from './editor-detector'
-import { type BoundingBox } from './types'
-import { logger } from '../logger'
+import { z } from "zod";
+import { cdpCommander } from "./cdp-commander";
+import { evaluateResultSchema } from "./cdp-results";
+import { snapshotManager } from "./snapshot-manager";
+import { tryFillEditor } from "./editor-detector";
+import { type BoundingBox } from "./types";
+import { logger } from "../logger";
 
-const UID_ATTRIBUTE = 'data-prophet-nodeid'
+const UID_ATTRIBUTE = "data-prophet-nodeid";
 
-const coverCheckSchema = z.object({ isCovered: z.boolean(), coveredBy: z.string().optional() })
-const boundingBoxSchema = z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() })
+const coverCheckSchema = z.object({
+  isCovered: z.boolean(),
+  coveredBy: z.string().optional(),
+});
+const boundingBoxSchema = z.object({
+  x: z.number(),
+  y: z.number(),
+  width: z.number(),
+  height: z.number(),
+});
 
 export class SmartLocator {
-  async click(tabId: number, uid: string, doubleClick: boolean = false): Promise<void> {
-    const node = snapshotManager.getNodeByUid(tabId, uid)
+  async click(
+    tabId: number,
+    uid: string,
+    doubleClick: boolean = false,
+  ): Promise<void> {
+    const node = snapshotManager.getNodeByUid(tabId, uid);
     if (!node) {
-      throw new Error(`Element with UID "${uid}" not found. The page may have changed - call take_snapshot again.`)
+      throw new Error(
+        `Element with UID "${uid}" not found. The page may have changed - call take_snapshot again.`,
+      );
     }
 
-    await this.scrollIntoView(tabId, uid)
+    await this.scrollIntoView(tabId, uid);
 
-    const box = await this.getBoundingBox(tabId, uid)
+    const box = await this.getBoundingBox(tabId, uid);
 
     if (!box || box.width === 0 || box.height === 0) {
-      await this.syntheticClick(tabId, uid, doubleClick)
-      return
+      await this.syntheticClick(tabId, uid, doubleClick);
+      return;
     }
 
-    const centerX = box.x + box.width / 2
-    const centerY = box.y + box.height / 2
+    const centerX = box.x + box.width / 2;
+    const centerY = box.y + box.height / 2;
 
-    const isCovered = await this.isElementCovered(tabId, uid, centerX, centerY)
+    const isCovered = await this.isElementCovered(tabId, uid, centerX, centerY);
 
     if (isCovered) {
-      logger.warn('SmartLocator', 'Element covered by overlay, using DOM click fallback')
-      await this.syntheticClick(tabId, uid, doubleClick)
-      return
+      logger.warn(
+        "SmartLocator",
+        "Element covered by overlay, using DOM click fallback",
+      );
+      await this.syntheticClick(tabId, uid, doubleClick);
+      return;
     }
 
-    const clickCount = doubleClick ? 2 : 1
+    const clickCount = doubleClick ? 2 : 1;
 
-    await cdpCommander.sendCommand(tabId, 'Input.dispatchMouseEvent', {
-      type: 'mousePressed',
+    await cdpCommander.sendCommand(tabId, "Input.dispatchMouseEvent", {
+      type: "mousePressed",
       x: centerX,
       y: centerY,
-      button: 'left',
+      button: "left",
       clickCount,
-    })
+    });
 
-    await new Promise(r => setTimeout(r, 50))
+    await new Promise((r) => setTimeout(r, 50));
 
-    await cdpCommander.sendCommand(tabId, 'Input.dispatchMouseEvent', {
-      type: 'mouseReleased',
+    await cdpCommander.sendCommand(tabId, "Input.dispatchMouseEvent", {
+      type: "mouseReleased",
       x: centerX,
       y: centerY,
-      button: 'left',
+      button: "left",
       clickCount,
-    })
+    });
   }
 
-  private async isElementCovered(tabId: number, uid: string, x: number, y: number): Promise<boolean> {
+  private async isElementCovered(
+    tabId: number,
+    uid: string,
+    x: number,
+    y: number,
+  ): Promise<boolean> {
     try {
-      const result = evaluateResultSchema.parse(await cdpCommander.sendCommand(tabId, 'Runtime.evaluate', {
-        expression: `
+      const result = evaluateResultSchema.parse(
+        await cdpCommander.sendCommand(tabId, "Runtime.evaluate", {
+          expression: `
           (function() {
             const target = document.querySelector('[${UID_ATTRIBUTE}="${uid}"]');
             if (!target) return { isCovered: false, reason: 'target_not_found' };
@@ -85,140 +108,148 @@ export class SmartLocator {
             };
           })()
         `,
-        returnByValue: true,
-      }))
+          returnByValue: true,
+        }),
+      );
 
       if (result.exceptionDetails) {
-        return false
+        return false;
       }
 
-      const value = coverCheckSchema.safeParse(result.result.value)
-      if (!value.success) return false
+      const value = coverCheckSchema.safeParse(result.result.value);
+      if (!value.success) return false;
 
       if (value.data.isCovered && value.data.coveredBy) {
-        logger.warn('SmartLocator', `Element covered by <${value.data.coveredBy}>`)
+        logger.warn(
+          "SmartLocator",
+          `Element covered by <${value.data.coveredBy}>`,
+        );
       }
 
-      return value.data.isCovered
+      return value.data.isCovered;
     } catch {
-      return false
+      return false;
     }
   }
 
   async fill(tabId: number, uid: string, value: string): Promise<void> {
-    const node = snapshotManager.getNodeByUid(tabId, uid)
+    const node = snapshotManager.getNodeByUid(tabId, uid);
     if (!node) {
-      throw new Error(`Element with UID "${uid}" not found. The page may have changed - call take_snapshot again.`)
+      throw new Error(
+        `Element with UID "${uid}" not found. The page may have changed - call take_snapshot again.`,
+      );
     }
 
-    await this.scrollIntoView(tabId, uid)
+    await this.scrollIntoView(tabId, uid);
 
-    const filledViaEditor = await tryFillEditor({ tabId, uid, value })
+    const filledViaEditor = await tryFillEditor({ tabId, uid, value });
     if (filledViaEditor) {
-      logger.log('SmartLocator', 'Filled via editor API')
-      await this.dispatchInputEvents(tabId, uid, value)
-      return
+      logger.log("SmartLocator", "Filled via editor API");
+      await this.dispatchInputEvents(tabId, uid, value);
+      return;
     }
 
-    await this.focusElement(tabId, uid)
-    await this.selectAll(tabId)
+    await this.focusElement(tabId, uid);
+    await this.selectAll(tabId);
 
     if (value) {
-      await cdpCommander.sendCommand(tabId, 'Input.insertText', {
+      await cdpCommander.sendCommand(tabId, "Input.insertText", {
         text: value,
-      })
+      });
     } else {
-      await cdpCommander.sendCommand(tabId, 'Input.dispatchKeyEvent', {
-        type: 'keyDown',
-        key: 'Backspace',
-        code: 'Backspace',
-      })
-      await cdpCommander.sendCommand(tabId, 'Input.dispatchKeyEvent', {
-        type: 'keyUp',
-        key: 'Backspace',
-        code: 'Backspace',
-      })
+      await cdpCommander.sendCommand(tabId, "Input.dispatchKeyEvent", {
+        type: "keyDown",
+        key: "Backspace",
+        code: "Backspace",
+      });
+      await cdpCommander.sendCommand(tabId, "Input.dispatchKeyEvent", {
+        type: "keyUp",
+        key: "Backspace",
+        code: "Backspace",
+      });
     }
 
-    await this.dispatchInputEvents(tabId, uid, value)
+    await this.dispatchInputEvents(tabId, uid, value);
   }
 
   async hover(tabId: number, uid: string): Promise<void> {
-    const node = snapshotManager.getNodeByUid(tabId, uid)
+    const node = snapshotManager.getNodeByUid(tabId, uid);
     if (!node) {
-      throw new Error(`Element with UID "${uid}" not found. The page may have changed - call take_snapshot again.`)
+      throw new Error(
+        `Element with UID "${uid}" not found. The page may have changed - call take_snapshot again.`,
+      );
     }
 
-    await this.scrollIntoView(tabId, uid)
+    await this.scrollIntoView(tabId, uid);
 
-    const box = await this.getBoundingBox(tabId, uid)
+    const box = await this.getBoundingBox(tabId, uid);
 
     if (!box) {
-      throw new Error('Could not get element bounding box')
+      throw new Error("Could not get element bounding box");
     }
 
-    const centerX = box.x + box.width / 2
-    const centerY = box.y + box.height / 2
+    const centerX = box.x + box.width / 2;
+    const centerY = box.y + box.height / 2;
 
-    await cdpCommander.sendCommand(tabId, 'Input.dispatchMouseEvent', {
-      type: 'mouseMoved',
+    await cdpCommander.sendCommand(tabId, "Input.dispatchMouseEvent", {
+      type: "mouseMoved",
       x: centerX,
       y: centerY,
-    })
+    });
   }
 
   async pressKey(
     tabId: number,
     key: string,
-    modifiers: Array<'ctrl' | 'alt' | 'shift' | 'meta'> = []
+    modifiers: Array<"ctrl" | "alt" | "shift" | "meta"> = [],
   ): Promise<void> {
-    let modifierFlags = 0
-    if (modifiers.includes('alt')) modifierFlags |= 1
-    if (modifiers.includes('ctrl')) modifierFlags |= 2
-    if (modifiers.includes('meta')) modifierFlags |= 4
-    if (modifiers.includes('shift')) modifierFlags |= 8
+    let modifierFlags = 0;
+    if (modifiers.includes("alt")) modifierFlags |= 1;
+    if (modifiers.includes("ctrl")) modifierFlags |= 2;
+    if (modifiers.includes("meta")) modifierFlags |= 4;
+    if (modifiers.includes("shift")) modifierFlags |= 8;
 
-    const keyCode = this.getKeyCode(key)
-    const virtualKeyCode = this.getVirtualKeyCode(key)
+    const keyCode = this.getKeyCode(key);
+    const virtualKeyCode = this.getVirtualKeyCode(key);
 
-    await cdpCommander.sendCommand(tabId, 'Input.dispatchKeyEvent', {
-      type: 'keyDown',
+    await cdpCommander.sendCommand(tabId, "Input.dispatchKeyEvent", {
+      type: "keyDown",
       key,
       code: keyCode,
       modifiers: modifierFlags,
       windowsVirtualKeyCode: virtualKeyCode,
       nativeVirtualKeyCode: virtualKeyCode,
-    })
+    });
 
     if (key.length === 1 && modifierFlags === 0) {
-      await cdpCommander.sendCommand(tabId, 'Input.dispatchKeyEvent', {
-        type: 'char',
+      await cdpCommander.sendCommand(tabId, "Input.dispatchKeyEvent", {
+        type: "char",
         text: key,
         key,
         code: keyCode,
-      })
+      });
     }
 
-    await cdpCommander.sendCommand(tabId, 'Input.dispatchKeyEvent', {
-      type: 'keyUp',
+    await cdpCommander.sendCommand(tabId, "Input.dispatchKeyEvent", {
+      type: "keyUp",
       key,
       code: keyCode,
       modifiers: modifierFlags,
       windowsVirtualKeyCode: virtualKeyCode,
       nativeVirtualKeyCode: virtualKeyCode,
-    })
+    });
   }
 
   private async scrollIntoView(tabId: number, uid: string): Promise<void> {
-    const node = snapshotManager.getNodeByUid(tabId, uid)
-    if (!node?.backendDOMNodeId) return
+    const node = snapshotManager.getNodeByUid(tabId, uid);
+    if (!node?.backendDOMNodeId) return;
 
     try {
-      await cdpCommander.sendCommand(tabId, 'DOM.scrollIntoViewIfNeeded', {
+      await cdpCommander.sendCommand(tabId, "DOM.scrollIntoViewIfNeeded", {
         backendNodeId: node.backendDOMNodeId,
-      })
+      });
     } catch {
-      await cdpCommander.sendCommand(tabId, 'Runtime.evaluate', {
+      await cdpCommander.sendCommand(tabId, "Runtime.evaluate", {
         expression: `
           (function() {
             const el = document.querySelector('[${UID_ATTRIBUTE}="${uid}"]');
@@ -228,15 +259,19 @@ export class SmartLocator {
           })()
         `,
         awaitPromise: false,
-      })
+      });
     }
 
-    await new Promise((resolve) => setTimeout(resolve, 100))
+    await new Promise((resolve) => setTimeout(resolve, 100));
   }
 
-  private async getBoundingBox(tabId: number, uid: string): Promise<BoundingBox | null> {
-    const result = evaluateResultSchema.parse(await cdpCommander.sendCommand(tabId, 'Runtime.evaluate', {
-      expression: `
+  private async getBoundingBox(
+    tabId: number,
+    uid: string,
+  ): Promise<BoundingBox | null> {
+    const result = evaluateResultSchema.parse(
+      await cdpCommander.sendCommand(tabId, "Runtime.evaluate", {
+        expression: `
         (function() {
           const el = document.querySelector('[${UID_ATTRIBUTE}="${uid}"]');
           if (!el) return null;
@@ -249,19 +284,20 @@ export class SmartLocator {
           };
         })()
       `,
-      returnByValue: true,
-    }))
+        returnByValue: true,
+      }),
+    );
 
     if (result.exceptionDetails || !result.result.value) {
-      return null
+      return null;
     }
 
-    const box = boundingBoxSchema.safeParse(result.result.value)
-    return box.success ? box.data : null
+    const box = boundingBoxSchema.safeParse(result.result.value);
+    return box.success ? box.data : null;
   }
 
   private async focusElement(tabId: number, uid: string): Promise<void> {
-    await cdpCommander.sendCommand(tabId, 'Runtime.evaluate', {
+    await cdpCommander.sendCommand(tabId, "Runtime.evaluate", {
       expression: `
         (function() {
           const el = document.querySelector('[${UID_ATTRIBUTE}="${uid}"]');
@@ -271,32 +307,36 @@ export class SmartLocator {
         })()
       `,
       awaitPromise: false,
-    })
+    });
 
-    await new Promise((resolve) => setTimeout(resolve, 50))
+    await new Promise((resolve) => setTimeout(resolve, 50));
   }
 
   private async selectAll(tabId: number): Promise<void> {
-    const isMac = navigator.platform.toLowerCase().includes('mac')
-    const modifier = isMac ? 4 : 2
+    const isMac = navigator.platform.toLowerCase().includes("mac");
+    const modifier = isMac ? 4 : 2;
 
-    await cdpCommander.sendCommand(tabId, 'Input.dispatchKeyEvent', {
-      type: 'keyDown',
-      key: 'a',
-      code: 'KeyA',
+    await cdpCommander.sendCommand(tabId, "Input.dispatchKeyEvent", {
+      type: "keyDown",
+      key: "a",
+      code: "KeyA",
       modifiers: modifier,
-    })
+    });
 
-    await cdpCommander.sendCommand(tabId, 'Input.dispatchKeyEvent', {
-      type: 'keyUp',
-      key: 'a',
-      code: 'KeyA',
+    await cdpCommander.sendCommand(tabId, "Input.dispatchKeyEvent", {
+      type: "keyUp",
+      key: "a",
+      code: "KeyA",
       modifiers: modifier,
-    })
+    });
   }
 
-  private async dispatchInputEvents(tabId: number, uid: string, _value: string): Promise<void> {
-    await cdpCommander.sendCommand(tabId, 'Runtime.evaluate', {
+  private async dispatchInputEvents(
+    tabId: number,
+    uid: string,
+    _value: string,
+  ): Promise<void> {
+    await cdpCommander.sendCommand(tabId, "Runtime.evaluate", {
       expression: `
         (function() {
           const el = document.querySelector('[${UID_ATTRIBUTE}="${uid}"]');
@@ -307,58 +347,62 @@ export class SmartLocator {
         })()
       `,
       awaitPromise: false,
-    })
+    });
   }
 
-  private async syntheticClick(tabId: number, uid: string, doubleClick: boolean): Promise<void> {
-    await cdpCommander.sendCommand(tabId, 'Runtime.evaluate', {
+  private async syntheticClick(
+    tabId: number,
+    uid: string,
+    doubleClick: boolean,
+  ): Promise<void> {
+    await cdpCommander.sendCommand(tabId, "Runtime.evaluate", {
       expression: `
         (function() {
           const el = document.querySelector('[${UID_ATTRIBUTE}="${uid}"]');
           if (!el) return;
 
           el.click();
-          ${doubleClick ? 'el.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));' : ''}
+          ${doubleClick ? 'el.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));' : ""}
         })()
       `,
       awaitPromise: false,
-    })
+    });
   }
 
   private getKeyCode(key: string): string {
     const keyMap: Record<string, string> = {
-      Enter: 'Enter',
-      Tab: 'Tab',
-      Escape: 'Escape',
-      Backspace: 'Backspace',
-      Delete: 'Delete',
-      ArrowUp: 'ArrowUp',
-      ArrowDown: 'ArrowDown',
-      ArrowLeft: 'ArrowLeft',
-      ArrowRight: 'ArrowRight',
-      Home: 'Home',
-      End: 'End',
-      PageUp: 'PageUp',
-      PageDown: 'PageDown',
-      Space: 'Space',
-      ' ': 'Space',
-    }
+      Enter: "Enter",
+      Tab: "Tab",
+      Escape: "Escape",
+      Backspace: "Backspace",
+      Delete: "Delete",
+      ArrowUp: "ArrowUp",
+      ArrowDown: "ArrowDown",
+      ArrowLeft: "ArrowLeft",
+      ArrowRight: "ArrowRight",
+      Home: "Home",
+      End: "End",
+      PageUp: "PageUp",
+      PageDown: "PageDown",
+      Space: "Space",
+      " ": "Space",
+    };
 
     if (keyMap[key]) {
-      return keyMap[key]
+      return keyMap[key];
     }
 
     if (key.length === 1) {
-      const code = key.toUpperCase()
-      if (code >= 'A' && code <= 'Z') {
-        return `Key${code}`
+      const code = key.toUpperCase();
+      if (code >= "A" && code <= "Z") {
+        return `Key${code}`;
       }
-      if (code >= '0' && code <= '9') {
-        return `Digit${code}`
+      if (code >= "0" && code <= "9") {
+        return `Digit${code}`;
       }
     }
 
-    return key
+    return key;
   }
 
   private getVirtualKeyCode(key: string): number {
@@ -377,25 +421,25 @@ export class SmartLocator {
       PageUp: 33,
       PageDown: 34,
       Space: 32,
-      ' ': 32,
-    }
+      " ": 32,
+    };
 
     if (virtualKeyMap[key] !== undefined) {
-      return virtualKeyMap[key]
+      return virtualKeyMap[key];
     }
 
     if (key.length === 1) {
-      const code = key.toUpperCase()
-      if (code >= 'A' && code <= 'Z') {
-        return code.charCodeAt(0)
+      const code = key.toUpperCase();
+      if (code >= "A" && code <= "Z") {
+        return code.charCodeAt(0);
       }
-      if (code >= '0' && code <= '9') {
-        return code.charCodeAt(0)
+      if (code >= "0" && code <= "9") {
+        return code.charCodeAt(0);
       }
     }
 
-    return 0
+    return 0;
   }
 }
 
-export const smartLocator = new SmartLocator()
+export const smartLocator = new SmartLocator();

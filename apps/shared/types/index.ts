@@ -1,104 +1,108 @@
-import type { UserBalance } from '../schemas'
+import type { UserBalance } from "../schemas";
 
-export * from './agent'
+export * from "./agent";
 
-export type Tier = 'free' | 'pro' | 'premium' | 'ultra'
-export type SubscriptionStatus = 'active' | 'canceled' | 'past_due' | 'incomplete'
+export type Tier = "free" | "pro" | "premium" | "ultra";
+export type SubscriptionStatus =
+  | "active"
+  | "canceled"
+  | "past_due"
+  | "incomplete";
 
 export interface User extends UserBalance {
-  id: string
-  email: string
-  firstName?: string | null
-  lastName?: string | null
-  profileImageUrl?: string | null
-  tier: Tier
-  creditsIncluded: number
-  billingPeriodStart?: Date | null
-  billingPeriodEnd?: Date | null
-  stripeCustomerId?: string | null
-  stripeSubscriptionId?: string | null
-  stripePriceId?: string | null
-  subscriptionStatus?: SubscriptionStatus | null
-  cancelAtPeriodEnd?: boolean | null
-  createdAt: Date
-  updatedAt: Date
+  id: string;
+  email: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  profileImageUrl?: string | null;
+  tier: Tier;
+  creditsIncluded: number;
+  billingPeriodStart?: Date | null;
+  billingPeriodEnd?: Date | null;
+  stripeCustomerId?: string | null;
+  stripeSubscriptionId?: string | null;
+  stripePriceId?: string | null;
+  subscriptionStatus?: SubscriptionStatus | null;
+  cancelAtPeriodEnd?: boolean | null;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface Chat {
-  id: string
-  userId: string
-  title: string
-  contextTokens: number
-  contextInputTokens: number
-  contextOutputTokens: number
-  contextReasoningTokens: number
-  contextCachedInputTokens: number
-  createdAt: Date
-  updatedAt: Date
+  id: string;
+  userId: string;
+  title: string;
+  contextTokens: number;
+  contextInputTokens: number;
+  contextOutputTokens: number;
+  contextReasoningTokens: number;
+  contextCachedInputTokens: number;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface Message {
-  id: string
-  chatId: string
-  role: 'user' | 'assistant'
-  content: string
-  thinkingContent?: string
-  model?: string | null
-  inputTokens?: number | null
-  outputTokens?: number | null
-  costCents?: number | null
-  createdAt: Date
+  id: string;
+  chatId: string;
+  role: "user" | "assistant";
+  content: string;
+  thinkingContent?: string;
+  model?: string | null;
+  inputTokens?: number | null;
+  outputTokens?: number | null;
+  costCents?: number | null;
+  createdAt: Date;
 }
 
 export interface UsageRecord {
-  id: string
-  userId: string
-  inputTokens: number
-  outputTokens: number
-  costCents: number
-  model: string
-  createdAt: Date
+  id: string;
+  userId: string;
+  inputTokens: number;
+  outputTokens: number;
+  costCents: number;
+  model: string;
+  createdAt: Date;
 }
 
 export interface PaginatedMessages {
-  messages: Message[]
-  nextCursor?: { beforeCreatedAt: string } | null
-  hasMore: boolean
+  messages: Message[];
+  nextCursor?: { beforeCreatedAt: string } | null;
+  hasMore: boolean;
 }
 
 export interface ApiResponse<T> {
-  data?: T
-  error?: string
-  code?: string
+  data?: T;
+  error?: string;
+  code?: string;
 }
 
 export interface StreamEvent {
-  type: 'token' | 'done' | 'error'
-  content?: string
-  error?: string
+  type: "token" | "done" | "error";
+  content?: string;
+  error?: string;
   usage?: {
-    inputTokens: number
-    outputTokens: number
-  }
+    inputTokens: number;
+    outputTokens: number;
+  };
 }
 
 export interface StreamChunk {
-  event: StreamEvent
-  timestamp: number
+  event: StreamEvent;
+  timestamp: number;
 }
 
 export interface PaginatedResponse<T> {
-  data: T[]
+  data: T[];
   pagination: {
-    page: number
-    pageSize: number
-    totalPages: number
-    totalItems: number
-  }
+    page: number;
+    pageSize: number;
+    totalPages: number;
+    totalItems: number;
+  };
 }
 
 export interface ApiError {
-  error: string
-  code: string
-  details?: unknown
+  error: string;
+  code: string;
+  details?: unknown;
 }

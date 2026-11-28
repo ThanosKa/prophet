@@ -56,9 +56,9 @@ export async function highlightCode({
   language,
   showLineNumbers = false,
 }: {
-  code: string
-  language: BundledLanguage
-  showLineNumbers?: boolean
+  code: string;
+  language: BundledLanguage;
+  showLineNumbers?: boolean;
 }) {
   const transformers: ShikiTransformer[] = showLineNumbers
     ? [lineNumberTransformer]
@@ -109,7 +109,7 @@ export const CodeBlock = ({
       <div
         className={cn(
           "group relative w-full overflow-hidden rounded-md border bg-background text-foreground",
-          className
+          className,
         )}
         {...props}
       >

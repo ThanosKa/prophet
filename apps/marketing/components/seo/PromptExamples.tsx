@@ -1,19 +1,25 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Copy, CheckCheck } from 'lucide-react'
+import { useState } from "react";
+import { Copy, CheckCheck } from "lucide-react";
 
 interface PromptExamplesProps {
-  prompts: string[]
+  prompts: string[];
 }
 
 export function PromptExamples({ prompts }: PromptExamplesProps) {
-  const [copiedIndex, setCopiedIndex] = useState<number | null>(null)
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 
-  async function handleCopy({ prompt, index }: { prompt: string; index: number }) {
-    await navigator.clipboard.writeText(prompt)
-    setCopiedIndex(index)
-    setTimeout(() => setCopiedIndex(null), 2000)
+  async function handleCopy({
+    prompt,
+    index,
+  }: {
+    prompt: string;
+    index: number;
+  }) {
+    await navigator.clipboard.writeText(prompt);
+    setCopiedIndex(index);
+    setTimeout(() => setCopiedIndex(null), 2000);
   }
 
   return (
@@ -42,5 +48,5 @@ export function PromptExamples({ prompts }: PromptExamplesProps) {
         </div>
       </div>
     </section>
-  )
+  );
 }
