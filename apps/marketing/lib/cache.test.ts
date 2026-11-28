@@ -10,11 +10,15 @@ const mockRedis = {
   del: mockDel,
 } as any;
 
+const mocks = vi.hoisted(() => ({
+  usersFindFirst: vi.fn(),
+}));
+
 vi.mock("@/lib/db", () => ({
   db: {
     query: {
       users: {
-        findFirst: vi.fn(),
+        findFirst: mocks.usersFindFirst,
       },
     },
   },
@@ -28,7 +32,6 @@ vi.mock("@/lib/logger", () => ({
   },
 }));
 
-const { db } = await import("@/lib/db");
 const { logger } = await import("@/lib/logger");
 const { getUserTier, invalidateUserTierCache, CACHE_TTL_SECONDS } =
   await import("./cache");
@@ -61,14 +64,14 @@ describe("User Tier Cache", () => {
 
         await getUserTier({ userId: "user_456", redisClient: mockRedis });
 
-        expect(db.query.users.findFirst).not.toHaveBeenCalled();
+        expect(mocks.usersFindFirst).not.toHaveBeenCalled();
       });
     });
 
     describe("cache miss scenarios", () => {
       it("queries database on cache miss", async () => {
         mockGet.mockResolvedValue(null);
-        vi.mocked(db.query.users.findFirst).mockResolvedValue({
+        mocks.usersFindFirst.mockResolvedValue({
           id: "user_123",
           tier: "pro",
         } as any);
@@ -79,7 +82,7 @@ describe("User Tier Cache", () => {
         });
 
         expect(tier).toBe("pro");
-        expect(db.query.users.findFirst).toHaveBeenCalledWith({
+        expect(mocks.usersFindFirst).toHaveBeenCalledWith({
           where: expect.anything(),
           columns: { tier: true },
         });
@@ -87,7 +90,7 @@ describe("User Tier Cache", () => {
 
       it("caches tier in Redis after database query", async () => {
         mockGet.mockResolvedValue(null);
-        vi.mocked(db.query.users.findFirst).mockResolvedValue({
+        mocks.usersFindFirst.mockResolvedValue({
           id: "user_123",
           tier: "premium",
         } as any);
@@ -103,7 +106,7 @@ describe("User Tier Cache", () => {
 
       it("uses correct cache key format", async () => {
         mockGet.mockResolvedValue(null);
-        vi.mocked(db.query.users.findFirst).mockResolvedValue({
+        mocks.usersFindFirst.mockResolvedValue({
           id: "user_abc",
           tier: "ultra",
         } as any);
@@ -122,7 +125,7 @@ describe("User Tier Cache", () => {
     describe("fallback behavior", () => {
       it('returns "free" when user not found in database', async () => {
         mockGet.mockResolvedValue(null);
-        vi.mocked(db.query.users.findFirst).mockResolvedValue(null as any);
+        mocks.usersFindFirst.mockResolvedValue(null as any);
 
         const tier = await getUserTier({
           userId: "nonexistent_user",
@@ -134,7 +137,7 @@ describe("User Tier Cache", () => {
 
       it('does not cache "free" tier for nonexistent users', async () => {
         mockGet.mockResolvedValue(null);
-        vi.mocked(db.query.users.findFirst).mockResolvedValue(null as any);
+        mocks.usersFindFirst.mockResolvedValue(null as any);
 
         await getUserTier({
           userId: "nonexistent_user",
@@ -146,7 +149,7 @@ describe("User Tier Cache", () => {
 
       it("falls back to database when Redis get fails", async () => {
         mockGet.mockRejectedValue(new Error("Redis connection failed"));
-        vi.mocked(db.query.users.findFirst).mockResolvedValue({
+        mocks.usersFindFirst.mockResolvedValue({
           id: "user_123",
           tier: "pro",
         } as any);
@@ -157,14 +160,14 @@ describe("User Tier Cache", () => {
         });
 
         expect(tier).toBe("pro");
-        expect(db.query.users.findFirst).toHaveBeenCalled();
+        expect(mocks.usersFindFirst).toHaveBeenCalled();
         expect(logger.error).toHaveBeenCalled();
       });
 
       it("returns tier even when cache population fails", async () => {
         mockGet.mockResolvedValue(null);
         mockSetex.mockRejectedValue(new Error("Redis write failed"));
-        vi.mocked(db.query.users.findFirst).mockResolvedValue({
+        mocks.usersFindFirst.mockResolvedValue({
           id: "user_123",
           tier: "premium",
         } as any);
@@ -182,7 +185,7 @@ describe("User Tier Cache", () => {
     describe("invalid cached value", () => {
       it("falls back to database when cached tier is invalid", async () => {
         mockGet.mockResolvedValue("invalid_tier");
-        vi.mocked(db.query.users.findFirst).mockResolvedValue({
+        mocks.usersFindFirst.mockResolvedValue({
           id: "user_123",
           tier: "pro",
         } as any);
@@ -193,7 +196,7 @@ describe("User Tier Cache", () => {
         });
 
         expect(tier).toBe("pro");
-        expect(db.query.users.findFirst).toHaveBeenCalled();
+        expect(mocks.usersFindFirst).toHaveBeenCalled();
       });
     });
   });
@@ -248,7 +251,7 @@ describe("User Tier Cache", () => {
 
     it("uses 5 minute TTL when caching tier", async () => {
       mockGet.mockResolvedValue(null);
-      vi.mocked(db.query.users.findFirst).mockResolvedValue({
+      mocks.usersFindFirst.mockResolvedValue({
         id: "user_123",
         tier: "pro",
       } as any);

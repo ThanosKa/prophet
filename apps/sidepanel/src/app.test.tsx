@@ -63,11 +63,7 @@ async function waitFor<T>({
 }
 
 function typeInto(textarea: HTMLTextAreaElement, value: string) {
-  const setValue = Object.getOwnPropertyDescriptor(
-    HTMLTextAreaElement.prototype,
-    "value",
-  )?.set;
-  setValue?.call(textarea, value);
+  Reflect.set(HTMLTextAreaElement.prototype, "value", value, textarea);
   textarea.dispatchEvent(new Event("input", { bubbles: true }));
 }
 

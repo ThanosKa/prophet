@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import type { AXNode } from "./cdp-commander";
+import type { AXNode, CdpCommander } from "./cdp-commander";
+
+const enable = vi.hoisted(() => vi.fn<CdpCommander["enable"]>());
+const sendCommand = vi.hoisted(() => vi.fn<CdpCommander["sendCommand"]>());
 
 vi.mock("./cdp-commander", () => ({
-  cdpCommander: {
-    enable: vi.fn(),
-    sendCommand: vi.fn(),
-  },
+  cdpCommander: { enable, sendCommand },
 }));
 
 global.chrome = {
@@ -14,7 +14,6 @@ global.chrome = {
   },
 } as any;
 
-const { cdpCommander } = await import("./cdp-commander");
 const { snapshotManager } = await import("./snapshot-manager");
 
 describe("SnapshotManager", () => {
@@ -31,12 +30,12 @@ describe("SnapshotManager", () => {
         title: "Example",
       } as any);
 
-      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(mockAxTree);
+      sendCommand.mockResolvedValue(mockAxTree);
 
       await snapshotManager.takeSnapshot(1);
 
-      expect(cdpCommander.enable).toHaveBeenCalledWith(1, "Accessibility");
-      expect(cdpCommander.enable).toHaveBeenCalledWith(1, "DOM");
+      expect(enable).toHaveBeenCalledWith(1, "Accessibility");
+      expect(enable).toHaveBeenCalledWith(1, "DOM");
     });
 
     it("fetches full AX tree", async () => {
@@ -47,11 +46,11 @@ describe("SnapshotManager", () => {
         title: "Example",
       } as any);
 
-      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(mockAxTree);
+      sendCommand.mockResolvedValue(mockAxTree);
 
       await snapshotManager.takeSnapshot(1);
 
-      expect(cdpCommander.sendCommand).toHaveBeenCalledWith(
+      expect(sendCommand).toHaveBeenCalledWith(
         1,
         "Accessibility.getFullAXTree",
       );
@@ -80,12 +79,10 @@ describe("SnapshotManager", () => {
         title: "Example",
       } as any);
 
-      vi.mocked(cdpCommander.sendCommand)
-        .mockResolvedValueOnce(mockAxTree)
-        .mockResolvedValue({
-          object: { objectId: "obj1" },
-          result: { value: null },
-        });
+      sendCommand.mockResolvedValueOnce(mockAxTree).mockResolvedValue({
+        object: { objectId: "obj1" },
+        result: { value: null },
+      });
 
       const snapshot = await snapshotManager.takeSnapshot(1);
 
@@ -114,12 +111,10 @@ describe("SnapshotManager", () => {
         title: "Example",
       } as any);
 
-      vi.mocked(cdpCommander.sendCommand)
-        .mockResolvedValueOnce(mockAxTree)
-        .mockResolvedValue({
-          object: { objectId: "obj1" },
-          result: { value: null },
-        });
+      sendCommand.mockResolvedValueOnce(mockAxTree).mockResolvedValue({
+        object: { objectId: "obj1" },
+        result: { value: null },
+      });
 
       const snapshot = await snapshotManager.takeSnapshot(1);
 
@@ -151,12 +146,10 @@ describe("SnapshotManager", () => {
         title: "Example",
       } as any);
 
-      vi.mocked(cdpCommander.sendCommand)
-        .mockResolvedValueOnce(mockAxTree)
-        .mockResolvedValue({
-          object: { objectId: "obj1" },
-          result: { value: null },
-        });
+      sendCommand.mockResolvedValueOnce(mockAxTree).mockResolvedValue({
+        object: { objectId: "obj1" },
+        result: { value: null },
+      });
 
       const snapshot = await snapshotManager.takeSnapshot(1);
 
@@ -195,12 +188,10 @@ describe("SnapshotManager", () => {
         title: "Example",
       } as any);
 
-      vi.mocked(cdpCommander.sendCommand)
-        .mockResolvedValueOnce(mockAxTree)
-        .mockResolvedValue({
-          object: { objectId: "obj1" },
-          result: { value: null },
-        });
+      sendCommand.mockResolvedValueOnce(mockAxTree).mockResolvedValue({
+        object: { objectId: "obj1" },
+        result: { value: null },
+      });
 
       const snapshot = await snapshotManager.takeSnapshot(1);
 
@@ -215,7 +206,7 @@ describe("SnapshotManager", () => {
         title: "Example",
       } as any);
 
-      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(mockAxTree);
+      sendCommand.mockResolvedValue(mockAxTree);
 
       const snapshot = await snapshotManager.takeSnapshot(1);
 
@@ -250,7 +241,7 @@ describe("SnapshotManager", () => {
         title: "Example",
       } as any);
 
-      vi.mocked(cdpCommander.sendCommand)
+      sendCommand
         .mockResolvedValueOnce(mockAxTree)
         .mockResolvedValueOnce({ object: { objectId: "obj1" } })
         .mockResolvedValueOnce({ result: { value: null } })
@@ -293,7 +284,7 @@ describe("SnapshotManager", () => {
         title: "Example",
       } as any);
 
-      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(mockAxTree);
+      sendCommand.mockResolvedValue(mockAxTree);
 
       await snapshotManager.takeSnapshot(1);
       expect(snapshotManager.getSnapshot(1)).toBeDefined();
@@ -312,7 +303,7 @@ describe("SnapshotManager", () => {
         title: "Example Page",
       } as any);
 
-      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(mockAxTree);
+      sendCommand.mockResolvedValue(mockAxTree);
 
       const snapshot = await snapshotManager.takeSnapshot(1);
       const text = snapshotManager.formatSnapshotAsText(snapshot);
@@ -339,12 +330,10 @@ describe("SnapshotManager", () => {
         title: "Example",
       } as any);
 
-      vi.mocked(cdpCommander.sendCommand)
-        .mockResolvedValueOnce(mockAxTree)
-        .mockResolvedValue({
-          object: { objectId: "obj1" },
-          result: { value: null },
-        });
+      sendCommand.mockResolvedValueOnce(mockAxTree).mockResolvedValue({
+        object: { objectId: "obj1" },
+        result: { value: null },
+      });
 
       const snapshot = await snapshotManager.takeSnapshot(1);
       const text = snapshotManager.formatSnapshotAsText(snapshot);
@@ -371,12 +360,10 @@ describe("SnapshotManager", () => {
         title: "Example",
       } as any);
 
-      vi.mocked(cdpCommander.sendCommand)
-        .mockResolvedValueOnce(mockAxTree)
-        .mockResolvedValue({
-          object: { objectId: "obj1" },
-          result: { value: null },
-        });
+      sendCommand.mockResolvedValueOnce(mockAxTree).mockResolvedValue({
+        object: { objectId: "obj1" },
+        result: { value: null },
+      });
 
       const snapshot = await snapshotManager.takeSnapshot(1);
       const text = snapshotManager.formatSnapshotAsText(snapshot);
@@ -406,12 +393,10 @@ describe("SnapshotManager", () => {
         title: "Example",
       } as any);
 
-      vi.mocked(cdpCommander.sendCommand)
-        .mockResolvedValueOnce(mockAxTree)
-        .mockResolvedValue({
-          object: { objectId: "obj1" },
-          result: { value: null },
-        });
+      sendCommand.mockResolvedValueOnce(mockAxTree).mockResolvedValue({
+        object: { objectId: "obj1" },
+        result: { value: null },
+      });
 
       const snapshot = await snapshotManager.takeSnapshot(1);
       const text = snapshotManager.formatSnapshotAsText(snapshot);
@@ -454,12 +439,10 @@ describe("SnapshotManager", () => {
         title: "Example",
       } as any);
 
-      vi.mocked(cdpCommander.sendCommand)
-        .mockResolvedValueOnce(mockAxTree)
-        .mockResolvedValue({
-          object: { objectId: "obj1" },
-          result: { value: null },
-        });
+      sendCommand.mockResolvedValueOnce(mockAxTree).mockResolvedValue({
+        object: { objectId: "obj1" },
+        result: { value: null },
+      });
 
       await snapshotManager.takeSnapshot(1);
     });

@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   auth: vi.fn(),
   chatsFindFirst: vi.fn(),
   usersFindFirst: vi.fn(),
+  messagesFindMany: vi.fn(),
   update: vi.fn(),
   createMessage: vi.fn(),
 }));
@@ -24,7 +25,7 @@ vi.mock("@/lib/db", () => ({
         findFirst: mocks.usersFindFirst,
       },
       messages: {
-        findMany: vi.fn(),
+        findMany: mocks.messagesFindMany,
       },
     },
     update: mocks.update,
@@ -52,7 +53,6 @@ vi.mock("@/lib/logger", () => ({
   },
 }));
 
-const { db } = await import("@/lib/db");
 const { checkRateLimit } = await import("@/lib/ratelimit");
 
 type ChatRow = typeof chats.$inferSelect;
@@ -129,7 +129,7 @@ function useChatStore({
 }
 
 function useMessages({ user, assistant }: { user: string; assistant: string }) {
-  vi.mocked(db.query.messages.findMany).mockResolvedValue([
+  mocks.messagesFindMany.mockResolvedValue([
     messageRow({ role: "user", content: user }),
     messageRow({ role: "assistant", content: assistant }),
   ]);
@@ -226,7 +226,7 @@ describe("POST /api/chats/[chatId]/title/auto", () => {
 
     it("skips auto-title if insufficient messages", async () => {
       const store = useChatStore({ title: DEFAULT_TITLE });
-      vi.mocked(db.query.messages.findMany).mockResolvedValue([]);
+      mocks.messagesFindMany.mockResolvedValue([]);
 
       const response = await callAutoTitle();
       const responseData = await response.json();

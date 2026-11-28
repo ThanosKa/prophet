@@ -4,8 +4,17 @@ import { LEGACY_MODEL_ALIASES } from "@prophet/shared/schemas/agent";
 import {
   calculateCostInCredits,
   calculateWebSearchCostInCredits,
-  type ModelName,
 } from "@/lib/pricing";
+
+const mocks = vi.hoisted(() => ({
+  chatsFindFirst: vi.fn(),
+  usersFindFirst: vi.fn(),
+  messagesFindMany: vi.fn(),
+  insert: vi.fn(),
+  update: vi.fn(),
+  transaction: vi.fn(),
+  stream: vi.fn(),
+}));
 
 vi.mock("@clerk/nextjs/server", () => ({
   auth: vi.fn(),
@@ -14,13 +23,13 @@ vi.mock("@clerk/nextjs/server", () => ({
 vi.mock("@/lib/db", () => ({
   db: {
     query: {
-      chats: { findFirst: vi.fn() },
-      users: { findFirst: vi.fn() },
-      messages: { findMany: vi.fn() },
+      chats: { findFirst: mocks.chatsFindFirst },
+      users: { findFirst: mocks.usersFindFirst },
+      messages: { findMany: mocks.messagesFindMany },
     },
-    insert: vi.fn(),
-    update: vi.fn(),
-    transaction: vi.fn(),
+    insert: mocks.insert,
+    update: mocks.update,
+    transaction: mocks.transaction,
   },
 }));
 
@@ -57,7 +66,7 @@ vi.mock("@/lib/credit-reservation", async (importOriginal) => {
 });
 
 vi.mock("@/lib/anthropic", () => ({
-  anthropic: { messages: { stream: vi.fn() } },
+  anthropic: { messages: { stream: mocks.stream } },
 }));
 
 vi.mock("@/lib/logger", () => ({
@@ -65,9 +74,7 @@ vi.mock("@/lib/logger", () => ({
 }));
 
 const { auth } = await import("@clerk/nextjs/server");
-const { db } = await import("@/lib/db");
 const { checkRateLimit } = await import("@/lib/ratelimit");
-const { anthropic } = await import("@/lib/anthropic");
 const { settleCredits } = await import("@/lib/credit-reservation");
 const { writeRunRecord } = await import("@/lib/agent/run-record");
 
@@ -88,7 +95,7 @@ function primeRequestContext(): Captured {
     remaining: 9,
     reset: 60,
   });
-  vi.mocked(db.query.chats.findFirst).mockResolvedValue({
+  mocks.chatsFindFirst.mockResolvedValue({
     id: CHAT_ID,
     userId: "user1",
     title: "Chat",
@@ -99,14 +106,14 @@ function primeRequestContext(): Captured {
     contextCachedInputTokens: 0,
     createdAt: new Date(),
     updatedAt: new Date(),
-  } as never);
-  vi.mocked(db.query.users.findFirst).mockResolvedValue({
+  });
+  mocks.usersFindFirst.mockResolvedValue({
     id: "user1",
     email: "test@example.com",
     creditsRemaining: 1000,
     purchasedCredits: 0,
-  } as never);
-  vi.mocked(db.query.messages.findMany).mockResolvedValue([] as never);
+  });
+  mocks.messagesFindMany.mockResolvedValue([]);
 
   const recordInsert = () => ({
     values: (values: Record<string, unknown>) => {
@@ -123,11 +130,10 @@ function primeRequestContext(): Captured {
     }),
   });
 
-  vi.mocked(db.insert).mockImplementation(recordInsert as never);
-  vi.mocked(db.update).mockImplementation(recordUpdate as never);
-  vi.mocked(db.transaction).mockImplementation((async (
-    cb: (tx: unknown) => unknown,
-  ) => cb({ insert: recordInsert, update: recordUpdate })) as never);
+  mocks.insert.mockImplementation(recordInsert as never);
+  mocks.update.mockImplementation(recordUpdate as never);
+  mocks.transaction.mockImplementation((async (cb: (tx: unknown) => unknown) =>
+    cb({ insert: recordInsert, update: recordUpdate })) as never);
 
   return captured;
 }
@@ -169,7 +175,7 @@ function mockPlainTurn(inputTokens: number, outputTokens: number) {
       }),
     ),
   };
-  vi.mocked(anthropic.messages.stream).mockResolvedValue(mockStream as never);
+  mocks.stream.mockResolvedValue(mockStream);
 }
 
 function mockSearchTurn(webSearchRequests: number) {
@@ -258,7 +264,7 @@ function mockSearchTurn(webSearchRequests: number) {
       }),
     ),
   };
-  vi.mocked(anthropic.messages.stream).mockResolvedValue(mockStream as never);
+  mocks.stream.mockResolvedValue(mockStream);
 }
 
 async function drain(response: Response): Promise<Record<string, unknown>[]> {
@@ -280,12 +286,14 @@ function post(body: Record<string, unknown>) {
 }
 
 function calledModel(): string {
-  return vi.mocked(anthropic.messages.stream).mock.calls[0][0].model as string;
+  return mocks.stream.mock.calls[0][0].model as string;
 }
 
 function calledTools(): Array<{ type?: string; name?: string }> {
-  return (vi.mocked(anthropic.messages.stream).mock.calls[0][0].tools ??
-    []) as Array<{ type?: string; name?: string }>;
+  return (mocks.stream.mock.calls[0][0].tools ?? []) as Array<{
+    type?: string;
+    name?: string;
+  }>;
 }
 
 function usageRow(captured: Captured) {
@@ -376,7 +384,7 @@ describe("Legacy model ids from already-installed extensions", () => {
       expect(usageRow(captured)?.model).toBe(current);
       expect(usageRow(captured)?.costCents).toBe(
         calculateCostInCredits({
-          model: current as ModelName,
+          model: current,
           inputTokens: 2000,
           outputTokens: 1000,
         }),

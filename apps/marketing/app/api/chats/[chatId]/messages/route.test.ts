@@ -2,6 +2,11 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { GET } from "./route";
 import type { Message } from "@/lib/db/schema";
 
+const mocks = vi.hoisted(() => ({
+  chatsFindFirst: vi.fn(),
+  messagesFindMany: vi.fn(),
+}));
+
 vi.mock("@clerk/nextjs/server", () => ({
   auth: vi.fn(),
 }));
@@ -10,10 +15,10 @@ vi.mock("@/lib/db", () => ({
   db: {
     query: {
       chats: {
-        findFirst: vi.fn(),
+        findFirst: mocks.chatsFindFirst,
       },
       messages: {
-        findMany: vi.fn(),
+        findMany: mocks.messagesFindMany,
       },
     },
   },
@@ -31,7 +36,6 @@ vi.mock("@/lib/logger", () => ({
 }));
 
 const { auth } = await import("@clerk/nextjs/server");
-const { db } = await import("@/lib/db");
 const { checkRateLimit } = await import("@/lib/ratelimit");
 
 const chatId = "550e8400-e29b-41d4-a716-446655440000";
@@ -62,7 +66,7 @@ describe("GET /api/chats/[chatId]/messages", () => {
       remaining: 9,
       reset: 60,
     });
-    vi.mocked(db.query.chats.findFirst).mockResolvedValue({
+    mocks.chatsFindFirst.mockResolvedValue({
       id: chatId,
       userId,
     } as any);
@@ -77,9 +81,7 @@ describe("GET /api/chats/[chatId]/messages", () => {
       role: "user",
     }));
 
-    vi.mocked(db.query.messages.findMany).mockResolvedValue(
-      mockMessages as any,
-    );
+    mocks.messagesFindMany.mockResolvedValue(mockMessages as any);
 
     const request = new Request(
       `http://localhost:3000/api/chats/${chatId}/messages`,
@@ -98,7 +100,7 @@ describe("GET /api/chats/[chatId]/messages", () => {
   });
 
   it("returns stored tool calls through the shared schema and drops a column that fails it", async () => {
-    vi.mocked(db.query.messages.findMany).mockResolvedValue([
+    mocks.messagesFindMany.mockResolvedValue([
       storedMessage({
         id: "msg_valid",
         content: "Opened it.",
@@ -161,9 +163,7 @@ describe("GET /api/chats/[chatId]/messages", () => {
       role: "user",
     }));
 
-    vi.mocked(db.query.messages.findMany).mockResolvedValue(
-      mockMessages as any,
-    );
+    mocks.messagesFindMany.mockResolvedValue(mockMessages as any);
 
     const request = new Request(
       `http://localhost:3000/api/chats/${chatId}/messages?limit=${limit}`,
@@ -182,14 +182,14 @@ describe("GET /api/chats/[chatId]/messages", () => {
 
   it("filters by beforeCreatedAt parameter", async () => {
     const beforeDate = new Date().toISOString();
-    vi.mocked(db.query.messages.findMany).mockResolvedValue([]);
+    mocks.messagesFindMany.mockResolvedValue([]);
 
     const request = new Request(
       `http://localhost:3000/api/chats/${chatId}/messages?beforeCreatedAt=${beforeDate}`,
     );
     await GET(request, { params: Promise.resolve({ chatId }) });
 
-    expect(db.query.messages.findMany).toHaveBeenCalledWith(
+    expect(mocks.messagesFindMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.anything(),
         limit: 51,
@@ -199,7 +199,7 @@ describe("GET /api/chats/[chatId]/messages", () => {
   });
 
   it("returns 404 if chat is not found", async () => {
-    vi.mocked(db.query.chats.findFirst).mockResolvedValue(null as any);
+    mocks.chatsFindFirst.mockResolvedValue(null as any);
 
     const request = new Request(
       `http://localhost:3000/api/chats/${chatId}/messages`,

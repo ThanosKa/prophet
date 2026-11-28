@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { GET } from "./route";
 
+const mocks = vi.hoisted(() => ({
+  usageRecordsFindMany: vi.fn(),
+}));
+
 vi.mock("@clerk/nextjs/server", () => ({
   auth: vi.fn(),
 }));
@@ -11,7 +15,7 @@ vi.mock("@/lib/db", () => ({
   db: {
     query: {
       usageRecords: {
-        findMany: vi.fn(),
+        findMany: mocks.usageRecordsFindMany,
       },
     },
   },
@@ -25,7 +29,6 @@ vi.mock("@/lib/logger", () => ({
 }));
 
 const { auth } = await import("@clerk/nextjs/server");
-const { db } = await import("@/lib/db");
 const { checkRateLimit } = await import("@/lib/ratelimit");
 
 describe("GET /api/usage/export", () => {
@@ -48,9 +51,7 @@ describe("GET /api/usage/export", () => {
         createdAt: new Date("2024-01-01"),
       },
     ];
-    vi.mocked(db.query.usageRecords.findMany).mockResolvedValue(
-      mockRecords as any,
-    );
+    mocks.usageRecordsFindMany.mockResolvedValue(mockRecords as any);
 
     const request = new Request("http://localhost:3000/api/usage/export");
     const response = await GET(request);
@@ -101,6 +102,6 @@ describe("GET /api/usage/export", () => {
     expect(response.headers.get("X-RateLimit-Limit")).toBe("15");
     expect(response.headers.get("X-RateLimit-Remaining")).toBe("0");
     expect(response.headers.get("X-RateLimit-Reset")).toBe("1234");
-    expect(db.query.usageRecords.findMany).not.toHaveBeenCalled();
+    expect(mocks.usageRecordsFindMany).not.toHaveBeenCalled();
   });
 });
