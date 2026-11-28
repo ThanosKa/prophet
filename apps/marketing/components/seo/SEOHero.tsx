@@ -1,9 +1,9 @@
-import { Badge } from '@/components/ui/badge'
+import { Badge } from "@/components/ui/badge";
 
 interface SEOHeroProps {
-  title: string
-  description: string
-  badge?: string
+  title: string;
+  description: string;
+  badge?: string;
 }
 
 export function SEOHero({ title, description, badge }: SEOHeroProps) {
@@ -23,5 +23,5 @@ export function SEOHero({ title, description, badge }: SEOHeroProps) {
         </p>
       </div>
     </section>
-  )
+  );
 }

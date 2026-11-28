@@ -76,7 +76,11 @@ export function Hero() {
                     Add to Chrome
                   </Button>
                 </Link>
-                <SignUpButton mode="modal" forceRedirectUrl="/account" signInForceRedirectUrl="/account">
+                <SignUpButton
+                  mode="modal"
+                  forceRedirectUrl="/account"
+                  signInForceRedirectUrl="/account"
+                >
                   <Button size="lg" variant="outline" className="px-8">
                     Create Account
                   </Button>

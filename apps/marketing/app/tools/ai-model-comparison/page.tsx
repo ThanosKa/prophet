@@ -1,10 +1,10 @@
-'use client'
+"use client";
 
-import { useState, useMemo } from 'react'
-import { Header } from '@/components/Header'
-import { Footer } from '@/components/Footer'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { useState, useMemo } from "react";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -12,131 +12,144 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table'
-import Link from 'next/link'
-import { ArrowUpDown } from 'lucide-react'
+} from "@/components/ui/table";
+import Link from "next/link";
+import { ArrowUpDown } from "lucide-react";
 
-type Speed = 'Fast' | 'Medium' | 'Slow'
+type Speed = "Fast" | "Medium" | "Slow";
 
 interface Model {
-  name: string
-  provider: string
-  inputPrice: number
-  outputPrice: number
-  contextWindow: string
-  contextWindowNum: number
-  speed: Speed
-  bestFor: string
+  name: string;
+  provider: string;
+  inputPrice: number;
+  outputPrice: number;
+  contextWindow: string;
+  contextWindowNum: number;
+  speed: Speed;
+  bestFor: string;
 }
 
 const MODELS: Model[] = [
   {
-    name: 'Claude Haiku 5.5',
-    provider: 'Anthropic',
+    name: "Claude Haiku 5.5",
+    provider: "Anthropic",
     inputPrice: 0.1,
     outputPrice: 0.5,
-    contextWindow: '1M',
+    contextWindow: "1M",
     contextWindowNum: 1000000,
-    speed: 'Fast',
-    bestFor: 'Quick tasks, summarization, simple Q&A',
+    speed: "Fast",
+    bestFor: "Quick tasks, summarization, simple Q&A",
   },
   {
-    name: 'Claude Sonnet 5.5',
-    provider: 'Anthropic',
+    name: "Claude Sonnet 5.5",
+    provider: "Anthropic",
     inputPrice: 2,
     outputPrice: 10,
-    contextWindow: '1M',
+    contextWindow: "1M",
     contextWindowNum: 1000000,
-    speed: 'Medium',
-    bestFor: 'Balanced coding, analysis, writing',
+    speed: "Medium",
+    bestFor: "Balanced coding, analysis, writing",
   },
   {
-    name: 'Claude Opus 5.5',
-    provider: 'Anthropic',
+    name: "Claude Opus 5.5",
+    provider: "Anthropic",
     inputPrice: 4,
     outputPrice: 20,
-    contextWindow: '1M',
+    contextWindow: "1M",
     contextWindowNum: 1000000,
-    speed: 'Slow',
-    bestFor: 'Complex reasoning, research, deep analysis',
+    speed: "Slow",
+    bestFor: "Complex reasoning, research, deep analysis",
   },
   {
-    name: 'GPT-4o',
-    provider: 'OpenAI',
+    name: "GPT-4o",
+    provider: "OpenAI",
     inputPrice: 2.5,
     outputPrice: 10,
-    contextWindow: '128K',
+    contextWindow: "128K",
     contextWindowNum: 128000,
-    speed: 'Fast',
-    bestFor: 'General purpose, multimodal tasks',
+    speed: "Fast",
+    bestFor: "General purpose, multimodal tasks",
   },
   {
-    name: 'GPT-4.5',
-    provider: 'OpenAI',
+    name: "GPT-4.5",
+    provider: "OpenAI",
     inputPrice: 75,
     outputPrice: 150,
-    contextWindow: '128K',
+    contextWindow: "128K",
     contextWindowNum: 128000,
-    speed: 'Slow',
-    bestFor: 'Advanced reasoning, creative writing',
+    speed: "Slow",
+    bestFor: "Advanced reasoning, creative writing",
   },
   {
-    name: 'Gemini 2.5 Pro',
-    provider: 'Google',
+    name: "Gemini 2.5 Pro",
+    provider: "Google",
     inputPrice: 1.25,
     outputPrice: 10,
-    contextWindow: '1M',
+    contextWindow: "1M",
     contextWindowNum: 1000000,
-    speed: 'Medium',
-    bestFor: 'Long context, large document analysis',
+    speed: "Medium",
+    bestFor: "Long context, large document analysis",
   },
   {
-    name: 'Gemini 2.5 Flash',
-    provider: 'Google',
+    name: "Gemini 2.5 Flash",
+    provider: "Google",
     inputPrice: 0.15,
-    outputPrice: 0.60,
-    contextWindow: '1M',
+    outputPrice: 0.6,
+    contextWindow: "1M",
     contextWindowNum: 1000000,
-    speed: 'Fast',
-    bestFor: 'High-volume tasks, low-cost inference',
+    speed: "Fast",
+    bestFor: "High-volume tasks, low-cost inference",
   },
-]
+];
 
-type SortKey = 'name' | 'provider' | 'inputPrice' | 'outputPrice' | 'contextWindowNum' | 'speed' | 'bestFor'
+type SortKey =
+  | "name"
+  | "provider"
+  | "inputPrice"
+  | "outputPrice"
+  | "contextWindowNum"
+  | "speed"
+  | "bestFor";
 
-const speedOrder: Record<Speed, number> = { Fast: 0, Medium: 1, Slow: 2 }
+const speedOrder: Record<Speed, number> = { Fast: 0, Medium: 1, Slow: 2 };
 
 export default function AiModelComparisonPage() {
-  const [sortKey, setSortKey] = useState<SortKey>('inputPrice')
-  const [sortAsc, setSortAsc] = useState(true)
+  const [sortKey, setSortKey] = useState<SortKey>("inputPrice");
+  const [sortAsc, setSortAsc] = useState(true);
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {
-      setSortAsc(!sortAsc)
+      setSortAsc(!sortAsc);
     } else {
-      setSortKey(key)
-      setSortAsc(true)
+      setSortKey(key);
+      setSortAsc(true);
     }
-  }
+  };
 
   const sorted = useMemo(() => {
     return [...MODELS].sort((a, b) => {
-      let cmp: number
-      if (sortKey === 'speed') {
-        cmp = speedOrder[a.speed] - speedOrder[b.speed]
+      let cmp: number;
+      if (sortKey === "speed") {
+        cmp = speedOrder[a.speed] - speedOrder[b.speed];
       } else {
-        const aValue = a[sortKey]
-        const bValue = b[sortKey]
+        const aValue = a[sortKey];
+        const bValue = b[sortKey];
         cmp =
-          typeof aValue === 'number' && typeof bValue === 'number'
+          typeof aValue === "number" && typeof bValue === "number"
             ? aValue - bValue
-            : String(aValue).localeCompare(String(bValue))
+            : String(aValue).localeCompare(String(bValue));
       }
-      return sortAsc ? cmp : -cmp
-    })
-  }, [sortKey, sortAsc])
+      return sortAsc ? cmp : -cmp;
+    });
+  }, [sortKey, sortAsc]);
 
-  const SortableHead = ({ label, field }: { label: string; field: SortKey }) => (
+  const SortableHead = ({
+    label,
+    field,
+  }: {
+    label: string;
+    field: SortKey;
+  }) => (
     <TableHead
       className="cursor-pointer select-none hover:text-foreground transition-colors"
       onClick={() => handleSort(field)}
@@ -145,17 +158,17 @@ export default function AiModelComparisonPage() {
         {label}
         <ArrowUpDown className="h-3 w-3" />
         {sortKey === field && (
-          <span className="text-xs">{sortAsc ? '\u2191' : '\u2193'}</span>
+          <span className="text-xs">{sortAsc ? "\u2191" : "\u2193"}</span>
         )}
       </span>
     </TableHead>
-  )
+  );
 
   const speedVariant = (speed: Speed) => {
-    if (speed === 'Fast') return 'default' as const
-    if (speed === 'Medium') return 'secondary' as const
-    return 'outline' as const
-  }
+    if (speed === "Fast") return "default" as const;
+    if (speed === "Medium") return "secondary" as const;
+    return "outline" as const;
+  };
 
   return (
     <main className="flex flex-col min-h-screen">
@@ -163,11 +176,16 @@ export default function AiModelComparisonPage() {
       <div className="py-20 flex-1">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h1 className="text-4xl sm:text-5xl font-bold mb-4">AI Model Comparison Table</h1>
+            <h1 className="text-4xl sm:text-5xl font-bold mb-4">
+              AI Model Comparison Table
+            </h1>
             <p className="text-lg text-muted-foreground">
-              Compare pricing, speed, and capabilities of major AI models. Click any column header to sort.
+              Compare pricing, speed, and capabilities of major AI models. Click
+              any column header to sort.
             </p>
-            <p className="text-xs text-muted-foreground mt-2">Last updated: March 2026</p>
+            <p className="text-xs text-muted-foreground mt-2">
+              Last updated: March 2026
+            </p>
           </div>
 
           <div className="rounded-xl border">
@@ -186,15 +204,25 @@ export default function AiModelComparisonPage() {
               <TableBody>
                 {sorted.map((m) => (
                   <TableRow key={m.name}>
-                    <TableCell className="font-medium whitespace-nowrap">{m.name}</TableCell>
-                    <TableCell className="text-muted-foreground">{m.provider}</TableCell>
+                    <TableCell className="font-medium whitespace-nowrap">
+                      {m.name}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {m.provider}
+                    </TableCell>
                     <TableCell className="font-mono">${m.inputPrice}</TableCell>
-                    <TableCell className="font-mono">${m.outputPrice}</TableCell>
-                    <TableCell className="font-mono">{m.contextWindow}</TableCell>
+                    <TableCell className="font-mono">
+                      ${m.outputPrice}
+                    </TableCell>
+                    <TableCell className="font-mono">
+                      {m.contextWindow}
+                    </TableCell>
                     <TableCell>
                       <Badge variant={speedVariant(m.speed)}>{m.speed}</Badge>
                     </TableCell>
-                    <TableCell className="text-muted-foreground text-sm max-w-[200px]">{m.bestFor}</TableCell>
+                    <TableCell className="text-muted-foreground text-sm max-w-[200px]">
+                      {m.bestFor}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -202,16 +230,22 @@ export default function AiModelComparisonPage() {
           </div>
 
           <p className="text-xs text-muted-foreground mt-4">
-            Prices reflect published API rates as of March 2026. Claude Haiku 5.5 rates apply to prompts up to 100K tokens; longer prompts bill at $0.50 / $2.50. Actual costs may vary based on caching, batching, and provider-specific discounts.
+            Prices reflect published API rates as of March 2026. Claude Haiku
+            5.5 rates apply to prompts up to 100K tokens; longer prompts bill at
+            $0.50 / $2.50. Actual costs may vary based on caching, batching, and
+            provider-specific discounts.
           </p>
         </div>
       </div>
 
       <section className="py-16 text-center border-t">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold mb-4">Use Claude models in your browser with Prophet</h2>
+          <h2 className="text-2xl font-bold mb-4">
+            Use Claude models in your browser with Prophet
+          </h2>
           <p className="text-muted-foreground mb-6">
-            Access Claude Haiku, Sonnet, and Opus right in your browser side panel. Pay only for what you use.
+            Access Claude Haiku, Sonnet, and Opus right in your browser side
+            panel. Pay only for what you use.
           </p>
           <Button asChild>
             <Link href="https://chromewebstore.google.com/detail/prophet/febgdmgcdimmjfkfblbpjmkjfepmfkif">
@@ -223,5 +257,5 @@ export default function AiModelComparisonPage() {
 
       <Footer />
     </main>
-  )
+  );
 }

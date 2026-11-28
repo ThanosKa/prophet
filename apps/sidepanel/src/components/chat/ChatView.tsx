@@ -1,29 +1,32 @@
-import { useRef, useEffect } from 'react'
-import { EnhancedMessageList, type EnhancedMessageListHandle } from './EnhancedMessageList'
-import { EnhancedChatInput, type OnSend } from './EnhancedChatInput'
-import { ChatBanner, type ChatBannerProps } from './ChatBanner'
-import { ReviewPrompt } from './ReviewPrompt'
-import type { ToolCallView } from './ToolCallCollapsible'
-import { Suggestions, Suggestion } from '@/components/ai-elements/suggestion'
-import type { Message } from '@prophet/shared'
+import { useRef, useEffect } from "react";
+import {
+  EnhancedMessageList,
+  type EnhancedMessageListHandle,
+} from "./EnhancedMessageList";
+import { EnhancedChatInput, type OnSend } from "./EnhancedChatInput";
+import { ChatBanner, type ChatBannerProps } from "./ChatBanner";
+import { ReviewPrompt } from "./ReviewPrompt";
+import type { ToolCallView } from "./ToolCallCollapsible";
+import { Suggestions, Suggestion } from "@/components/ai-elements/suggestion";
+import type { Message } from "@prophet/shared";
 
 interface AgentMessage extends Message {
-  toolCalls?: ToolCallView[]
+  toolCalls?: ToolCallView[];
 }
 
 interface ChatViewProps extends ChatBannerProps {
-  messages: AgentMessage[]
-  isLoading?: boolean
-  isStreaming?: boolean
-  currentToolCall?: ToolCallView | null
-  onSend: OnSend
-  onAbort?: () => void
-  disabled?: boolean
-  inputPlaceholder?: string
-  suggestions?: string[]
-  hasMore?: boolean
-  isLoadingOlder?: boolean
-  onLoadOlder?: () => void
+  messages: AgentMessage[];
+  isLoading?: boolean;
+  isStreaming?: boolean;
+  currentToolCall?: ToolCallView | null;
+  onSend: OnSend;
+  onAbort?: () => void;
+  disabled?: boolean;
+  inputPlaceholder?: string;
+  suggestions?: string[];
+  hasMore?: boolean;
+  isLoadingOlder?: boolean;
+  onLoadOlder?: () => void;
 }
 
 export function ChatView({
@@ -47,20 +50,21 @@ export function ChatView({
   onDismissError,
   onDismissNotice,
 }: ChatViewProps) {
-  const messageListRef = useRef<EnhancedMessageListHandle>(null)
-  const showSuggestions = suggestions && suggestions.length > 0 && messages.length === 0
-  const prevMessagesLength = useRef(messages.length)
+  const messageListRef = useRef<EnhancedMessageListHandle>(null);
+  const showSuggestions =
+    suggestions && suggestions.length > 0 && messages.length === 0;
+  const prevMessagesLength = useRef(messages.length);
 
   useEffect(() => {
     if (messages.length > prevMessagesLength.current) {
-      messageListRef.current?.scrollToBottom()
+      messageListRef.current?.scrollToBottom();
     }
-    prevMessagesLength.current = messages.length
-  }, [messages.length])
+    prevMessagesLength.current = messages.length;
+  }, [messages.length]);
 
   const handleSuggestionClick = (suggestion: string) => {
-    void onSend({ message: suggestion })
-  }
+    void onSend({ message: suggestion });
+  };
 
   return (
     <div className="flex flex-col h-full min-h-0">
@@ -105,5 +109,5 @@ export function ChatView({
         placeholder={inputPlaceholder}
       />
     </div>
-  )
+  );
 }

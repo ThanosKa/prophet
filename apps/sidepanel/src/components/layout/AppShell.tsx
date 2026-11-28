@@ -1,20 +1,20 @@
-import type { ReactNode } from 'react'
-import { Header } from './Header'
-import type { Chat } from '@prophet/shared'
-import { ChatHistory } from './ChatHistory'
+import type { ReactNode } from "react";
+import { Header } from "./Header";
+import type { Chat } from "@prophet/shared";
+import { ChatHistory } from "./ChatHistory";
 
 interface AppShellProps {
-  children: ReactNode
-  chatTitle?: string
-  chats: Chat[]
-  activeChatId?: string | null
-  deletingChatId?: string
-  onSelectChat: (chatId: string) => void
-  onDeleteChat: (chatId: string) => void
-  onNewChat: () => void
-  hasMore?: boolean
-  isLoadingMore?: boolean
-  onLoadMore?: () => void
+  children: ReactNode;
+  chatTitle?: string;
+  chats: Chat[];
+  activeChatId?: string | null;
+  deletingChatId?: string;
+  onSelectChat: (chatId: string) => void;
+  onDeleteChat: (chatId: string) => void;
+  onNewChat: () => void;
+  hasMore?: boolean;
+  isLoadingMore?: boolean;
+  onLoadMore?: () => void;
 }
 
 export function AppShell({
@@ -48,5 +48,5 @@ export function AppShell({
 
       <main className="flex-1 flex flex-col overflow-hidden">{children}</main>
     </div>
-  )
+  );
 }

@@ -1,10 +1,15 @@
-'use client'
+"use client";
 
-import { ChevronsUpDown, LogOut, CreditCard, LayoutDashboard } from "lucide-react"
-import Link from "next/link"
-import { SignOutButton, useUser } from "@clerk/nextjs"
+import {
+  ChevronsUpDown,
+  LogOut,
+  CreditCard,
+  LayoutDashboard,
+} from "lucide-react";
+import Link from "next/link";
+import { SignOutButton, useUser } from "@clerk/nextjs";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,22 +18,22 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { ThemeSelectorSubmenu } from "@/components/ui/theme-selector"
+} from "@/components/ui/dropdown-menu";
+import { ThemeSelectorSubmenu } from "@/components/ui/theme-selector";
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "@/components/ui/sidebar"
+} from "@/components/ui/sidebar";
 
 export function NavUser() {
-  const { user } = useUser()
-  const { isMobile } = useSidebar()
+  const { user } = useUser();
+  const { isMobile } = useSidebar();
 
   const initials = user
-    ? `${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`
-    : 'U'
+    ? `${user.firstName?.[0] || ""}${user.lastName?.[0] || ""}`
+    : "U";
 
   return (
     <SidebarMenu>
@@ -43,7 +48,7 @@ export function NavUser() {
               <Avatar className="h-8 w-8 rounded-lg">
                 <AvatarImage
                   src={user?.imageUrl}
-                  alt={user?.fullName || 'User'}
+                  alt={user?.fullName || "User"}
                 />
                 <AvatarFallback className="rounded-lg">
                   {initials}
@@ -51,7 +56,7 @@ export function NavUser() {
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-semibold">
-                  {user?.fullName || user?.firstName || 'User'}
+                  {user?.fullName || user?.firstName || "User"}
                 </span>
                 <span className="truncate text-xs">
                   {user?.emailAddresses[0]?.emailAddress}
@@ -71,7 +76,7 @@ export function NavUser() {
                 <Avatar className="h-8 w-8 rounded-lg">
                   <AvatarImage
                     src={user?.imageUrl}
-                    alt={user?.fullName || 'User'}
+                    alt={user?.fullName || "User"}
                   />
                   <AvatarFallback className="rounded-lg">
                     {initials}
@@ -79,7 +84,7 @@ export function NavUser() {
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-semibold">
-                    {user?.fullName || user?.firstName || 'User'}
+                    {user?.fullName || user?.firstName || "User"}
                   </span>
                   <span className="truncate text-xs">
                     {user?.emailAddresses[0]?.emailAddress}
@@ -115,5 +120,5 @@ export function NavUser() {
         </DropdownMenu>
       </SidebarMenuItem>
     </SidebarMenu>
-  )
+  );
 }

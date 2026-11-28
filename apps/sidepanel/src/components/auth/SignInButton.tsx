@@ -1,11 +1,11 @@
-import { Button } from '@/components/ui/button'
-import { config } from '@/lib/config'
+import { Button } from "@/components/ui/button";
+import { config } from "@/lib/config";
 
 export function SignInButton() {
   const handleSignIn = () => {
-    chrome.tabs.create({ url: `${config.apiUrl}/sign-in` })
-    window.close()
-  }
+    chrome.tabs.create({ url: `${config.apiUrl}/sign-in` });
+    window.close();
+  };
 
   return (
     <div className="flex flex-col gap-4 w-full">
@@ -13,5 +13,5 @@ export function SignInButton() {
         Login
       </Button>
     </div>
-  )
+  );
 }

@@ -1,27 +1,33 @@
-import { cdpCommander } from '../cdp-commander'
-import { evaluateResultSchema } from '../cdp-results'
-import { type ToolExecutionResult } from '../types'
-import { activeTabTool, waitForLoadUnlessComplete } from './tab-tool'
+import { cdpCommander } from "../cdp-commander";
+import { evaluateResultSchema } from "../cdp-results";
+import { type ToolExecutionResult } from "../types";
+import { activeTabTool, waitForLoadUnlessComplete } from "./tab-tool";
 
-const MAX_TIMEOUT_MS = 30000
-const DEFAULT_TIMEOUT_MS = 10000
+const MAX_TIMEOUT_MS = 30000;
+const DEFAULT_TIMEOUT_MS = 10000;
 
 export const waitForSelector = activeTabTool<{
-  selector: string
-  timeout?: number
-  visible?: boolean
+  selector: string;
+  timeout?: number;
+  visible?: boolean;
 }>({
-  failure: 'Failed to wait for selector',
+  failure: "Failed to wait for selector",
   run: async ({ input, tab }) => {
-    const timeout = Math.min(input.timeout || DEFAULT_TIMEOUT_MS, MAX_TIMEOUT_MS)
-    const escapedSelector = input.selector.replace(/\\/g, '\\\\').replace(/'/g, "\\'")
-    const checkVisible = input.visible ?? false
+    const timeout = Math.min(
+      input.timeout || DEFAULT_TIMEOUT_MS,
+      MAX_TIMEOUT_MS,
+    );
+    const escapedSelector = input.selector
+      .replace(/\\/g, "\\\\")
+      .replace(/'/g, "\\'");
+    const checkVisible = input.visible ?? false;
 
-    const result = evaluateResultSchema.parse(await cdpCommander.sendCommand(
-      tab.id,
-      'Runtime.evaluate',
-      {
-        expression: `
+    const result = evaluateResultSchema.parse(
+      await cdpCommander.sendCommand(
+        tab.id,
+        "Runtime.evaluate",
+        {
+          expression: `
           new Promise((resolve, reject) => {
             const checkElement = () => {
               const el = document.querySelector('${escapedSelector}');
@@ -65,49 +71,55 @@ export const waitForSelector = activeTabTool<{
             }, ${timeout});
           })
         `,
-        awaitPromise: true,
-        returnByValue: true,
-      },
-      timeout + 1000,
-    ))
+          awaitPromise: true,
+          returnByValue: true,
+        },
+        timeout + 1000,
+      ),
+    );
 
     if (result.exceptionDetails) {
       return {
-        error: result.exceptionDetails.text || 'Timeout waiting for selector',
-      }
+        error: result.exceptionDetails.text || "Timeout waiting for selector",
+      };
     }
 
     return {
-      data: `Element '${input.selector}' found${input.visible ? ' and visible' : ''}`,
-    }
+      data: `Element '${input.selector}' found${input.visible ? " and visible" : ""}`,
+    };
   },
-})
+});
 
 export const waitForNavigation = activeTabTool<{ timeout?: number }>({
-  failure: 'Failed to wait for navigation',
+  failure: "Failed to wait for navigation",
   run: async ({ input, tab }) => {
-    const timeout = Math.min(input.timeout || MAX_TIMEOUT_MS, MAX_TIMEOUT_MS)
+    const timeout = Math.min(input.timeout || MAX_TIMEOUT_MS, MAX_TIMEOUT_MS);
 
-    const outcome = await waitForLoadUnlessComplete({ tabId: tab.id, timeoutMs: timeout })
-    if (outcome === 'already_loaded') {
-      return { data: 'Page already loaded' }
+    const outcome = await waitForLoadUnlessComplete({
+      tabId: tab.id,
+      timeoutMs: timeout,
+    });
+    if (outcome === "already_loaded") {
+      return { data: "Page already loaded" };
     }
-    if (outcome === 'timed_out') {
-      return { error: 'Timeout waiting for navigation' }
+    if (outcome === "timed_out") {
+      return { error: "Timeout waiting for navigation" };
     }
-    return { data: 'Navigation complete' }
+    return { data: "Navigation complete" };
   },
-})
+});
 
-export async function waitForTimeout(input: { ms: number }): Promise<ToolExecutionResult> {
-  const startTime = Date.now()
-  const timeout = Math.min(Math.max(input.ms, 0), MAX_TIMEOUT_MS)
+export async function waitForTimeout(input: {
+  ms: number;
+}): Promise<ToolExecutionResult> {
+  const startTime = Date.now();
+  const timeout = Math.min(Math.max(input.ms, 0), MAX_TIMEOUT_MS);
 
-  await new Promise((resolve) => setTimeout(resolve, timeout))
+  await new Promise((resolve) => setTimeout(resolve, timeout));
 
   return {
     success: true,
     data: `Waited ${timeout}ms`,
     durationMs: Date.now() - startTime,
-  }
+  };
 }

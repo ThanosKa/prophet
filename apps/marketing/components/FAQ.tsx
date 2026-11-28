@@ -1,16 +1,16 @@
-'use client'
+"use client";
 
-import { motion } from 'framer-motion'
+import { motion } from "framer-motion";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from '@/components/ui/accordion'
-import { homeFaqs as faqs } from '@/lib/faqs'
+} from "@/components/ui/accordion";
+import { homeFaqs as faqs } from "@/lib/faqs";
 
 interface FAQProps {
-  showHeader?: boolean
+  showHeader?: boolean;
 }
 
 export function FAQ({ showHeader = true }: FAQProps) {
@@ -25,7 +25,9 @@ export function FAQ({ showHeader = true }: FAQProps) {
             transition={{ duration: 0.5 }}
             className="text-center mb-12"
           >
-            <h2 className="text-3xl sm:text-4xl font-bold mb-4">Frequently Asked Questions</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold mb-4">
+              Frequently Asked Questions
+            </h2>
             <p className="text-lg text-muted-foreground">
               Everything you need to know about Prophet
             </p>
@@ -53,5 +55,5 @@ export function FAQ({ showHeader = true }: FAQProps) {
         </motion.div>
       </div>
     </section>
-  )
+  );
 }

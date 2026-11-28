@@ -28,8 +28,8 @@ Please read our [Code of Conduct](CODE_OF_CONDUCT.md) before contributing.
 2. **Create a new branch**: `git checkout -b feature/your-feature`
 3. **Make your changes**
 4. **Run tests**: `pnpm test`
-5. **Run linting**: `pnpm lint`
-6. **Run type-check**: `pnpm type-check`
+5. **Run linting**: `pnpm lint` and `pnpm format:check`
+6. **Run type-check**: `pnpm typecheck`
 7. **Commit with a descriptive message** (see commit conventions below)
 8. **Push to your fork**: `git push origin feature/your-feature`
 9. **Open a Pull Request** with a clear description
@@ -73,8 +73,8 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/):
 ## Code Style
 
 - **TypeScript**: All code must be TypeScript
-- **Formatting**: Run `pnpm lint` before committing
-- **Type Safety**: Run `pnpm type-check` before committing
+- **Formatting**: Run `pnpm format` and `pnpm lint` before committing
+- **Type Safety**: Run `pnpm typecheck` before committing
 - **Follow existing patterns**: Match the style of surrounding code
 - **Write tests**: Add tests for new features when applicable
 
@@ -89,8 +89,8 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/):
 ## Testing
 
 ```bash
-pnpm test              # Run all tests in watch mode
-pnpm test:run          # Run tests once
+pnpm test              # Run tests once
+pnpm test:watch        # Run all tests in watch mode
 pnpm test:coverage     # Run tests with coverage
 ```
 

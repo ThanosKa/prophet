@@ -1,14 +1,21 @@
-import { useEffect, useMemo } from 'react'
-import { useMutation, useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
-import { useChatStore } from '@/store/chatStore'
-import { apiClient } from '@/lib/api'
-import { USER_FACING_TEXT, UserFacingError } from '@/lib/user-facing-errors'
+import { useEffect, useMemo } from "react";
+import {
+  useMutation,
+  useInfiniteQuery,
+  useQueryClient,
+  type InfiniteData,
+} from "@tanstack/react-query";
+import { useChatStore } from "@/store/chatStore";
+import { apiClient } from "@/lib/api";
+import { USER_FACING_TEXT, UserFacingError } from "@/lib/user-facing-errors";
 
-type ChatsPage = NonNullable<Awaited<ReturnType<typeof apiClient.getChats>>['data']>
+type ChatsPage = NonNullable<
+  Awaited<ReturnType<typeof apiClient.getChats>>["data"]
+>;
 
 export function useChats() {
-  const queryClient = useQueryClient()
-  const { setChats, addChat, removeChat } = useChatStore()
+  const queryClient = useQueryClient();
+  const { setChats, addChat, removeChat } = useChatStore();
 
   const {
     data,
@@ -17,60 +24,70 @@ export function useChats() {
     isFetchingNextPage,
     isLoading,
     error,
-  } = useInfiniteQuery<ChatsPage, Error, InfiniteData<ChatsPage, string | undefined>, string[], string | undefined>({
-    queryKey: ['chats'],
+  } = useInfiniteQuery<
+    ChatsPage,
+    Error,
+    InfiniteData<ChatsPage, string | undefined>,
+    string[],
+    string | undefined
+  >({
+    queryKey: ["chats"],
     queryFn: async ({ pageParam }) => {
-      const response = await apiClient.getChats(15, pageParam)
+      const response = await apiClient.getChats(15, pageParam);
       if (response.data) {
-        return response.data
+        return response.data;
       }
-      return { chats: [], hasMore: false }
+      return { chats: [], hasMore: false };
     },
     initialPageParam: undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor?.beforeUpdatedAt,
     staleTime: 1000 * 60 * 5,
-  })
+  });
 
-  const chats = useMemo(() => data?.pages.flatMap(page => page.chats) ?? [], [data?.pages])
+  const chats = useMemo(
+    () => data?.pages.flatMap((page) => page.chats) ?? [],
+    [data?.pages],
+  );
 
   useEffect(() => {
     if (chats.length > 0) {
-      setChats(chats)
+      setChats(chats);
     }
-  }, [chats, setChats])
+  }, [chats, setChats]);
 
   const createMutation = useMutation({
     mutationFn: (title: string) => apiClient.createChat(title),
     onSuccess: (response) => {
       if (response.data) {
-        addChat(response.data)
-        queryClient.invalidateQueries({ queryKey: ['chats'] })
+        addChat(response.data);
+        queryClient.invalidateQueries({ queryKey: ["chats"] });
       }
     },
-  })
+  });
 
   const deleteMutation = useMutation({
     mutationFn: (chatId: string) => apiClient.deleteChat(chatId),
     onMutate: async (chatId: string) => {
-      await queryClient.cancelQueries({ queryKey: ['chats'] })
-      removeChat(chatId)
+      await queryClient.cancelQueries({ queryKey: ["chats"] });
+      removeChat(chatId);
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ['chats'] })
+      queryClient.invalidateQueries({ queryKey: ["chats"] });
     },
-  })
+  });
 
   const createChatAsync = async (title: string) => {
-    const response = await createMutation.mutateAsync(title)
-    if (!response.data) throw new UserFacingError(response.error || USER_FACING_TEXT.generic)
-    return response.data
-  }
+    const response = await createMutation.mutateAsync(title);
+    if (!response.data)
+      throw new UserFacingError(response.error || USER_FACING_TEXT.generic);
+    return response.data;
+  };
 
   const loadMore = () => {
     if (hasNextPage && !isFetchingNextPage) {
-      fetchNextPage()
+      fetchNextPage();
     }
-  }
+  };
 
   return {
     chats,
@@ -85,5 +102,5 @@ export function useChats() {
     loadMore,
     hasMore: hasNextPage ?? false,
     isLoadingMore: isFetchingNextPage,
-  }
+  };
 }

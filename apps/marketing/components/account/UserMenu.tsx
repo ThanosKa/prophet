@@ -58,7 +58,10 @@ export function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Avatar className="h-8 w-8 cursor-pointer hover:opacity-80 transition-opacity" suppressHydrationWarning>
+        <Avatar
+          className="h-8 w-8 cursor-pointer hover:opacity-80 transition-opacity"
+          suppressHydrationWarning
+        >
           <AvatarImage
             src={clerkUser.imageUrl}
             alt={clerkUser.fullName || "User"}
@@ -86,7 +89,9 @@ export function UserMenu() {
             )}
           </div>
           {balance?.neverExpiresNote && (
-            <span className="text-xs text-muted-foreground">{balance.neverExpiresNote}</span>
+            <span className="text-xs text-muted-foreground">
+              {balance.neverExpiresNote}
+            </span>
           )}
         </DropdownMenuItem>
         <DropdownMenuSeparator />

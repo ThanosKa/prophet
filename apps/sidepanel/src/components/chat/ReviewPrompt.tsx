@@ -1,10 +1,10 @@
-import { useEffect } from 'react'
-import { Star, X } from 'lucide-react'
-import { CWS_REVIEWS_URL } from '@/lib/review-prompt'
-import { useReviewPromptStore } from '@/store/reviewPromptStore'
+import { useEffect } from "react";
+import { Star, X } from "lucide-react";
+import { CWS_REVIEWS_URL } from "@/lib/review-prompt";
+import { useReviewPromptStore } from "@/store/reviewPromptStore";
 
 interface ReviewPromptProps {
-  isRunning: boolean
+  isRunning: boolean;
 }
 
 /**
@@ -12,21 +12,21 @@ interface ReviewPromptProps {
  * "are you happy?" step that would route only satisfied users to the store.
  */
 export function ReviewPrompt({ isRunning }: ReviewPromptProps) {
-  const visible = useReviewPromptStore((state) => state.visible)
-  const hydrate = useReviewPromptStore((state) => state.hydrate)
-  const snooze = useReviewPromptStore((state) => state.snooze)
-  const optOut = useReviewPromptStore((state) => state.optOut)
+  const visible = useReviewPromptStore((state) => state.visible);
+  const hydrate = useReviewPromptStore((state) => state.hydrate);
+  const snooze = useReviewPromptStore((state) => state.snooze);
+  const optOut = useReviewPromptStore((state) => state.optOut);
 
   useEffect(() => {
-    void hydrate()
-  }, [hydrate])
+    void hydrate();
+  }, [hydrate]);
 
-  if (!visible || isRunning) return null
+  if (!visible || isRunning) return null;
 
   const handleReview = () => {
-    chrome.tabs.create({ url: CWS_REVIEWS_URL })
-    void optOut()
-  }
+    chrome.tabs.create({ url: CWS_REVIEWS_URL });
+    void optOut();
+  };
 
   return (
     <div
@@ -36,7 +36,10 @@ export function ReviewPrompt({ isRunning }: ReviewPromptProps) {
     >
       <Star className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
       <div className="flex-1 min-w-0">
-        <p className="text-sm">Enjoying Prophet? A review on the Chrome Web Store helps others find it.</p>
+        <p className="text-sm">
+          Enjoying Prophet? A review on the Chrome Web Store helps others find
+          it.
+        </p>
         <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
           <button
             onClick={handleReview}
@@ -66,5 +69,5 @@ export function ReviewPrompt({ isRunning }: ReviewPromptProps) {
         <X className="h-4 w-4 text-muted-foreground" />
       </button>
     </div>
-  )
+  );
 }

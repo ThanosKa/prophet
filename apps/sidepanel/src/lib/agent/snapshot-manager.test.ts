@@ -1,507 +1,507 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import type { AXNode } from './cdp-commander'
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import type { AXNode } from "./cdp-commander";
 
-vi.mock('./cdp-commander', () => ({
+vi.mock("./cdp-commander", () => ({
   cdpCommander: {
     enable: vi.fn(),
     sendCommand: vi.fn(),
   },
-}))
+}));
 
 global.chrome = {
   tabs: {
     get: vi.fn(),
   },
-} as any
+} as any;
 
-const { cdpCommander } = await import('./cdp-commander')
-const { snapshotManager } = await import('./snapshot-manager')
+const { cdpCommander } = await import("./cdp-commander");
+const { snapshotManager } = await import("./snapshot-manager");
 
-describe('SnapshotManager', () => {
+describe("SnapshotManager", () => {
   beforeEach(() => {
-    vi.clearAllMocks()
-  })
+    vi.clearAllMocks();
+  });
 
-  describe('takeSnapshot', () => {
-    it('enables Accessibility and DOM domains', async () => {
-      const mockAxTree = { nodes: [] }
-
-      vi.mocked(chrome.tabs.get).mockResolvedValue({
-        url: 'https://example.com',
-        title: 'Example',
-      } as any)
-
-      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(mockAxTree)
-
-      await snapshotManager.takeSnapshot(1)
-
-      expect(cdpCommander.enable).toHaveBeenCalledWith(1, 'Accessibility')
-      expect(cdpCommander.enable).toHaveBeenCalledWith(1, 'DOM')
-    })
-
-    it('fetches full AX tree', async () => {
-      const mockAxTree = { nodes: [] }
+  describe("takeSnapshot", () => {
+    it("enables Accessibility and DOM domains", async () => {
+      const mockAxTree = { nodes: [] };
 
       vi.mocked(chrome.tabs.get).mockResolvedValue({
-        url: 'https://example.com',
-        title: 'Example',
-      } as any)
+        url: "https://example.com",
+        title: "Example",
+      } as any);
 
-      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(mockAxTree)
+      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(mockAxTree);
 
-      await snapshotManager.takeSnapshot(1)
+      await snapshotManager.takeSnapshot(1);
+
+      expect(cdpCommander.enable).toHaveBeenCalledWith(1, "Accessibility");
+      expect(cdpCommander.enable).toHaveBeenCalledWith(1, "DOM");
+    });
+
+    it("fetches full AX tree", async () => {
+      const mockAxTree = { nodes: [] };
+
+      vi.mocked(chrome.tabs.get).mockResolvedValue({
+        url: "https://example.com",
+        title: "Example",
+      } as any);
+
+      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(mockAxTree);
+
+      await snapshotManager.takeSnapshot(1);
 
       expect(cdpCommander.sendCommand).toHaveBeenCalledWith(
         1,
-        'Accessibility.getFullAXTree'
-      )
-    })
+        "Accessibility.getFullAXTree",
+      );
+    });
 
-    it('filters out ignored nodes', async () => {
+    it("filters out ignored nodes", async () => {
       const mockAxTree = {
         nodes: [
           {
-            nodeId: '1',
+            nodeId: "1",
             ignored: true,
-            role: { value: 'button' },
+            role: { value: "button" },
             backendDOMNodeId: 1,
           },
           {
-            nodeId: '2',
+            nodeId: "2",
             ignored: false,
-            role: { value: 'button' },
+            role: { value: "button" },
             backendDOMNodeId: 2,
           },
         ] as AXNode[],
-      }
+      };
 
       vi.mocked(chrome.tabs.get).mockResolvedValue({
-        url: 'https://example.com',
-        title: 'Example',
-      } as any)
+        url: "https://example.com",
+        title: "Example",
+      } as any);
 
       vi.mocked(cdpCommander.sendCommand)
         .mockResolvedValueOnce(mockAxTree)
         .mockResolvedValue({
-          object: { objectId: 'obj1' },
+          object: { objectId: "obj1" },
           result: { value: null },
-        })
+        });
 
-      const snapshot = await snapshotManager.takeSnapshot(1)
+      const snapshot = await snapshotManager.takeSnapshot(1);
 
-      expect(snapshot.idToNode.size).toBe(1)
-    })
+      expect(snapshot.idToNode.size).toBe(1);
+    });
 
-    it('filters out nodes without backendDOMNodeId', async () => {
+    it("filters out nodes without backendDOMNodeId", async () => {
       const mockAxTree = {
         nodes: [
           {
-            nodeId: '1',
+            nodeId: "1",
             ignored: false,
-            role: { value: 'button' },
+            role: { value: "button" },
           },
           {
-            nodeId: '2',
+            nodeId: "2",
             ignored: false,
-            role: { value: 'button' },
+            role: { value: "button" },
             backendDOMNodeId: 2,
           },
         ] as AXNode[],
-      }
+      };
 
       vi.mocked(chrome.tabs.get).mockResolvedValue({
-        url: 'https://example.com',
-        title: 'Example',
-      } as any)
+        url: "https://example.com",
+        title: "Example",
+      } as any);
 
       vi.mocked(cdpCommander.sendCommand)
         .mockResolvedValueOnce(mockAxTree)
         .mockResolvedValue({
-          object: { objectId: 'obj1' },
+          object: { objectId: "obj1" },
           result: { value: null },
-        })
+        });
 
-      const snapshot = await snapshotManager.takeSnapshot(1)
+      const snapshot = await snapshotManager.takeSnapshot(1);
 
-      expect(snapshot.idToNode.size).toBe(1)
-    })
+      expect(snapshot.idToNode.size).toBe(1);
+    });
 
-    it('includes INTERACTIVE_ROLES', async () => {
+    it("includes INTERACTIVE_ROLES", async () => {
       const mockAxTree = {
         nodes: [
           {
-            nodeId: '1',
+            nodeId: "1",
             ignored: false,
-            role: { value: 'button' },
+            role: { value: "button" },
             backendDOMNodeId: 1,
-            name: { value: 'Submit' },
+            name: { value: "Submit" },
           },
           {
-            nodeId: '2',
+            nodeId: "2",
             ignored: false,
-            role: { value: 'textbox' },
+            role: { value: "textbox" },
             backendDOMNodeId: 2,
-            name: { value: 'Email' },
+            name: { value: "Email" },
           },
         ] as AXNode[],
-      }
+      };
 
       vi.mocked(chrome.tabs.get).mockResolvedValue({
-        url: 'https://example.com',
-        title: 'Example',
-      } as any)
+        url: "https://example.com",
+        title: "Example",
+      } as any);
 
       vi.mocked(cdpCommander.sendCommand)
         .mockResolvedValueOnce(mockAxTree)
         .mockResolvedValue({
-          object: { objectId: 'obj1' },
+          object: { objectId: "obj1" },
           result: { value: null },
-        })
+        });
 
-      const snapshot = await snapshotManager.takeSnapshot(1)
+      const snapshot = await snapshotManager.takeSnapshot(1);
 
-      expect(snapshot.idToNode.size).toBe(2)
-    })
+      expect(snapshot.idToNode.size).toBe(2);
+    });
 
-    it('excludes statictext and inlinebox roles', async () => {
+    it("excludes statictext and inlinebox roles", async () => {
       const mockAxTree = {
         nodes: [
           {
-            nodeId: '1',
+            nodeId: "1",
             ignored: false,
-            role: { value: 'StaticText' },
+            role: { value: "StaticText" },
             backendDOMNodeId: 1,
-            name: { value: 'Some text' },
+            name: { value: "Some text" },
           },
           {
-            nodeId: '2',
+            nodeId: "2",
             ignored: false,
-            role: { value: 'InlineBox' },
+            role: { value: "InlineBox" },
             backendDOMNodeId: 2,
-            name: { value: 'Inline' },
+            name: { value: "Inline" },
           },
           {
-            nodeId: '3',
+            nodeId: "3",
             ignored: false,
-            role: { value: 'button' },
+            role: { value: "button" },
             backendDOMNodeId: 3,
-            name: { value: 'Submit' },
+            name: { value: "Submit" },
           },
         ] as AXNode[],
-      }
+      };
 
       vi.mocked(chrome.tabs.get).mockResolvedValue({
-        url: 'https://example.com',
-        title: 'Example',
-      } as any)
+        url: "https://example.com",
+        title: "Example",
+      } as any);
 
       vi.mocked(cdpCommander.sendCommand)
         .mockResolvedValueOnce(mockAxTree)
         .mockResolvedValue({
-          object: { objectId: 'obj1' },
+          object: { objectId: "obj1" },
           result: { value: null },
-        })
+        });
 
-      const snapshot = await snapshotManager.takeSnapshot(1)
+      const snapshot = await snapshotManager.takeSnapshot(1);
 
-      expect(snapshot.idToNode.size).toBe(1)
-    })
+      expect(snapshot.idToNode.size).toBe(1);
+    });
 
-    it('stores snapshot in cache', async () => {
-      const mockAxTree = { nodes: [] }
+    it("stores snapshot in cache", async () => {
+      const mockAxTree = { nodes: [] };
 
       vi.mocked(chrome.tabs.get).mockResolvedValue({
-        url: 'https://example.com',
-        title: 'Example',
-      } as any)
+        url: "https://example.com",
+        title: "Example",
+      } as any);
 
-      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(mockAxTree)
+      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(mockAxTree);
 
-      const snapshot = await snapshotManager.takeSnapshot(1)
+      const snapshot = await snapshotManager.takeSnapshot(1);
 
-      const cached = snapshotManager.getSnapshot(1)
-      expect(cached).toBe(snapshot)
-    })
-  })
+      const cached = snapshotManager.getSnapshot(1);
+      expect(cached).toBe(snapshot);
+    });
+  });
 
-  describe('getSnapshot', () => {
-    it('returns undefined for non-existent snapshot', () => {
-      const snapshot = snapshotManager.getSnapshot(999)
-      expect(snapshot).toBeUndefined()
-    })
-  })
+  describe("getSnapshot", () => {
+    it("returns undefined for non-existent snapshot", () => {
+      const snapshot = snapshotManager.getSnapshot(999);
+      expect(snapshot).toBeUndefined();
+    });
+  });
 
-  describe('getNodeByUid', () => {
-    it('returns node by UID', async () => {
+  describe("getNodeByUid", () => {
+    it("returns node by UID", async () => {
       const mockAxTree = {
         nodes: [
           {
-            nodeId: '1',
+            nodeId: "1",
             ignored: false,
-            role: { value: 'button' },
+            role: { value: "button" },
             backendDOMNodeId: 1,
-            name: { value: 'Submit' },
+            name: { value: "Submit" },
           },
         ] as AXNode[],
-      }
+      };
 
       vi.mocked(chrome.tabs.get).mockResolvedValue({
-        url: 'https://example.com',
-        title: 'Example',
-      } as any)
+        url: "https://example.com",
+        title: "Example",
+      } as any);
 
       vi.mocked(cdpCommander.sendCommand)
         .mockResolvedValueOnce(mockAxTree)
-        .mockResolvedValueOnce({ object: { objectId: 'obj1' } })
+        .mockResolvedValueOnce({ object: { objectId: "obj1" } })
         .mockResolvedValueOnce({ result: { value: null } })
         .mockResolvedValueOnce(undefined)
-        .mockResolvedValueOnce({ object: { objectId: 'obj2' } })
+        .mockResolvedValueOnce({ object: { objectId: "obj2" } })
         .mockResolvedValueOnce({ result: {} })
-        .mockResolvedValueOnce(undefined)
+        .mockResolvedValueOnce(undefined);
 
-      const snapshot = await snapshotManager.takeSnapshot(1)
+      const snapshot = await snapshotManager.takeSnapshot(1);
 
-      const actualUid = Array.from(snapshot.idToNode.keys())[0]
+      const actualUid = Array.from(snapshot.idToNode.keys())[0];
 
-      expect(snapshot.idToNode.size).toBeGreaterThan(0)
-      expect(actualUid).toBeDefined()
+      expect(snapshot.idToNode.size).toBeGreaterThan(0);
+      expect(actualUid).toBeDefined();
 
-      const node = snapshotManager.getNodeByUid(1, actualUid!)
+      const node = snapshotManager.getNodeByUid(1, actualUid!);
 
-      expect(node).toBeDefined()
-      expect(node?.role).toBe('button')
-      expect(node?.name).toBe('Submit')
-    })
+      expect(node).toBeDefined();
+      expect(node?.role).toBe("button");
+      expect(node?.name).toBe("Submit");
+    });
 
-    it('returns undefined for non-existent UID', () => {
-      const node = snapshotManager.getNodeByUid(1, 'nonexistent')
-      expect(node).toBeUndefined()
-    })
+    it("returns undefined for non-existent UID", () => {
+      const node = snapshotManager.getNodeByUid(1, "nonexistent");
+      expect(node).toBeUndefined();
+    });
 
-    it('returns undefined for non-existent tabId', () => {
-      const node = snapshotManager.getNodeByUid(999, 'Ab12Cd3E')
-      expect(node).toBeUndefined()
-    })
-  })
+    it("returns undefined for non-existent tabId", () => {
+      const node = snapshotManager.getNodeByUid(999, "Ab12Cd3E");
+      expect(node).toBeUndefined();
+    });
+  });
 
-  describe('clearSnapshot', () => {
-    it('removes snapshot from cache', async () => {
-      const mockAxTree = { nodes: [] }
-
-      vi.mocked(chrome.tabs.get).mockResolvedValue({
-        url: 'https://example.com',
-        title: 'Example',
-      } as any)
-
-      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(mockAxTree)
-
-      await snapshotManager.takeSnapshot(1)
-      expect(snapshotManager.getSnapshot(1)).toBeDefined()
-
-      snapshotManager.clearSnapshot(1)
-      expect(snapshotManager.getSnapshot(1)).toBeUndefined()
-    })
-  })
-
-  describe('formatSnapshotAsText', () => {
-    it('includes page title and URL', async () => {
-      const mockAxTree = { nodes: [] }
+  describe("clearSnapshot", () => {
+    it("removes snapshot from cache", async () => {
+      const mockAxTree = { nodes: [] };
 
       vi.mocked(chrome.tabs.get).mockResolvedValue({
-        url: 'https://example.com/page',
-        title: 'Example Page',
-      } as any)
+        url: "https://example.com",
+        title: "Example",
+      } as any);
 
-      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(mockAxTree)
+      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(mockAxTree);
 
-      const snapshot = await snapshotManager.takeSnapshot(1)
-      const text = snapshotManager.formatSnapshotAsText(snapshot)
+      await snapshotManager.takeSnapshot(1);
+      expect(snapshotManager.getSnapshot(1)).toBeDefined();
 
-      expect(text).toContain('Page: Example Page')
-      expect(text).toContain('URL: https://example.com/page')
-    })
+      snapshotManager.clearSnapshot(1);
+      expect(snapshotManager.getSnapshot(1)).toBeUndefined();
+    });
+  });
 
-    it('includes uid, role, and name', async () => {
+  describe("formatSnapshotAsText", () => {
+    it("includes page title and URL", async () => {
+      const mockAxTree = { nodes: [] };
+
+      vi.mocked(chrome.tabs.get).mockResolvedValue({
+        url: "https://example.com/page",
+        title: "Example Page",
+      } as any);
+
+      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(mockAxTree);
+
+      const snapshot = await snapshotManager.takeSnapshot(1);
+      const text = snapshotManager.formatSnapshotAsText(snapshot);
+
+      expect(text).toContain("Page: Example Page");
+      expect(text).toContain("URL: https://example.com/page");
+    });
+
+    it("includes uid, role, and name", async () => {
       const mockAxTree = {
         nodes: [
           {
-            nodeId: '1',
+            nodeId: "1",
             ignored: false,
-            role: { value: 'button' },
+            role: { value: "button" },
             backendDOMNodeId: 1,
-            name: { value: 'Submit' },
+            name: { value: "Submit" },
           },
         ] as AXNode[],
-      }
+      };
 
       vi.mocked(chrome.tabs.get).mockResolvedValue({
-        url: 'https://example.com',
-        title: 'Example',
-      } as any)
+        url: "https://example.com",
+        title: "Example",
+      } as any);
 
       vi.mocked(cdpCommander.sendCommand)
         .mockResolvedValueOnce(mockAxTree)
         .mockResolvedValue({
-          object: { objectId: 'obj1' },
+          object: { objectId: "obj1" },
           result: { value: null },
-        })
+        });
 
-      const snapshot = await snapshotManager.takeSnapshot(1)
-      const text = snapshotManager.formatSnapshotAsText(snapshot)
+      const snapshot = await snapshotManager.takeSnapshot(1);
+      const text = snapshotManager.formatSnapshotAsText(snapshot);
 
-      expect(text).toMatch(/uid=\w+ button "Submit"/)
-    })
+      expect(text).toMatch(/uid=\w+ button "Submit"/);
+    });
 
-    it('includes value if present', async () => {
+    it("includes value if present", async () => {
       const mockAxTree = {
         nodes: [
           {
-            nodeId: '1',
+            nodeId: "1",
             ignored: false,
-            role: { value: 'textbox' },
+            role: { value: "textbox" },
             backendDOMNodeId: 1,
-            name: { value: 'Email' },
-            value: { value: 'test@example.com' },
+            name: { value: "Email" },
+            value: { value: "test@example.com" },
           },
         ] as AXNode[],
-      }
+      };
 
       vi.mocked(chrome.tabs.get).mockResolvedValue({
-        url: 'https://example.com',
-        title: 'Example',
-      } as any)
+        url: "https://example.com",
+        title: "Example",
+      } as any);
 
       vi.mocked(cdpCommander.sendCommand)
         .mockResolvedValueOnce(mockAxTree)
         .mockResolvedValue({
-          object: { objectId: 'obj1' },
+          object: { objectId: "obj1" },
           result: { value: null },
-        })
+        });
 
-      const snapshot = await snapshotManager.takeSnapshot(1)
-      const text = snapshotManager.formatSnapshotAsText(snapshot)
+      const snapshot = await snapshotManager.takeSnapshot(1);
+      const text = snapshotManager.formatSnapshotAsText(snapshot);
 
-      expect(text).toContain('value="test@example.com"')
-    })
+      expect(text).toContain('value="test@example.com"');
+    });
 
-    it('includes flags: focused, disabled, checked, selected', async () => {
+    it("includes flags: focused, disabled, checked, selected", async () => {
       const mockAxTree = {
         nodes: [
           {
-            nodeId: '1',
+            nodeId: "1",
             ignored: false,
-            role: { value: 'checkbox' },
+            role: { value: "checkbox" },
             backendDOMNodeId: 1,
-            name: { value: 'Agree' },
+            name: { value: "Agree" },
             properties: [
-              { name: 'checked', value: { value: true } },
-              { name: 'focused', value: { value: true } },
+              { name: "checked", value: { value: true } },
+              { name: "focused", value: { value: true } },
             ],
           },
         ] as AXNode[],
-      }
+      };
 
       vi.mocked(chrome.tabs.get).mockResolvedValue({
-        url: 'https://example.com',
-        title: 'Example',
-      } as any)
+        url: "https://example.com",
+        title: "Example",
+      } as any);
 
       vi.mocked(cdpCommander.sendCommand)
         .mockResolvedValueOnce(mockAxTree)
         .mockResolvedValue({
-          object: { objectId: 'obj1' },
+          object: { objectId: "obj1" },
           result: { value: null },
-        })
+        });
 
-      const snapshot = await snapshotManager.takeSnapshot(1)
-      const text = snapshotManager.formatSnapshotAsText(snapshot)
+      const snapshot = await snapshotManager.takeSnapshot(1);
+      const text = snapshotManager.formatSnapshotAsText(snapshot);
 
-      expect(text).toContain('[focused, checked]')
-    })
-  })
+      expect(text).toContain("[focused, checked]");
+    });
+  });
 
-  describe('searchSnapshot', () => {
+  describe("searchSnapshot", () => {
     beforeEach(async () => {
       const mockAxTree = {
         nodes: [
           {
-            nodeId: '1',
+            nodeId: "1",
             ignored: false,
-            role: { value: 'button' },
+            role: { value: "button" },
             backendDOMNodeId: 1,
-            name: { value: 'Submit Form' },
+            name: { value: "Submit Form" },
           },
           {
-            nodeId: '2',
+            nodeId: "2",
             ignored: false,
-            role: { value: 'textbox' },
+            role: { value: "textbox" },
             backendDOMNodeId: 2,
-            name: { value: 'Email Address' },
-            value: { value: 'user@example.com' },
+            name: { value: "Email Address" },
+            value: { value: "user@example.com" },
           },
           {
-            nodeId: '3',
+            nodeId: "3",
             ignored: false,
-            role: { value: 'link' },
+            role: { value: "link" },
             backendDOMNodeId: 3,
-            name: { value: 'Contact Us' },
+            name: { value: "Contact Us" },
           },
         ] as AXNode[],
-      }
+      };
 
       vi.mocked(chrome.tabs.get).mockResolvedValue({
-        url: 'https://example.com',
-        title: 'Example',
-      } as any)
+        url: "https://example.com",
+        title: "Example",
+      } as any);
 
       vi.mocked(cdpCommander.sendCommand)
         .mockResolvedValueOnce(mockAxTree)
         .mockResolvedValue({
-          object: { objectId: 'obj1' },
+          object: { objectId: "obj1" },
           result: { value: null },
-        })
+        });
 
-      await snapshotManager.takeSnapshot(1)
-    })
+      await snapshotManager.takeSnapshot(1);
+    });
 
-    it('finds nodes by name (case-insensitive)', () => {
-      const results = snapshotManager.searchSnapshot(1, 'submit')
+    it("finds nodes by name (case-insensitive)", () => {
+      const results = snapshotManager.searchSnapshot(1, "submit");
 
-      expect(results.length).toBe(1)
-      expect(results[0].name).toBe('Submit Form')
-    })
+      expect(results.length).toBe(1);
+      expect(results[0].name).toBe("Submit Form");
+    });
 
-    it('finds nodes by role', () => {
-      const results = snapshotManager.searchSnapshot(1, 'textbox')
+    it("finds nodes by role", () => {
+      const results = snapshotManager.searchSnapshot(1, "textbox");
 
-      expect(results.length).toBe(1)
-      expect(results[0].role).toBe('textbox')
-    })
+      expect(results.length).toBe(1);
+      expect(results[0].role).toBe("textbox");
+    });
 
-    it('finds nodes by value', () => {
-      const results = snapshotManager.searchSnapshot(1, 'example.com')
+    it("finds nodes by value", () => {
+      const results = snapshotManager.searchSnapshot(1, "example.com");
 
-      expect(results.length).toBe(1)
-      expect(results[0].value).toContain('example.com')
-    })
+      expect(results.length).toBe(1);
+      expect(results[0].value).toContain("example.com");
+    });
 
-    it('returns empty array for non-matching query', () => {
-      const results = snapshotManager.searchSnapshot(1, 'nonexistent')
+    it("returns empty array for non-matching query", () => {
+      const results = snapshotManager.searchSnapshot(1, "nonexistent");
 
-      expect(results).toEqual([])
-    })
+      expect(results).toEqual([]);
+    });
 
-    it('returns empty array for non-existent tabId', () => {
-      const results = snapshotManager.searchSnapshot(999, 'submit')
+    it("returns empty array for non-existent tabId", () => {
+      const results = snapshotManager.searchSnapshot(999, "submit");
 
-      expect(results).toEqual([])
-    })
+      expect(results).toEqual([]);
+    });
 
-    it('performs partial matching', () => {
-      const results = snapshotManager.searchSnapshot(1, 'Contact')
+    it("performs partial matching", () => {
+      const results = snapshotManager.searchSnapshot(1, "Contact");
 
-      expect(results.length).toBe(1)
-      expect(results[0].name).toBe('Contact Us')
-    })
-  })
-})
+      expect(results.length).toBe(1);
+      expect(results[0].name).toBe("Contact Us");
+    });
+  });
+});

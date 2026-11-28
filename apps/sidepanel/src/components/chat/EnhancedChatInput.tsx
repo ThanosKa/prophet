@@ -32,10 +32,17 @@ import {
   PromptInputTools,
   type FileCheck,
 } from "@/components/ai-elements/prompt-input";
-import { AGENT_SIZE_LIMITS, imageDataSchema, type ImageData } from "@prophet/shared";
+import {
+  AGENT_SIZE_LIMITS,
+  imageDataSchema,
+  type ImageData,
+} from "@prophet/shared";
 import { USER_FACING_TEXT } from "@/lib/user-facing-errors";
 
-export type OnSend = (args: { message: string; image?: ImageData }) => void | Promise<boolean | void>;
+export type OnSend = (args: {
+  message: string;
+  image?: ImageData;
+}) => void | Promise<boolean | void>;
 
 function checkAttachedImage(file: File): FileCheck {
   if (!imageDataSchema.shape.mediaType.safeParse(file.type).success) {
@@ -100,8 +107,8 @@ export function EnhancedChatInput({
       message.text && message.text.trim().length > 0
         ? message.text
         : file
-        ? "Sent with attachments"
-        : "";
+          ? "Sent with attachments"
+          : "";
     return onSend({ message: text, image: imageForApi });
   };
 
@@ -142,7 +149,7 @@ export function EnhancedChatInput({
                 "cursor-pointer rounded-full transition-all flex items-center gap-2 px-1.5 py-1 border h-8",
                 enableThinking
                   ? "bg-sky-500/15 border-sky-400 text-sky-500"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
               )}
               title={
                 enableThinking
@@ -154,7 +161,7 @@ export function EnhancedChatInput({
                 <Brain
                   className={cn(
                     "w-4 h-4 transition-colors",
-                    enableThinking ? "text-sky-500" : "text-inherit"
+                    enableThinking ? "text-sky-500" : "text-inherit",
                   )}
                 />
               </div>

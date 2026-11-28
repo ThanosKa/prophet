@@ -1,28 +1,30 @@
-'use client'
+"use client";
 
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useContext, useState, type ReactNode } from "react";
 
 interface CheckoutContextValue {
-  isProcessing: boolean
-  setProcessing: (value: boolean) => void
+  isProcessing: boolean;
+  setProcessing: (value: boolean) => void;
 }
 
-const CheckoutContext = createContext<CheckoutContextValue | undefined>(undefined)
+const CheckoutContext = createContext<CheckoutContextValue | undefined>(
+  undefined,
+);
 
 export function CheckoutProvider({ children }: { children: ReactNode }) {
-  const [isProcessing, setProcessing] = useState(false)
+  const [isProcessing, setProcessing] = useState(false);
 
   return (
     <CheckoutContext.Provider value={{ isProcessing, setProcessing }}>
       {children}
     </CheckoutContext.Provider>
-  )
+  );
 }
 
 export function useCheckout() {
-  const context = useContext(CheckoutContext)
+  const context = useContext(CheckoutContext);
   if (!context) {
-    return { isProcessing: false, setProcessing: () => {} }
+    return { isProcessing: false, setProcessing: () => {} };
   }
-  return context
+  return context;
 }

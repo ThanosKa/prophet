@@ -1,11 +1,11 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import { QueryClientProvider, QueryClient } from '@tanstack/react-query'
-import { ClerkProvider } from '@clerk/chrome-extension'
-import { dark } from '@clerk/themes'
-import { config } from '@/lib/config'
-import App from './App'
-import './globals.css'
+import React from "react";
+import ReactDOM from "react-dom/client";
+import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
+import { ClerkProvider } from "@clerk/chrome-extension";
+import { dark } from "@clerk/themes";
+import { config } from "@/lib/config";
+import App from "./App";
+import "./globals.css";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -17,12 +17,12 @@ const queryClient = new QueryClient({
       retry: 2,
     },
   },
-})
+});
 
-const root = document.getElementById('root')
+const root = document.getElementById("root");
 
 if (!root) {
-  throw new Error('Root element not found')
+  throw new Error("Root element not found");
 }
 
 ReactDOM.createRoot(root).render(
@@ -38,5 +38,5 @@ ReactDOM.createRoot(root).render(
         <App />
       </QueryClientProvider>
     </ClerkProvider>
-  </React.StrictMode>
-)
+  </React.StrictMode>,
+);

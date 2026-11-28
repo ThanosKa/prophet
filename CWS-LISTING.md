@@ -18,12 +18,13 @@ Nothing here goes live by merging code. The extension manifest change in
 
 ## Manifest fields (already changed in this branch)
 
-| Field | Value | Notes |
-|---|---|---|
-| `name` | Prophet: AI Side Panel Agent | 28 characters. Brand first. No "Claude" in the title: it is a third-party trademark, and the store's keyword-spam policy flags titles stuffed with product names. |
-| `description` | Works with Claude Haiku, Sonnet and Opus. Lives in your side panel, acts on the page you're on, and bills pay per use. | 118 characters (limit 132). Naming the models in the description is a factual compatibility statement, not a title trick. |
+| Field         | Value                                                                                                                  | Notes                                                                                                                                                             |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`        | Prophet: AI Side Panel Agent                                                                                           | 28 characters. Brand first. No "Claude" in the title: it is a third-party trademark, and the store's keyword-spam policy flags titles stuffed with product names. |
+| `description` | Works with Claude Haiku, Sonnet and Opus. Lives in your side panel, acts on the page you're on, and bills pay per use. | 118 characters (limit 132). Naming the models in the description is a factual compatibility statement, not a title trick.                                         |
 
 Policy references:
+
 - https://developer.chrome.com/docs/webstore/program-policies/spam-faq
 - https://developer.chrome.com/docs/webstore/best-listing
 

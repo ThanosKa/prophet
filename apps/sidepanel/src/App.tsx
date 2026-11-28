@@ -1,32 +1,51 @@
-import { useEffect } from 'react'
-import { logger } from '@/lib/logger'
-import { useQueryClient } from '@tanstack/react-query'
-import { useAuth } from '@/hooks/useAuth'
-import { useChats } from '@/hooks/useChats'
-import { useMessages } from '@/hooks/useMessages'
-import { useAgentChat } from '@/hooks/useAgentChat'
-import { useChatStore } from '@/store/chatStore'
-import { useUIStore } from '@/store/uiStore'
-import { useAgentStore } from '@/store/agentStore'
-import { AppShell } from '@/components/layout'
-import { WelcomeScreen } from '@/components/chat/WelcomeScreen'
-import { ChatView } from '@/components/chat/ChatView'
-import { SignInButton } from '@/components/auth/SignInButton'
-import { Skeleton } from '@/components/ui/skeleton'
-import { Spinner } from '@/components/ui/spinner'
-import { apiClient } from '@/lib/api'
-import { describeThrownError } from '@/lib/user-facing-errors'
-import { shouldReloadForSessionCookie } from '@/lib/clerk-session-cookie'
-import { config } from '@/lib/config'
-import type { ImageData } from '@prophet/shared'
+import { useEffect } from "react";
+import { logger } from "@/lib/logger";
+import { useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/useAuth";
+import { useChats } from "@/hooks/useChats";
+import { useMessages } from "@/hooks/useMessages";
+import { useAgentChat } from "@/hooks/useAgentChat";
+import { useChatStore } from "@/store/chatStore";
+import { useUIStore } from "@/store/uiStore";
+import { useAgentStore } from "@/store/agentStore";
+import { AppShell } from "@/components/layout";
+import { WelcomeScreen } from "@/components/chat/WelcomeScreen";
+import { ChatView } from "@/components/chat/ChatView";
+import { SignInButton } from "@/components/auth/SignInButton";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
+import { apiClient } from "@/lib/api";
+import { describeThrownError } from "@/lib/user-facing-errors";
+import { shouldReloadForSessionCookie } from "@/lib/clerk-session-cookie";
+import { config } from "@/lib/config";
+import type { ImageData } from "@prophet/shared";
 
 export default function App() {
-  const queryClient = useQueryClient()
-  const { isSignedIn, user } = useAuth()
-  const { chats, isLoading: chatsLoading, createChatAsync, deleteChat, deletingChatId, loadMore, hasMore: chatsHasMore, isLoadingMore: isLoadingMoreChats } = useChats()
-  const { activeChatId, setActiveChatId, isStreaming, messages: messagesByChat } = useChatStore()
-  const { resetContextTokens, setContextUsage, theme } = useUIStore()
-  const { isLoading: messagesLoading, loadOlder, hasMore, isLoadingOlder } = useMessages(activeChatId)
+  const queryClient = useQueryClient();
+  const { isSignedIn, user } = useAuth();
+  const {
+    chats,
+    isLoading: chatsLoading,
+    createChatAsync,
+    deleteChat,
+    deletingChatId,
+    loadMore,
+    hasMore: chatsHasMore,
+    isLoadingMore: isLoadingMoreChats,
+  } = useChats();
+  const {
+    activeChatId,
+    setActiveChatId,
+    isStreaming,
+    messages: messagesByChat,
+  } = useChatStore();
+  const { resetContextTokens, setContextUsage, theme } = useUIStore();
+  const {
+    isLoading: messagesLoading,
+    loadOlder,
+    hasMore,
+    isLoadingOlder,
+  } = useMessages(activeChatId);
   const {
     sendMessage,
     abort,
@@ -39,62 +58,62 @@ export default function App() {
     remaining,
     notice,
     setNotice,
-  } = useAgentChat()
+  } = useAgentChat();
 
   useEffect(() => {
     const handleStatusUpdate = (message: { type: string; status: string }) => {
-      if (message.type === 'AGENT_STATUS_UPDATE') {
-        useAgentStore.getState().addAction(message.status)
+      if (message.type === "AGENT_STATUS_UPDATE") {
+        useAgentStore.getState().addAction(message.status);
       }
-    }
-    chrome.runtime.onMessage.addListener(handleStatusUpdate)
-    return () => chrome.runtime.onMessage.removeListener(handleStatusUpdate)
-  }, [])
+    };
+    chrome.runtime.onMessage.addListener(handleStatusUpdate);
+    return () => chrome.runtime.onMessage.removeListener(handleStatusUpdate);
+  }, []);
 
   useEffect(() => {
     const handleAbortFromPage = (message: { type?: string }) => {
-      if (message?.type === 'AGENT_ABORT') {
-        abort()
+      if (message?.type === "AGENT_ABORT") {
+        abort();
       }
-    }
-    chrome.runtime.onMessage.addListener(handleAbortFromPage)
-    return () => chrome.runtime.onMessage.removeListener(handleAbortFromPage)
-  }, [abort])
+    };
+    chrome.runtime.onMessage.addListener(handleAbortFromPage);
+    return () => chrome.runtime.onMessage.removeListener(handleAbortFromPage);
+  }, [abort]);
 
   useEffect(() => {
     const handleSignOutMessage = (message: { type?: string }) => {
-      if (message?.type === 'SIGN_OUT' && isSignedIn) {
-        window.location.reload()
+      if (message?.type === "SIGN_OUT" && isSignedIn) {
+        window.location.reload();
       }
-    }
-    chrome.runtime.onMessage.addListener(handleSignOutMessage)
-    return () => chrome.runtime.onMessage.removeListener(handleSignOutMessage)
-  }, [isSignedIn])
+    };
+    chrome.runtime.onMessage.addListener(handleSignOutMessage);
+    return () => chrome.runtime.onMessage.removeListener(handleSignOutMessage);
+  }, [isSignedIn]);
 
   useEffect(() => {
-    const syncHostname = new URL(config.clerkSyncHost).hostname
+    const syncHostname = new URL(config.clerkSyncHost).hostname;
     const handleCookieChange = (change: chrome.cookies.CookieChangeInfo) => {
       if (shouldReloadForSessionCookie({ change, isSignedIn, syncHostname })) {
-        logger.log('App', 'Clerk session changed, reloading sidepanel')
-        window.location.reload()
+        logger.log("App", "Clerk session changed, reloading sidepanel");
+        window.location.reload();
       }
-    }
+    };
 
-    chrome.cookies.onChanged.addListener(handleCookieChange)
+    chrome.cookies.onChanged.addListener(handleCookieChange);
 
     return () => {
-      chrome.cookies.onChanged.removeListener(handleCookieChange)
-    }
-  }, [isSignedIn])
+      chrome.cookies.onChanged.removeListener(handleCookieChange);
+    };
+  }, [isSignedIn]);
 
   useEffect(() => {
-    document.documentElement.classList.remove('light', 'dark')
-    document.documentElement.classList.add(theme)
-  }, [theme])
+    document.documentElement.classList.remove("light", "dark");
+    document.documentElement.classList.add(theme);
+  }, [theme]);
 
   useEffect(() => {
     if (activeChatId) {
-      const activeChat = chats.find((c) => c?.id === activeChatId)
+      const activeChat = chats.find((c) => c?.id === activeChatId);
       if (activeChat) {
         setContextUsage({
           contextTokens: activeChat.contextTokens,
@@ -102,76 +121,86 @@ export default function App() {
           contextOutputTokens: activeChat.contextOutputTokens,
           contextReasoningTokens: activeChat.contextReasoningTokens,
           contextCachedInputTokens: activeChat.contextCachedInputTokens,
-        })
+        });
       } else {
-        resetContextTokens()
+        resetContextTokens();
       }
     }
-  }, [activeChatId, chats, setContextUsage, resetContextTokens])
+  }, [activeChatId, chats, setContextUsage, resetContextTokens]);
 
   const handleNewChat = () => {
-    const draftId = `draft-${crypto.randomUUID()}`
-    setActiveChatId(draftId)
-  }
+    const draftId = `draft-${crypto.randomUUID()}`;
+    setActiveChatId(draftId);
+  };
 
   const handleSelectChat = (chatId: string) => {
     if (isStreaming && activeChatId !== chatId) {
-      abort()
+      abort();
     }
-    setActiveChatId(chatId)
-  }
+    setActiveChatId(chatId);
+  };
 
   const handleDeleteChat = (chatId: string) => {
-    deleteChat(chatId)
+    deleteChat(chatId);
     if (activeChatId === chatId) {
-      setActiveChatId(null)
+      setActiveChatId(null);
     }
-  }
+  };
 
-  const handleSendMessage = async ({ message: content, image }: { message: string; image?: ImageData }): Promise<boolean> => {
-    let chatId = activeChatId
-    if (!chatId || chatId.startsWith('draft-')) {
+  const handleSendMessage = async ({
+    message: content,
+    image,
+  }: {
+    message: string;
+    image?: ImageData;
+  }): Promise<boolean> => {
+    let chatId = activeChatId;
+    if (!chatId || chatId.startsWith("draft-")) {
       try {
-        const chat = await createChatAsync('New Chat')
-        chatId = chat.id
-        setActiveChatId(chatId)
+        const chat = await createChatAsync("New Chat");
+        chatId = chat.id;
+        setActiveChatId(chatId);
       } catch (err) {
-        logger.error('App', 'Failed to create chat:', err)
-        showError(describeThrownError(err))
-        return false
+        logger.error("App", "Failed to create chat:", err);
+        showError(describeThrownError(err));
+        return false;
       }
     }
 
-    const sentChatId = chatId
-    void sendMessage(sentChatId, content, image).then(() => triggerAutoTitle(sentChatId))
-    return true
-  }
+    const sentChatId = chatId;
+    void sendMessage(sentChatId, content, image).then(() =>
+      triggerAutoTitle(sentChatId),
+    );
+    return true;
+  };
 
   const triggerAutoTitle = async (chatId: string) => {
-    const storeChats = useChatStore.getState().chats
-    const currentChat = storeChats.find((c) => c?.id === chatId)
-    if (!currentChat) return
+    const storeChats = useChatStore.getState().chats;
+    const currentChat = storeChats.find((c) => c?.id === chatId);
+    if (!currentChat) return;
 
-    if (currentChat.title.startsWith('New Chat')) {
+    if (currentChat.title.startsWith("New Chat")) {
       try {
-        const response = await apiClient.autoTitleChat(chatId)
-        const newTitle = response.data?.title
+        const response = await apiClient.autoTitleChat(chatId);
+        const newTitle = response.data?.title;
         if (newTitle) {
-          const { updateChat } = useChatStore.getState()
-          updateChat(chatId, { title: newTitle })
-          queryClient.invalidateQueries({ queryKey: ['chats'] })
+          const { updateChat } = useChatStore.getState();
+          updateChat(chatId, { title: newTitle });
+          queryClient.invalidateQueries({ queryKey: ["chats"] });
         }
       } catch (err) {
-        logger.error('App', 'Failed to auto-generate title:', err)
+        logger.error("App", "Failed to auto-generate title:", err);
       }
     }
-  }
+  };
 
   if (!isSignedIn) {
     return (
       <div className="h-screen w-screen flex flex-col items-center justify-center gap-6 p-6 bg-[var(--chatbot-bg)]">
         <div className="flex flex-col items-center gap-2">
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground">Prophet</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+            Prophet
+          </h1>
           <p className="text-sm text-muted-foreground text-center max-w-xs">
             Your AI-powered browser assistant
           </p>
@@ -184,7 +213,7 @@ export default function App() {
           </p>
         </div>
       </div>
-    )
+    );
   }
 
   if (chatsLoading) {
@@ -199,11 +228,13 @@ export default function App() {
           <Spinner className="h-8 w-8" />
         </div>
       </div>
-    )
+    );
   }
 
-  const activeChat = chats.find((c) => c?.id === activeChatId)
-  const activeMessages = activeChatId ? (messagesByChat[activeChatId] ?? []) : []
+  const activeChat = chats.find((c) => c?.id === activeChatId);
+  const activeMessages = activeChatId
+    ? (messagesByChat[activeChatId] ?? [])
+    : [];
 
   return (
     <AppShell
@@ -229,8 +260,8 @@ export default function App() {
           disabled={isStreaming}
           inputPlaceholder={
             user?.creditsRemaining === 0
-              ? 'Upgrade to continue chatting'
-              : 'Ask anything...'
+              ? "Upgrade to continue chatting"
+              : "Ask anything..."
           }
           hasMore={hasMore}
           isLoadingOlder={isLoadingOlder}
@@ -257,5 +288,5 @@ export default function App() {
         />
       )}
     </AppShell>
-  )
+  );
 }

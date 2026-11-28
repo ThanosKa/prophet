@@ -1,18 +1,18 @@
-import { Brain, ExternalLink, Info, X, Zap } from 'lucide-react'
-import { MODEL_CONFIG } from '@prophet/shared'
-import { RateLimitError } from './RateLimitError'
-import { config } from '@/lib/config'
-import { useUIStore } from '@/store/uiStore'
-import type { ErrorInfo } from '@/lib/user-facing-errors'
+import { Brain, ExternalLink, Info, X, Zap } from "lucide-react";
+import { MODEL_CONFIG } from "@prophet/shared";
+import { RateLimitError } from "./RateLimitError";
+import { config } from "@/lib/config";
+import { useUIStore } from "@/store/uiStore";
+import type { ErrorInfo } from "@/lib/user-facing-errors";
 
 export interface ChatBannerProps {
-  error?: string | null
-  errorInfo?: ErrorInfo | null
-  retryAfter?: number | null
-  remaining?: number | null
-  notice?: string | null
-  onDismissError?: () => void
-  onDismissNotice?: () => void
+  error?: string | null;
+  errorInfo?: ErrorInfo | null;
+  retryAfter?: number | null;
+  remaining?: number | null;
+  notice?: string | null;
+  onDismissError?: () => void;
+  onDismissNotice?: () => void;
 }
 
 export function ChatBanner({
@@ -28,15 +28,30 @@ export function ChatBanner({
     <>
       {notice && <NoticeBanner notice={notice} onDismiss={onDismissNotice} />}
       {error && retryAfter !== null && retryAfter !== undefined ? (
-        <RateLimitError error={error} retryAfter={retryAfter} remaining={remaining} onDismiss={onDismissError} />
+        <RateLimitError
+          error={error}
+          retryAfter={retryAfter}
+          remaining={remaining}
+          onDismiss={onDismissError}
+        />
       ) : error ? (
-        <ErrorBanner error={error} errorInfo={errorInfo} onDismiss={onDismissError} />
+        <ErrorBanner
+          error={error}
+          errorInfo={errorInfo}
+          onDismiss={onDismissError}
+        />
       ) : null}
     </>
-  )
+  );
 }
 
-function NoticeBanner({ notice, onDismiss }: { notice: string; onDismiss?: () => void }) {
+function NoticeBanner({
+  notice,
+  onDismiss,
+}: {
+  notice: string;
+  onDismiss?: () => void;
+}) {
   return (
     <div
       role="status"
@@ -54,7 +69,7 @@ function NoticeBanner({ notice, onDismiss }: { notice: string; onDismiss?: () =>
         </button>
       )}
     </div>
-  )
+  );
 }
 
 function ErrorBanner({
@@ -62,38 +77,45 @@ function ErrorBanner({
   errorInfo,
   onDismiss,
 }: {
-  error: string
-  errorInfo?: ErrorInfo | null
-  onDismiss?: () => void
+  error: string;
+  errorInfo?: ErrorInfo | null;
+  onDismiss?: () => void;
 }) {
-  const { selectedModel, setSelectedModel, enableThinking, setEnableThinking } = useUIStore()
-  const isInsufficientBalance = errorInfo?.code === 'INSUFFICIENT_BALANCE'
-  const suggestedModel = errorInfo?.suggestedModel
-  const suggestedModelLabel = MODEL_CONFIG.find((model) => model.id === suggestedModel)?.label
-  const showSwitchModel = Boolean(suggestedModel && suggestedModelLabel && suggestedModel !== selectedModel)
-  const showDisableThinking = Boolean(errorInfo?.suggestDisableThinking && enableThinking)
-  const showUpgrade = errorInfo?.canUpgrade !== false
+  const { selectedModel, setSelectedModel, enableThinking, setEnableThinking } =
+    useUIStore();
+  const isInsufficientBalance = errorInfo?.code === "INSUFFICIENT_BALANCE";
+  const suggestedModel = errorInfo?.suggestedModel;
+  const suggestedModelLabel = MODEL_CONFIG.find(
+    (model) => model.id === suggestedModel,
+  )?.label;
+  const showSwitchModel = Boolean(
+    suggestedModel && suggestedModelLabel && suggestedModel !== selectedModel,
+  );
+  const showDisableThinking = Boolean(
+    errorInfo?.suggestDisableThinking && enableThinking,
+  );
+  const showUpgrade = errorInfo?.canUpgrade !== false;
 
   const handleUpgradeClick = () => {
-    const pricingUrl = errorInfo?.pricingUrl || '/pricing'
-    window.open(`${config.apiUrl}${pricingUrl}`, '_blank')
-    onDismiss?.()
-  }
+    const pricingUrl = errorInfo?.pricingUrl || "/pricing";
+    window.open(`${config.apiUrl}${pricingUrl}`, "_blank");
+    onDismiss?.();
+  };
 
   const handleBuyCreditsClick = () => {
-    window.open(`${config.apiUrl}/account/billing`, '_blank')
-    onDismiss?.()
-  }
+    window.open(`${config.apiUrl}/account/billing`, "_blank");
+    onDismiss?.();
+  };
 
   const handleSwitchModelClick = () => {
-    if (suggestedModel) setSelectedModel(suggestedModel)
-    onDismiss?.()
-  }
+    if (suggestedModel) setSelectedModel(suggestedModel);
+    onDismiss?.();
+  };
 
   const handleDisableThinkingClick = () => {
-    setEnableThinking(false)
-    onDismiss?.()
-  }
+    setEnableThinking(false);
+    onDismiss?.();
+  };
 
   return (
     <div
@@ -150,5 +172,5 @@ function ErrorBanner({
         </button>
       )}
     </div>
-  )
+  );
 }

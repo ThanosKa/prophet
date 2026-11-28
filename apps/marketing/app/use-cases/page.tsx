@@ -1,24 +1,24 @@
-import { Header } from '@/components/Header'
-import { Footer } from '@/components/Footer'
-import { breadcrumbJsonLd } from '@/lib/structured-data'
-import { useCases } from '@/lib/seo/use-cases'
-import { Card, CardContent } from '@/components/ui/card'
-import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
-import type { Metadata } from 'next'
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { breadcrumbJsonLd } from "@/lib/structured-data";
+import { useCases } from "@/lib/seo/use-cases";
+import { Card, CardContent } from "@/components/ui/card";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: { absolute: 'AI Chrome Extension Use Cases: 15 Real Workflows' },
+  title: { absolute: "AI Chrome Extension Use Cases: 15 Real Workflows" },
   description:
-    'Research, writing, coding, data analysis, form filling and more. What an AI side panel actually does all day, with prompts for each.',
-  alternates: { canonical: '/use-cases' },
+    "Research, writing, coding, data analysis, form filling and more. What an AI side panel actually does all day, with prompts for each.",
+  alternates: { canonical: "/use-cases" },
   keywords: [
-    'AI Chrome extension use cases',
-    'AI assistant workflows',
-    'browser AI automation',
-    'Chrome AI productivity',
+    "AI Chrome extension use cases",
+    "AI assistant workflows",
+    "browser AI automation",
+    "Chrome AI productivity",
   ],
-}
+};
 
 export default function UseCasesPage() {
   return (
@@ -28,9 +28,9 @@ export default function UseCasesPage() {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(
             breadcrumbJsonLd([
-              { name: 'Home', url: 'https://prophetchrome.com' },
-              { name: 'Use Cases', url: 'https://prophetchrome.com/use-cases' },
-            ])
+              { name: "Home", url: "https://prophetchrome.com" },
+              { name: "Use Cases", url: "https://prophetchrome.com/use-cases" },
+            ]),
           ),
         }}
       />
@@ -75,5 +75,5 @@ export default function UseCasesPage() {
 
       <Footer />
     </main>
-  )
+  );
 }

@@ -1,17 +1,19 @@
 export function attempt(fn: () => unknown): boolean {
   try {
-    fn()
-    return true
+    fn();
+    return true;
   } catch {
-    return false
+    return false;
   }
 }
 
-export async function attemptAsync(fn: () => Promise<unknown>): Promise<boolean> {
+export async function attemptAsync(
+  fn: () => Promise<unknown>,
+): Promise<boolean> {
   try {
-    await fn()
-    return true
+    await fn();
+    return true;
   } catch {
-    return false
+    return false;
   }
 }

@@ -9,11 +9,13 @@ The `dev` endpoint bypasses credit checks and rate limits for easier local devel
 ### Usage (Cross-Platform)
 
 #### Windows (PowerShell)
+
 ```powershell
 ./scripts/test-agent.ps1
 ```
 
 #### macOS / Linux (Bash)
+
 ```bash
 ./scripts/test-agent.sh
 ```
@@ -29,19 +31,24 @@ The `dev` endpoint bypasses credit checks and rate limits for easier local devel
 ## Logs & Monitoring
 
 ### LLM Interaction Logs
+
 All raw requests and responses to Anthropic are captured in:
 `apps/marketing/logs/response.txt`
 
 This file is automatically created and appended to when running in `NODE_ENV=development`.
 
 ### Server Logs
+
 To see real-time database queries and application logic:
+
 ```bash
 pnpm -F @prophet/backend dev
 ```
 
 ### Drizzle Studio (Database GUI)
+
 To inspect the database state (chats, messages, users):
+
 ```bash
 pnpm -F @prophet/backend db:studio
 ```
@@ -49,6 +56,7 @@ pnpm -F @prophet/backend db:studio
 ---
 
 ## Tip: Running individual tests
+
 You can use `curl` directly for quick checks:
 
 ```powershell

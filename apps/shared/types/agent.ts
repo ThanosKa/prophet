@@ -45,16 +45,44 @@ export type AgentLoopEvent =
   | { type: "session_resumed"; sessionId: string; itemCount: number }
   | { type: "content_delta"; delta: string }
   | { type: "thinking_delta"; delta: string }
-  | { type: "tool_call_start"; toolName: ToolName; params: unknown; toolCallId: string }
-  | { type: "tool_call_complete"; toolName: ToolName; result: unknown; toolCallId: string }
-  | { type: "tool_call_error"; toolName: ToolName; error: string; toolCallId: string }
+  | {
+      type: "tool_call_start";
+      toolName: ToolName;
+      params: unknown;
+      toolCallId: string;
+    }
+  | {
+      type: "tool_call_complete";
+      toolName: ToolName;
+      result: unknown;
+      toolCallId: string;
+    }
+  | {
+      type: "tool_call_error";
+      toolName: ToolName;
+      error: string;
+      toolCallId: string;
+    }
   | { type: "web_search_start"; toolUseId: string; query: string }
-  | { type: "web_search_results"; toolUseId: string; sources: WebSearchSource[] }
+  | {
+      type: "web_search_results";
+      toolUseId: string;
+      sources: WebSearchSource[];
+    }
   | { type: "web_search_error"; toolUseId: string; errorCode: string }
   | { type: "citations"; citations: WebSearchCitationRef[] }
   | { type: "metrics_update"; metrics: AgentMetrics }
   | { type: "execution_complete"; finalOutput: string; metrics: AgentMetrics }
-  | { type: "error"; error: string; code?: string; details?: { pricingUrl?: string; retryAfter?: number; remaining?: number } }
+  | {
+      type: "error";
+      error: string;
+      code?: string;
+      details?: {
+        pricingUrl?: string;
+        retryAfter?: number;
+        remaining?: number;
+      };
+    }
   | {
       type: "done";
       usage?: {

@@ -1,15 +1,15 @@
-import Link from 'next/link'
-import type { ReactNode } from 'react'
-import { Button } from '@/components/ui/button'
-import { CHROME_STORE_URL } from '@/lib/constants'
-import { cn } from '@/lib/utils'
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { CHROME_STORE_URL } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 
 interface InstallCtaProps {
-  title: string
-  description: string
-  children?: ReactNode
-  secondary?: { href: string; label: string }
-  className?: string
+  title: string;
+  description: string;
+  children?: ReactNode;
+  secondary?: { href: string; label: string };
+  className?: string;
 }
 
 /**
@@ -21,10 +21,10 @@ export function InstallCta({
   description,
   children,
   secondary,
-  className = 'py-16',
+  className = "py-16",
 }: InstallCtaProps) {
   return (
-    <section className={cn('text-center border-t', className)}>
+    <section className={cn("text-center border-t", className)}>
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-2xl font-bold mb-4">{title}</h2>
         <p className="text-muted-foreground mb-6">{description}</p>
@@ -41,5 +41,5 @@ export function InstallCta({
         </div>
       </div>
     </section>
-  )
+  );
 }

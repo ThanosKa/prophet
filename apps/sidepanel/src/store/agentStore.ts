@@ -1,53 +1,55 @@
-import { create } from 'zustand'
+import { create } from "zustand";
 
 interface AgentState {
-    isActive: boolean
-    actions: string[]
-    abortController: AbortController | null
+  isActive: boolean;
+  actions: string[];
+  abortController: AbortController | null;
 
-    setActive: (active: boolean) => void
-    addAction: (action: string) => void
-    clearActions: () => void
-    createAbortController: () => AbortController
-    abort: () => void
-    reset: () => void
+  setActive: (active: boolean) => void;
+  addAction: (action: string) => void;
+  clearActions: () => void;
+  createAbortController: () => AbortController;
+  abort: () => void;
+  reset: () => void;
 }
 
 export const useAgentStore = create<AgentState>((set, get) => ({
-    isActive: false,
-    actions: [],
-    abortController: null,
+  isActive: false,
+  actions: [],
+  abortController: null,
 
-    setActive: (active) => {
-        set({ isActive: active })
-        if (!active) {
-            get().abort()
-        }
-    },
+  setActive: (active) => {
+    set({ isActive: active });
+    if (!active) {
+      get().abort();
+    }
+  },
 
-    addAction: (action) => set((state) => ({
-        actions: [...state.actions, action].slice(-10),
+  addAction: (action) =>
+    set((state) => ({
+      actions: [...state.actions, action].slice(-10),
     })),
 
-    clearActions: () => set({ actions: [] }),
+  clearActions: () => set({ actions: [] }),
 
-    createAbortController: () => {
-        const controller = new AbortController()
-        set({ abortController: controller })
-        return controller
-    },
+  createAbortController: () => {
+    const controller = new AbortController();
+    set({ abortController: controller });
+    return controller;
+  },
 
-    abort: () => {
-        const { abortController } = get()
-        if (abortController) {
-            abortController.abort()
-            set({ abortController: null, isActive: false, actions: [] })
-        }
-    },
+  abort: () => {
+    const { abortController } = get();
+    if (abortController) {
+      abortController.abort();
+      set({ abortController: null, isActive: false, actions: [] });
+    }
+  },
 
-    reset: () => set({
-        isActive: false,
-        actions: [],
-        abortController: null
+  reset: () =>
+    set({
+      isActive: false,
+      actions: [],
+      abortController: null,
     }),
-}))
+}));

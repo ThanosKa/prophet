@@ -7,6 +7,7 @@ Technical documentation for developers on how Prophet's browser automation works
 Prophet is a Chrome extension that enables AI-powered browser automation. Unlike screenshot-based approaches (like Computer Use or Claude in Chrome), Prophet uses the **accessibility tree** for fast, deterministic interactions.
 
 **Key Technologies:**
+
 - [Anthropic API](https://docs.anthropic.com/en/api/overview) with [tool use](https://docs.anthropic.com/en/docs/build-with-claude/tool-use/overview)
 - Chrome DevTools Protocol (CDP) for browser control
 - Custom agent loop for multi-turn interactions
@@ -161,10 +162,10 @@ This continues until Claude responds without tool calls or hits max turns (10).
 
 Prophet uses the browser's accessibility tree instead of screenshots:
 
-| Approach | Speed | Tokens | Accuracy | Vision Model |
-|----------|-------|--------|----------|--------------|
-| **Accessibility Tree** (Prophet) | Fast | Low | Deterministic | Not needed |
-| Screenshots (Computer Use) | Slow | High | Probabilistic | Required |
+| Approach                         | Speed | Tokens | Accuracy      | Vision Model |
+| -------------------------------- | ----- | ------ | ------------- | ------------ |
+| **Accessibility Tree** (Prophet) | Fast  | Low    | Deterministic | Not needed   |
+| Screenshots (Computer Use)       | Slow  | High   | Probabilistic | Required     |
 
 ### How It Works
 
@@ -180,21 +181,23 @@ uid=Mn45Op6Q link "Forgot password?" <a>
 ```
 
 This approach is the same used by [Playwright MCP](https://github.com/microsoft/playwright-mcp):
+
 > "Rather than relying on screenshots, it generates structured accessibility snapshots of web pages... making interactions more deterministic and efficient."
 
 ## Why Custom Agent Loop?
 
 Prophet implements its own agent loop instead of using [Claude Agent SDK](https://docs.anthropic.com/en/docs/agents-and-tools/claude-agent-sdk):
 
-| Feature | Prophet | Claude Agent SDK |
-|---------|---------|------------------|
-| Runtime | Chrome Extension | Claude Code CLI |
-| Tool Execution | In browser (CDP) | Filesystem/Bash |
+| Feature         | Prophet                  | Claude Agent SDK            |
+| --------------- | ------------------------ | --------------------------- |
+| Runtime         | Chrome Extension         | Claude Code CLI             |
+| Tool Execution  | In browser (CDP)         | Filesystem/Bash             |
 | Browser Context | User's logged-in session | Separate Playwright browser |
-| Dependencies | None | Claude Code CLI required |
-| Use Case | Browser automation | Code/file operations |
+| Dependencies    | None                     | Claude Code CLI required    |
+| Use Case        | Browser automation       | Code/file operations        |
 
 **Key Benefits:**
+
 - **Browser Context**: Tools execute in the user's actual browser session (logged-in state preserved)
 - **Security Boundary**: Tool execution is isolated from the backend (API keys never exposed)
 - **No Dependencies**: Users don't need to install Claude Code CLI
@@ -207,6 +210,7 @@ Prophet executes tools **client-side** (in the Chrome extension) instead of **se
 ### The Requirement: Chrome DevTools Protocol (CDP)
 
 Browser automation tools require CDP access to:
+
 - **Control the browser**: Click, type, scroll, navigate
 - **Read page state**: Capture accessibility tree, get element properties
 - **Manage tabs**: Open, close, switch between tabs
@@ -215,11 +219,12 @@ Browser automation tools require CDP access to:
 
 ```typescript
 // This API only exists in Chrome extensions:
-chrome.debugger.sendCommand(
-  { tabId },
-  'Input.dispatchMouseEvent',
-  { type: 'mousePressed', x: 100, y: 200, button: 'left' }
-)
+chrome.debugger.sendCommand({ tabId }, "Input.dispatchMouseEvent", {
+  type: "mousePressed",
+  x: 100,
+  y: 200,
+  button: "left",
+});
 
 // ❌ Cannot run on Node.js backend
 // ✅ Can only run in Chrome extension
@@ -227,34 +232,39 @@ chrome.debugger.sendCommand(
 
 ### Client-Side vs Server-Side: When to Use Each
 
-| Execution Location | When to Use | Required APIs | Example Projects |
-|-------------------|-------------|---------------|------------------|
-| **Client-Side** | Tools need browser/local environment access | `chrome.*` APIs, CDP, filesystem (Electron), GPU (local AI) | Browser automation, Chrome extensions, Electron apps, local AI tools |
-| **Server-Side** | Tools are database/API/file operations on server | Database clients, external APIs, server filesystem | Coding agents (Claude Agent SDK), web scrapers, data analysis, CMS automation |
+| Execution Location | When to Use                                      | Required APIs                                               | Example Projects                                                              |
+| ------------------ | ------------------------------------------------ | ----------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| **Client-Side**    | Tools need browser/local environment access      | `chrome.*` APIs, CDP, filesystem (Electron), GPU (local AI) | Browser automation, Chrome extensions, Electron apps, local AI tools          |
+| **Server-Side**    | Tools are database/API/file operations on server | Database clients, external APIs, server filesystem          | Coding agents (Claude Agent SDK), web scrapers, data analysis, CMS automation |
 
 ### Examples of Client-Side Tool Projects
 
 **1. Browser Automation (Prophet)**
+
 - **Need**: CDP access to control active browser tab
 - **Why client-side**: `chrome.debugger` API only available in extensions
 - **Tools**: click, type, snapshot, navigate
 
 **2. Screen Recording Extension**
+
 - **Need**: `chrome.tabCapture` for recording tab video/audio
 - **Why client-side**: Cannot capture user's browser tabs from server
 - **Tools**: start_recording, stop_recording, save_video
 
 **3. Password Manager Extension**
+
 - **Need**: Access to page DOM + secure local storage
 - **Why client-side**: Sensitive data must stay local, autofill needs DOM access
 - **Tools**: detect_login_form, fill_credentials, save_password
 
 **4. Local AI Assistant (Electron)**
+
 - **Need**: GPU access for local LLM inference
 - **Why client-side**: User's GPU on their machine
 - **Tools**: run_model_inference, load_model, manage_memory
 
 **5. Clipboard Manager Extension**
+
 - **Need**: `chrome.clipboard` API + local storage
 - **Why client-side**: Clipboard is local to user's machine
 - **Tools**: save_to_clipboard_history, search_history, paste_item
@@ -262,16 +272,19 @@ chrome.debugger.sendCommand(
 ### Examples of Server-Side Tool Projects
 
 **1. Coding Agent (Claude Agent SDK)**
+
 - **Need**: Read/write files, run shell commands
 - **Why server-side**: File operations on server filesystem
 - **Tools**: Read, Write, Edit, Bash
 
 **2. Database Admin AI**
+
 - **Need**: Execute SQL queries, manage schemas
 - **Why server-side**: Database connections on server
 - **Tools**: execute_query, create_table, backup_database
 
 **3. Web Scraper API**
+
 - **Need**: Fetch pages, parse HTML, store data
 - **Why server-side**: Doesn't need user's browser, runs in background
 - **Tools**: fetch_url, parse_html, extract_data
@@ -318,13 +331,13 @@ apps/
 
 ## Available Tools (19)
 
-| Category | Tools |
-|----------|-------|
+| Category        | Tools                                                                   |
+| --------------- | ----------------------------------------------------------------------- |
 | **Observation** | `take_snapshot`, `search_snapshot`, `get_page_content`, `get_page_info` |
-| **Interaction** | `click_element_by_uid`, `fill_element_by_uid`, `hover_element_by_uid` |
-| **Navigation** | `navigate`, `scroll_page`, `go_back`, `go_forward`, `reload_page` |
-| **Wait** | `wait_for_selector`, `wait_for_navigation`, `wait_for_timeout` |
-| **Tabs** | `list_tabs`, `switch_tab`, `close_tab`, `open_new_tab` |
+| **Interaction** | `click_element_by_uid`, `fill_element_by_uid`, `hover_element_by_uid`   |
+| **Navigation**  | `navigate`, `scroll_page`, `go_back`, `go_forward`, `reload_page`       |
+| **Wait**        | `wait_for_selector`, `wait_for_navigation`, `wait_for_timeout`          |
+| **Tabs**        | `list_tabs`, `switch_tab`, `close_tab`, `open_new_tab`                  |
 
 ## Security Model
 
@@ -392,11 +405,11 @@ Prophet uses accessibility tree:
 
 [Playwright MCP](https://github.com/microsoft/playwright-mcp) uses the same approach (accessibility tree) but:
 
-| Feature | Prophet | Playwright MCP |
-|---------|---------|----------------|
-| Browser | User's Chrome (logged-in) | Separate Playwright instance |
-| Integration | Chrome Extension | MCP server process |
-| Auth | Uses existing sessions | Needs separate auth |
+| Feature     | Prophet                   | Playwright MCP               |
+| ----------- | ------------------------- | ---------------------------- |
+| Browser     | User's Chrome (logged-in) | Separate Playwright instance |
+| Integration | Chrome Extension          | MCP server process           |
+| Auth        | Uses existing sessions    | Needs separate auth          |
 
 ## References
 

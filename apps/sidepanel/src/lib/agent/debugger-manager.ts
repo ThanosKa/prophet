@@ -1,81 +1,81 @@
-import { logger } from '../logger'
+import { logger } from "../logger";
 
-const CDP_VERSION = '1.3'
-const AUTO_DETACH_TIMEOUT_MS = 30000
+const CDP_VERSION = "1.3";
+const AUTO_DETACH_TIMEOUT_MS = 30000;
 
 type PendingCommand = {
-  resolve: (value: unknown) => void
-  reject: (reason: unknown) => void
-}
+  resolve: (value: unknown) => void;
+  reject: (reason: unknown) => void;
+};
 
 class DebuggerManagerClass {
-  private attachedTabs = new Set<number>()
-  private autoDetachTimers = new Map<number, ReturnType<typeof setTimeout>>()
-  private pendingCommands = new Map<number, Set<PendingCommand>>()
-  private attachLocks = new Map<number, Promise<void>>()
-  private initialized = false
+  private attachedTabs = new Set<number>();
+  private autoDetachTimers = new Map<number, ReturnType<typeof setTimeout>>();
+  private pendingCommands = new Map<number, Set<PendingCommand>>();
+  private attachLocks = new Map<number, Promise<void>>();
+  private initialized = false;
 
   constructor() {
-    this.setupListeners()
+    this.setupListeners();
   }
 
   private setupListeners(): void {
-    if (this.initialized) return
-    this.initialized = true
+    if (this.initialized) return;
+    this.initialized = true;
 
     chrome.debugger.onDetach.addListener((source, _reason) => {
-      const tabId = source.tabId
-      if (tabId === undefined) return
+      const tabId = source.tabId;
+      if (tabId === undefined) return;
 
-      this.cleanup(tabId)
-    })
+      this.cleanup(tabId);
+    });
 
     chrome.tabs.onRemoved.addListener((tabId) => {
       if (this.attachedTabs.has(tabId)) {
-        this.cleanup(tabId)
+        this.cleanup(tabId);
       }
-    })
+    });
   }
 
   private cleanup(tabId: number): void {
-    this.attachedTabs.delete(tabId)
+    this.attachedTabs.delete(tabId);
 
-    const timer = this.autoDetachTimers.get(tabId)
+    const timer = this.autoDetachTimers.get(tabId);
     if (timer) {
-      clearTimeout(timer)
-      this.autoDetachTimers.delete(tabId)
+      clearTimeout(timer);
+      this.autoDetachTimers.delete(tabId);
     }
 
-    const pending = this.pendingCommands.get(tabId)
+    const pending = this.pendingCommands.get(tabId);
     if (pending) {
       pending.forEach((cmd) => {
-        cmd.reject(new Error('Debugger detached'))
-      })
-      this.pendingCommands.delete(tabId)
+        cmd.reject(new Error("Debugger detached"));
+      });
+      this.pendingCommands.delete(tabId);
     }
 
-    this.attachLocks.delete(tabId)
+    this.attachLocks.delete(tabId);
   }
 
   async attach(tabId: number): Promise<void> {
     if (this.attachedTabs.has(tabId)) {
-      this.touchAutoDetach(tabId)
-      return
+      this.touchAutoDetach(tabId);
+      return;
     }
 
-    const existingLock = this.attachLocks.get(tabId)
+    const existingLock = this.attachLocks.get(tabId);
     if (existingLock) {
-      await existingLock
-      return
+      await existingLock;
+      return;
     }
 
-    const attachPromise = this.doAttach(tabId)
-    this.attachLocks.set(tabId, attachPromise)
+    const attachPromise = this.doAttach(tabId);
+    this.attachLocks.set(tabId, attachPromise);
 
     try {
-      await attachPromise
+      await attachPromise;
     } finally {
-      this.attachLocks.delete(tabId)
+      this.attachLocks.delete(tabId);
     }
   }
 
@@ -84,107 +84,119 @@ class DebuggerManagerClass {
       const result = await chrome.scripting.executeScript({
         target: { tabId },
         func: () => {
-          const frames = document.querySelectorAll('iframe[src^="chrome-extension://"]')
-          let removedAny = false
+          const frames = document.querySelectorAll(
+            'iframe[src^="chrome-extension://"]',
+          );
+          let removedAny = false;
           frames.forEach((frame) => {
-            frame.remove()
-            removedAny = true
-          })
-          return removedAny
+            frame.remove();
+            removedAny = true;
+          });
+          return removedAny;
         },
-      })
+      });
 
-      return result?.[0]?.result === true
+      return result?.[0]?.result === true;
     } catch {
-      return false
+      return false;
     }
   }
 
   private async doAttach(tabId: number): Promise<void> {
-    const removedFrames = await this.ensureNoExtensionFrame(tabId)
+    const removedFrames = await this.ensureNoExtensionFrame(tabId);
     if (removedFrames) {
-      logger.log('DebuggerManager', 'Removed extension frames, waiting for DOM to settle')
-      await new Promise((resolve) => setTimeout(resolve, 200))
+      logger.log(
+        "DebuggerManager",
+        "Removed extension frames, waiting for DOM to settle",
+      );
+      await new Promise((resolve) => setTimeout(resolve, 200));
     }
 
     try {
-      await chrome.debugger.attach({ tabId }, CDP_VERSION)
-      this.attachedTabs.add(tabId)
-      this.pendingCommands.set(tabId, new Set())
-      this.scheduleAutoDetach(tabId)
+      await chrome.debugger.attach({ tabId }, CDP_VERSION);
+      this.attachedTabs.add(tabId);
+      this.pendingCommands.set(tabId, new Set());
+      this.scheduleAutoDetach(tabId);
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error)
-      if (message.includes('Another debugger is already attached')) {
-        logger.warn('DebuggerManager', `Debugger already attached to tab ${tabId}, proceeding`)
-        this.attachedTabs.add(tabId)
-        this.pendingCommands.set(tabId, new Set())
-        this.scheduleAutoDetach(tabId)
+      const message = error instanceof Error ? error.message : String(error);
+      if (message.includes("Another debugger is already attached")) {
+        logger.warn(
+          "DebuggerManager",
+          `Debugger already attached to tab ${tabId}, proceeding`,
+        );
+        this.attachedTabs.add(tabId);
+        this.pendingCommands.set(tabId, new Set());
+        this.scheduleAutoDetach(tabId);
       } else {
-        throw error
+        throw error;
       }
     }
   }
 
   async detach(tabId: number): Promise<void> {
     if (!this.attachedTabs.has(tabId)) {
-      return
+      return;
     }
 
     try {
-      await chrome.debugger.detach({ tabId })
+      await chrome.debugger.detach({ tabId });
     } catch (error) {
-      logger.warn('DebuggerManager', `Error detaching from tab ${tabId}:`, error)
+      logger.warn(
+        "DebuggerManager",
+        `Error detaching from tab ${tabId}:`,
+        error,
+      );
     } finally {
-      this.cleanup(tabId)
+      this.cleanup(tabId);
     }
   }
 
   isAttached(tabId: number): boolean {
-    return this.attachedTabs.has(tabId)
+    return this.attachedTabs.has(tabId);
   }
 
   touchAutoDetach(tabId: number): void {
-    const existingTimer = this.autoDetachTimers.get(tabId)
+    const existingTimer = this.autoDetachTimers.get(tabId);
     if (existingTimer) {
-      clearTimeout(existingTimer)
+      clearTimeout(existingTimer);
     }
-    this.scheduleAutoDetach(tabId)
+    this.scheduleAutoDetach(tabId);
   }
 
   private scheduleAutoDetach(tabId: number): void {
     const timer = setTimeout(() => {
       if (this.attachedTabs.has(tabId)) {
-        this.detach(tabId)
+        this.detach(tabId);
       }
-    }, AUTO_DETACH_TIMEOUT_MS)
+    }, AUTO_DETACH_TIMEOUT_MS);
 
-    this.autoDetachTimers.set(tabId, timer)
+    this.autoDetachTimers.set(tabId, timer);
   }
 
   registerPendingCommand(tabId: number, command: PendingCommand): void {
-    const pending = this.pendingCommands.get(tabId)
+    const pending = this.pendingCommands.get(tabId);
     if (pending) {
-      pending.add(command)
+      pending.add(command);
     }
   }
 
   unregisterPendingCommand(tabId: number, command: PendingCommand): void {
-    const pending = this.pendingCommands.get(tabId)
+    const pending = this.pendingCommands.get(tabId);
     if (pending) {
-      pending.delete(command)
+      pending.delete(command);
     }
   }
 
   async detachAll(): Promise<void> {
-    const tabIds = Array.from(this.attachedTabs)
-    await Promise.all(tabIds.map((tabId) => this.detach(tabId)))
+    const tabIds = Array.from(this.attachedTabs);
+    await Promise.all(tabIds.map((tabId) => this.detach(tabId)));
   }
 
   handleTabRemoved(tabId: number): void {
     if (this.attachedTabs.has(tabId)) {
-      this.cleanup(tabId)
+      this.cleanup(tabId);
     }
   }
 }
 
-export const debuggerManager = new DebuggerManagerClass()
+export const debuggerManager = new DebuggerManagerClass();

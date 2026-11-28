@@ -1,4 +1,4 @@
-const partners = ['Anthropic (Claude AI)', 'Stripe', 'Clerk', 'Supabase']
+const partners = ["Anthropic (Claude AI)", "Stripe", "Clerk", "Supabase"];
 
 export function TechPartners() {
   return (
@@ -7,12 +7,15 @@ export function TechPartners() {
         <p className="text-sm text-muted-foreground mb-4">Built with</p>
         <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-10">
           {partners.map((partner) => (
-            <span key={partner} className="text-sm font-medium text-muted-foreground">
+            <span
+              key={partner}
+              className="text-sm font-medium text-muted-foreground"
+            >
               {partner}
             </span>
           ))}
         </div>
       </div>
     </section>
-  )
+  );
 }

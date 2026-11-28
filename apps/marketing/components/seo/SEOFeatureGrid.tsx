@@ -1,7 +1,7 @@
-import { Check } from 'lucide-react'
+import { Check } from "lucide-react";
 
 interface SEOFeatureGridProps {
-  features: string[]
+  features: string[];
 }
 
 export function SEOFeatureGrid({ features }: SEOFeatureGridProps) {
@@ -23,5 +23,5 @@ export function SEOFeatureGrid({ features }: SEOFeatureGridProps) {
         </div>
       </div>
     </section>
-  )
+  );
 }

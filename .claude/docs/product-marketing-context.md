@@ -23,6 +23,7 @@ Prophet operates in two modes:
 Prophet uses the **accessibility tree** (the same structured data screen readers use) instead of screenshots to understand web pages. Each interactive element gets a unique identifier (UID), and the agent targets elements deterministically rather than guessing at pixel coordinates.
 
 **Architecture flow:**
+
 1. User sends message in side panel
 2. Extension captures the current page's accessibility tree snapshot
 3. Request is sent to Prophet's backend API (Next.js on prophetchrome.com)
@@ -33,6 +34,7 @@ Prophet uses the **accessibility tree** (the same structured data screen readers
 8. Loop continues until the task is complete
 
 **Key architectural choices:**
+
 - Tool execution happens **client-side** in the user's own logged-in browser session -- the backend never sees page content
 - Accessibility tree approach is faster, cheaper (fewer tokens), and more deterministic than screenshot-based alternatives
 - Streaming responses for real-time feedback
@@ -49,6 +51,7 @@ Prophet uses the **accessibility tree** (the same structured data screen readers
 **Psychographics:** Values efficiency. Already uses 5+ browser tabs at any time. Has tried ChatGPT or Claude in a separate tab but dislikes context-switching. Pays for tools that save time.
 
 **Pain points:**
+
 - Context-switching between AI chat and actual work costs focus and time
 - Copy-pasting content between browser and AI tools is tedious
 - Wants AI to actually DO things on web pages, not just talk about them
@@ -56,6 +59,7 @@ Prophet uses the **accessibility tree** (the same structured data screen readers
 - Doesn't want to learn complex automation tools (Zapier, Selenium) for simple tasks
 
 **Jobs to be done:**
+
 - "Help me summarize this article without leaving the page"
 - "Fill out this repetitive form for me"
 - "Find the specific information I need on this page"
@@ -69,12 +73,14 @@ Prophet uses the **accessibility tree** (the same structured data screen readers
 **Psychographics:** Seeks novel tools. Appreciates transparent technical architecture. Values open-source ethos (Prophet links to GitHub). Wants control over AI model selection and cost.
 
 **Pain points:**
+
 - Existing browser AI extensions feel like black boxes
 - Claude's Computer Use (screenshot-based) is slow and expensive
 - Wants to choose between fast/cheap (Haiku) and powerful (Opus) per task
 - Dislikes flat subscription pricing when usage varies week to week
 
 **Jobs to be done:**
+
 - "I want an AI that can automate browser workflows I'd normally script"
 - "I want to pick the right model for the right task to optimize cost"
 - "I want to understand how this tool works under the hood"
@@ -84,11 +90,13 @@ Prophet uses the **accessibility tree** (the same structured data screen readers
 **Demographics:** Broad, anyone curious about AI. May have used ChatGPT but nothing more.
 
 **Pain points:**
+
 - AI tools feel intimidating or expensive
 - Doesn't want to commit to $20/month just to try AI
 - Wants something that "just works" in the browser
 
 **Jobs to be done:**
+
 - "I want to try AI assistance without a big commitment"
 - "Help me with occasional tasks without switching apps"
 
@@ -102,14 +110,14 @@ Prophet uses the **accessibility tree** (the same structured data screen readers
 
 ### Supporting Value Propositions
 
-| Pillar | Statement |
-|--------|-----------|
-| **Always there** | Access Claude from any website through the side panel -- no tab-switching, no copy-paste |
-| **AI that acts** | Prophet doesn't just answer questions -- it clicks buttons, fills forms, navigates pages, and completes tasks in your browser |
-| **Faster and cheaper** | Accessibility-tree approach uses fewer tokens than screenshot-based tools, making interactions faster and more cost-efficient |
-| **You control the cost** | Choose your model (fast Haiku or powerful Opus), choose your plan, and only pay for what you use with transparent per-token pricing |
-| **Privacy by design** | Browser automation happens locally in your session -- the backend never sees what you're browsing |
-| **Deterministic, not probabilistic** | UID-based element targeting means the agent clicks exactly what it intends to, unlike coordinate-guessing approaches |
+| Pillar                               | Statement                                                                                                                           |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **Always there**                     | Access Claude from any website through the side panel -- no tab-switching, no copy-paste                                            |
+| **AI that acts**                     | Prophet doesn't just answer questions -- it clicks buttons, fills forms, navigates pages, and completes tasks in your browser       |
+| **Faster and cheaper**               | Accessibility-tree approach uses fewer tokens than screenshot-based tools, making interactions faster and more cost-efficient       |
+| **You control the cost**             | Choose your model (fast Haiku or powerful Opus), choose your plan, and only pay for what you use with transparent per-token pricing |
+| **Privacy by design**                | Browser automation happens locally in your session -- the backend never sees what you're browsing                                   |
+| **Deterministic, not probabilistic** | UID-based element targeting means the agent clicks exactly what it intends to, unlike coordinate-guessing approaches                |
 
 ---
 
@@ -124,6 +132,7 @@ AI-powered browser automation assistant (Chrome extension)
 ### Frame of Reference
 
 Prophet sits at the intersection of:
+
 - **AI chat tools** (ChatGPT, Claude.ai, Gemini) -- but embedded in your browser
 - **Browser automation** (Playwright, Selenium, Puppeteer) -- but with natural language, not code
 - **AI browser extensions** (Claude in Chrome, Merlin, Monica AI) -- but with deterministic automation, not just chat
@@ -134,20 +143,20 @@ Prophet sits at the intersection of:
 
 ### Direct Competitors
 
-| Competitor | What They Do | Prophet's Advantage |
-|-----------|-------------|-------------------|
+| Competitor                       | What They Do                                             | Prophet's Advantage                                                                                     |
+| -------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | **Claude in Chrome** (Anthropic) | Official Claude extension, screenshot-based Computer Use | Prophet is faster (no vision model), cheaper (text vs images), more deterministic (UIDs vs coordinates) |
-| **ChatGPT browser plugins** | Chat-only, no browser control | Prophet can actually interact with and control web pages |
-| **Merlin AI / Monica AI** | AI chat sidebar extensions | Prophet has deeper browser automation (19 tools), not just chat overlays |
-| **Sider AI** | Multi-model sidebar | Prophet's agent loop and browser automation go far beyond chat |
+| **ChatGPT browser plugins**      | Chat-only, no browser control                            | Prophet can actually interact with and control web pages                                                |
+| **Merlin AI / Monica AI**        | AI chat sidebar extensions                               | Prophet has deeper browser automation (19 tools), not just chat overlays                                |
+| **Sider AI**                     | Multi-model sidebar                                      | Prophet's agent loop and browser automation go far beyond chat                                          |
 
 ### Indirect Competitors
 
-| Competitor | What They Do | Prophet's Advantage |
-|-----------|-------------|-------------------|
-| **Claude.ai / ChatGPT web apps** | AI chat in a separate tab | Prophet eliminates context-switching; lives in your workflow |
-| **Playwright MCP** | Developer-focused browser automation via MCP | Prophet requires zero code; same accessibility-tree approach but with natural language |
-| **Zapier / Make** | Workflow automation | Prophet handles ad-hoc, on-the-fly tasks; no pre-configuration needed |
+| Competitor                       | What They Do                                 | Prophet's Advantage                                                                    |
+| -------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------- |
+| **Claude.ai / ChatGPT web apps** | AI chat in a separate tab                    | Prophet eliminates context-switching; lives in your workflow                           |
+| **Playwright MCP**               | Developer-focused browser automation via MCP | Prophet requires zero code; same accessibility-tree approach but with natural language |
+| **Zapier / Make**                | Workflow automation                          | Prophet handles ad-hoc, on-the-fly tasks; no pre-configuration needed                  |
 
 ### Key Differentiators (Defensible)
 
@@ -181,12 +190,14 @@ Prophet sits at the intersection of:
 ### Key Messages by Audience
 
 **For the Productivity-Obsessed Knowledge Worker:**
+
 - "Prophet lives in your browser's side panel -- no more copying text into a separate AI tab."
 - "Tell it what you need, and it handles the clicking, scrolling, and form-filling for you."
 - "Start free with $0.07 in credits to try Haiku. Upgrade only when you're hooked."
 - "Your conversations stream in real-time, so you see answers as they're generated."
 
 **For the Technical Power User:**
+
 - "Prophet uses the accessibility tree, not screenshots -- the same approach as Playwright MCP, but with natural language."
 - "Choose Haiku for speed, Sonnet for balance, or Opus for maximum capability -- per conversation."
 - "19 browser automation tools: snapshot, click, fill, hover, navigate, scroll, tab management, and more."
@@ -194,11 +205,13 @@ Prophet sits at the intersection of:
 - "Open source on GitHub. See exactly how it works."
 
 **For the Casual AI Explorer:**
+
 - "Try AI assistance for free -- no credit card, no commitment."
 - "Install, sign in, and start chatting in under a minute."
 - "Works on any website. Just open the side panel and ask."
 
 **For Investors/Press:**
+
 - "Prophet is building the AI layer for the browser -- combining conversational AI with autonomous browser automation."
 - "Our accessibility-tree approach is 3-5x more token-efficient than screenshot-based alternatives, creating a structural cost advantage."
 - "Credits-based pricing aligns revenue with value delivered and reduces churn from unused flat subscriptions."
@@ -207,24 +220,24 @@ Prophet sits at the intersection of:
 
 ## 7. Feature-Benefit Mapping
 
-| Feature | Benefit | Proof Point |
-|---------|---------|-------------|
-| **Side panel integration** | Access AI without leaving your workflow | Chrome's native side panel API -- always one click away on any site |
-| **19 browser automation tools** | AI doesn't just advise; it executes tasks for you | Click, type, scroll, navigate, manage tabs, wait for dynamic content |
-| **Accessibility tree observation** | Faster, cheaper, more reliable page understanding | Same approach as Microsoft's Playwright MCP; structured text vs expensive image processing |
-| **UID-based element targeting** | Deterministic interactions -- clicks exactly the right element | Each interactive element gets a stable unique ID; no coordinate-guessing |
-| **Client-side tool execution** | Your browsing data never leaves your machine | Tools run via Chrome DevTools Protocol in your logged-in session |
-| **3 Claude model tiers** | Optimize cost vs capability per task | Haiku 5.5 ($0.10/$0.50 per MTok up to 100K-token prompts), Sonnet 5.5 ($2/$10), Opus 5.5 ($4/$20) |
-| **Streaming responses** | See answers as they generate, not after a loading spinner | Server-sent events from Anthropic API streamed in real-time |
-| **Persistent chat history** | Pick up where you left off | Conversations stored in secure database with full message history |
-| **Credits-based pricing** | Pay for exactly what you use | 1 credit = 1 cent; every Turn costs at least 1 credit; daily usage per model in the dashboard |
-| **Plans with price-equal credits** | No guesswork about what a plan buys | Pro $9.99 → $10, Premium $29.99 → $30, Ultra $59.99 → $60 in credits every month |
-| **One-time credit top-up ($10)** | Flexibility for variable usage | Buy $10 of credits anytime; they never expire and survive renewals, plan changes and cancellation |
-| **Tier-based rate limiting** | Fair resource allocation | Agent chat: Free 60 req/min, Pro 120, Premium/Ultra 240 (`apps/marketing/lib/ratelimit.ts`) |
-| **Secure authentication (Clerk)** | Enterprise-grade account security | OAuth integration, session sync between web and extension |
-| **Agent overlay with stop button** | Stay in control during automation | Blue glow border shows agent is active; red stop button cancels instantly |
-| **Auto-generated chat titles** | Easy conversation management | AI summarizes your first message into a title |
-| **Dark/light theme** | Comfortable in any environment | System preference detection with manual toggle |
+| Feature                            | Benefit                                                        | Proof Point                                                                                       |
+| ---------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| **Side panel integration**         | Access AI without leaving your workflow                        | Chrome's native side panel API -- always one click away on any site                               |
+| **19 browser automation tools**    | AI doesn't just advise; it executes tasks for you              | Click, type, scroll, navigate, manage tabs, wait for dynamic content                              |
+| **Accessibility tree observation** | Faster, cheaper, more reliable page understanding              | Same approach as Microsoft's Playwright MCP; structured text vs expensive image processing        |
+| **UID-based element targeting**    | Deterministic interactions -- clicks exactly the right element | Each interactive element gets a stable unique ID; no coordinate-guessing                          |
+| **Client-side tool execution**     | Your browsing data never leaves your machine                   | Tools run via Chrome DevTools Protocol in your logged-in session                                  |
+| **3 Claude model tiers**           | Optimize cost vs capability per task                           | Haiku 5.5 ($0.10/$0.50 per MTok up to 100K-token prompts), Sonnet 5.5 ($2/$10), Opus 5.5 ($4/$20) |
+| **Streaming responses**            | See answers as they generate, not after a loading spinner      | Server-sent events from Anthropic API streamed in real-time                                       |
+| **Persistent chat history**        | Pick up where you left off                                     | Conversations stored in secure database with full message history                                 |
+| **Credits-based pricing**          | Pay for exactly what you use                                   | 1 credit = 1 cent; every Turn costs at least 1 credit; daily usage per model in the dashboard     |
+| **Plans with price-equal credits** | No guesswork about what a plan buys                            | Pro $9.99 → $10, Premium $29.99 → $30, Ultra $59.99 → $60 in credits every month                  |
+| **One-time credit top-up ($10)**   | Flexibility for variable usage                                 | Buy $10 of credits anytime; they never expire and survive renewals, plan changes and cancellation |
+| **Tier-based rate limiting**       | Fair resource allocation                                       | Agent chat: Free 60 req/min, Pro 120, Premium/Ultra 240 (`apps/marketing/lib/ratelimit.ts`)       |
+| **Secure authentication (Clerk)**  | Enterprise-grade account security                              | OAuth integration, session sync between web and extension                                         |
+| **Agent overlay with stop button** | Stay in control during automation                              | Blue glow border shows agent is active; red stop button cancels instantly                         |
+| **Auto-generated chat titles**     | Easy conversation management                                   | AI summarizes your first message into a title                                                     |
+| **Dark/light theme**               | Comfortable in any environment                                 | System preference detection with manual toggle                                                    |
 
 ---
 
@@ -252,13 +265,13 @@ Flat subscriptions ($20/month for Claude Pro, $200/month for Claude Max) force u
 
 ### Pricing Tier Positioning
 
-| Tier | Monthly Price | Credits Included | Best For | Messaging |
-|------|-------------|-----------------|----------|-----------|
-| **Free** | $0 | $0.07 one-time | Trying Prophet on Haiku | "Try Prophet risk-free" |
-| **Pro** | $9.99 | $10/month | Daily use, individuals | "Best value for daily AI assistance" |
-| **Premium** | $29.99 | $30/month | Power users, professionals | "For professionals who rely on AI daily" (MOST POPULAR) |
-| **Ultra** | $59.99 | $60/month | Heavy use, teams | "Maximum credits for maximum productivity" |
-| **Extra Credits** | $10 (one-time) | $10, never expire | Top-up between cycles | "Need more? Buy credits anytime" |
+| Tier              | Monthly Price  | Credits Included  | Best For                   | Messaging                                               |
+| ----------------- | -------------- | ----------------- | -------------------------- | ------------------------------------------------------- |
+| **Free**          | $0             | $0.07 one-time    | Trying Prophet on Haiku    | "Try Prophet risk-free"                                 |
+| **Pro**           | $9.99          | $10/month         | Daily use, individuals     | "Best value for daily AI assistance"                    |
+| **Premium**       | $29.99         | $30/month         | Power users, professionals | "For professionals who rely on AI daily" (MOST POPULAR) |
+| **Ultra**         | $59.99         | $60/month         | Heavy use, teams           | "Maximum credits for maximum productivity"              |
+| **Extra Credits** | $10 (one-time) | $10, never expire | Top-up between cycles      | "Need more? Buy credits anytime"                        |
 
 ### Pricing rules for all copy
 
@@ -334,14 +347,14 @@ Prophet's voice is **competent, direct, and approachable** -- like a sharp cowor
 
 ### Tone Spectrum
 
-| Context | Tone |
-|---------|------|
-| Homepage / Hero | Confident, concise, energetic |
+| Context                  | Tone                                                      |
+| ------------------------ | --------------------------------------------------------- |
+| Homepage / Hero          | Confident, concise, energetic                             |
 | How It Works (technical) | Precise, educational, enthusiastic about the architecture |
-| Pricing page | Transparent, fair, no-pressure |
-| FAQ | Helpful, honest, anticipating concerns |
-| Error messages (in-app) | Calm, actionable, never blaming the user |
-| Social media | Casual-professional, occasionally witty, never corporate |
+| Pricing page             | Transparent, fair, no-pressure                            |
+| FAQ                      | Helpful, honest, anticipating concerns                    |
+| Error messages (in-app)  | Calm, actionable, never blaming the user                  |
+| Social media             | Casual-professional, occasionally witty, never corporate  |
 
 ### Voice Attributes
 
@@ -371,16 +384,16 @@ Prophet's voice is **competent, direct, and approachable** -- like a sharp cowor
 
 ### Brand Words (Preferred Vocabulary)
 
-| Use | Avoid |
-|-----|-------|
-| assistant | copilot / helper |
-| side panel | sidebar (Chrome's official term is "side panel") |
-| browser automation | RPA / robotic process automation |
-| credits / balance | tokens (user-facing; tokens are internal) |
-| accessibility tree | a11y tree (unless technical audience) |
-| deterministic | guaranteed / foolproof |
-| agent | bot |
-| task | job / workflow (for individual actions) |
+| Use                | Avoid                                            |
+| ------------------ | ------------------------------------------------ |
+| assistant          | copilot / helper                                 |
+| side panel         | sidebar (Chrome's official term is "side panel") |
+| browser automation | RPA / robotic process automation                 |
+| credits / balance  | tokens (user-facing; tokens are internal)        |
+| accessibility tree | a11y tree (unless technical audience)            |
+| deterministic      | guaranteed / foolproof                           |
+| agent              | bot                                              |
+| task               | job / workflow (for individual actions)          |
 
 ---
 

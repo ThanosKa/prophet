@@ -119,7 +119,7 @@ export function ContextContent({ children }: { children: React.ReactNode }) {
       className={cn(
         "w-64 p-0",
         "rounded-md border bg-popover text-popover-foreground shadow-md",
-        "overflow-hidden"
+        "overflow-hidden",
       )}
     >
       {children}

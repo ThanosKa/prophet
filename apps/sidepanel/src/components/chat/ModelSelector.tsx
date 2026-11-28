@@ -1,22 +1,22 @@
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Button } from '@/components/ui/button'
-import { useUIStore } from '@/store/uiStore'
-import { MODEL_CONFIG } from '@prophet/shared'
-import { cn } from '@/lib/utils'
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { useUIStore } from "@/store/uiStore";
+import { MODEL_CONFIG } from "@prophet/shared";
+import { cn } from "@/lib/utils";
 
 interface ModelSelectorProps {
-  disabled?: boolean
-  compact?: boolean
+  disabled?: boolean;
+  compact?: boolean;
 }
 
 export function ModelSelector({ disabled, compact }: ModelSelectorProps) {
-  const { selectedModel, setSelectedModel } = useUIStore()
+  const { selectedModel, setSelectedModel } = useUIStore();
 
   return (
     <DropdownMenu>
@@ -25,12 +25,12 @@ export function ModelSelector({ disabled, compact }: ModelSelectorProps) {
           variant="ghost"
           size="sm"
           className={cn(
-            'gap-1 text-muted-foreground hover:text-foreground',
-            compact ? 'h-6 px-2 text-xs' : 'h-7 px-2 text-xs'
+            "gap-1 text-muted-foreground hover:text-foreground",
+            compact ? "h-6 px-2 text-xs" : "h-7 px-2 text-xs",
           )}
           disabled={disabled}
         >
-          {MODEL_CONFIG.find(model => model.id === selectedModel)?.label}
+          {MODEL_CONFIG.find((model) => model.id === selectedModel)?.label}
           <ChevronDown className="h-3 w-3 opacity-50" />
         </Button>
       </DropdownMenuTrigger>
@@ -49,5 +49,5 @@ export function ModelSelector({ disabled, compact }: ModelSelectorProps) {
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
-  )
+  );
 }

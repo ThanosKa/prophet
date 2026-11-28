@@ -31,6 +31,7 @@ pnpm db:seed
 ```
 
 This will create:
+
 - ✅ **25 total chats** (5 with conversations, 20 empty with titles)
 - ✅ **360 total messages** across 5 conversations (50-100 messages each)
 - ✅ **Realistic Q&A format** from mock LLM conversations
@@ -40,6 +41,7 @@ This will create:
 ## What Gets Created
 
 ### Chats with Long Conversations (5)
+
 1. Building a React App (60 messages)
 2. TypeScript Best Practices (80 messages)
 3. API Design Patterns (100 messages)
@@ -47,6 +49,7 @@ This will create:
 5. Testing Strategies (70 messages)
 
 ### Empty Chats with Titles (20)
+
 - Docker Containers
 - CI/CD Pipeline Setup
 - Authentication Best Practices
@@ -65,13 +68,17 @@ pnpm -F @prophet/marketing db:seed:reset
 ## Testing Pagination
 
 ### Chat Pagination
+
 With 25 chats and a page size of 15:
+
 - **Page 1**: Shows 15 most recent chats
 - **Page 2**: Shows remaining 10 chats
 - **Load More**: Scroll to bottom of chat list to load older chats
 
 ### Message Pagination
+
 Each conversation has 50-100 messages with a page size of 50:
+
 - **Initial load**: Shows 50 most recent messages
 - **Load Older**: Scroll to top of chat to load older messages
 - **Test scrolling**: API Design Patterns has 100 messages (2 pages)
@@ -79,6 +86,7 @@ Each conversation has 50-100 messages with a page size of 50:
 ## Customization
 
 Edit `apps/marketing/scripts/seed.ts` to:
+
 - Change the number of chats
 - Add more conversation templates
 - Modify message content

@@ -80,6 +80,7 @@
 Prophet is a production-ready Chrome extension SaaS template that demonstrates how to build a complete AI-powered application with streaming chat, authentication, payments, and rate limiting. It features a side panel extension that communicates with a secure Next.js backend API powered by Anthropic's Claude AI.
 
 Perfect for developers who want to:
+
 - Ship a Chrome extension SaaS product quickly
 - Learn modern full-stack architecture patterns
 - Build AI-powered applications with streaming responses
@@ -89,6 +90,7 @@ Perfect for developers who want to:
 ## Features
 
 ### Chrome Extension
+
 - **Side Panel Chat Interface**: Native Chrome side panel with beautiful UI
 - **Streaming AI Responses**: Real-time Claude AI responses with streaming
 - **Multi-Chat Support**: Create, manage, and switch between multiple conversations
@@ -97,6 +99,7 @@ Perfect for developers who want to:
 - **Offline Support**: Graceful handling of network issues
 
 ### Backend & API
+
 - **Credits-Based Billing**: Pay-per-use credits (1 credit = 1 cent, at least 1 credit per Turn)
 - **Subscription Tiers**: Free ($0.07 one-time), Pro ($10/month), Premium ($30/month), Ultra ($60/month); $10 one-time credits that never expire
 - **Rate Limiting**: Tier-based limits (Free: 5/min, Pro: 20/min, Premium/Ultra: 60/min) + global burst protection
@@ -105,11 +108,12 @@ Perfect for developers who want to:
 - **Token Tracking**: Accurate usage monitoring with cost attribution
 
 ### Developer Experience
+
 - **Monorepo Setup**: pnpm workspaces for efficient package management
 - **Type Safety**: End-to-end TypeScript with Zod validation
 - **Database Migrations**: Drizzle ORM with version-controlled schema
 - **Testing**: Vitest for unit and integration tests
-- **Linting & Formatting**: ESLint + Prettier with pre-commit hooks
+- **Linting & Formatting**: Oxlint + oxfmt
 - **Claude Code Skills**: Comprehensive coding standards in `.claude/skills/`
 - **Hot Reload**: Fast dev experience with Vite + Next.js
 
@@ -136,21 +140,21 @@ Quick preview: Sign in → Open Prophet extension → Type message → Claude st
 
 ## Built With
 
-| Category         | Technology                               |
-| ---------------- | ---------------------------------------- |
-| Framework        | Next.js 16 (App Router)                  |
-| Language         | TypeScript (strict mode)                 |
-| Styling          | Tailwind CSS + shadcn/ui                 |
-| State Management | Zustand + TanStack Query                 |
-| Extension        | Vite + CRXJS + React 18                  |
-| Auth             | Clerk v2.0 (web + extension)             |
-| Database         | Supabase (PostgreSQL) + Drizzle ORM      |
-| AI Model         | Anthropic Claude (Sonnet 4.5)            |
-| Rate Limiting    | Upstash Redis (sliding window)           |
-| Caching          | Upstash Redis (tier caching, 5min TTL)   |
-| Payments         | Stripe (subscriptions + webhooks)        |
-| Validation       | Zod                                      |
-| Build Tool       | pnpm workspaces                          |
+| Category         | Technology                                                     |
+| ---------------- | -------------------------------------------------------------- |
+| Framework        | Next.js 16 (App Router)                                        |
+| Language         | TypeScript (strict mode)                                       |
+| Styling          | Tailwind CSS + shadcn/ui                                       |
+| State Management | Zustand + TanStack Query                                       |
+| Extension        | Vite + CRXJS + React 18                                        |
+| Auth             | Clerk v2.0 (web + extension)                                   |
+| Database         | Supabase (PostgreSQL) + Drizzle ORM                            |
+| AI Model         | Anthropic Claude (Sonnet 4.5)                                  |
+| Rate Limiting    | Upstash Redis (sliding window)                                 |
+| Caching          | Upstash Redis (tier caching, 5min TTL)                         |
+| Payments         | Stripe (subscriptions + webhooks)                              |
+| Validation       | Zod                                                            |
+| Build Tool       | pnpm workspaces                                                |
 | Hosting          | Cloudflare Workers via vinext (`www` redirect still on Vercel) |
 
 ## Getting Started
@@ -192,6 +196,7 @@ pnpm db:migrate
 ```
 
 Optional: Seed test data (auto-detects first user):
+
 ```bash
 pnpm -F @prophet/marketing db:seed
 ```
@@ -224,10 +229,13 @@ pnpm -F @prophet/sidepanel build
 ### Testing
 
 ```bash
-pnpm lint              # ESLint all apps
-pnpm type-check        # TypeScript validation
-pnpm test              # Run tests in watch mode
-pnpm test:run          # Run tests once
+pnpm lint              # Oxlint, whole repo
+pnpm lint:fix          # Oxlint with fixes
+pnpm format            # oxfmt, write
+pnpm format:check      # oxfmt, check only
+pnpm typecheck         # TypeScript validation
+pnpm test              # Run tests once
+pnpm test:watch        # Run tests in watch mode
 pnpm test:coverage     # Coverage report
 ```
 
@@ -273,6 +281,7 @@ Prophet uses a custom browser automation architecture built on accessibility tre
 **Quick Overview:**
 
 **Monorepo Structure:**
+
 - `apps/sidepanel` - Chrome extension (Vite + React 18)
 - `apps/marketing` - Next.js landing page + backend API (App Router)
 - `apps/shared` - Shared types, utilities, Zod schemas
@@ -281,23 +290,27 @@ Prophet uses a custom browser automation architecture built on accessibility tre
 Extension → Backend API (`/api/chat`) → Anthropic API (streaming) → Backend → Extension
 
 **Why Client-Side Tool Execution?**
+
 - Tools execute in the Chrome extension (not backend) to access CDP
 - CDP is only available in Chrome extensions - not on servers
 - Enables automation in the user's logged-in browser session
 - Backend never sees browsing activity (privacy + security)
 
 **Authentication:**
+
 - Clerk handles authentication across web app and Chrome extension
 - Extension syncs session via `chrome.storage.local`
 - Auto-reload on auth state changes
 
 **SaaS Model:**
+
 - Credits-based billing (1 credit = 1 cent; each Turn costs Anthropic's cost plus a margin, rounded up, minimum 1 credit)
 - Tiers: Free ($0.07 one-time), Pro ($10/month), Premium ($30/month), Ultra ($60/month); plan credits equal the price
 - Stripe subscriptions with automatic credit allocation
 - Subscription credits reset monthly and don't roll over; purchased credits ($10 one-time) never expire
 
 **Security:**
+
 - ANTHROPIC_API_KEY never exposed to client (server-side only)
 - All requests authenticated via Clerk middleware
 - Rate limiting per tier + global burst protection (500 req/min)
@@ -305,6 +318,7 @@ Extension → Backend API (`/api/chat`) → Anthropic API (streaming) → Backen
 - Resource ownership verification on all queries
 
 **Caching:**
+
 - User tier cached in Redis (5min TTL) for fast rate limit checks
 - Cache invalidation on Stripe/Clerk webhook events
 - Reduces database load for high-traffic scenarios
@@ -358,9 +372,10 @@ Vercel still builds `main`, but since the cutover it serves only `www.prophetchr
 
 `.github/workflows/ci.yml` runs automated checks on every push and pull request:
 
-- TypeScript type checking (`pnpm type-check`)
-- ESLint (`pnpm lint`)
-- Tests (`pnpm test:run`)
+- Oxlint (`pnpm lint`)
+- Format check (`pnpm format:check`)
+- TypeScript type checking (`pnpm typecheck`)
+- Tests (`pnpm test`)
 - Next.js and extension builds (`pnpm build`) with placeholder env
 - Uses Node.js 20 and pnpm 9 for consistency
 - Deploys nothing itself: `.github/workflows/deploy.yml` deploys the Worker after it passes (see Deployment). Vercel is no longer connected to GitHub and only serves the `www` redirect and the fallback
@@ -370,6 +385,7 @@ Vercel still builds `main`, but since the cutover it serves only `www.prophetchr
 Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and follow our [Code of Conduct](CODE_OF_CONDUCT.md). Use the issue templates for bugs and features, and the PR template when submitting changes.
 
 Key areas for contribution:
+
 - UI/UX improvements
 - Performance optimizations
 - Documentation improvements
@@ -380,6 +396,7 @@ Key areas for contribution:
 Report security vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Do not file public issues for security concerns.
 
 Key security features:
+
 - Server-side API key management
 - Row-level security (RLS) migration available
 - Rate limiting and abuse prevention
@@ -409,6 +426,7 @@ Key security features:
 ## Support & Sponsor
 
 **Documentation & Help:**
+
 - Architecture Guide: [ARCHITECTURE.md](ARCHITECTURE.md) - How Prophet's browser automation works
 - Project Documentation: [CLAUDE.md](CLAUDE.md)
 - Claude Code Skills: [.claude/skills/](.claude/skills/)
@@ -417,6 +435,7 @@ Key security features:
 - Key Patterns: [.claude/docs/patterns.md](.claude/docs/patterns.md)
 
 **Support the Project:**
+
 - ⭐ Star the repo
 - ☕ [Buy Me a Coffee](https://buymeacoffee.com/thaka)
 - 💖 [GitHub Sponsors](https://github.com/sponsors/ThanosKa)
