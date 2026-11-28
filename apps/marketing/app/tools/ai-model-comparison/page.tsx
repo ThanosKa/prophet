@@ -113,6 +113,35 @@ type SortKey =
 
 const speedOrder: Record<Speed, number> = { Fast: 0, Medium: 1, Slow: 2 };
 
+function SortableHead({
+  label,
+  field,
+  sortKey,
+  sortAsc,
+  onSort,
+}: {
+  label: string;
+  field: SortKey;
+  sortKey: SortKey;
+  sortAsc: boolean;
+  onSort: (key: SortKey) => void;
+}) {
+  return (
+    <TableHead
+      className="cursor-pointer select-none hover:text-foreground transition-colors"
+      onClick={() => onSort(field)}
+    >
+      <span className="inline-flex items-center gap-1">
+        {label}
+        <ArrowUpDown className="h-3 w-3" />
+        {sortKey === field && (
+          <span className="text-xs">{sortAsc ? "\u2191" : "\u2193"}</span>
+        )}
+      </span>
+    </TableHead>
+  );
+}
+
 export default function AiModelComparisonPage() {
   const [sortKey, setSortKey] = useState<SortKey>("inputPrice");
   const [sortAsc, setSortAsc] = useState(true);
@@ -143,27 +172,6 @@ export default function AiModelComparisonPage() {
     });
   }, [sortKey, sortAsc]);
 
-  const SortableHead = ({
-    label,
-    field,
-  }: {
-    label: string;
-    field: SortKey;
-  }) => (
-    <TableHead
-      className="cursor-pointer select-none hover:text-foreground transition-colors"
-      onClick={() => handleSort(field)}
-    >
-      <span className="inline-flex items-center gap-1">
-        {label}
-        <ArrowUpDown className="h-3 w-3" />
-        {sortKey === field && (
-          <span className="text-xs">{sortAsc ? "\u2191" : "\u2193"}</span>
-        )}
-      </span>
-    </TableHead>
-  );
-
   const speedVariant = (speed: Speed) => {
     if (speed === "Fast") return "default" as const;
     if (speed === "Medium") return "secondary" as const;
@@ -192,13 +200,55 @@ export default function AiModelComparisonPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <SortableHead label="Model" field="name" />
-                  <SortableHead label="Provider" field="provider" />
-                  <SortableHead label="Input $/MTok" field="inputPrice" />
-                  <SortableHead label="Output $/MTok" field="outputPrice" />
-                  <SortableHead label="Context" field="contextWindowNum" />
-                  <SortableHead label="Speed" field="speed" />
-                  <SortableHead label="Best For" field="bestFor" />
+                  <SortableHead
+                    label="Model"
+                    field="name"
+                    sortKey={sortKey}
+                    sortAsc={sortAsc}
+                    onSort={handleSort}
+                  />
+                  <SortableHead
+                    label="Provider"
+                    field="provider"
+                    sortKey={sortKey}
+                    sortAsc={sortAsc}
+                    onSort={handleSort}
+                  />
+                  <SortableHead
+                    label="Input $/MTok"
+                    field="inputPrice"
+                    sortKey={sortKey}
+                    sortAsc={sortAsc}
+                    onSort={handleSort}
+                  />
+                  <SortableHead
+                    label="Output $/MTok"
+                    field="outputPrice"
+                    sortKey={sortKey}
+                    sortAsc={sortAsc}
+                    onSort={handleSort}
+                  />
+                  <SortableHead
+                    label="Context"
+                    field="contextWindowNum"
+                    sortKey={sortKey}
+                    sortAsc={sortAsc}
+                    onSort={handleSort}
+                  />
+                  <SortableHead
+                    label="Speed"
+                    field="speed"
+                    sortKey={sortKey}
+                    sortAsc={sortAsc}
+                    onSort={handleSort}
+                  />
+                  <SortableHead
+                    label="Best For"
+                    field="bestFor"
+                    sortKey={sortKey}
+                    sortAsc={sortAsc}
+                    onSort={handleSort}
+                  />
                 </TableRow>
               </TableHeader>
               <TableBody>
