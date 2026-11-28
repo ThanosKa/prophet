@@ -1,4 +1,4 @@
-import { logger } from "../logger";
+import { logger } from "@/lib/logger";
 
 const CDP_VERSION = "1.3";
 const AUTO_DETACH_TIMEOUT_MS = 30000;

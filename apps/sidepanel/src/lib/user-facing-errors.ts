@@ -4,7 +4,7 @@ import {
   MAX_AGENT_TURNS,
   RUN_SUPERSEDED_MESSAGE,
   currentAgentModelSchema,
-} from "@prophet/shared";
+} from "@prophet/shared/schemas/agent";
 
 const ATTACHED_IMAGE_MB =
   (AGENT_SIZE_LIMITS.attachedImageChars * 3) / 4 / 1_000_000;

@@ -1,7 +1,7 @@
-export interface FAQ {
+export type FAQ = {
   question: string;
   answer: string;
-}
+};
 
 export const homeFaqs: FAQ[] = [
   {

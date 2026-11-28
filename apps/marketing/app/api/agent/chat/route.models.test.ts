@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { POST } from "./route";
-import { LEGACY_MODEL_ALIASES } from "@prophet/shared";
+import { LEGACY_MODEL_ALIASES } from "@prophet/shared/schemas/agent";
 import {
   calculateCostInCredits,
   calculateWebSearchCostInCredits,
@@ -73,10 +73,10 @@ const { writeRunRecord } = await import("@/lib/agent/run-record");
 
 const CHAT_ID = "550e8400-e29b-41d4-a716-446655440000";
 
-interface Captured {
+type Captured = {
   inserts: Array<Record<string, unknown>>;
   updates: Array<Record<string, unknown>>;
-}
+};
 
 function primeRequestContext(): Captured {
   const captured: Captured = { inserts: [], updates: [] };

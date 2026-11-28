@@ -7,13 +7,13 @@ import type {
 import {
   AGENT_SIZE_LIMITS,
   HISTORY_BUDGET_TOKENS,
-  keepChars,
-  parseStoredToolCalls,
   type AgentChatRequest,
   type AgentTurn,
   type ContentBlock,
   type ImageData,
-} from "@prophet/shared";
+} from "@prophet/shared/schemas/agent";
+import { parseStoredToolCalls } from "@prophet/shared/schemas/stored-tool-call";
+import { keepChars } from "@prophet/shared/utils/text";
 import type { HistoryRow } from "@/lib/agent/run-record";
 import { estimateTextTokens } from "@/lib/credit-reservation";
 

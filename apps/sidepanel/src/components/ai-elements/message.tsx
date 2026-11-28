@@ -7,9 +7,9 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export interface MessageProps extends React.HTMLAttributes<HTMLDivElement> {
+export type MessageProps = {
   from: "user" | "assistant";
-}
+} & React.HTMLAttributes<HTMLDivElement>;
 
 export const Message = ({
   className,
@@ -87,12 +87,12 @@ function useMessageBranch() {
   return context;
 }
 
-export interface MessageBranchProps {
+export type MessageBranchProps = {
   children: React.ReactNode;
   totalCount: number;
   defaultIndex?: number;
   isStreaming?: boolean;
-}
+};
 
 export const MessageBranch = ({
   children,

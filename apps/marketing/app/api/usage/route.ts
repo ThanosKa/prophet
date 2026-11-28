@@ -4,7 +4,10 @@ import { db } from "@/lib/db";
 import { usageRecords } from "@/lib/db/schema";
 import { and, asc, desc, eq, gte, lt, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
-import { dailyUsageQuerySchema, type DailyUsagePage } from "@prophet/shared";
+import {
+  dailyUsageQuerySchema,
+  type DailyUsagePage,
+} from "@prophet/shared/schemas/usage";
 import { error, success, INTERNAL_ERROR_MESSAGE } from "@/types";
 import { logger } from "@/lib/logger";
 import { checkRateLimit } from "@/lib/ratelimit";

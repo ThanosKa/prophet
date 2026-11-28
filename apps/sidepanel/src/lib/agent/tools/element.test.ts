@@ -5,7 +5,7 @@ const locator = vi.hoisted(() => ({
   fill: vi.fn(),
   hover: vi.fn(),
 }));
-vi.mock("../smart-locator", () => ({ smartLocator: locator }));
+vi.mock("@/lib/agent/smart-locator", () => ({ smartLocator: locator }));
 
 const { clickElementByUid, fillElementByUid, hoverElementByUid } =
   await import("./element");

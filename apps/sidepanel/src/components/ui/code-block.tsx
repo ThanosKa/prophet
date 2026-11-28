@@ -5,11 +5,11 @@ import { Check, Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 
-interface CodeBlockProps {
+type CodeBlockProps = {
   language?: string;
   children: string;
   className?: string;
-}
+};
 
 export function CodeBlock({ language, children, className }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);

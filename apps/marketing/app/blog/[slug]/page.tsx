@@ -1,6 +1,6 @@
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { InstallCta } from "@/components/InstallCta";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { InstallCta } from "@/components/install-cta";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -20,9 +20,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
-interface PageProps {
+type PageProps = {
   params: Promise<{ slug: string }>;
-}
+};
 
 export async function generateStaticParams() {
   const posts = getAllBlogPosts();

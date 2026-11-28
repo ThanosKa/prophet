@@ -1,6 +1,6 @@
-import { cdpCommander } from "../cdp-commander";
-import { evaluateResultSchema } from "../cdp-results";
-import { type ToolExecutionResult } from "../types";
+import { cdpCommander } from "@/lib/agent/cdp-commander";
+import { evaluateResultSchema } from "@/lib/agent/cdp-results";
+import { type ToolExecutionResult } from "@/lib/agent/types";
 import { activeTabTool, waitForLoadUnlessComplete } from "./tab-tool";
 
 const MAX_TIMEOUT_MS = 30000;

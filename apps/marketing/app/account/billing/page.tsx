@@ -24,9 +24,9 @@ import {
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { redirectToStripeSession } from "@/lib/billing-requests";
-import { useUser } from "@/contexts/UserContext";
-import { SubscriptionAlerts } from "@/components/account/SubscriptionAlerts";
-import { formatDollars } from "@prophet/shared";
+import { useUser } from "@/contexts/user-context";
+import { SubscriptionAlerts } from "@/components/account/subscription-alerts";
+import { formatDollars } from "@prophet/shared/utils/balance";
 import { describeAccountBalance } from "@/lib/credit-balance";
 import { EXTRA_CREDITS } from "@/lib/pricing";
 

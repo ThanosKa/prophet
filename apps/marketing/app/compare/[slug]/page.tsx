@@ -1,6 +1,6 @@
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { RelatedLinks } from "@/components/RelatedLinks";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { RelatedLinks } from "@/components/related-links";
 import {
   breadcrumbNode,
   graphJsonLd,
@@ -23,9 +23,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { comparisons, getComparisonBySlug } from "@/lib/seo/comparisons";
 
-interface Props {
+type Props = {
   params: Promise<{ slug: string }>;
-}
+};
 
 export async function generateStaticParams() {
   return comparisons.map((c) => ({ slug: c.slug }));

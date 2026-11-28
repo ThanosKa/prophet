@@ -1,10 +1,10 @@
-export interface FeatureMatrixEntry {
+export type FeatureMatrixEntry = {
   feature: string;
   prophet: string;
   competitor: string;
-}
+};
 
-export interface ComparisonEntry {
+export type ComparisonEntry = {
   slug: string;
   competitor: string;
   h1: string;
@@ -19,9 +19,9 @@ export interface ComparisonEntry {
   switchingNotes: string;
   chooseCompetitorIf: string;
   faq: { question: string; answer: string }[];
-}
+};
 
-export interface AlternativeEntry {
+export type AlternativeEntry = {
   slug: string;
   competitor: string;
   h1: string;
@@ -29,7 +29,7 @@ export interface AlternativeEntry {
   description: string;
   painPoints: string[];
   solutions: string[];
-}
+};
 
 export const comparisons: ComparisonEntry[] = [
   {

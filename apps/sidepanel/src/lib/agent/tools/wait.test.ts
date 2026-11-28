@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const cdp = vi.hoisted(() => ({ enable: vi.fn(), sendCommand: vi.fn() }));
-vi.mock("../cdp-commander", () => ({ cdpCommander: cdp }));
+vi.mock("@/lib/agent/cdp-commander", () => ({ cdpCommander: cdp }));
 
 const { waitForSelector, waitForNavigation, waitForTimeout } =
   await import("./wait");

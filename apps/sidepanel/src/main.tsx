@@ -4,7 +4,7 @@ import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { ClerkProvider } from "@clerk/chrome-extension";
 import { dark } from "@clerk/themes";
 import { config } from "@/lib/config";
-import App from "./App";
+import { App } from "./app";
 import "./globals.css";
 
 const queryClient = new QueryClient({

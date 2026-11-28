@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { keepChars } from "../utils/text";
+import { keepChars } from "@prophet/shared/utils/text";
 
 export const MAX_AGENT_TURNS = 20;
 export const LEGACY_MAX_AGENT_TURNS = 10;

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { logger } from "../logger";
-import { isRecord } from "../utils";
+import { logger } from "@/lib/logger";
+import { isRecord } from "@/lib/utils";
 import { executeToolViaBackground } from "./background-bridge";
 import {
   AGENT_ERROR_CODES,
@@ -11,7 +11,7 @@ import {
   toolInputSchemas,
   toolNameSchema,
   type RunEnd,
-} from "@prophet/shared";
+} from "@prophet/shared/schemas/agent";
 import {
   USER_FACING_TEXT,
   describeHttpFailure,
@@ -20,16 +20,18 @@ import {
   type ErrorDetails,
 } from "@/lib/user-facing-errors";
 import type {
-  AgentStreamEvent,
   AgentModel,
   ToolResult,
   ContentBlock,
   ImageData,
+} from "@prophet/shared/schemas/agent";
+import type {
+  AgentStreamEvent,
   AgentLoopEvent,
-} from "@prophet/shared";
+} from "@prophet/shared/types/agent";
 import type { ToolExecutionResult } from "./types";
 
-interface StreamAgentChatOptions {
+type StreamAgentChatOptions = {
   chatId: string;
   model: AgentModel;
   userMessage?: string;
@@ -37,7 +39,7 @@ interface StreamAgentChatOptions {
   runId?: string;
   image?: ImageData;
   enableThinking?: boolean;
-}
+};
 
 export type AgentRunErrorEvent = {
   type: "error";
@@ -417,7 +419,7 @@ export type TurnSource = (request: {
   signal?: AbortSignal;
 }) => AsyncIterable<TurnEvent>;
 
-export interface RunAgentLoopOptions {
+export type RunAgentLoopOptions = {
   baseUrl: string;
   chatId: string;
   userMessage: string;
@@ -427,7 +429,7 @@ export interface RunAgentLoopOptions {
   enableThinking?: boolean;
   runTool?: ToolRunner;
   openTurn?: TurnSource;
-}
+};
 
 export async function* runAgentLoop({
   baseUrl,

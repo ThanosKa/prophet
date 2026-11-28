@@ -4,12 +4,12 @@ import {
   databaseConnectionString,
   openRequestClient,
   type DatabaseEnv,
-} from "../lib/db/client";
+} from "@/lib/db/client";
 import {
   serveWithRequestDb,
   type WaitUntilContext,
-} from "../lib/db/request-scope";
-import { ERROR_TRACKING } from "../lib/error-tracking";
+} from "@/lib/db/request-scope";
+import { ERROR_TRACKING } from "@/lib/error-tracking";
 import { withEdgeHeaders } from "./edge-headers";
 
 const worker = {

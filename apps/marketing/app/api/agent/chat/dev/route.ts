@@ -1,4 +1,4 @@
-import { attempt } from "@prophet/shared";
+import { attempt } from "@prophet/shared/utils/attempt";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { messages, chats } from "@/lib/db/schema";
@@ -17,8 +17,8 @@ import {
   DEFAULT_AGENT_MODEL,
   getModelContextWindow,
   resolveAgentModel,
-  sanitizeForLog,
-} from "@prophet/shared";
+} from "@prophet/shared/schemas/agent";
+import { sanitizeForLog } from "@prophet/shared/utils";
 import { error, INTERNAL_ERROR_MESSAGE } from "@/types";
 import { logger } from "@/lib/logger";
 import { calculateUsageCostInCredits } from "@/lib/pricing";

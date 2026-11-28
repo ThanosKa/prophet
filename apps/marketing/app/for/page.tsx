@@ -1,5 +1,5 @@
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
 import { professions } from "@/lib/seo/professions";
 import { Card, CardContent } from "@/components/ui/card";

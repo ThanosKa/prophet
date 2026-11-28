@@ -1,6 +1,6 @@
-import { Header } from "@/components/Header";
-import { Pricing } from "@/components/Pricing";
-import { Footer } from "@/components/Footer";
+import { Header } from "@/components/header";
+import { Pricing } from "@/components/pricing";
+import { Footer } from "@/components/footer";
 import {
   breadcrumbNode,
   graphJsonLd,
@@ -8,7 +8,7 @@ import {
 } from "@/lib/structured-data";
 import Link from "next/link";
 import { TIER_CONFIG } from "@/lib/pricing";
-import { formatDollars } from "@prophet/shared";
+import { formatDollars } from "@prophet/shared/utils/balance";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {

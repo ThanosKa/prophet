@@ -1,13 +1,13 @@
-import { Header } from "@/components/Header";
-import { Hero } from "@/components/Hero";
-import { TrustBadges } from "@/components/TrustBadges";
-import { Features } from "@/components/Features";
-import { HowItWorks } from "@/components/HowItWorks";
-import { TechPartners } from "@/components/TechPartners";
-import { Pricing } from "@/components/Pricing";
-import { FAQ } from "@/components/FAQ";
-import { CTASection } from "@/components/CTASection";
-import { Footer } from "@/components/Footer";
+import { Header } from "@/components/header";
+import { Hero } from "@/components/hero";
+import { TrustBadges } from "@/components/trust-badges";
+import { Features } from "@/components/features";
+import { HowItWorks } from "@/components/how-it-works";
+import { TechPartners } from "@/components/tech-partners";
+import { Pricing } from "@/components/pricing";
+import { FAQ } from "@/components/faq";
+import { CTASection } from "@/components/cta-section";
+import { Footer } from "@/components/footer";
 import { homeFaqs, faqNode } from "@/lib/faqs";
 import { graphJsonLd, softwareApplicationNode } from "@/lib/structured-data";
 

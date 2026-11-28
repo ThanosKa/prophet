@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { chats } from "@/lib/db/schema";
 import { and, eq, desc, lt } from "drizzle-orm";
 import { checkRateLimit } from "@/lib/ratelimit";
-import { createChatSchema } from "@prophet/shared";
+import { createChatSchema } from "@prophet/shared/schemas";
 import { error, success, INTERNAL_ERROR_MESSAGE } from "@/types";
 import { logger } from "@/lib/logger";
 

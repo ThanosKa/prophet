@@ -17,7 +17,6 @@
     "declarationMap": true,
     "sourceMap": true,
     "paths": {
-      "@prophet/shared": ["./apps/shared/index.ts"],
       "@prophet/shared/*": ["./apps/shared/*"]
     }
   }

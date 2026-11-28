@@ -1,6 +1,6 @@
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { RelatedLinks } from "@/components/RelatedLinks";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { RelatedLinks } from "@/components/related-links";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
 import { professions, getProfession } from "@/lib/seo/professions";
 import { CHROME_STORE_URL } from "@/lib/seo/shared";
@@ -10,9 +10,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
-interface PageProps {
+type PageProps = {
   params: Promise<{ slug: string }>;
-}
+};
 
 export async function generateStaticParams() {
   return professions.map((p) => ({ slug: p.slug }));

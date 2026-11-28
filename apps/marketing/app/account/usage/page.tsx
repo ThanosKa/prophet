@@ -40,7 +40,10 @@ import { toast } from "sonner";
 import { downloadUsageExport } from "@/lib/billing-requests";
 import { cn } from "@/lib/utils";
 import type { DateRange } from "react-day-picker";
-import { dailyUsagePageSchema, type DailyUsagePage } from "@prophet/shared";
+import {
+  dailyUsagePageSchema,
+  type DailyUsagePage,
+} from "@prophet/shared/schemas/usage";
 
 const DAYS_PER_PAGE_OPTIONS = [7, 14, 30, 90] as const;
 

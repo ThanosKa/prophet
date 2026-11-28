@@ -5,7 +5,7 @@ import {
   RUN_BUDGET_TOKENS,
   type AgentTurn,
   type RunEnd,
-} from "@prophet/shared";
+} from "@prophet/shared/schemas/agent";
 
 export const LAST_TURN_NOTICE =
   "This is the last Turn of this Run. Do not call any tools now. " +

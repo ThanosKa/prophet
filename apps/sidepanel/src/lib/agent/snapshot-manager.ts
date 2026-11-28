@@ -1,4 +1,4 @@
-import { attemptAsync } from "@prophet/shared";
+import { attemptAsync } from "@prophet/shared/utils/attempt";
 import { cdpCommander } from "./cdp-commander";
 import {
   axTreeResultSchema,
@@ -12,7 +12,8 @@ import {
   INTERACTIVE_ROLES,
   SEMANTIC_ROLES,
 } from "./types";
-import { AGENT_SIZE_LIMITS, keepChars } from "@prophet/shared";
+import { AGENT_SIZE_LIMITS } from "@prophet/shared/schemas/agent";
+import { keepChars } from "@prophet/shared/utils/text";
 
 const UID_ATTRIBUTE = "data-prophet-nodeid";
 const UID_LENGTH = 8;

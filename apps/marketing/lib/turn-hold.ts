@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { errorMessage, getModelContextWindow } from "@prophet/shared";
+import { getModelContextWindow } from "@prophet/shared/schemas/agent";
+import { errorMessage } from "@prophet/shared/utils/text";
 import { chats, usageRecords } from "@/lib/db/schema";
 import {
   estimateTextTokens,

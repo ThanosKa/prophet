@@ -1,5 +1,5 @@
 import { CloudflareWebAnalytics } from "@/components/cloudflare-web-analytics";
-import { ClerkThemeProvider } from "@/components/providers/ClerkThemeProvider";
+import { ClerkThemeProvider } from "@/components/providers/clerk-theme-provider";
 import type { Metadata } from "next";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "@/components/ui/sonner";

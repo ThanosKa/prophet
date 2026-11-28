@@ -10,5 +10,3 @@ export const config = {
   useMockApi: import.meta.env.VITE_USE_DEV_API === "mock",
   extensionId: import.meta.env.VITE_EXTENSION_ID || chrome.runtime.id,
 } as const;
-
-export default config;

@@ -1,12 +1,12 @@
-import type { AgentStatus } from "@prophet/shared";
-import { isRecord } from "../utils";
+import type { AgentStatus } from "@prophet/shared/types/agent";
+import { isRecord } from "@/lib/utils";
 
-export interface TextPart {
+export type TextPart = {
   type: "text";
   text: string;
-}
+};
 
-export interface ToolPart {
+export type ToolPart = {
   type: "tool";
   toolCallId: string;
   toolName: string;
@@ -14,17 +14,17 @@ export interface ToolPart {
   input?: Record<string, unknown>;
   output?: string;
   error?: string;
-}
+};
 
 export type MessagePart = TextPart | ToolPart;
 
-export interface ToolPartView {
+export type ToolPartView = {
   id: string;
   name: string;
   input: Record<string, unknown>;
   result?: string;
   isError: boolean;
-}
+};
 
 export function toolPartView(part: ToolPart): ToolPartView {
   return {
@@ -36,7 +36,7 @@ export function toolPartView(part: ToolPart): ToolPartView {
   };
 }
 
-export interface UIMessage {
+export type UIMessage = {
   id: string;
   role: "user" | "assistant";
   parts: MessagePart[];
@@ -44,9 +44,9 @@ export interface UIMessage {
   createdAt: Date;
   inputTokens?: number;
   outputTokens?: number;
-}
+};
 
-export interface AgentEvent {
+export type AgentEvent = {
   type: string;
   delta?: string;
   toolCallId?: string;
@@ -59,7 +59,7 @@ export interface AgentEvent {
     outputTokens?: number;
   };
   finalOutput?: string;
-}
+};
 
 export class ChatAdapter {
   private messages: Map<string, UIMessage> = new Map();

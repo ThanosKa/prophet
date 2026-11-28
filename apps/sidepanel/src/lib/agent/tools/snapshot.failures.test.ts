@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import type { AXNode } from "../cdp-commander";
+import type { AXNode } from "@/lib/agent/cdp-commander";
 
 const cdp = vi.hoisted(() => ({ enable: vi.fn(), sendCommand: vi.fn() }));
-vi.mock("../cdp-commander", () => ({ cdpCommander: cdp }));
+vi.mock("@/lib/agent/cdp-commander", () => ({ cdpCommander: cdp }));
 
 const { takeSnapshot, searchSnapshot } = await import("./snapshot");
-const { snapshotManager } = await import("../snapshot-manager");
+const { snapshotManager } = await import("@/lib/agent/snapshot-manager");
 
 function stubChrome(tabs: Array<{ id?: number }>) {
   vi.stubGlobal("chrome", {

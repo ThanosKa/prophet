@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
 import { generateDrizzleJson, generateMigration } from "drizzle-kit/api";
 import { sql } from "drizzle-orm";
-import { userBalanceSchema } from "@prophet/shared";
+import { userBalanceSchema } from "@prophet/shared/schemas";
 import * as schema from "@/lib/db/schema";
 import { GET } from "./route";
 

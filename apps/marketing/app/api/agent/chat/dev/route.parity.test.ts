@@ -13,7 +13,7 @@ import {
   textBlockEvents,
   toolUse,
   toolUseBlockEvents,
-} from "../route-test-harness";
+} from "@/app/api/agent/chat/route-test-harness";
 import { usageRecords } from "@/lib/db/schema";
 
 const { POST: devPost } = await import("./route");

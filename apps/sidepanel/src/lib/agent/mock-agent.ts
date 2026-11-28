@@ -1,4 +1,4 @@
-import type { ToolName } from "@prophet/shared";
+import type { ToolName } from "@prophet/shared/schemas/agent";
 import type { TurnSource, ToolRunner } from "./agent-loop";
 
 const ALL_TOOLS: ToolName[] = [
@@ -66,13 +66,13 @@ const MOCK_RESPONSES: Array<{ text: string; tools: ToolName[] }> = [
   },
 ];
 
-interface MockScenario {
+type MockScenario = {
   tools: ToolName[];
   text: string;
   forceThinking?: boolean;
   runEnd?: "run_budget";
   neverStops?: boolean;
-}
+};
 
 function pickScenario(userMessage: string): MockScenario {
   switch (userMessage.toLowerCase().trim()) {
@@ -125,11 +125,11 @@ function pickScenario(userMessage: string): MockScenario {
 const defaultWait = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-export interface MockAdapterOptions {
+export type MockAdapterOptions = {
   userMessage: string;
   enableThinking?: boolean;
   wait?: (ms: number) => Promise<void>;
-}
+};
 
 export function createMockAdapters({
   userMessage,

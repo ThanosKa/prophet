@@ -4,7 +4,7 @@ import { evaluateResultSchema } from "./cdp-results";
 import { snapshotManager } from "./snapshot-manager";
 import { tryFillEditor } from "./editor-detector";
 import { type BoundingBox } from "./types";
-import { logger } from "../logger";
+import { logger } from "@/lib/logger";
 
 const UID_ATTRIBUTE = "data-prophet-nodeid";
 

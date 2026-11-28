@@ -28,11 +28,11 @@ import {
   AGENT_SIZE_LIMITS,
   agentChatRequestSchema,
   DEFAULT_AGENT_MODEL,
-  errorMessage,
   resolveAgentModel,
   RUN_SUPERSEDED_MESSAGE,
-  sanitizeForLog,
-} from "@prophet/shared";
+} from "@prophet/shared/schemas/agent";
+import { sanitizeForLog } from "@prophet/shared/utils";
+import { errorMessage } from "@prophet/shared/utils/text";
 import { describeInsufficientBalance } from "@/lib/agent/insufficient-balance";
 import { totalCredits } from "@/lib/credit-balance";
 import { buildAgentMessages } from "@/lib/agent/conversation";

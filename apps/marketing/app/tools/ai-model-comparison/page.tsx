@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,7 +18,7 @@ import { ArrowUpDown } from "lucide-react";
 
 type Speed = "Fast" | "Medium" | "Slow";
 
-interface Model {
+type Model = {
   name: string;
   provider: string;
   inputPrice: number;
@@ -27,7 +27,7 @@ interface Model {
   contextWindowNum: number;
   speed: Speed;
   bestFor: string;
-}
+};
 
 const MODELS: Model[] = [
   {

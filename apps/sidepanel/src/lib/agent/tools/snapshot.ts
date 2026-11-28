@@ -1,6 +1,6 @@
-import { AGENT_SIZE_LIMITS } from "@prophet/shared";
-import { capNodeText, snapshotManager } from "../snapshot-manager";
-import { type ToolExecutionResult } from "../types";
+import { AGENT_SIZE_LIMITS } from "@prophet/shared/schemas/agent";
+import { capNodeText, snapshotManager } from "@/lib/agent/snapshot-manager";
+import { type ToolExecutionResult } from "@/lib/agent/types";
 import { activeTabTool } from "./tab-tool";
 
 function capSnapshotText(text: string): string {

@@ -1,4 +1,4 @@
-import { CLAUDE_MODELS, MODEL_CONFIG } from "@prophet/shared";
+import { CLAUDE_MODELS, MODEL_CONFIG } from "@prophet/shared/schemas/agent";
 import type { ModelName } from "@/lib/pricing";
 
 type Tier = "free" | "pro" | "premium" | "ultra";

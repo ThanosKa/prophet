@@ -10,7 +10,7 @@ import type {
   Chat,
   User,
   PaginatedMessages,
-} from "@prophet/shared";
+} from "@prophet/shared/types";
 
 class ApiClient {
   private _baseUrl: string;

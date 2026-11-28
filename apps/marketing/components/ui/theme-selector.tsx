@@ -14,10 +14,10 @@ import {
   DropdownMenuPortal,
 } from "@/components/ui/dropdown-menu";
 
-interface ThemeSelectorProps {
+type ThemeSelectorProps = {
   variant?: "dropdown" | "submenu";
   align?: "start" | "center" | "end";
-}
+};
 
 function ThemeMenuItems() {
   const { setTheme } = useTheme();

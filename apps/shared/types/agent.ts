@@ -1,18 +1,22 @@
-import type { ToolName, ToolUse, ContentBlock } from "../schemas/agent";
+import type {
+  ToolName,
+  ToolUse,
+  ContentBlock,
+} from "@prophet/shared/schemas/agent";
 
-export interface WebSearchSource {
+export type WebSearchSource = {
   url: string;
   title: string;
   pageAge?: string | null;
-}
+};
 
-export interface WebSearchCitationRef {
+export type WebSearchCitationRef = {
   url: string;
   title: string;
   citedText: string;
-}
+};
 
-export interface ToolDefinition {
+export type ToolDefinition = {
   name: ToolName;
   description: string;
   input_schema: {
@@ -20,9 +24,9 @@ export interface ToolDefinition {
     properties: Record<string, unknown>;
     required: string[];
   };
-}
+};
 
-export interface AgentMetrics {
+export type AgentMetrics = {
   inputTokens: number;
   cacheCreationInputTokens?: number;
   cacheReadInputTokens?: number;
@@ -31,7 +35,7 @@ export interface AgentMetrics {
   durationMs?: number;
   webSearchRequests?: number;
   webSearchCostCents?: number;
-}
+};
 
 export type AgentStatus =
   | "idle"
@@ -98,7 +102,7 @@ export type AgentLoopEvent =
 
 export type AgentEvent = AgentLoopEvent;
 
-export interface AgentStreamEvent {
+export type AgentStreamEvent = {
   type:
     | "content_delta"
     | "thinking_delta"
@@ -149,9 +153,9 @@ export interface AgentStreamEvent {
   params?: unknown;
   input?: Record<string, unknown>;
   result?: unknown;
-}
+};
 
-export interface AgentMessage {
+export type AgentMessage = {
   id: string;
   chatId: string;
   role: "user" | "assistant";
@@ -162,18 +166,18 @@ export interface AgentMessage {
   outputTokens?: number;
   costCents?: number;
   createdAt: Date;
-}
+};
 
-export interface ToolCall {
+export type ToolCall = {
   id: string;
   name: ToolName;
   input: Record<string, unknown>;
   result?: string;
   isError?: boolean;
   durationMs?: number;
-}
+};
 
-export interface SnapshotNode {
+export type SnapshotNode = {
   uid: string;
   role: string;
   name: string;
@@ -185,29 +189,29 @@ export interface SnapshotNode {
   selected?: boolean;
   backendDOMNodeId?: number;
   children: SnapshotNode[];
-}
+};
 
-export interface Snapshot {
+export type Snapshot = {
   root: SnapshotNode;
   tabId: number;
   url: string;
   title: string;
   timestamp: number;
-}
+};
 
-export interface ScreenshotResult {
+export type ScreenshotResult = {
   base64: string;
   mimeType: "image/png" | "image/jpeg";
   width: number;
   height: number;
-}
+};
 
-export interface PageContent {
+export type PageContent = {
   url: string;
   title: string;
   text: string;
   html?: string;
-}
+};
 
 export type ScrollDirection =
   | "up"
@@ -217,9 +221,9 @@ export type ScrollDirection =
   | "top"
   | "bottom";
 
-export interface ToolExecutionResult {
+export type ToolExecutionResult = {
   success: boolean;
   data?: unknown;
   error?: string;
   durationMs?: number;
-}
+};

@@ -3,7 +3,7 @@ import {
   agentChatRequestSchema,
   type AgentChatRequest,
   type AgentTurn,
-} from "@prophet/shared";
+} from "@prophet/shared/schemas/agent";
 import {
   cachedPrefixTurns,
   readRequestKind,

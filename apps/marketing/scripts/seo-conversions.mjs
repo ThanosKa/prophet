@@ -46,7 +46,7 @@ async function stripeNumbers() {
   const stripe = new Stripe(STRIPE_SECRET_KEY);
   const now = Math.floor(Date.now() / 1000);
 
-  const window = async (gte, lt) => {
+  const window = async ({ gte, lt }) => {
     let charges = 0;
     let grossCents = 0;
     let refundedCents = 0;
@@ -82,9 +82,9 @@ async function stripeNumbers() {
   }
 
   return {
-    last7: await window(now - 7 * DAY, now),
-    last28: await window(now - 28 * DAY, now),
-    prev28: await window(now - 56 * DAY, now - 28 * DAY),
+    last7: await window({ gte: now - 7 * DAY, lt: now }),
+    last28: await window({ gte: now - 28 * DAY, lt: now }),
+    prev28: await window({ gte: now - 56 * DAY, lt: now - 28 * DAY }),
     active_subscriptions: activeSubscriptions,
     mrr_usd: Math.round(mrrCents) / 100,
   };

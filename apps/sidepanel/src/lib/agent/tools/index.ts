@@ -12,8 +12,8 @@ import {
   waitForNavigationInputSchema,
   waitForSelectorInputSchema,
   waitForTimeoutInputSchema,
-} from "@prophet/shared";
-import { type ToolExecutionResult } from "../types";
+} from "@prophet/shared/schemas/agent";
+import { type ToolExecutionResult } from "@/lib/agent/types";
 import { takeSnapshot, searchSnapshot } from "./snapshot";
 import {
   clickElementByUid,

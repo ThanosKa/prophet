@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,7 +30,7 @@ import {
   calculateCostInCredits,
   type ModelName,
 } from "@/lib/pricing";
-import { formatDollars } from "@prophet/shared";
+import { formatDollars } from "@prophet/shared/utils/balance";
 
 const MODEL_OPTIONS = {
   "claude-haiku": {
@@ -74,12 +74,12 @@ function isLengthKey(value: string): value is LengthKey {
   return Object.hasOwn(LENGTH_TOKENS, value);
 }
 
-interface Service {
+type Service = {
   name: string;
   monthly: number;
   type: "fixed" | "usage";
   note: string;
-}
+};
 
 const SERVICES: Service[] = [
   {
