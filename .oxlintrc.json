@@ -1,8 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "extends": ["./tooling/oxlint/base.json"],
+  "extends": ["./tooling/oxlint/base.json", "./tooling/oxlint/style.json"],
   "plugins": ["typescript", "import", "react"],
-  "jsPlugins": ["./tooling/oxlint/plugins/local-rules.js"],
   "env": {
     "builtin": true,
     "es2024": true,
@@ -25,9 +24,13 @@
     "**/next-env.d.ts"
   ],
   "rules": {
-    "local/no-comments": "error",
     "no-unused-expressions": "error",
-    "no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }]
+    "no-unused-vars": [
+      "warn",
+      {
+        "argsIgnorePattern": "^_"
+      }
+    ]
   },
   "overrides": [
     {
@@ -35,12 +38,12 @@
       "rules": {
         "typescript/consistent-type-assertions": [
           "error",
-          { "assertionStyle": "never" }
+          {
+            "assertionStyle": "never"
+          }
         ],
         "typescript/no-non-null-assertion": "error",
-        "typescript/switch-exhaustiveness-check": "error",
-        "local/object-arguments": "error",
-        "no-console": "error"
+        "typescript/switch-exhaustiveness-check": "error"
       }
     },
     {
@@ -48,7 +51,9 @@
       "rules": {
         "local/object-arguments": [
           "error",
-          { "allow": ["listener", "onUpdated"] }
+          {
+            "allow": ["listener", "onUpdated"]
+          }
         ],
         "react/rules-of-hooks": "error",
         "react/exhaustive-deps": "warn",
@@ -72,15 +77,21 @@
         "apps/*/scripts/**",
         "apps/sidepanel/src/lib/logger.ts"
       ],
-      "rules": { "no-console": "off" }
+      "rules": {
+        "no-console": "off"
+      }
     },
     {
-      "files": ["apps/sidepanel/vite.config.ts"],
-      "rules": { "typescript/consistent-type-assertions": "off" }
+      "files": ["apps/sidepanel/src/lib/logger.ts"],
+      "rules": {
+        "typescript/consistent-type-assertions": "off"
+      }
     },
     {
       "files": ["**/components/ai-elements/shimmer.tsx"],
-      "rules": { "typescript/no-explicit-any": "off" }
+      "rules": {
+        "typescript/no-explicit-any": "off"
+      }
     },
     {
       "files": [
@@ -94,8 +105,7 @@
       "rules": {
         "typescript/no-explicit-any": "off",
         "typescript/consistent-type-assertions": "off",
-        "typescript/no-non-null-assertion": "off",
-        "local/object-arguments": "off"
+        "typescript/no-non-null-assertion": "off"
       }
     }
   ]
