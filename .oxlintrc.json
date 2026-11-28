@@ -30,6 +30,12 @@
       {
         "argsIgnorePattern": "^_"
       }
+    ],
+    "local/object-arguments": [
+      "error",
+      {
+        "allow": ["listener", "onUpdated"]
+      }
     ]
   },
   "overrides": [
@@ -49,12 +55,6 @@
     {
       "files": ["apps/sidepanel/**"],
       "rules": {
-        "local/object-arguments": [
-          "error",
-          {
-            "allow": ["listener", "onUpdated"]
-          }
-        ],
         "react/rules-of-hooks": "error",
         "react/exhaustive-deps": "warn",
         "react/static-components": "error",
@@ -72,17 +72,13 @@
       }
     },
     {
-      "files": [
-        "scripts/**",
-        "apps/*/scripts/**",
-        "apps/sidepanel/src/lib/logger.ts"
-      ],
+      "files": ["apps/sidepanel/src/lib/logger.ts"],
       "rules": {
         "no-console": "off"
       }
     },
     {
-      "files": ["apps/sidepanel/src/lib/logger.ts"],
+      "files": ["apps/sidepanel/vite.config.ts"],
       "rules": {
         "typescript/consistent-type-assertions": "off"
       }
