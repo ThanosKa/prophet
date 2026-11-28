@@ -51,7 +51,7 @@ export function UpgradeButton({
 
   return (
     <Button
-      onClick={handleUpgrade}
+      onClick={() => void handleUpgrade()}
       disabled={isProcessing}
       variant={variant}
       className={className}

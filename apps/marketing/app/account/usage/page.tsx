@@ -101,7 +101,7 @@ export default function UsagePage() {
       }
     }
 
-    loadUsage();
+    void loadUsage();
     return () => controller.abort();
   }, [before, daysPerPage, dateRange, reloadKey]);
 

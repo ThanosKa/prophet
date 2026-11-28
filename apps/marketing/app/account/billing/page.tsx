@@ -212,7 +212,7 @@ export default function BillingPage() {
             </CardContent>
             <CardFooter className="border-t bg-muted/50 px-6 py-4">
               <Button
-                onClick={handleManageSubscription}
+                onClick={() => void handleManageSubscription()}
                 variant="outline"
                 className="w-full"
                 disabled={!user.stripeCustomerId || isManagingSubscription}
@@ -257,7 +257,7 @@ export default function BillingPage() {
                   </p>
                 </div>
                 <Button
-                  onClick={handleBuyCredits}
+                  onClick={() => void handleBuyCredits()}
                   disabled={isBuyingCredits}
                   variant="outline"
                 >

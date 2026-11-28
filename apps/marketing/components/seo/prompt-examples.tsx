@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Copy, CheckCheck } from "lucide-react";
+import { toast } from "sonner";
 
 type PromptExamplesProps = {
   prompts: string[];
@@ -17,7 +18,12 @@ export function PromptExamples({ prompts }: PromptExamplesProps) {
     prompt: string;
     index: number;
   }) {
-    await navigator.clipboard.writeText(prompt);
+    try {
+      await navigator.clipboard.writeText(prompt);
+    } catch {
+      toast.error("Could not copy the prompt");
+      return;
+    }
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 2000);
   }
@@ -32,7 +38,7 @@ export function PromptExamples({ prompts }: PromptExamplesProps) {
           {prompts.map((prompt, index) => (
             <button
               key={index}
-              onClick={() => handleCopy({ prompt, index })}
+              onClick={() => void handleCopy({ prompt, index })}
               className="group relative p-4 rounded-lg bg-card border text-left transition-colors hover:bg-muted/50"
             >
               <p className="text-sm pr-8">{prompt}</p>
