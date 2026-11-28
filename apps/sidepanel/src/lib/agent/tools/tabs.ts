@@ -1,7 +1,7 @@
 import { openTabAndWaitForLoad } from "./tab-tool";
-import { snapshotManager } from "../snapshot-manager";
-import { debuggerManager } from "../debugger-manager";
-import { type ToolExecutionResult } from "../types";
+import { snapshotManager } from "@/lib/agent/snapshot-manager";
+import { debuggerManager } from "@/lib/agent/debugger-manager";
+import { type ToolExecutionResult } from "@/lib/agent/types";
 
 type TabInfo = {
   id: number;

@@ -1,4 +1,8 @@
-import type { ToolName, ToolUse, ContentBlock } from "../schemas/agent";
+import type {
+  ToolName,
+  ToolUse,
+  ContentBlock,
+} from "@prophet/shared/schemas/agent";
 
 export type WebSearchSource = {
   url: string;

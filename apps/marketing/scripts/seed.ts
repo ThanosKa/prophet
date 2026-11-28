@@ -19,8 +19,8 @@ if (process.env.NODE_ENV === "production") {
   process.exit(1);
 }
 
-const { db } = await import("../lib/db/index.js");
-const { chats, messages, users } = await import("../lib/db/schema.js");
+const { db } = await import("@/lib/db/index.js");
+const { chats, messages, users } = await import("@/lib/db/schema.js");
 const { eq, asc } = await import("drizzle-orm");
 
 async function getUserId(): Promise<{ id: string; email: string }> {

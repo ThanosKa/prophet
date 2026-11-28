@@ -37,4 +37,4 @@ export type IndustryData = {
   relatedUseCases: string[];
 } & SEOPageData;
 
-export { BASE_URL, CHROME_STORE_URL } from "../constants";
+export { BASE_URL, CHROME_STORE_URL } from "@/lib/constants";

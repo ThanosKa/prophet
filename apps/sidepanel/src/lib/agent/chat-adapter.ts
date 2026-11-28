@@ -1,5 +1,5 @@
 import type { AgentStatus } from "@prophet/shared/types/agent";
-import { isRecord } from "../utils";
+import { isRecord } from "@/lib/utils";
 
 export type TextPart = {
   type: "text";

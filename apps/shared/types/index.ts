@@ -1,4 +1,4 @@
-import type { UserBalance } from "../schemas";
+import type { UserBalance } from "@prophet/shared/schemas";
 
 export * from "./agent";
 

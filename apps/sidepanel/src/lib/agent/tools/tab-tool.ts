@@ -1,4 +1,4 @@
-import type { ToolExecutionResult } from "../types";
+import type { ToolExecutionResult } from "@/lib/agent/types";
 import type { ToolExecutor } from "./index";
 
 export type ActiveTab = chrome.tabs.Tab & { id: number };

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-vi.mock("../snapshot-manager", () => ({ snapshotManager: {} }));
-vi.mock("../debugger-manager", () => ({ debuggerManager: {} }));
+vi.mock("@/lib/agent/snapshot-manager", () => ({ snapshotManager: {} }));
+vi.mock("@/lib/agent/debugger-manager", () => ({ debuggerManager: {} }));
 
 const { openNewTab } = await import("./tabs");
 

@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { AGENT_SIZE_LIMITS } from "@prophet/shared/schemas/agent";
-import { cdpCommander } from "../cdp-commander";
-import { evaluateResultSchema } from "../cdp-results";
+import { cdpCommander } from "@/lib/agent/cdp-commander";
+import { evaluateResultSchema } from "@/lib/agent/cdp-results";
 import { activeTabTool, navigateAndWaitForLoad } from "./tab-tool";
-import { type ScrollDirection, type PageContent } from "../types";
+import { type ScrollDirection, type PageContent } from "@/lib/agent/types";
 
 const pageInfoSchema = z.object({
   readyState: z.string(),

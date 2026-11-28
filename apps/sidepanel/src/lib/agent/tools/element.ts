@@ -1,4 +1,4 @@
-import { smartLocator } from "../smart-locator";
+import { smartLocator } from "@/lib/agent/smart-locator";
 import { activeTabTool } from "./tab-tool";
 
 export const clickElementByUid = activeTabTool<{

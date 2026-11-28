@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { logger } from "../logger";
-import { isRecord } from "../utils";
+import { logger } from "@/lib/logger";
+import { isRecord } from "@/lib/utils";
 import { executeToolViaBackground } from "./background-bridge";
 import {
   AGENT_ERROR_CODES,

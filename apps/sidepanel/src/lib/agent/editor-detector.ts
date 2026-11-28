@@ -1,6 +1,6 @@
 import { cdpCommander } from "./cdp-commander";
 import { evaluateResultSchema } from "./cdp-results";
-import { logger } from "../logger";
+import { logger } from "@/lib/logger";
 
 const UID_ATTRIBUTE = "data-prophet-nodeid";
 
