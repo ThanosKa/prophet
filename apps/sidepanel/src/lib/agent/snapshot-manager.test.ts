@@ -266,7 +266,7 @@ describe("SnapshotManager", () => {
       expect(snapshot.idToNode.size).toBeGreaterThan(0);
       expect(actualUid).toBeDefined();
 
-      const node = snapshotManager.getNodeByUid(1, actualUid!);
+      const node = snapshotManager.getNodeByUid(1, actualUid);
 
       expect(node).toBeDefined();
       expect(node?.role).toBe("button");

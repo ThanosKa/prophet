@@ -181,12 +181,12 @@ describe("waitForNavigation", () => {
     await vi.advanceTimersByTimeAsync(1000);
     expect(listeners.size).toBe(1);
 
-    for (const l of [...listeners]) {
+    for (const l of Array.from(listeners)) {
       l(99, { status: "complete" });
       l(7, { status: "loading" });
     }
     expect(listeners.size).toBe(1);
-    for (const l of [...listeners]) l(7, { status: "complete" });
+    for (const l of Array.from(listeners)) l(7, { status: "complete" });
 
     expect(await pending).toEqual({
       success: true,
@@ -233,7 +233,10 @@ describe("waitForNavigation", () => {
   it("returns the fallback text when a non-Error is thrown", async () => {
     stubChrome();
     vi.stubGlobal("chrome", {
-      tabs: { query: vi.fn(async () => Promise.reject("boom")) },
+      tabs: {
+        // oxlint-disable-next-line typescript/prefer-promise-reject-errors -- the test checks how a non-Error rejection is reported
+        query: vi.fn(async () => Promise.reject("boom")),
+      },
     });
 
     expect(await waitForNavigation({})).toMatchObject({

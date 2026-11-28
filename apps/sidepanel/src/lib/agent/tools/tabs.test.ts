@@ -1,4 +1,14 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import {
+  describe,
+  it,
+  expect,
+  vi,
+  beforeEach,
+  afterEach,
+  type Mock,
+} from "vitest";
+
+type AsyncMock = Mock<() => Promise<unknown>>;
 
 vi.mock("@/lib/agent/snapshot-manager", () => ({ snapshotManager: {} }));
 vi.mock("@/lib/agent/debugger-manager", () => ({ debuggerManager: {} }));
@@ -12,8 +22,8 @@ const NEW_TAB_ID = 42;
 let listeners: Set<UpdateListener>;
 let chromeStub: {
   tabs: {
-    create: ReturnType<typeof vi.fn>;
-    get: ReturnType<typeof vi.fn>;
+    create: AsyncMock;
+    get: AsyncMock;
     onUpdated: {
       addListener: ReturnType<typeof vi.fn>;
       removeListener: ReturnType<typeof vi.fn>;
@@ -22,7 +32,7 @@ let chromeStub: {
 };
 
 function emit(tabId: number, status: string) {
-  for (const listener of [...listeners]) listener(tabId, { status });
+  for (const listener of Array.from(listeners)) listener(tabId, { status });
 }
 
 function track<T>(promise: Promise<T>) {

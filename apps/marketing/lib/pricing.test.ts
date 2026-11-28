@@ -462,13 +462,13 @@ describe("Web Search Cost Accounting", () => {
     for (const legacy of LEGACY_MODEL_IDS) {
       const current = LEGACY_MODEL_ALIASES[legacy];
       const viaAlias = calculateCostInCredits({
-        model: resolveAgentModel(legacy) as ModelName,
+        model: resolveAgentModel(legacy),
         inputTokens: 10000,
         outputTokens: 5000,
         webSearchRequests: 2,
       });
       const direct = calculateCostInCredits({
-        model: current as ModelName,
+        model: current,
         inputTokens: 10000,
         outputTokens: 5000,
         webSearchRequests: 2,
