@@ -35,7 +35,7 @@ Installed extension builds outlive deploys, so the API keeps accepting what olde
 
 ## Git
 
-- Branch from `main` as `<type>/<topic>` (`feat/`, `fix/`, `chore/`, `docs/`, `seo/`) and open the PR against `main`. `autopilot/seo-*` branches belong to the SEO autopilot.
+- Branch from `dev` as `<type>/<topic>` (`feat/`, `fix/`, `chore/`, `docs/`, `seo/`) and open the PR against `dev`; merging `dev` into `main` is the maintainer's step. `autopilot/seo-*` branches belong to the SEO autopilot.
 - Write Conventional Commits with a scope, naming the behaviour: `fix(marketing): keep one live Run per chat`. Scopes in use: `marketing`, `sidepanel`, `shared`, `seo`, `db`, `claude`.
 - Production is the `prophet-marketing` Cloudflare Worker, serving `prophetchrome.com` since 2026-11-08. Merging to `main` updates it: `.github/workflows/deploy.yml` deploys once CI passes, and stops if migration files changed. By hand: from `apps/marketing`, `pnpm build:vinext` then `npx cf deploy --prebuilt`, on Node 24.22 or newer (README, Deployment). Vercel is no longer connected to GitHub; it serves only the `www` → root redirect and is kept as the way back. A schema change has an ordering rule: see `.claude/docs/database-schema.md`.
 - Logs: `npx wrangler tail prophet-marketing --format pretty` streams live requests through the owner's `wrangler login`, so start it before the request you want to see. The last 3 days of production logs are in Better Stack Logs, source "Prophet (Cloudflare Worker)", which the Better Stack MCP can query.

@@ -1,6 +1,6 @@
 # Coding Standards
 
-The rules every diff in this repo is checked against, one per line, alongside the guardrails in `CLAUDE.md`. Writing code: every rule that touches the files you change holds before you finish. Reviewing: check the diff against every rule in turn. Some older code predates a rule; new and changed code follows it. Lint enforces `any`, type assertions (`as const` aside), non-null `!`, `console`, exhaustive `switch`, positional parameters and comments: resolve each lint error in the code itself.
+The rules every diff in this repo is checked against, one per line, alongside the guardrails in `CLAUDE.md`. Writing code: every rule that touches the files you change holds before you finish. Reviewing: check the diff against every rule in turn. Some older code predates a rule; new and changed code follows it. Lint enforces `any`, type assertions (`as const` aside), non-null `!`, `console`, exhaustive `switch`, positional parameters, comments, `type` over `interface`, named exports, no barrel files, `@/` (or `@prophet/shared/...`) imports instead of `../`, and kebab-case file names: resolve each lint error in the code itself.
 
 ## Security guardrails
 
@@ -34,6 +34,9 @@ The rules every diff in this repo is checked against, one per line, alongside th
 - Type values of unknown shape as `unknown` and narrow them, never `any`.
 - Fix type errors at the source: `strict` stays on, and non-null `!` only where the value is provably set.
 - Use string-literal unions or `as const` objects in place of `enum`.
+- Declare shapes with `type`, not `interface`; `interface` stays only where a library type is augmented (`declare module`).
+- Export by name; a default export stays only where a framework reads it (Next.js route files, `proxy.ts`, the Worker entry, config files). Never add a file that only re-exports other files: import from the file that holds the code. `@prophet/shared` is imported by file (`@prophet/shared/schemas/agent`), not through one index.
+- Name files in kebab-case (`chat-banner.tsx`, `use-auth.ts`) and import with `@/`, not `../`; `./` for a sibling is fine.
 - Parse external data once, at the boundary, into a named domain type, and trust it from there on. Hand-write a type guard only where no schema fits.
 - A type guard, named `isX` or `hasX`, checks every property its return type claims.
 - Narrow in this order: discriminant `switch`, then `in`, then `typeof` or `instanceof`, then a type guard.
