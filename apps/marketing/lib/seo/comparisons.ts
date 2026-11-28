@@ -8,20 +8,15 @@ export interface ComparisonEntry {
   slug: string
   competitor: string
   h1: string
-  /** SERP title tag. Kept short and query-first; the h1 is the on-page headline. */
   title: string
   description: string
   keyword: string
   featureMatrix: FeatureMatrixEntry[]
   prophetAdvantages: string[]
   competitorAdvantages: string[]
-  /** Unique per-competitor prose. Replaces the generic templated verdict. */
   verdict: string
-  /** Concrete cost arithmetic against this specific competitor's price points. */
   pricingReality: { heading: string; body: string }
-  /** What actually happens when someone moves between the two products. */
   switchingNotes: string
-  /** Honest statement of who should not pick Prophet over this competitor. */
   chooseCompetitorIf: string
   faq: { question: string; answer: string }[]
 }
@@ -30,7 +25,6 @@ export interface AlternativeEntry {
   slug: string
   competitor: string
   h1: string
-  /** SERP title tag. Kept short and query-first; the h1 is the on-page headline. */
   title: string
   description: string
   painPoints: string[]
@@ -42,45 +36,47 @@ export const comparisons: ComparisonEntry[] = [
     slug: 'prophet-vs-claude-in-chrome',
     competitor: 'Claude in Chrome',
     h1: 'Prophet vs Claude in Chrome: Which Browser AI Extension Is Better?',
-    title: 'Prophet vs Claude in Chrome: Speed, Price, Automation',
-    description: 'Anthropic\'s official extension needs Claude Pro at $20/mo and reads pages by screenshot. Prophet reads the accessibility tree and bills per use.',
+    title: 'Prophet vs Claude in Chrome: Price, Models, Automation',
+    description: 'Claude in Chrome needs a paid Claude plan (Pro from $20/mo) and runs only in Google Chrome. Prophet runs Claude pay-per-use with 19 browser tools.',
     keyword: 'prophet vs claude in chrome',
     featureMatrix: [
-      { feature: 'Page Understanding', prophet: 'Accessibility tree (structured data)', competitor: 'Screenshots (vision model)' },
-      { feature: 'Speed', prophet: 'Fast - direct element targeting via UIDs', competitor: 'Slower - screenshot/analyze cycle each step' },
-      { feature: 'Pricing Model', prophet: 'Pay-per-use credits (no subscription required)', competitor: 'Claude Pro/Team/Enterprise subscription' },
-      { feature: 'Starting Price', prophet: 'Free ($0.07 credits included)', competitor: '$20/month (Claude Pro)' },
-      { feature: 'Browser Automation', prophet: '19 tools via Chrome DevTools Protocol', competitor: 'Computer Use (coordinate-based clicks)' },
-      { feature: 'Models Available', prophet: 'Claude Haiku 5.5, Sonnet 5.5, Opus 5.5', competitor: 'Claude Sonnet, Opus (depends on subscription)' },
-      { feature: 'Data Privacy', prophet: 'Text page snapshots (no screenshots) sent to Claude; page content not stored in our database', competitor: 'Screenshots sent to Anthropic servers' },
-      { feature: 'Open Source', prophet: 'Yes - full source on GitHub', competitor: 'No - closed source' },
+      { feature: 'Page Understanding', prophet: 'Accessibility tree snapshot (text, no screenshots)', competitor: 'Page text, DOM state and screenshots' },
+      { feature: 'Browser Actions', prophet: '19 tools via Chrome DevTools Protocol (click, fill, navigate, scroll, tabs)', competitor: 'Reads, clicks, types, navigates and fills forms' },
+      { feature: 'Pricing Model', prophet: 'Pay-per-use credits (no subscription required)', competitor: 'Included with a paid Claude plan' },
+      { feature: 'Starting Price', prophet: 'Free ($0.07 credits included)', competitor: '$20/month (Claude Pro, billed monthly)' },
+      { feature: 'Plans', prophet: 'Free, Pro, Premium, Ultra, or one-time credit packs', competitor: 'Pro, Max, Ultra, Team, Enterprise (not Free)' },
+      { feature: 'Models Available', prophet: 'Claude Haiku 5.5, Sonnet 5.5, Opus 5.5', competitor: 'All public Claude models' },
+      { feature: 'Browsers', prophet: 'Chrome (side panel)', competitor: 'Google Chrome only, not other Chromium browsers or mobile' },
+      { feature: 'Data Privacy', prophet: 'Text page snapshots (no screenshots) sent to Claude; page content not stored in our database', competitor: 'Collects website content, per its Chrome Web Store privacy disclosure' },
+      { feature: 'Open Source', prophet: 'Yes - full source on GitHub', competitor: 'Not listed as open source' },
     ],
     prophetAdvantages: [
-      'Uses the accessibility tree instead of screenshots, resulting in faster and cheaper interactions with lower token usage',
-      'Pay-per-use pricing means you only pay for what you consume rather than committing to a $20+/month subscription',
-      'Deterministic element targeting with UIDs instead of probabilistic coordinate-based clicks',
-      'Fully open source with transparent architecture and community contributions',
+      'Pay-per-use pricing means you only pay for what you use instead of committing to a $20+/month Claude plan',
+      'Reads the accessibility tree as text and never sends screenshots, so each step sends the model structured text rather than images',
+      'Targets elements by unique ID from that snapshot instead of by position on the screen',
+      'Fully open source, so you can read exactly what the extension sends and where',
     ],
     competitorAdvantages: [
-      'Backed by Anthropic directly with first-party support and seamless integration with existing Claude subscriptions',
-      'Can visually interpret complex page layouts, charts, and images that the accessibility tree does not capture',
+      'Built by Anthropic, with first-party support and nothing extra to pay if you already have a paid Claude plan',
+      'Can take screenshots, so it can work with charts, canvas apps and visual layouts that the accessibility tree does not describe',
+      'Offers every public Claude model and can read console output, network requests and DOM state for developers',
     ],
     verdict:
-      'This is the only comparison on this site where the competitor is the model vendor itself, and that changes the calculus. Claude in Chrome is not a worse version of Prophet — it is a different bet on how a browser agent should perceive a page. Anthropic chose Computer Use, which screenshots the viewport and asks a vision model where to click. That handles canvas elements, charts, and visually-encoded layouts that have no accessibility semantics at all, and it will keep working on pages built by people who never thought about screen readers. The cost is that every single step is an image round-trip: slower, and image tokens are the most expensive tokens Anthropic sells. Prophet reads the accessibility tree, so a page becomes a few kilobytes of structured text rather than a megapixel screenshot, and element targeting is a UID lookup rather than a coordinate guess. On a ten-step form fill that difference compounds into roughly an order of magnitude in both latency and token spend. The honest summary: Anthropic built the more general tool, Prophet built the faster and cheaper one for structured pages, which is most pages.',
+      'This is the only comparison on this site where the competitor is the model vendor itself, and that changes the calculus. Both extensions run Claude in Chrome\'s side panel and both can act on the page: per Anthropic\'s help center (support.claude.com/en/articles/12012173, read November 2026), Claude in Chrome reads page text, clicks, types, navigates, fills forms and takes screenshots. The real differences are price and perception. Claude in Chrome comes with a paid Claude plan (Pro, Max, Ultra, Team or Enterprise), so its floor is Claude Pro at $20/month billed monthly, and it runs only in Google Chrome. Prophet has no subscription floor: you buy credits and pay for the tokens each Turn uses. Prophet also never sends screenshots; it reads the accessibility tree as text and targets elements by ID, which suits forms, tables and ordinary web apps. Claude in Chrome can also look at screenshots, which helps on canvas apps and charts. The honest summary: if you already pay for Claude, use Claude in Chrome; if you do not want a subscription, or want to read the extension\'s source, use Prophet.',
     pricingReality: {
       heading: 'The $20 floor',
       body:
-        'Claude in Chrome has no standalone price because it is not a standalone product — it is a feature of a Claude subscription. That means the entry cost is $20/month for Claude Pro (or $25/user/month for Team), and it is the same $20 whether you run one automation this month or four hundred. There is no metered option and no way to pay less by using it less. Prophet starts at $0 with a one-time $0.07 of credits and no card, then bills pay-per-use credits for the tokens you actually use. For a user running a handful of browser automations a week on Sonnet, realistic spend is well under $2/month, which is roughly a tenth of the Claude Pro floor. The arithmetic inverts at high volume: if you are running Claude constantly all day, every day, a flat $20 eventually becomes the cheaper deal, and at that point Claude Pro plus Claude in Chrome is genuinely the rational purchase.',
+        'Claude in Chrome has no standalone price because it is not a standalone product — it is included with paid Claude plans and not available on the Free plan. As of November 2026 (claude.com/pricing), the entry cost is $20/month for Claude Pro billed monthly ($17/month billed annually), or a Team standard seat at $25/user/month billed monthly ($20 billed annually). It is the same price whether you run one task this month or four hundred. Prophet starts at $0 with a one-time $0.07 of credits and no card, then bills pay-per-use credits for the tokens you actually use. The arithmetic inverts at high volume: if you use Claude all day, every day, a flat plan eventually becomes the cheaper deal, and at that point a Claude plan plus Claude in Chrome is the rational purchase.',
     },
     switchingNotes:
-      'Nothing transfers, and nothing needs to. Claude in Chrome keeps its conversation history inside your claude.ai account, where it stays; Prophet keeps its own history against your Prophet account. The two extensions coexist in Chrome without conflict, so the low-risk path is to install Prophet alongside your existing subscription and run the same task through both for a week. The one genuine adjustment is prompting style: Computer Use responds well to visual instructions ("click the blue button top right"), whereas the accessibility tree responds to semantic ones ("click the Submit button in the checkout form"). Users coming from Claude in Chrome tend to over-describe position for the first day or two.',
+      'Nothing transfers, and nothing needs to. Claude in Chrome keeps its conversation history inside your claude.ai account, where it stays; Prophet keeps its own history against your Prophet account. The two extensions can sit side by side in Chrome, so the low-risk path is to install Prophet alongside your existing plan and run the same task through both. One adjustment helps: Prophet finds elements by their label and role, so semantic instructions ("click the Submit button in the checkout form") work better than positional ones ("click the blue button top right").',
     chooseCompetitorIf:
-      'You already pay for Claude Pro and would not cancel it regardless, you need automation on canvas-heavy or visually-encoded interfaces where the accessibility tree is genuinely empty, or your organisation requires that every AI vendor in the stack be first-party. First-party support and a single vendor relationship are real procurement advantages that no third-party extension can match.',
+      'You already pay for a Claude plan and would keep it anyway, you need an agent that can look at screenshots of canvas-heavy or chart-heavy interfaces, or your organisation requires that every AI vendor in the stack be first-party. First-party support and a single vendor relationship are real procurement advantages that no third-party extension can match.',
     faq: [
       {
         question: 'Is Prophet a replacement for Claude in Chrome?',
         answer:
-          'For structured web pages, yes, and usually a faster and cheaper one. For canvas-based apps, image-heavy dashboards, and pages with no accessibility semantics, no — Computer Use sees things the accessibility tree cannot. Many users run both, using Prophet as the default and falling back to Claude in Chrome for the visual edge cases.',
+          'For most structured web pages, yes, and without a subscription. Both can read the page, click, type and fill forms. Claude in Chrome can also take screenshots, which helps on canvas apps and charts that have no text structure; Prophet reads the accessibility tree only. Some users keep both: Claude in Chrome on a Claude plan they already have, Prophet where they want pay-per-use.',
       },
       {
         question: 'Do I need a Claude Pro subscription to use Prophet?',
@@ -88,14 +84,14 @@ export const comparisons: ComparisonEntry[] = [
           'No. Prophet talks to the Anthropic API through its own backend, so you do not need any claude.ai subscription. You get a one-time $0.07 in credits on signup without a card, enough to try Haiku 5.5, and Sonnet 5.5 and Opus 5.5 are pay-per-use from there with no subscription.',
       },
       {
-        question: 'Which is faster for browser automation?',
+        question: 'Does Claude in Chrome work only with screenshots?',
         answer:
-          'Prophet, by a wide margin on structured pages. Computer Use has to capture, upload and analyse a screenshot on every step before it can act. Prophet sends a compact accessibility tree snapshot and targets elements by UID. The gap grows with the number of steps, so a one-step task feels similar while a ten-step task does not.',
+          'No. Per Anthropic\'s help center (November 2026), Claude in Chrome reads the text of the page and can click, type, navigate, fill forms and take screenshots. Prophet differs in that it never sends screenshots: it sends a text snapshot of the page\'s accessibility tree and targets elements by ID.',
       },
       {
         question: 'Is Claude in Chrome the official Claude extension?',
         answer:
-          'Yes. It is built and shipped by Anthropic, which means first-party support, no third-party data hop, and earliest access to new Claude capabilities. Prophet is an independent open-source extension built on the public Anthropic API, which is why it can offer pay-per-use pricing and model choice that the official extension does not.',
+          'Yes. It is built and shipped by Anthropic, works on paid Claude plans (Pro, Max, Ultra, Team and Enterprise) and runs only in Google Chrome. Prophet is an independent open-source extension built on the public Anthropic API, which is why it can offer pay-per-use pricing with no subscription.',
       },
     ],
   },
@@ -161,7 +157,7 @@ export const comparisons: ComparisonEntry[] = [
       {
         question: 'Which models does each support?',
         answer:
-          'Sider covers GPT-4, Claude and Gemini, with model access tied to your subscription tier. Prophet is Claude-exclusive but offers all three current tiers — Haiku 5.5, Sonnet 5.5 and Opus 5.5 — on every plan including the free one, which is unusual; most extensions reserve frontier models for paid tiers.',
+          'Sider covers GPT-5, Claude, Gemini, DeepSeek and Grok (its Chrome Web Store listing, November 2026), with model access tied to your subscription tier. Prophet is Claude-exclusive but offers all three current tiers — Haiku 5.5, Sonnet 5.5 and Opus 5.5 — on every plan including the free one, which is unusual; most extensions reserve frontier models for paid tiers.',
       },
     ],
   },
@@ -284,57 +280,57 @@ export const comparisons: ComparisonEntry[] = [
   },
   {
     slug: 'prophet-vs-chatgpt-sidebar',
-    competitor: 'ChatGPT Sidebar',
-    h1: 'Prophet vs ChatGPT Sidebar: Browser AI Extensions Face Off',
-    title: 'Prophet vs ChatGPT Sidebar: Which Reads Your Page?',
-    description: 'ChatGPT sidebars read page text; Prophet reads the accessibility tree and acts on it. Speed, cost and privacy compared side by side.',
+    competitor: 'ChatGPT Extension',
+    h1: 'Prophet vs ChatGPT in Chrome: the Official Extension and Sidebars',
+    title: 'Prophet vs ChatGPT Sidebar and Chrome Extension',
+    description: 'OpenAI\'s ChatGPT extension now reads and acts in your tabs. How it compares with Prophet on plans, models, browsers and pay-per-use pricing.',
     keyword: 'prophet vs chatgpt sidebar',
     featureMatrix: [
-      { feature: 'Page Understanding', prophet: 'Accessibility tree snapshots', competitor: 'Page text extraction' },
-      { feature: 'Speed', prophet: 'Fast - structured data parsing', competitor: 'Moderate - depends on OpenAI API latency' },
-      { feature: 'Pricing Model', prophet: 'Pay-per-use credits', competitor: 'Free tier + ChatGPT Plus subscription' },
-      { feature: 'Starting Price', prophet: 'Free ($0.07 credits included)', competitor: 'Free with limits, Plus $20/month' },
-      { feature: 'Browser Automation', prophet: '19 tools via Chrome DevTools Protocol', competitor: 'Text summarization and Q&A; no element interaction' },
-      { feature: 'Models Available', prophet: 'Claude Haiku 5.5, Sonnet 5.5, Opus 5.5', competitor: 'GPT-4o, GPT-4, GPT-3.5' },
-      { feature: 'Data Privacy', prophet: 'Page content sent only to Anthropic\'s Claude; not stored in our database', competitor: 'Page content sent to OpenAI servers' },
-      { feature: 'Open Source', prophet: 'Yes - full source on GitHub', competitor: 'No - closed source' },
+      { feature: 'Reads the page', prophet: 'Yes - accessibility tree snapshots (text, no screenshots)', competitor: 'Yes - summarizes and answers questions about any tab' },
+      { feature: 'Acts on the page', prophet: 'Yes - 19 tools via Chrome DevTools Protocol', competitor: 'Yes - takes action in your tabs, including data entry' },
+      { feature: 'Pricing Model', prophet: 'Pay-per-use credits (no subscription required)', competitor: 'Part of ChatGPT, whose plans are Free, Go, Plus and Pro' },
+      { feature: 'Plan needed', prophet: 'None to try ($0.07 credits included); plans from $9.99/month for $10 in credits', competitor: 'Not stated on the extension listing' },
+      { feature: 'Models Available', prophet: 'Claude Haiku 5.5, Sonnet 5.5, Opus 5.5 (you pick)', competitor: 'OpenAI GPT models; which ones depends on your ChatGPT plan' },
+      { feature: 'Browsers', prophet: 'Chrome', competitor: 'Chrome, plus Edge, Brave and Opera per the listing' },
+      { feature: 'Data Privacy', prophet: 'Page content sent only to Anthropic\'s Claude; not stored in our database', competitor: 'Page content sent to OpenAI; asks permission before using browser history or moving files' },
+      { feature: 'Open Source', prophet: 'Yes - full source on GitHub', competitor: 'Not stated on the listing' },
     ],
     prophetAdvantages: [
-      'Powered by Claude which excels at nuanced reasoning, long documents, and following complex instructions',
-      'Genuine browser automation with 19 tools versus text-only sidebar functionality',
-      'Pay-per-use pricing is cheaper for moderate users compared to $20/month ChatGPT Plus',
-      'Open source with transparent data handling and community-driven development',
+      'No ChatGPT or Claude subscription needed: pay-per-use credits, starting with $0.07 free and $10 top-ups that never expire',
+      'You pick the Claude model for each task: Haiku 5.5 for quick jobs, Sonnet 5.5 or Opus 5.5 for harder ones',
+      'Open source: the 19 browser tools and how page content is handled can be read in the public code',
     ],
     competitorAdvantages: [
-      'Leverages the large ChatGPT ecosystem with broad plugin and integration support',
-      'GPT-4o offers fast multimodal capabilities including image understanding in chat',
+      'Brings your full ChatGPT conversation history and installed plugins into the browser, per OpenAI\'s listing',
+      'Runs in Edge, Brave and Opera as well as Chrome',
+      'Works in the background without taking over your active browsing session, and lets ChatGPT desktop and web use your browser',
     ],
     verdict:
-      'This comparison is really two arguments stacked on top of each other, and it helps to separate them. The first is Claude against GPT, which is a genuine toss-up that depends on your work: GPT-4o is faster to first token, better at multilingual output and stronger on image understanding; Claude 5 is more reliable on long-document reasoning, produces more complete code with better edge-case handling, and follows multi-part instructions with fewer omissions. Neither is universally better. The second argument is architectural, and it is not close: "ChatGPT Sidebar" is a category of third-party wrappers that extract page text and pass it to the OpenAI API, and none of them can act on the page. Prophet reads the accessibility tree and drives 19 tools through the DevTools Protocol. So if you prefer GPT and only want chat, a ChatGPT sidebar is a perfectly reasonable choice. If you want the AI to operate the page, model preference becomes irrelevant, because only one of the two options can do it at all.',
+      'Until recently, "ChatGPT sidebar" meant third-party wrappers such as Sider or Monica, which read the page and chat about it. That changed: OpenAI\'s own ChatGPT extension in the Chrome Web Store (updated November 17, 2026, read November 18, 2026) can "pull in context and take action in your tabs", research across signed-in websites and do data entry. So both Prophet and ChatGPT now read pages and act on them, and the choice comes down to three things. The model: ChatGPT runs OpenAI\'s GPT models, Prophet runs Claude Haiku, Sonnet and Opus 5.5. The bill: the ChatGPT extension comes with ChatGPT, whose plans are Free, Go, Plus and Pro, while Prophet bills pay-per-use credits and needs no subscription. The browser: OpenAI\'s listing names Edge, Brave and Opera as well as Chrome. If you already pay for ChatGPT and like its answers, its extension is the natural pick. If you prefer Claude, or do not want another subscription, Prophet is.',
     pricingReality: {
-      heading: 'Two subscriptions, or none',
+      heading: 'A ChatGPT plan, or pay per use',
       body:
-        'The hidden cost of ChatGPT sidebars is that there are usually two bills. Most wrappers run a limited free tier and then charge $8-15/month for their own subscription, and the ones that use your ChatGPT account rather than their own API key need ChatGPT Plus at $20/month to be usable. It is common to end up paying both — roughly $30/month for GPT in a sidebar. Prophet requires no OpenAI or Anthropic subscription at all: it bills pay-per-use credits for the tokens you use, starting from $0.07 free with no card. For a user sending 20-30 messages a day, that is a difference between roughly $12-18/month and $20-30/month, and the gap widens sharply below that volume. The counterpoint is real though: if you already pay for ChatGPT Plus for other reasons and would not cancel it, the marginal cost of adding a free-tier sidebar to it is close to zero.',
+        'OpenAI\'s extension listing does not name a price or a plan. ChatGPT\'s plans are Free, Go, Plus and Pro, each with different models and limits (chatgpt.com/pricing, read November 18, 2026). Third-party ChatGPT sidebars usually add a subscription of their own on top. Prophet requires no OpenAI or Anthropic subscription at all: it charges credits for the tokens you actually use, one credit per cent, starting with $0.07 free. Plans start at $9.99/month for $10 in credits, and a $10 top-up can be bought at any time and never expires. If you already pay for ChatGPT for other reasons, its extension adds no cost; if you would only pay for ChatGPT to get browser help, compare that plan with what you would actually spend in Prophet credits.',
     },
     switchingNotes:
-      'Nothing transfers — ChatGPT sidebar wrappers store conversations either in their own accounts or in your ChatGPT history, and neither exports into Prophet. The adjustment that catches people is prompt length. GPT tolerates and often rewards terse prompts; Claude rewards specificity, particularly when browser tools are involved, because a vague instruction gives the tool-selection step less to work with. Users moving from a ChatGPT sidebar typically write prompts that are too short for the first few days and conclude the automation is unreliable, when the fix is simply naming the target element or the desired end state.',
+      'Nothing transfers: the ChatGPT extension keeps your conversations in your ChatGPT history, and third-party sidebars keep them in their own accounts; neither exports into Prophet. The adjustment is in how you ask. Prophet works best when you name the target element or the end state you want ("open the second result and copy its price into the form"), because that tells Claude which of its browser tools to use. Short, vague instructions give it less to work with.',
     chooseCompetitorIf:
-      'You specifically prefer GPT-4o\'s output style, you need strong multilingual work or in-chat image understanding, you are already invested in the ChatGPT ecosystem and its plugins, or you only ever want chat and never automation. GPT-4o is genuinely faster to first token than Claude, and if perceived responsiveness matters more to you than reasoning depth, that is a legitimate reason to choose it.',
+      'You already pay for ChatGPT and want its history, plugins and models in your browser, you prefer GPT\'s answers to Claude\'s, or you browse in Edge, Brave or Opera. OpenAI\'s extension also works in the background without taking over your active tab, which suits long tasks you want to leave running.',
     faq: [
       {
-        question: 'Is Claude better than ChatGPT for browser extensions?',
+        question: 'Does ChatGPT have an official Chrome extension that can act on pages?',
         answer:
-          'For automation, the relevant difference is not the model but the architecture — Claude-based extensions like Prophet read the accessibility tree and can act on pages, while ChatGPT sidebars extract text and cannot. For pure chat quality, Claude leads on long-document reasoning and code completeness, GPT-4o on speed and multilingual output.',
+          'Yes. OpenAI\'s "ChatGPT" extension in the Chrome Web Store (updated November 17, 2026) can pull in context and take action in your tabs, summarize and answer questions about any tab, and do data entry. It asks permission before using your browser history or uploading and downloading files. Older third-party ChatGPT sidebars mostly read the page and chat about it.',
       },
       {
-        question: 'Do I need ChatGPT Plus to use a ChatGPT sidebar?',
+        question: 'Do I need ChatGPT Plus to use the ChatGPT extension?',
         answer:
-          'It depends on the wrapper. Some bill you directly for their own API access at $8-15/month; others piggyback on your ChatGPT account and need Plus at $20/month for consistent access. Many users end up paying both. Prophet needs no subscription of either kind.',
+          'OpenAI\'s listing does not say which plan you need, so check your plan in ChatGPT. Prophet needs no ChatGPT or Claude subscription: it starts with $0.07 in free credits and bills pay-per-use credits after that.',
       },
       {
-        question: 'Can ChatGPT sidebar extensions fill forms?',
+        question: 'Can the ChatGPT extension fill forms?',
         answer:
-          'No. They extract page text and return responses. Filling a form requires the Chrome DevTools Protocol permissions and element targeting that these wrappers do not implement. Prophet does this with 19 dedicated tools.',
+          'OpenAI lists "data entry into any record system (e.g., timesheets, inventory, CMS)" among the things it can do. Prophet fills forms with its click, fill and hover tools, which target page elements by their place in the accessibility tree, using Claude instead of GPT.',
       },
     ],
   },
@@ -426,7 +422,7 @@ export const comparisons: ComparisonEntry[] = [
     pricingReality: {
       heading: 'BYOK versus managed billing',
       body:
-        'HARPA\'s bring-your-own-key model is, on raw token cost, unbeatable: you pay Anthropic or OpenAI directly at list price with zero markup, and HARPA\'s free tier costs nothing on top. Prophet cannot beat that on arithmetic, and it would be dishonest to claim otherwise — Prophet bills credits at API cost plus a margin, so it cannot match BYOK on raw price, and HARPA Pro at $15/month buys features rather than tokens. What BYOK actually costs you is operational: obtaining an Anthropic API key, funding it, rotating it, monitoring spend across providers, and handling the fact that a leaked key in a browser extension is your liability. Prophet handles authentication, billing and rate limiting centrally, and never exposes a key to the client. So the honest framing is that HARPA is cheaper for people who want to run their own key infrastructure, and Prophet is cheaper in total effort for people who do not.',
+        'HARPA\'s bring-your-own-key model is, on raw token cost, unbeatable: you pay Anthropic or OpenAI directly at list price with zero markup, and HARPA\'s free tier costs nothing on top. Prophet cannot beat that on arithmetic, and it would be dishonest to claim otherwise — Prophet bills credits at API cost plus a margin, so it cannot match BYOK on raw price, and HARPA Pro at $12/month buys features rather than tokens. What BYOK actually costs you is operational: obtaining an Anthropic API key, funding it, rotating it, monitoring spend across providers, and handling the fact that a leaked key in a browser extension is your liability. Prophet handles authentication, billing and rate limiting centrally, and never exposes a key to the client. So the honest framing is that HARPA is cheaper for people who want to run their own key infrastructure, and Prophet is cheaper in total effort for people who do not.',
     },
     switchingNotes:
       'HARPA macros do not translate — there is nothing to import them into, because Prophet has no macro concept. The upside is that most macros become a single sentence: a twelve-step HARPA workflow for extracting a table and pasting it into a form is usually one Prophet instruction. The genuine losses are HARPA\'s scheduled monitoring and change detection, which Prophet does not replicate; if you use HARPA to watch prices or track page changes on a schedule, keep it installed for that. Users switching should also expect to give up determinism: a HARPA macro does exactly the same thing every run, whereas Prophet reasons afresh each time, which is more adaptable and less predictable.',
@@ -556,13 +552,13 @@ export const alternatives: AlternativeEntry[] = [
     description: 'Anthropic\'s extension needs a $20/mo Claude Pro plan. Prophet runs the same models from $0 with 19 browser tools. Full comparison.',
     painPoints: [
       'Claude in Chrome requires a $20+/month Claude Pro subscription just to use browser automation features',
-      'Screenshot-based page understanding is slow and expensive - each action requires a full screenshot/analyze cycle',
-      'Coordinate-based clicking is probabilistic and can miss targets, especially on dynamic or responsive pages',
+      'Claude in Chrome runs only in Google Chrome, not in other Chromium browsers or on mobile',
+      'Claude in Chrome is not available on the free Claude plan, so trying it means starting a paid plan',
     ],
     solutions: [
       'Prophet starts free with $0.07 in credits and uses pay-per-use pricing - no subscription commitment needed',
-      'Prophet reads the accessibility tree instead of screenshots, using fewer tokens and delivering results faster',
-      'Prophet uses deterministic UID-based element targeting that reliably hits the correct button, link, or input every time',
+      'Prophet is a Chrome side panel extension with 19 browser tools that click, fill forms, navigate, scroll and manage tabs',
+      'Prophet runs Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5 without any Claude plan, so you can try it before paying anything',
     ],
   },
   {
