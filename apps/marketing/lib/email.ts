@@ -12,20 +12,20 @@ function getResend(): Resend {
 
 const FROM_EMAIL = "Prophet <hello@notifications.app-whisper.com>";
 
-export interface SendWelcomeEmailParams {
+export type SendWelcomeEmailParams = {
   to: string;
   firstName?: string | null;
   lastName?: string | null;
-}
+};
 
-export interface SendPurchaseEmailParams {
+export type SendPurchaseEmailParams = {
   to: string;
   firstName?: string | null;
   lastName?: string | null;
   planName: string;
   credits: number;
   isSubscription: boolean;
-}
+};
 
 /**
  * Webhooks await their email before answering (a Worker cancels work left running after

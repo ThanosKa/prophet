@@ -3,7 +3,7 @@ import type {
   AgentLoopEvent as SharedAgentLoopEvent,
 } from "@prophet/shared";
 
-export interface SnapshotNode {
+export type SnapshotNode = {
   uid: string;
   role: string;
   name: string;
@@ -16,30 +16,30 @@ export interface SnapshotNode {
   expanded?: boolean;
   backendDOMNodeId?: number;
   children: SnapshotNode[];
-}
+};
 
-export interface Snapshot {
+export type Snapshot = {
   root: SnapshotNode;
   idToNode: Map<string, SnapshotNode>;
   tabId: number;
   url: string;
   title: string;
   timestamp: number;
-}
+};
 
-export interface ToolExecutionResult {
+export type ToolExecutionResult = {
   success: boolean;
   data?: unknown;
   error?: string;
   durationMs?: number;
-}
+};
 
-export interface BoundingBox {
+export type BoundingBox = {
   x: number;
   y: number;
   width: number;
   height: number;
-}
+};
 
 export type ScrollDirection =
   | "up"
@@ -49,18 +49,18 @@ export type ScrollDirection =
   | "top"
   | "bottom";
 
-export interface ScreenshotResult {
+export type ScreenshotResult = {
   base64: string;
   mimeType: "image/png" | "image/jpeg";
   width: number;
   height: number;
-}
+};
 
-export interface PageContent {
+export type PageContent = {
   url: string;
   title: string;
   text: string;
-}
+};
 
 export const INTERACTIVE_ROLES = new Set([
   "button",

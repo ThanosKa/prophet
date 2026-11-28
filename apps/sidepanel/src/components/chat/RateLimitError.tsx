@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import { Clock, X } from "lucide-react";
 
-interface RateLimitErrorProps {
+type RateLimitErrorProps = {
   error: string;
   retryAfter?: number | null;
   remaining?: number | null;
   onDismiss?: () => void;
-}
+};
 
 export function RateLimitError({
   error,

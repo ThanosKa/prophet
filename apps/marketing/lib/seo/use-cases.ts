@@ -21,7 +21,7 @@ export type UseCaseSlug =
   | "documentation"
   | "brainstorming";
 
-export interface UseCaseData {
+export type UseCaseData = {
   slug: UseCaseSlug;
   title: string;
   keyword: string;
@@ -31,7 +31,7 @@ export interface UseCaseData {
   features: string[];
   examplePrompts: string[];
   relatedSlugs: UseCaseSlug[];
-}
+};
 
 export const useCases: UseCaseData[] = [
   {

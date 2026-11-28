@@ -29,7 +29,7 @@ import type {
 } from "@prophet/shared";
 import type { ToolExecutionResult } from "./types";
 
-interface StreamAgentChatOptions {
+type StreamAgentChatOptions = {
   chatId: string;
   model: AgentModel;
   userMessage?: string;
@@ -37,7 +37,7 @@ interface StreamAgentChatOptions {
   runId?: string;
   image?: ImageData;
   enableThinking?: boolean;
-}
+};
 
 export type AgentRunErrorEvent = {
   type: "error";
@@ -417,7 +417,7 @@ export type TurnSource = (request: {
   signal?: AbortSignal;
 }) => AsyncIterable<TurnEvent>;
 
-export interface RunAgentLoopOptions {
+export type RunAgentLoopOptions = {
   baseUrl: string;
   chatId: string;
   userMessage: string;
@@ -427,7 +427,7 @@ export interface RunAgentLoopOptions {
   enableThinking?: boolean;
   runTool?: ToolRunner;
   openTurn?: TurnSource;
-}
+};
 
 export async function* runAgentLoop({
   baseUrl,

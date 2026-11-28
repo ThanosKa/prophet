@@ -1,16 +1,16 @@
 import Link from "next/link";
 
-export interface RelatedLink {
+export type RelatedLink = {
   href: string;
   anchor: string;
   context: string;
-}
+};
 
-interface RelatedLinksProps {
+type RelatedLinksProps = {
   title: string;
   intro?: string;
   links: RelatedLink[];
-}
+};
 
 export function RelatedLinks({ title, intro, links }: RelatedLinksProps) {
   return (

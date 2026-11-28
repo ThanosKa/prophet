@@ -5,11 +5,11 @@ export const FIRST_PROMPT_AFTER_RUNS = 5;
 export const SNOOZE_RUNS = 10;
 export const REVIEW_PROMPT_STORAGE_KEY = "prophet-review-prompt";
 
-export interface ReviewPromptState {
+export type ReviewPromptState = {
   successfulRuns: number;
   nextPromptAtRun: number;
   optedOut: boolean;
-}
+};
 
 export const INITIAL_REVIEW_PROMPT_STATE: ReviewPromptState = {
   successfulRuns: 0,

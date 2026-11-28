@@ -23,10 +23,10 @@ const statusResourceSchema = z.object({
   attributes: z.object({ public_name: z.string(), status: z.unknown() }),
 });
 
-interface SiteStateDisplay {
+type SiteStateDisplay = {
   label: string;
   dotClass: string;
-}
+};
 
 const SITE_STATE_DISPLAY = {
   operational: { label: "All systems normal", dotClass: "bg-emerald-500" },

@@ -23,9 +23,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { comparisons, getComparisonBySlug } from "@/lib/seo/comparisons";
 
-interface Props {
+type Props = {
   params: Promise<{ slug: string }>;
-}
+};
 
 export async function generateStaticParams() {
   return comparisons.map((c) => ({ slug: c.slug }));

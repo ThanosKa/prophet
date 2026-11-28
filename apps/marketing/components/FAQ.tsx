@@ -9,9 +9,9 @@ import {
 } from "@/components/ui/accordion";
 import { homeFaqs as faqs } from "@/lib/faqs";
 
-interface FAQProps {
+type FAQProps = {
   showHeader?: boolean;
-}
+};
 
 export function FAQ({ showHeader = true }: FAQProps) {
   return (

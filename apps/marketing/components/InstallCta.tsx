@@ -4,13 +4,13 @@ import { Button } from "@/components/ui/button";
 import { CHROME_STORE_URL } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-interface InstallCtaProps {
+type InstallCtaProps = {
   title: string;
   description: string;
   children?: ReactNode;
   secondary?: { href: string; label: string };
   className?: string;
-}
+};
 
 /**
  * Install call to action that always points at the Chrome Web Store listing from

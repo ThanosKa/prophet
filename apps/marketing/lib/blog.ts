@@ -1,4 +1,4 @@
-export interface BlogPost {
+export type BlogPost = {
   slug: string;
   title: string;
   description: string;
@@ -9,7 +9,7 @@ export interface BlogPost {
   category: string;
   keywords: string[];
   faq?: { question: string; answer: string }[];
-}
+};
 
 const chatgptVsClaudeExtension: BlogPost = {
   slug: "chatgpt-vs-claude-chrome-extension",

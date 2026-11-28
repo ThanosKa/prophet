@@ -8,10 +8,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-interface ComparisonTableProps {
+type ComparisonTableProps = {
   features: Array<{ feature: string; prophet: string; competitor: string }>;
   competitorName: string;
-}
+};
 
 function CellContent({ value }: { value: string }) {
   if (value === "true" || value === "yes") {

@@ -3,7 +3,7 @@ import { Header } from "./Header";
 import type { Chat } from "@prophet/shared";
 import { ChatHistory } from "./ChatHistory";
 
-interface AppShellProps {
+type AppShellProps = {
   children: ReactNode;
   chatTitle?: string;
   chats: Chat[];
@@ -15,7 +15,7 @@ interface AppShellProps {
   hasMore?: boolean;
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
-}
+};
 
 export function AppShell({
   children,

@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { useUIStore } from "@/store/uiStore";
 import type { Chat } from "@prophet/shared";
 
-interface ChatHistoryProps {
+type ChatHistoryProps = {
   chats: Chat[];
   onSelectChat: (chatId: string) => void;
   onDeleteChat: (chatId: string) => void;
@@ -23,7 +23,7 @@ interface ChatHistoryProps {
   hasMore?: boolean;
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
-}
+};
 
 export function ChatHistory({
   chats,

@@ -7,14 +7,14 @@ import { useCheckout } from "@/hooks/use-checkout";
 import { startPlanChange } from "@/lib/billing-requests";
 import type { TierName } from "@/lib/pricing";
 
-interface UpgradeButtonProps {
+type UpgradeButtonProps = {
   tier: Exclude<TierName, "free">;
   priceId: string;
   hasPlan?: boolean;
   variant?: "default" | "outline";
   className?: string;
   children?: React.ReactNode;
-}
+};
 
 export function UpgradeButton({
   tier,

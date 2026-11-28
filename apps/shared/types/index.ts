@@ -9,7 +9,7 @@ export type SubscriptionStatus =
   | "past_due"
   | "incomplete";
 
-export interface User extends UserBalance {
+export type User = {
   id: string;
   email: string;
   firstName?: string | null;
@@ -26,9 +26,9 @@ export interface User extends UserBalance {
   cancelAtPeriodEnd?: boolean | null;
   createdAt: Date;
   updatedAt: Date;
-}
+} & UserBalance;
 
-export interface Chat {
+export type Chat = {
   id: string;
   userId: string;
   title: string;
@@ -39,9 +39,9 @@ export interface Chat {
   contextCachedInputTokens: number;
   createdAt: Date;
   updatedAt: Date;
-}
+};
 
-export interface Message {
+export type Message = {
   id: string;
   chatId: string;
   role: "user" | "assistant";
@@ -52,9 +52,9 @@ export interface Message {
   outputTokens?: number | null;
   costCents?: number | null;
   createdAt: Date;
-}
+};
 
-export interface UsageRecord {
+export type UsageRecord = {
   id: string;
   userId: string;
   inputTokens: number;
@@ -62,21 +62,21 @@ export interface UsageRecord {
   costCents: number;
   model: string;
   createdAt: Date;
-}
+};
 
-export interface PaginatedMessages {
+export type PaginatedMessages = {
   messages: Message[];
   nextCursor?: { beforeCreatedAt: string } | null;
   hasMore: boolean;
-}
+};
 
-export interface ApiResponse<T> {
+export type ApiResponse<T> = {
   data?: T;
   error?: string;
   code?: string;
-}
+};
 
-export interface StreamEvent {
+export type StreamEvent = {
   type: "token" | "done" | "error";
   content?: string;
   error?: string;
@@ -84,14 +84,14 @@ export interface StreamEvent {
     inputTokens: number;
     outputTokens: number;
   };
-}
+};
 
-export interface StreamChunk {
+export type StreamChunk = {
   event: StreamEvent;
   timestamp: number;
-}
+};
 
-export interface PaginatedResponse<T> {
+export type PaginatedResponse<T> = {
   data: T[];
   pagination: {
     page: number;
@@ -99,10 +99,10 @@ export interface PaginatedResponse<T> {
     totalPages: number;
     totalItems: number;
   };
-}
+};
 
-export interface ApiError {
+export type ApiError = {
   error: string;
   code: string;
   details?: unknown;
-}
+};

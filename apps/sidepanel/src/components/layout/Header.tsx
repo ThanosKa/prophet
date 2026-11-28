@@ -5,10 +5,10 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { useUIStore } from "@/store/uiStore";
 import { cn } from "@/lib/utils";
 
-interface HeaderProps {
+type HeaderProps = {
   title?: string;
   className?: string;
-}
+};
 
 export function Header({ title, className }: HeaderProps) {
   const { toggleDrawer } = useUIStore();

@@ -34,13 +34,13 @@ async function update(
   return shouldShowReviewPrompt(next);
 }
 
-interface ReviewPromptStore {
+type ReviewPromptStore = {
   visible: boolean;
   hydrate: () => Promise<void>;
   recordSuccessfulRun: () => Promise<void>;
   snooze: () => Promise<void>;
   optOut: () => Promise<void>;
-}
+};
 
 export const useReviewPromptStore = create<ReviewPromptStore>((set) => ({
   visible: false,

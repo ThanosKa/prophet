@@ -1,10 +1,10 @@
 import { Badge } from "@/components/ui/badge";
 
-interface SEOHeroProps {
+type SEOHeroProps = {
   title: string;
   description: string;
   badge?: string;
-}
+};
 
 export function SEOHero({ title, description, badge }: SEOHeroProps) {
   return (

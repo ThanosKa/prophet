@@ -18,9 +18,9 @@ import {
 import type { Message, ImageData, AgentStatus } from "@prophet/shared";
 import type { ToolCallView } from "@/components/chat/ToolCallCollapsible";
 
-export interface AgentMessage extends Message {
+export type AgentMessage = {
   streamingContent?: string;
-}
+} & Message;
 
 export function useAgentChat() {
   const {

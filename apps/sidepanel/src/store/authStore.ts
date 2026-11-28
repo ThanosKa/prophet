@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { User } from "@prophet/shared";
 
-interface AuthState {
+type AuthState = {
   user: User | null;
   isLoading: boolean;
   error: string | null;
@@ -9,7 +9,7 @@ interface AuthState {
   setLoading: (loading: boolean) => void;
   setError: (error: string | null) => void;
   logout: () => void;
-}
+};
 
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,

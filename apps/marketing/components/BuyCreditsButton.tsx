@@ -5,12 +5,12 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useCheckout } from "@/hooks/use-checkout";
 
-interface BuyCreditsButtonProps {
+type BuyCreditsButtonProps = {
   variant?: "default" | "outline";
   size?: "default" | "sm" | "lg";
   className?: string;
   children?: React.ReactNode;
-}
+};
 
 export function BuyCreditsButton({
   variant = "outline",

@@ -26,7 +26,7 @@ const persistedUIStateSchema = z
   })
   .catch({});
 
-interface UIState {
+type UIState = {
   drawerOpen: boolean;
   contextTokens: number;
   contextInputTokens: number;
@@ -60,7 +60,7 @@ interface UIState {
   toggleTheme: () => void;
   setEnableThinking: (enable: boolean) => void;
   toggleThinking: () => void;
-}
+};
 
 export const useUIStore = create<UIState>()(
   persist(

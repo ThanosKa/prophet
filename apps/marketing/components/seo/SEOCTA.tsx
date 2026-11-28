@@ -2,10 +2,10 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { CHROME_STORE_URL } from "@/lib/seo/shared";
 
-interface SEOCTAProps {
+type SEOCTAProps = {
   title?: string;
   description?: string;
-}
+};
 
 export function SEOCTA({
   title = "Try Prophet Free",

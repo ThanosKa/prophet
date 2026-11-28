@@ -1,8 +1,8 @@
 import { Check } from "lucide-react";
 
-interface SEOFeatureGridProps {
+type SEOFeatureGridProps = {
   features: string[];
-}
+};
 
 export function SEOFeatureGrid({ features }: SEOFeatureGridProps) {
   return (

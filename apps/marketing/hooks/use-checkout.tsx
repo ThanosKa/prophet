@@ -2,10 +2,10 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 
-interface CheckoutContextValue {
+type CheckoutContextValue = {
   isProcessing: boolean;
   setProcessing: (value: boolean) => void;
-}
+};
 
 const CheckoutContext = createContext<CheckoutContextValue | undefined>(
   undefined,

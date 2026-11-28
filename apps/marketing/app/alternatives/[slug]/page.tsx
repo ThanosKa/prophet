@@ -20,9 +20,9 @@ import {
   getAlternativeBySlug,
 } from "@/lib/seo/comparisons";
 
-interface Props {
+type Props = {
   params: Promise<{ slug: string }>;
-}
+};
 
 export async function generateStaticParams() {
   return alternatives.map((a) => ({ slug: a.slug }));

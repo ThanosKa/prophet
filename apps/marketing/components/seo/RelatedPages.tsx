@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-interface RelatedPagesProps {
+type RelatedPagesProps = {
   items: Array<{ slug: string; title: string }>;
   basePath: string;
-}
+};
 
 export function RelatedPages({ items, basePath }: RelatedPagesProps) {
   if (items.length === 0) return null;

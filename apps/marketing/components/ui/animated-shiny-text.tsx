@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils";
 import { ComponentPropsWithoutRef } from "react";
 
-interface AnimatedShinyTextProps extends ComponentPropsWithoutRef<"span"> {
+type AnimatedShinyTextProps = {
   shimmerWidth?: number;
-}
+} & ComponentPropsWithoutRef<"span">;
 
 export function AnimatedShinyText({
   children,

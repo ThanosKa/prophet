@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { MODEL_CONFIG } from "@prophet/shared";
 
-interface ContextProps {
+type ContextProps = {
   maxTokens: number;
   modelId: string;
   usage: {
@@ -23,14 +23,14 @@ interface ContextProps {
   };
   usedTokens: number;
   children: React.ReactNode;
-}
+};
 
-interface ContextValue {
+type ContextValue = {
   maxTokens: number;
   modelId: string;
   usage: ContextProps["usage"];
   usedTokens: number;
-}
+};
 
 const ContextContext = React.createContext<ContextValue | null>(null);
 

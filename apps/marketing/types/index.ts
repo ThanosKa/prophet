@@ -1,4 +1,4 @@
-export interface ChatStreamResponse {
+export type ChatStreamResponse = {
   type: "token" | "done" | "error";
   content?: string;
   error?: string;
@@ -6,17 +6,17 @@ export interface ChatStreamResponse {
     inputTokens: number;
     outputTokens: number;
   };
-}
+};
 
-export interface SuccessResponse<T = unknown> {
+export type SuccessResponse<T = unknown> = {
   data: T;
-}
+};
 
-export interface ErrorResponse {
+export type ErrorResponse = {
   error: string;
   code?: string;
   details?: unknown;
-}
+};
 
 export type ApiResponse<T = unknown> = SuccessResponse<T> | ErrorResponse;
 

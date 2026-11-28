@@ -20,11 +20,11 @@ import {
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
-interface WorkflowStep {
+type WorkflowStep = {
   action: string;
   detail: string;
   tools: string[];
-}
+};
 
 const workflows: Record<string, WorkflowStep[]> = {
   research: [

@@ -13,11 +13,11 @@ import {
 import Link from "next/link";
 import { format } from "date-fns";
 
-interface SubscriptionAlertsProps {
+type SubscriptionAlertsProps = {
   tier: "free" | "pro" | "premium" | "ultra";
   status: "active" | "past_due" | "incomplete" | "canceled" | null | undefined;
   billingPeriodEnd?: Date | string | null;
-}
+};
 
 export function SubscriptionAlerts({
   tier,

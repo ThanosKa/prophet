@@ -74,12 +74,12 @@ function isLengthKey(value: string): value is LengthKey {
   return Object.hasOwn(LENGTH_TOKENS, value);
 }
 
-interface Service {
+type Service = {
   name: string;
   monthly: number;
   type: "fixed" | "usage";
   note: string;
-}
+};
 
 const SERVICES: Service[] = [
   {

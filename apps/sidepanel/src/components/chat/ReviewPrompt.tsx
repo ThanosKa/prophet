@@ -3,9 +3,9 @@ import { Star, X } from "lucide-react";
 import { CWS_REVIEWS_URL } from "@/lib/review-prompt";
 import { useReviewPromptStore } from "@/store/reviewPromptStore";
 
-interface ReviewPromptProps {
+type ReviewPromptProps = {
   isRunning: boolean;
-}
+};
 
 /**
  * Small non-modal ask for a Chrome Web Store review. Same prompt for everyone: there is no

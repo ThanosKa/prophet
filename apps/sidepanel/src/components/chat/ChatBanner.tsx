@@ -5,7 +5,7 @@ import { config } from "@/lib/config";
 import { useUIStore } from "@/store/uiStore";
 import type { ErrorInfo } from "@/lib/user-facing-errors";
 
-export interface ChatBannerProps {
+export type ChatBannerProps = {
   error?: string | null;
   errorInfo?: ErrorInfo | null;
   retryAfter?: number | null;
@@ -13,7 +13,7 @@ export interface ChatBannerProps {
   notice?: string | null;
   onDismissError?: () => void;
   onDismissNotice?: () => void;
-}
+};
 
 export function ChatBanner({
   error,

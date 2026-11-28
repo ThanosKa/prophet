@@ -1,10 +1,10 @@
 import { EnhancedChatInput, type OnSend } from "./EnhancedChatInput";
 import { ChatBanner, type ChatBannerProps } from "./ChatBanner";
 
-interface WelcomeScreenProps extends ChatBannerProps {
+type WelcomeScreenProps = {
   onSend: OnSend;
   disabled?: boolean;
-}
+} & ChatBannerProps;
 
 export function WelcomeScreen({
   onSend,

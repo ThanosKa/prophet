@@ -67,7 +67,7 @@ export class CdpCommander {
 
 export const cdpCommander = new CdpCommander();
 
-export interface DOMNode {
+export type DOMNode = {
   nodeId: number;
   backendNodeId: number;
   nodeType: number;
@@ -77,13 +77,13 @@ export interface DOMNode {
   childNodeCount?: number;
   children?: DOMNode[];
   attributes?: string[];
-}
+};
 
-export interface BoxModel {
+export type BoxModel = {
   content: number[];
   padding: number[];
   border: number[];
   margin: number[];
   width: number;
   height: number;
-}
+};

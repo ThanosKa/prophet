@@ -10,10 +10,10 @@ import { useUIStore } from "@/store/uiStore";
 import { MODEL_CONFIG } from "@prophet/shared";
 import { cn } from "@/lib/utils";
 
-interface ModelSelectorProps {
+type ModelSelectorProps = {
   disabled?: boolean;
   compact?: boolean;
-}
+};
 
 export function ModelSelector({ disabled, compact }: ModelSelectorProps) {
   const { selectedModel, setSelectedModel } = useUIStore();

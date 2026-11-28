@@ -1,10 +1,10 @@
 import { cn } from "@/lib/utils";
 
-interface StreamingTextProps {
+type StreamingTextProps = {
   text: string;
   isStreaming?: boolean;
   className?: string;
-}
+};
 
 export function StreamingText({
   text,

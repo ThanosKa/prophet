@@ -4,19 +4,19 @@ import { createContext, useContext, type ReactNode } from "react";
 import type { User } from "@prophet/shared";
 import type { Balance } from "@/lib/credit-balance";
 
-interface UserContextValue {
+type UserContextValue = {
   user: User | null;
   balance: Balance | null;
   isLoading: boolean;
-}
+};
 
 const UserContext = createContext<UserContextValue | undefined>(undefined);
 
-interface UserProviderProps {
+type UserProviderProps = {
   user: User | null;
   balance: Balance | null;
   children: ReactNode;
-}
+};
 
 export function UserProvider({ user, balance, children }: UserProviderProps) {
   return (

@@ -72,13 +72,13 @@ async function fileToImageData(file: File): Promise<ImageData | null> {
   return parsed.success ? parsed.data : null;
 }
 
-interface EnhancedChatInputProps {
+type EnhancedChatInputProps = {
   onSend: OnSend;
   onAbort?: () => void;
   disabled?: boolean;
   placeholder?: string;
   isRunning?: boolean;
-}
+};
 
 export function EnhancedChatInput({
   onSend,

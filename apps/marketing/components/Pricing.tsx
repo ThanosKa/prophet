@@ -88,9 +88,9 @@ const plans: Array<{
   },
 ];
 
-interface PricingProps {
+type PricingProps = {
   showHeader?: boolean;
-}
+};
 
 export function Pricing({ showHeader = true }: PricingProps) {
   const userContext = useUserOptional();

@@ -4,22 +4,22 @@ import { useAuthStore } from "@/store/authStore";
 import { apiClient } from "@/lib/api";
 import type { User } from "@prophet/shared";
 
-interface ClerkUser {
+type ClerkUser = {
   id: string;
   emailAddresses?: Array<{ emailAddress: string }>;
   firstName: string | null;
   lastName: string | null;
   imageUrl?: string;
-}
+};
 
-interface UseAuthReturn {
+type UseAuthReturn = {
   user: User | null | undefined;
   clerkUser: ClerkUser | null | undefined;
   isSignedIn: boolean | undefined;
   isLoading: boolean;
   error: Error | null;
   signOut: () => Promise<void>;
-}
+};
 
 export function useAuth(): UseAuthReturn {
   const { user: clerkUser, isSignedIn } = useUser();

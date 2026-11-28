@@ -3,14 +3,14 @@ import { snapshotManager } from "../snapshot-manager";
 import { debuggerManager } from "../debugger-manager";
 import { type ToolExecutionResult } from "../types";
 
-interface TabInfo {
+type TabInfo = {
   id: number;
   title: string;
   url: string;
   active: boolean;
   windowId: number;
   index: number;
-}
+};
 
 export async function listTabs(): Promise<ToolExecutionResult> {
   const startTime = Date.now();

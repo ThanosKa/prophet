@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { Copy, CheckCheck } from "lucide-react";
 
-interface PromptExamplesProps {
+type PromptExamplesProps = {
   prompts: string[];
-}
+};
 
 export function PromptExamples({ prompts }: PromptExamplesProps) {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);

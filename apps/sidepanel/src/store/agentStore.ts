@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-interface AgentState {
+type AgentState = {
   isActive: boolean;
   actions: string[];
   abortController: AbortController | null;
@@ -11,7 +11,7 @@ interface AgentState {
   createAbortController: () => AbortController;
   abort: () => void;
   reset: () => void;
-}
+};
 
 export const useAgentStore = create<AgentState>((set, get) => ({
   isActive: false,

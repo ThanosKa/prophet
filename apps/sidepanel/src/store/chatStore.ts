@@ -7,7 +7,7 @@ export type StoredMessage = Message & {
   parts?: MessagePart[];
 };
 
-interface ChatState {
+type ChatState = {
   activeChatId: string | null;
   chats: Chat[];
   messages: Record<string, StoredMessage[]>;
@@ -27,7 +27,7 @@ interface ChatState {
   ) => void;
   setStreaming: (streaming: boolean) => void;
   clearMessages: (chatId: string) => void;
-}
+};
 
 export const useChatStore = create<ChatState>((set) => ({
   activeChatId: null,

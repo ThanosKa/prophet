@@ -1,9 +1,9 @@
 import type { UserBalance } from "../schemas";
 
-export interface BalanceDisplay {
+export type BalanceDisplay = {
   total: string;
   neverExpiresNote: string | null;
-}
+};
 
 export function formatDollars(credits: number): string {
   const cents = Math.abs(credits);

@@ -31,17 +31,17 @@ import {
 } from "@prophet/shared";
 import { toolPartView, type MessagePart } from "@/lib/agent/chat-adapter";
 
-interface AgentMessage extends MessageType {
+type AgentMessage = {
   toolCalls?: unknown;
   thinkingContent?: string;
   parts?: MessagePart[];
-}
+} & MessageType;
 
-export interface EnhancedMessageListHandle {
+export type EnhancedMessageListHandle = {
   scrollToBottom: () => void;
-}
+};
 
-interface EnhancedMessageListProps {
+type EnhancedMessageListProps = {
   messages: AgentMessage[];
   isLoading?: boolean;
   isStreaming?: boolean;
@@ -49,7 +49,7 @@ interface EnhancedMessageListProps {
   hasMore?: boolean;
   isLoadingOlder?: boolean;
   onLoadOlder?: () => void;
-}
+};
 
 function ScrollTrigger({
   scrollRef,

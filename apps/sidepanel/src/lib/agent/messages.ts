@@ -1,13 +1,13 @@
 import type { ToolExecutionResult, AgentLoopEvent } from "./types";
 
-export interface ExecuteToolRequest {
+export type ExecuteToolRequest = {
   type: "EXECUTE_TOOL";
   toolName: string;
   toolInput: Record<string, unknown>;
   requestId: string;
-}
+};
 
-export interface StartAgentLoopRequest {
+export type StartAgentLoopRequest = {
   type: "START_AGENT_LOOP";
   chatId: string;
   userMessage: string;
@@ -16,27 +16,27 @@ export interface StartAgentLoopRequest {
     base64: string;
     mediaType: "image/jpeg" | "image/png" | "image/gif" | "image/webp";
   };
-}
+};
 
-export interface GetAgentStateRequest {
+export type GetAgentStateRequest = {
   type: "GET_AGENT_STATE";
-}
+};
 
-export interface StopAgentLoopRequest {
+export type StopAgentLoopRequest = {
   type: "STOP_AGENT_LOOP";
-}
+};
 
-export interface SubscribeAgentEventsRequest {
+export type SubscribeAgentEventsRequest = {
   type: "SUBSCRIBE_AGENT_EVENTS";
-}
+};
 
-export interface CloseAuthTabRequest {
+export type CloseAuthTabRequest = {
   type: "CLOSE_AUTH_TAB";
-}
+};
 
-export interface OpenSidePanelRequest {
+export type OpenSidePanelRequest = {
   type: "OPEN_SIDE_PANEL";
-}
+};
 
 export type SidepanelToBackgroundMessage =
   | ExecuteToolRequest
@@ -47,42 +47,42 @@ export type SidepanelToBackgroundMessage =
   | CloseAuthTabRequest
   | OpenSidePanelRequest;
 
-export interface ToolExecutionResponse {
+export type ToolExecutionResponse = {
   type: "TOOL_RESULT";
   requestId: string;
   success: boolean;
   result?: ToolExecutionResult;
   error?: string;
-}
+};
 
-export interface AgentEventMessage {
+export type AgentEventMessage = {
   type: "AGENT_EVENT";
   event: AgentLoopEvent;
-}
+};
 
-export interface AgentStateResponse {
+export type AgentStateResponse = {
   type: "AGENT_STATE";
   state: AgentState;
-}
+};
 
 export type BackgroundToSidepanelMessage =
   | ToolExecutionResponse
   | AgentEventMessage
   | AgentStateResponse;
 
-export interface AgentActiveRequest {
+export type AgentActiveRequest = {
   type: "AGENT_ACTIVE";
-}
+};
 
-export interface AgentInactiveRequest {
+export type AgentInactiveRequest = {
   type: "AGENT_INACTIVE";
-}
+};
 
 export type BackgroundToContentMessage =
   | AgentActiveRequest
   | AgentInactiveRequest;
 
-export interface AgentState {
+export type AgentState = {
   isRunning: boolean;
   chatId: string | null;
   model: string | null;
@@ -94,7 +94,7 @@ export interface AgentState {
   pendingEvents: AgentLoopEvent[];
   accumulatedContent: string;
   error: string | null;
-}
+};
 
 export const DEFAULT_AGENT_STATE: AgentState = {
   isRunning: false,

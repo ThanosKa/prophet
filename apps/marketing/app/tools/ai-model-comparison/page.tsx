@@ -18,7 +18,7 @@ import { ArrowUpDown } from "lucide-react";
 
 type Speed = "Fast" | "Medium" | "Slow";
 
-interface Model {
+type Model = {
   name: string;
   provider: string;
   inputPrice: number;
@@ -27,7 +27,7 @@ interface Model {
   contextWindowNum: number;
   speed: Speed;
   bestFor: string;
-}
+};
 
 const MODELS: Model[] = [
   {

@@ -30,10 +30,10 @@ import { toolNameSchema, type ToolCall, type ToolName } from "@prophet/shared";
 
 export type ToolCallView = Omit<ToolCall, "name"> & { name: string };
 
-interface ToolCallCollapsibleProps {
+type ToolCallCollapsibleProps = {
   toolCall: ToolCallView;
   isExecuting?: boolean;
-}
+};
 
 function knownToolName(name: string): ToolName | null {
   const parsed = toolNameSchema.safeParse(name);

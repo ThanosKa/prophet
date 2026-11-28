@@ -157,13 +157,13 @@ export function breadcrumbJsonLd(items: Array<{ name: string; url: string }>) {
   return { "@context": "https://schema.org", ...breadcrumbNode(items) };
 }
 
-export interface ListicleItem {
+export type ListicleItem = {
   position: number;
   name: string;
   description: string;
   url: string;
   price: string;
-}
+};
 
 /**
  * Emits an ordered ItemList in Google's "all items on one page" form: each

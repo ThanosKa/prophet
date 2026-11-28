@@ -10,11 +10,11 @@ import type { ToolCallView } from "./ToolCallCollapsible";
 import { Suggestions, Suggestion } from "@/components/ai-elements/suggestion";
 import type { Message } from "@prophet/shared";
 
-interface AgentMessage extends Message {
+type AgentMessage = {
   toolCalls?: ToolCallView[];
-}
+} & Message;
 
-interface ChatViewProps extends ChatBannerProps {
+type ChatViewProps = {
   messages: AgentMessage[];
   isLoading?: boolean;
   isStreaming?: boolean;
@@ -27,7 +27,7 @@ interface ChatViewProps extends ChatBannerProps {
   hasMore?: boolean;
   isLoadingOlder?: boolean;
   onLoadOlder?: () => void;
-}
+} & ChatBannerProps;
 
 export function ChatView({
   messages,

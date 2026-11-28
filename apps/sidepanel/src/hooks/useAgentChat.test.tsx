@@ -46,10 +46,10 @@ function deferred() {
   return { promise, resolve };
 }
 
-interface FakeRun {
+type FakeRun = {
   signal: AbortSignal | undefined;
   release: () => void;
-}
+};
 
 function scriptRuns(
   script: Array<{ before: AgentRunEvent[]; after: AgentRunEvent[] }>,
