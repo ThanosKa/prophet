@@ -62,6 +62,7 @@ export const Reasoning = React.memo(
 
     React.useEffect(() => {
       if (durationProp !== undefined) {
+        // oxlint-disable-next-line react/set-state-in-effect
         setDuration(durationProp)
       }
     }, [durationProp])
@@ -69,6 +70,7 @@ export const Reasoning = React.memo(
     React.useEffect(() => {
       if (isStreaming) {
         if (startTime === null) {
+          // oxlint-disable-next-line react/set-state-in-effect
           setStartTime(Date.now())
         }
       } else if (startTime !== null) {

@@ -1,11 +1,8 @@
 import { noindexPaths } from './lib/seo/pruned.mjs'
 import { permanentRedirects } from './lib/seo/redirects.mjs'
 
-/** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: process.env.NODE_ENV === "production",
-
-  // vinext would otherwise stream generateMetadata tags into the body for browsers and crawlers.
   htmlLimitedBots: /.*/,
 
   images: {

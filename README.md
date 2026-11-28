@@ -109,7 +109,7 @@ Perfect for developers who want to:
 - **Type Safety**: End-to-end TypeScript with Zod validation
 - **Database Migrations**: Drizzle ORM with version-controlled schema
 - **Testing**: Vitest for unit and integration tests
-- **Linting & Formatting**: ESLint + Prettier with pre-commit hooks
+- **Linting & Formatting**: Oxlint + oxfmt
 - **Claude Code Skills**: Comprehensive coding standards in `.claude/skills/`
 - **Hot Reload**: Fast dev experience with Vite + Next.js
 
@@ -224,10 +224,13 @@ pnpm -F @prophet/sidepanel build
 ### Testing
 
 ```bash
-pnpm lint              # ESLint all apps
-pnpm type-check        # TypeScript validation
-pnpm test              # Run tests in watch mode
-pnpm test:run          # Run tests once
+pnpm lint              # Oxlint, whole repo
+pnpm lint:fix          # Oxlint with fixes
+pnpm format            # oxfmt, write
+pnpm format:check      # oxfmt, check only
+pnpm typecheck         # TypeScript validation
+pnpm test              # Run tests once
+pnpm test:watch        # Run tests in watch mode
 pnpm test:coverage     # Coverage report
 ```
 
@@ -358,9 +361,10 @@ Vercel still builds `main`, but since the cutover it serves only `www.prophetchr
 
 `.github/workflows/ci.yml` runs automated checks on every push and pull request:
 
-- TypeScript type checking (`pnpm type-check`)
-- ESLint (`pnpm lint`)
-- Tests (`pnpm test:run`)
+- Oxlint (`pnpm lint`)
+- Format check (`pnpm format:check`)
+- TypeScript type checking (`pnpm typecheck`)
+- Tests (`pnpm test`)
 - Next.js and extension builds (`pnpm build`) with placeholder env
 - Uses Node.js 20 and pnpm 9 for consistency
 - Deploys nothing itself: `.github/workflows/deploy.yml` deploys the Worker after it passes (see Deployment). Vercel is no longer connected to GitHub and only serves the `www` redirect and the fallback

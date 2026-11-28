@@ -43,7 +43,7 @@ The rules every diff in this repo is checked against, one per line, alongside th
 - Check a literal against a type with `satisfies`, which keeps its literal types.
 - Give a function you write with more than one parameter a single object argument (`reserveCredits({ db, userId, reserveCents })`); callbacks and framework signatures keep their shape.
 - Annotate return types on exported functions in `lib/` and `apps/shared`; React components, route handlers and locals infer theirs.
-- Write no comments: let names and types say it. Allowed: a license header, `prettier-ignore`, lint suppressions only for faulty, pedantic or style-only rules, `/** */` on an export that states a contract, and a link to the issue, RFC or vendor doc that forces non-obvious behaviour.
+- Write no comments: let names and types say it. Allowed: a license header, `oxfmt-ignore`, lint suppressions only for faulty, pedantic or style-only rules, `/** */` on an export that states a contract, and a link to the issue, RFC or vendor doc that forces non-obvious behaviour.
 
 ## UI
 

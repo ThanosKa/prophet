@@ -1,0 +1,85 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": ["./tooling/oxlint/base.json"],
+  "plugins": ["typescript", "import", "react"],
+  "jsPlugins": ["./tooling/oxlint/plugins/local-rules.js"],
+  "env": {
+    "builtin": true,
+    "es2024": true,
+    "browser": true,
+    "node": true
+  },
+  "globals": {
+    "chrome": "readonly"
+  },
+  "options": {
+    "typeAware": true
+  },
+  "ignorePatterns": [
+    ".agents/skills/**",
+    ".claude/skills/**",
+    "**/.next/**",
+    "**/.cloudflare/**",
+    "**/.vinext/**",
+    "**/dist/**",
+    "**/next-env.d.ts"
+  ],
+  "rules": {
+    "local/no-comments": "error",
+    "no-unused-expressions": "error",
+    "no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }]
+  },
+  "overrides": [
+    {
+      "files": ["**/*.ts", "**/*.tsx"],
+      "rules": {
+        "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
+        "typescript/no-non-null-assertion": "error",
+        "typescript/switch-exhaustiveness-check": "error",
+        "local/object-arguments": "error",
+        "no-console": "error"
+      }
+    },
+    {
+      "files": ["apps/sidepanel/**"],
+      "rules": {
+        "local/object-arguments": ["error", { "allow": ["listener", "onUpdated"] }],
+        "react/rules-of-hooks": "error",
+        "react/exhaustive-deps": "warn",
+        "react/static-components": "error",
+        "react/use-memo": "error",
+        "react/preserve-manual-memoization": "error",
+        "react/incompatible-library": "warn",
+        "react/immutability": "error",
+        "react/globals": "error",
+        "react/refs": "error",
+        "react/set-state-in-effect": "error",
+        "react/error-boundaries": "error",
+        "react/purity": "error",
+        "react/set-state-in-render": "error",
+        "react/unsupported-syntax": "warn",
+      }
+    },
+    {
+      "files": ["scripts/**", "apps/*/scripts/**", "apps/sidepanel/src/lib/logger.ts"],
+      "rules": { "no-console": "off" }
+    },
+    {
+      "files": ["apps/sidepanel/vite.config.ts"],
+      "rules": { "typescript/consistent-type-assertions": "off" }
+    },
+    {
+      "files": ["**/components/ai-elements/shimmer.tsx"],
+      "rules": { "typescript/no-explicit-any": "off" }
+    },
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "**/*.spec.tsx", "**/tests/**", "**/__tests__/**"],
+      "rules": {
+        "typescript/no-explicit-any": "off",
+        "typescript/consistent-type-assertions": "off",
+        "typescript/no-non-null-assertion": "off",
+        "local/object-arguments": "off"
+      }
+    }
+  ]
+}

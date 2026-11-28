@@ -90,6 +90,7 @@ export const MessageBranch = ({
 
   React.useEffect(() => {
     if (defaultIndex !== currentIndex) {
+      // oxlint-disable-next-line react/set-state-in-effect
       setCurrentIndex(defaultIndex)
     }
   }, [defaultIndex, currentIndex])

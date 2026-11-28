@@ -16,11 +16,10 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "baseUrl": "../../",
     "paths": {
-      "@/*": ["apps/sidepanel/src/*"],
-      "@prophet/shared": ["apps/shared/index.ts"],
-      "@prophet/shared/*": ["apps/shared/*"]
+      "@/*": ["./src/*"],
+      "@prophet/shared": ["../shared/index.ts"],
+      "@prophet/shared/*": ["../shared/*"]
     }
   },
   "include": ["src", "vite.config.ts", "manifest.json"]
