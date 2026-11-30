@@ -1,4 +1,5 @@
-import { useRef, useEffect } from "react";
+import { useRef, useState, type RefObject } from "react";
+import { useMountEffect } from "@/hooks/use-mount-effect";
 import {
   EnhancedMessageList,
   type EnhancedMessageListHandle,
@@ -29,6 +30,17 @@ type ChatViewProps = {
   onLoadOlder?: () => void;
 } & ChatBannerProps;
 
+function ScrollToBottomOnMount({
+  listRef,
+}: {
+  listRef: RefObject<EnhancedMessageListHandle | null>;
+}) {
+  useMountEffect(() => {
+    listRef.current?.scrollToBottom();
+  });
+  return null;
+}
+
 export function ChatView({
   messages,
   isLoading,
@@ -53,14 +65,17 @@ export function ChatView({
   const messageListRef = useRef<EnhancedMessageListHandle>(null);
   const showSuggestions =
     suggestions && suggestions.length > 0 && messages.length === 0;
-  const prevMessagesLength = useRef(messages.length);
+  const [growth, setGrowth] = useState({
+    length: messages.length,
+    count: 0,
+  });
 
-  useEffect(() => {
-    if (messages.length > prevMessagesLength.current) {
-      messageListRef.current?.scrollToBottom();
-    }
-    prevMessagesLength.current = messages.length;
-  }, [messages.length]);
+  if (growth.length !== messages.length) {
+    setGrowth({
+      length: messages.length,
+      count: messages.length > growth.length ? growth.count + 1 : growth.count,
+    });
+  }
 
   const handleSuggestionClick = (suggestion: string) => {
     void onSend({ message: suggestion });
@@ -90,6 +105,9 @@ export function ChatView({
             ))}
           </Suggestions>
         </div>
+      )}
+      {growth.count > 0 && (
+        <ScrollToBottomOnMount key={growth.count} listRef={messageListRef} />
       )}
       <ChatBanner
         error={error}

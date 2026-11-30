@@ -1,7 +1,6 @@
 "use client";
 
-import { captureException } from "@sentry/browser";
-import { useEffect } from "react";
+import { ReportError } from "@/components/report-error";
 import DefaultGlobalError from "vinext/shims/default-global-error";
 
 export default function GlobalError({
@@ -11,9 +10,10 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  useEffect(() => {
-    if (!error.digest) captureException(error);
-  }, [error]);
-
-  return <DefaultGlobalError error={error} reset={reset} />;
+  return (
+    <>
+      <ReportError error={error} />
+      <DefaultGlobalError error={error} reset={reset} />
+    </>
+  );
 }

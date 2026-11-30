@@ -1,5 +1,4 @@
 import { Trash2, Plus, Loader2 } from "lucide-react";
-import { useRef, useEffect } from "react";
 import {
   Sheet,
   SheetContent,
@@ -10,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
+import { observeSentinel } from "@/lib/observe-sentinel";
 import { useUIStore } from "@/store/ui-store";
 import type { Chat } from "@prophet/shared/types";
 
@@ -37,37 +37,11 @@ export function ChatHistory({
   onLoadMore,
 }: ChatHistoryProps) {
   const { drawerOpen, setDrawerOpen } = useUIStore();
-  const scrollAreaRef = useRef<HTMLDivElement>(null);
-  const sentinelRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!hasMore || isLoadingMore || !onLoadMore) return;
-
-    const scrollArea = scrollAreaRef.current;
-    if (!scrollArea) return;
-
-    const viewport = scrollArea.querySelector(
-      "[data-radix-scroll-area-viewport]",
-    );
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          onLoadMore();
-        }
-      },
-      {
-        root: viewport,
-        threshold: 0.1,
-      },
-    );
-
-    if (sentinelRef.current) {
-      observer.observe(sentinelRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, [hasMore, isLoadingMore, onLoadMore, chats]);
+  const sentinelRef = observeSentinel({
+    onIntersect: hasMore && !isLoadingMore ? onLoadMore : undefined,
+    rootSelector: "[data-radix-scroll-area-viewport]",
+    rerunKey: chats,
+  });
 
   const handleSelect = (id: string) => {
     onSelectChat(id);
@@ -150,7 +124,7 @@ export function ChatHistory({
 
         <Separator className="shrink-0" />
 
-        <ScrollArea ref={scrollAreaRef} className="flex-1 px-4">
+        <ScrollArea className="flex-1 px-4">
           <div className="pb-4 flex flex-col gap-6 min-w-0">
             {chats.length === 0 ? (
               <div className="text-center py-10 text-muted-foreground text-sm">

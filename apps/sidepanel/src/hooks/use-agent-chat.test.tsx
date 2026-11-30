@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { act, useEffect } from "react";
+import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { AgentRunEvent } from "@/lib/agent/agent-loop";
 
@@ -76,8 +76,13 @@ describe("useAgentChat run isolation", () => {
     onRender: (value: ReturnType<typeof useAgentChat>) => void;
   }) {
     const value = useAgentChat();
-    useEffect(() => onRender(value));
-    return null;
+    return (
+      <span
+        ref={(node) => {
+          if (node) onRender(value);
+        }}
+      />
+    );
   }
 
   const current = () => {

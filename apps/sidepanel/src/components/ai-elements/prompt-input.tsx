@@ -277,15 +277,6 @@ export function PromptInputTextarea({
   const { text, setText, disabled } = usePromptInputContext();
   const ref = React.useRef<HTMLTextAreaElement>(null);
 
-  React.useEffect(() => {
-    if (!ref.current) return;
-    ref.current.style.height = "auto";
-    ref.current.style.height = `${Math.min(
-      ref.current.scrollHeight,
-      maxHeight,
-    )}px`;
-  }, [maxHeight, text]);
-
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
@@ -295,7 +286,12 @@ export function PromptInputTextarea({
 
   return (
     <Textarea
-      ref={ref}
+      ref={(node) => {
+        ref.current = node;
+        if (!node) return;
+        node.style.height = "auto";
+        node.style.height = `${Math.min(node.scrollHeight, maxHeight)}px`;
+      }}
       value={text}
       onChange={(e) => setText(e.target.value)}
       onKeyDown={handleKeyDown}

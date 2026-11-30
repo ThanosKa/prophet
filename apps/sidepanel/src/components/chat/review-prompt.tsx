@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useMountEffect } from "@/hooks/use-mount-effect";
 import { Star, X } from "lucide-react";
 import { CWS_REVIEWS_URL } from "@/lib/review-prompt";
 import { useReviewPromptStore } from "@/store/review-prompt-store";
@@ -17,9 +17,9 @@ export function ReviewPrompt({ isRunning }: ReviewPromptProps) {
   const snooze = useReviewPromptStore((state) => state.snooze);
   const optOut = useReviewPromptStore((state) => state.optOut);
 
-  useEffect(() => {
+  useMountEffect(() => {
     void hydrate();
-  }, [hydrate]);
+  });
 
   if (!visible || isRunning) return null;
 

@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
+import { useMountEffect } from "@/hooks/use-mount-effect";
 import { useChatStore } from "@/store/chat-store";
 import { useUIStore } from "@/store/ui-store";
 import { useAgentStore } from "@/store/agent-store";
@@ -99,13 +100,10 @@ export function useAgentChat() {
     setError(message);
   };
 
-  useEffect(
-    () =>
-      useChatStore.subscribe((state, prev) => {
-        if (state.activeChatId !== prev.activeChatId) clearBanner();
-      }),
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- React Compiler keeps clearBanner stable; the store subscription is renewed only when it changes
-    [clearBanner],
+  useMountEffect(() =>
+    useChatStore.subscribe((state, prev) => {
+      if (state.activeChatId !== prev.activeChatId) clearBanner();
+    }),
   );
 
   const cleanupOverlayListeners = () => {

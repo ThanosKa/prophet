@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useMountEffect } from "@/hooks/use-mount-effect";
 import { cn } from "@/lib/utils";
 import {
   STATUS_PAGE_URL,
@@ -14,7 +15,7 @@ const STATUS_TIMEOUT_MS = 5000;
 export function SiteStatus() {
   const [state, setState] = useState<SiteState | null>(null);
 
-  useEffect(() => {
+  useMountEffect(() => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), STATUS_TIMEOUT_MS);
     void fetchSiteState(controller.signal).then((next) => {
@@ -25,7 +26,7 @@ export function SiteStatus() {
       clearTimeout(timeout);
       controller.abort();
     };
-  }, []);
+  });
 
   const { label, dotClass } = describeSiteState(state);
 

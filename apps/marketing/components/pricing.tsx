@@ -16,7 +16,7 @@ import {
 } from "@/lib/pricing";
 import { useUserOptional } from "@/contexts/user-context";
 import { type User } from "@prophet/shared/types";
-import { fetchAccountUser } from "@/lib/fetch-account-user";
+import { AccountUserLoader } from "@/components/account/account-user-loader";
 import { formatDollars } from "@prophet/shared/utils/balance";
 
 const plans: Array<{
@@ -98,21 +98,15 @@ export function Pricing({ showHeader = true }: PricingProps) {
   const userContext = useUserOptional();
   const [fetchedUser, setFetchedUser] = React.useState<User | null>(null);
 
-  React.useEffect(() => {
-    if (userContext?.user) return;
-    fetchAccountUser()
-      .then((user) => {
-        if (user) setFetchedUser(user);
-      })
-      .catch(() => {});
-  }, [userContext?.user]);
-
   const dbUser = userContext?.user || fetchedUser;
   const userTier = dbUser?.tier;
   const hasPlan = dbUser ? hasLivePlan(dbUser) : false;
 
   return (
     <section id="pricing" className="py-20 px-4">
+      {userContext?.user ? null : (
+        <AccountUserLoader onLoaded={setFetchedUser} />
+      )}
       <div className="max-w-6xl mx-auto">
         {showHeader && (
           <motion.div
