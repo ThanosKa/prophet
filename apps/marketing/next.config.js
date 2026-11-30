@@ -2,6 +2,7 @@ import { noindexPaths } from "./lib/seo/pruned.mjs";
 import { permanentRedirects } from "./lib/seo/redirects.mjs";
 
 const nextConfig = {
+  reactCompiler: true,
   reactStrictMode: process.env.NODE_ENV === "production",
   htmlLimitedBots: /.*/,
 
