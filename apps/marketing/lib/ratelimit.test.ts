@@ -121,8 +121,8 @@ describe("Rate Limiting", () => {
         return;
       }
 
-      const freePrefix = (chatRatelimits.free as any).prefix;
-      const proPrefix = (chatRatelimits.pro as any).prefix;
+      const freePrefix: unknown = Reflect.get(chatRatelimits.free, "prefix");
+      const proPrefix: unknown = Reflect.get(chatRatelimits.pro, "prefix");
 
       expect(freePrefix).toContain("free");
       expect(proPrefix).toContain("pro");

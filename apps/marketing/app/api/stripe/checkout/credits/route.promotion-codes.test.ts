@@ -1,3 +1,4 @@
+import type Stripe from "stripe";
 import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
 import { generateDrizzleJson, generateMigration } from "drizzle-kit/api";
 import { sql } from "drizzle-orm";
@@ -13,7 +14,12 @@ vi.mock("@/lib/db", async () => {
 
 const mocks = vi.hoisted(() => ({
   auth: vi.fn<() => Promise<{ userId: string | null }>>(),
-  createSession: vi.fn(),
+  createSession:
+    vi.fn<
+      (
+        params: Stripe.Checkout.SessionCreateParams,
+      ) => Promise<{ id: string; url: string }>
+    >(),
 }));
 
 vi.mock("@clerk/nextjs/server", () => ({ auth: mocks.auth }));

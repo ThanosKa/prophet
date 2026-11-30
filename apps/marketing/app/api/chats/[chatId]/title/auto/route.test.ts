@@ -8,7 +8,10 @@ const mocks = vi.hoisted(() => ({
   usersFindFirst: vi.fn(),
   messagesFindMany: vi.fn(),
   update: vi.fn(),
-  createMessage: vi.fn(),
+  createMessage:
+    vi.fn<
+      (request: { messages: Array<{ content: string }> }) => Promise<unknown>
+    >(),
 }));
 
 vi.mock("@clerk/nextjs/server", () => ({
@@ -176,20 +179,26 @@ describe("POST /api/chats/[chatId]/title/auto", () => {
       mocks.auth.mockResolvedValue({ userId: null });
 
       const response = await callAutoTitle();
-      const responseData = await response.json();
+      const responseData: unknown = await response.json();
 
       expect(response.status).toBe(401);
-      expect(responseData.error).toContain("Unauthorized");
+      expect(responseData).toHaveProperty(
+        "error",
+        expect.stringContaining("Unauthorized"),
+      );
     });
 
     it("returns 404 for non-existent chat", async () => {
       mocks.chatsFindFirst.mockResolvedValue(undefined);
 
       const response = await callAutoTitle();
-      const responseData = await response.json();
+      const responseData: unknown = await response.json();
 
       expect(response.status).toBe(404);
-      expect(responseData.error).toContain("Chat not found");
+      expect(responseData).toHaveProperty(
+        "error",
+        expect.stringContaining("Chat not found"),
+      );
     });
   });
 
@@ -203,10 +212,13 @@ describe("POST /api/chats/[chatId]/title/auto", () => {
       });
 
       const response = await callAutoTitle();
-      const responseData = await response.json();
+      const responseData: unknown = await response.json();
 
       expect(response.status).toBe(429);
-      expect(responseData.error).toContain("Too many requests");
+      expect(responseData).toHaveProperty(
+        "error",
+        expect.stringContaining("Too many requests"),
+      );
       expect(response.headers.get("X-RateLimit-Limit")).toBe("10");
       expect(response.headers.get("X-RateLimit-Remaining")).toBe("0");
     });
@@ -217,10 +229,10 @@ describe("POST /api/chats/[chatId]/title/auto", () => {
       useChatStore({ title: "Custom Title" });
 
       const response = await callAutoTitle();
-      const responseData = await response.json();
+      const responseData: unknown = await response.json();
 
       expect(response.status).toBe(200);
-      expect(responseData.data?.title).toBe("Custom Title");
+      expect(responseData).toHaveProperty("data.title", "Custom Title");
       expect(mocks.createMessage).not.toHaveBeenCalled();
     });
 
@@ -229,10 +241,10 @@ describe("POST /api/chats/[chatId]/title/auto", () => {
       mocks.messagesFindMany.mockResolvedValue([]);
 
       const response = await callAutoTitle();
-      const responseData = await response.json();
+      const responseData: unknown = await response.json();
 
       expect(response.status).toBe(200);
-      expect(responseData.data?.title).toBe(DEFAULT_TITLE);
+      expect(responseData).toHaveProperty("data.title", DEFAULT_TITLE);
       expect(mocks.createMessage).not.toHaveBeenCalled();
       expect(store.writes).toEqual([]);
     });
@@ -248,10 +260,10 @@ describe("POST /api/chats/[chatId]/title/auto", () => {
       modelReplies("Weather Check");
 
       const response = await callAutoTitle();
-      const responseData = await response.json();
+      const responseData: unknown = await response.json();
 
       expect(response.status).toBe(200);
-      expect(responseData.data?.title).toBe("Weather Check");
+      expect(responseData).toHaveProperty("data.title", "Weather Check");
       expect(mocks.createMessage).toHaveBeenCalledWith(
         expect.objectContaining({
           model: "claude-haiku-5-5",
@@ -317,10 +329,13 @@ describe("POST /api/chats/[chatId]/title/auto", () => {
       modelReplies("New Chat");
 
       const response = await callAutoTitle();
-      const responseData = await response.json();
+      const responseData: unknown = await response.json();
 
       expect(store.title).toBe("What is the weather like?");
-      expect(responseData.data?.title).toBe("What is the weather like?");
+      expect(responseData).toHaveProperty(
+        "data.title",
+        "What is the weather like?",
+      );
     });
 
     it("replaces an empty model output with the fallback title", async () => {
@@ -370,12 +385,12 @@ describe("POST /api/chats/[chatId]/title/auto", () => {
       modelReplies("Page Summary");
 
       const response = await callAutoTitle();
-      const responseData = await response.json();
+      const responseData: unknown = await response.json();
 
       expect(mocks.createMessage).not.toHaveBeenCalled();
       expect(response.status).toBe(200);
       expect(store.title).toBe("Summarize this page");
-      expect(responseData.data?.title).toBe("Summarize this page");
+      expect(responseData).toHaveProperty("data.title", "Summarize this page");
     });
 
     it("generates a title for a user whose balance is all Purchased credits", async () => {
@@ -413,11 +428,11 @@ describe("POST /api/chats/[chatId]/title/auto", () => {
       mocks.createMessage.mockRejectedValue(new Error("API error"));
 
       const first = await callAutoTitle();
-      const firstData = await first.json();
+      const firstData: unknown = await first.json();
       await callAutoTitle();
 
       expect(first.status).toBe(200);
-      expect(firstData.data?.title).toBe("Hello there");
+      expect(firstData).toHaveProperty("data.title", "Hello there");
       expect(store.title).toBe("Hello there");
       expect(mocks.createMessage).toHaveBeenCalledTimes(1);
     });

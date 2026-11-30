@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
 import { sql } from "drizzle-orm";
+import { z } from "zod";
 import { usageRecords } from "@/lib/db/schema";
 import { GET } from "./route";
 
@@ -57,7 +58,20 @@ async function seed(rows: SeedRow[]) {
   );
 }
 
-async function getUsage(query = "") {
+const usagePageSchema = z.object({
+  data: z.object({
+    rows: z.array(z.object({ day: z.string(), model: z.string() })),
+    nextBefore: z.string().nullable(),
+  }),
+});
+
+function usagePage(body: unknown) {
+  return usagePageSchema.parse(body).data;
+}
+
+async function getUsage(
+  query = "",
+): Promise<{ status: number; body: unknown }> {
   const response = await GET(
     new Request(`http://localhost:3000/api/usage${query}`),
   );
@@ -95,7 +109,7 @@ describe("GET /api/usage (daily totals per model)", () => {
     const { status, body } = await getUsage();
 
     expect(status).toBe(200);
-    expect(body.data.rows).toEqual([
+    expect(body).toHaveProperty("data.rows", [
       expect.objectContaining({ day: "2026-10-07", model: "claude-haiku-5-5" }),
       expect.objectContaining({
         day: "2026-10-07",
@@ -134,7 +148,7 @@ describe("GET /api/usage (daily totals per model)", () => {
 
     const { body } = await getUsage();
 
-    expect(body.data.rows).toEqual([
+    expect(body).toHaveProperty("data.rows", [
       {
         day: "2026-10-07",
         model: "claude-haiku-5-5",
@@ -163,23 +177,23 @@ describe("GET /api/usage (daily totals per model)", () => {
       rows.map((row) => `${row.day} ${row.model}`);
 
     const first = await getUsage("?days=2");
-    expect(dayAndModel(first.body.data.rows)).toEqual([
+    expect(dayAndModel(usagePage(first.body).rows)).toEqual([
       "2026-10-08 claude-haiku-5-5",
       "2026-10-08 claude-sonnet-5-5",
       "2026-10-07 claude-haiku-5-5",
     ]);
-    expect(first.body.data.nextBefore).toBe("2026-10-07");
+    expect(first.body).toHaveProperty("data.nextBefore", "2026-10-07");
 
     const second = await getUsage(
-      `?days=2&before=${first.body.data.nextBefore}`,
+      `?days=2&before=${usagePage(first.body).nextBefore}`,
     );
-    expect(dayAndModel(second.body.data.rows)).toEqual([
+    expect(dayAndModel(usagePage(second.body).rows)).toEqual([
       "2026-10-05 claude-haiku-5-5",
       "2026-10-05 claude-opus-5-5",
       "2026-10-05 claude-sonnet-5-5",
       "2026-10-01 claude-haiku-5-5",
     ]);
-    expect(second.body.data.nextBefore).toBeNull();
+    expect(second.body).toHaveProperty("data.nextBefore", null);
   });
 
   it("has no next page when the last page ends exactly on the oldest day", async () => {
@@ -190,8 +204,8 @@ describe("GET /api/usage (daily totals per model)", () => {
 
     const { body } = await getUsage("?days=2");
 
-    expect(body.data.rows).toHaveLength(2);
-    expect(body.data.nextBefore).toBeNull();
+    expect(body).toHaveProperty("data.rows.length", 2);
+    expect(body).toHaveProperty("data.nextBefore", null);
   });
 
   it("shows a user only their own usage, never another user's", async () => {
@@ -203,7 +217,7 @@ describe("GET /api/usage (daily totals per model)", () => {
 
     const { body } = await getUsage();
 
-    expect(body.data.rows).toEqual([
+    expect(body).toHaveProperty("data.rows", [
       expect.objectContaining({ day: "2026-10-07", turns: 1, credits: 2 }),
     ]);
   });
@@ -216,7 +230,7 @@ describe("GET /api/usage (daily totals per model)", () => {
 
     const { body } = await getUsage();
 
-    expect(body.data.rows.map((row: { day: string }) => row.day)).toEqual([
+    expect(usagePage(body).rows.map((row) => row.day)).toEqual([
       "2026-10-08",
       "2026-10-07",
     ]);
@@ -233,7 +247,7 @@ describe("GET /api/usage (daily totals per model)", () => {
 
     const { body } = await getUsage("?from=2026-10-06&to=2026-10-07");
 
-    expect(body.data.rows).toEqual([
+    expect(body).toHaveProperty("data.rows", [
       expect.objectContaining({ day: "2026-10-07", turns: 2, credits: 12 }),
       expect.objectContaining({ day: "2026-10-06", turns: 1, credits: 9 }),
     ]);
@@ -248,7 +262,7 @@ describe("GET /api/usage (daily totals per model)", () => {
 
     const { body } = await getUsage("?from=2026-10-07&to=2026-10-07");
 
-    expect(body.data.rows).toEqual([
+    expect(body).toHaveProperty("data.rows", [
       expect.objectContaining({ day: "2026-10-07", turns: 2, credits: 12 }),
     ]);
   });
@@ -259,7 +273,7 @@ describe("GET /api/usage (daily totals per model)", () => {
     const { status, body } = await getUsage();
 
     expect(status).toBe(401);
-    expect(body.code).toBe("UNAUTHORIZED");
+    expect(body).toHaveProperty("code", "UNAUTHORIZED");
   });
 
   it("returns 429 when the user is rate limited", async () => {
@@ -273,7 +287,7 @@ describe("GET /api/usage (daily totals per model)", () => {
     const { status, body } = await getUsage();
 
     expect(status).toBe(429);
-    expect(body.code).toBe("RATE_LIMIT_EXCEEDED");
+    expect(body).toHaveProperty("code", "RATE_LIMIT_EXCEEDED");
   });
 
   it.each([
@@ -290,6 +304,6 @@ describe("GET /api/usage (daily totals per model)", () => {
     const { status, body } = await getUsage(query);
 
     expect(status).toBe(400);
-    expect(body.code).toBe("VALIDATION_ERROR");
+    expect(body).toHaveProperty("code", "VALIDATION_ERROR");
   });
 });

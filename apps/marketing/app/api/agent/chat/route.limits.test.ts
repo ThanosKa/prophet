@@ -125,8 +125,14 @@ describe("field sizes in POST /api/agent/chat", () => {
     for (const response of responses) await response.text();
 
     expect(responses.map((response) => response.status)).toEqual([200, 200]);
-    const sentResult = (call: number) =>
-      sentParams(call).messages[1].content[0].content;
+    const sentResult = (call: number): string => {
+      const content = sentParams(call).messages[1]?.content;
+      const block = Array.isArray(content) ? content[0] : undefined;
+      if (block?.type !== "tool_result" || typeof block.content !== "string") {
+        throw new Error(`no tool result text in Turn ${call}`);
+      }
+      return block.content;
+    };
     expect(sentResult(0).length).toBeLessThan(200_200);
     expect(sentResult(0).startsWith(hugeSnapshot.slice(0, 199_000))).toBe(true);
     expect(sentResult(0)).toMatch(/shortened/i);

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 
 async function workerLogger() {
   vi.stubGlobal("navigator", { userAgent: "Cloudflare-Workers" });
@@ -13,6 +14,14 @@ function consoleSpies() {
     warn: vi.spyOn(console, "warn").mockImplementation(() => {}),
     error: vi.spyOn(console, "error").mockImplementation(() => {}),
   };
+}
+
+const loggedLineSchema = z
+  .object({ msg: z.string().optional(), error: z.unknown() })
+  .passthrough();
+
+function loggedLine(line: unknown) {
+  return loggedLineSchema.parse(JSON.parse(String(line)));
 }
 
 describe("logger on the Workers runtime", () => {
@@ -48,13 +57,13 @@ describe("logger on the Workers runtime", () => {
     logger.warn("Rate limit exceeded for agent chat");
 
     expect(
-      consoleOut.error.mock.calls.map(([line]) => JSON.parse(String(line)).msg),
+      consoleOut.error.mock.calls.map(([line]) => loggedLine(line).msg),
     ).toEqual([
       "Failed to settle credit reservation; hold kept",
       "Worker cannot start",
     ]);
     expect(
-      consoleOut.warn.mock.calls.map(([line]) => JSON.parse(String(line)).msg),
+      consoleOut.warn.mock.calls.map(([line]) => loggedLine(line).msg),
     ).toEqual(["Rate limit exceeded for agent chat"]);
     expect(consoleOut.log).not.toHaveBeenCalled();
   });
@@ -78,12 +87,15 @@ describe("logger", () => {
       "Webhook signature verification failed",
     );
 
-    const line = JSON.parse(String(consoleOut.error.mock.calls[0][0]));
+    const line = loggedLine(consoleOut.error.mock.calls[0][0]);
     expect(line.error).toMatchObject({
       type: "Error",
       message: "No signatures found matching the expected signature",
     });
-    expect(line.error.stack).toContain("No signatures found");
+    expect(line.error).toHaveProperty(
+      "stack",
+      expect.stringContaining("No signatures found"),
+    );
   });
 
   it("leaves a string logged under `error` as it is", async () => {
@@ -92,7 +104,7 @@ describe("logger", () => {
 
     logger.error({ error: "connection refused" }, "Agent streaming error");
 
-    expect(JSON.parse(String(consoleOut.error.mock.calls[0][0])).error).toBe(
+    expect(loggedLine(consoleOut.error.mock.calls[0][0]).error).toBe(
       "connection refused",
     );
   });

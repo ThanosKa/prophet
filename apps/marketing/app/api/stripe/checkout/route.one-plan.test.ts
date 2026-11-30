@@ -1,3 +1,4 @@
+import type Stripe from "stripe";
 import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
 import { generateDrizzleJson, generateMigration } from "drizzle-kit/api";
 import { sql } from "drizzle-orm";
@@ -13,7 +14,12 @@ vi.mock("@/lib/db", async () => {
 
 const mocks = vi.hoisted(() => ({
   auth: vi.fn<() => Promise<{ userId: string | null }>>(),
-  createSession: vi.fn(),
+  createSession:
+    vi.fn<
+      (
+        params: Stripe.Checkout.SessionCreateParams,
+      ) => Promise<{ id: string; url: string }>
+    >(),
 }));
 
 vi.mock("@clerk/nextjs/server", () => ({ auth: mocks.auth }));
@@ -70,7 +76,9 @@ async function givenUser(plan: PlanState) {
     .values({ id: USER_ID, email: "subscriber@example.com", ...plan });
 }
 
-async function checkout(body: unknown) {
+async function checkout(
+  body: unknown,
+): Promise<{ status: number; body: unknown }> {
   const response = await POST(
     new Request("http://localhost/api/stripe/checkout", {
       method: "POST",
@@ -90,7 +98,7 @@ describe("POST /api/stripe/checkout refuses a second plan", () => {
     });
 
     expect(status).toBe(409);
-    expect(body.code).toBe("SUBSCRIPTION_EXISTS");
+    expect(body).toHaveProperty("code", "SUBSCRIPTION_EXISTS");
     expect(mocks.createSession).not.toHaveBeenCalled();
   });
 
@@ -100,7 +108,7 @@ describe("POST /api/stripe/checkout refuses a second plan", () => {
     const { status, body } = await checkout({ tier: "ultra" });
 
     expect(status).toBe(409);
-    expect(body.code).toBe("SUBSCRIPTION_EXISTS");
+    expect(body).toHaveProperty("code", "SUBSCRIPTION_EXISTS");
     expect(mocks.createSession).not.toHaveBeenCalled();
   });
 
@@ -110,7 +118,7 @@ describe("POST /api/stripe/checkout refuses a second plan", () => {
     const { status, body } = await checkout({ tier: "pro" });
 
     expect(status).toBe(409);
-    expect(body.code).toBe("SUBSCRIPTION_EXISTS");
+    expect(body).toHaveProperty("code", "SUBSCRIPTION_EXISTS");
     expect(mocks.createSession).not.toHaveBeenCalled();
   });
 });
@@ -122,7 +130,7 @@ describe("POST /api/stripe/checkout still opens a plan checkout without a live p
     const { status, body } = await checkout({ tier: "pro" });
 
     expect(status).toBe(200);
-    expect(body.url).toBe("https://checkout.stripe.test/cs_test");
+    expect(body).toHaveProperty("url", "https://checkout.stripe.test/cs_test");
     expect(mocks.createSession).toHaveBeenCalledTimes(1);
   });
 

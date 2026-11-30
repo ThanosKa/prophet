@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
 import { generateDrizzleJson, generateMigration } from "drizzle-kit/api";
 import { sql } from "drizzle-orm";
+import { z } from "zod";
 import { userBalanceSchema } from "@prophet/shared/schemas";
 import * as schema from "@/lib/db/schema";
 import { GET } from "./route";
@@ -59,15 +60,19 @@ describe("GET /api/auth/user", () => {
     });
 
     const response = await GET();
-    const body = await response.json();
+    const body: unknown = await response.json();
 
     expect(response.status).toBe(200);
-    expect(body.data).toMatchObject({
-      id: USER_ID,
-      creditsRemaining: 13,
-      purchasedCredits: 10,
+    expect(body).toMatchObject({
+      data: {
+        id: USER_ID,
+        creditsRemaining: 13,
+        purchasedCredits: 10,
+      },
     });
-    expect(userBalanceSchema.safeParse(body.data).success).toBe(true);
+    expect(z.object({ data: userBalanceSchema }).safeParse(body).success).toBe(
+      true,
+    );
   });
 
   it("counts negative Subscription credits in the total", async () => {
@@ -79,11 +84,10 @@ describe("GET /api/auth/user", () => {
     });
 
     const response = await GET();
-    const body = await response.json();
+    const body: unknown = await response.json();
 
-    expect(body.data).toMatchObject({
-      creditsRemaining: 8,
-      purchasedCredits: 10,
+    expect(body).toMatchObject({
+      data: { creditsRemaining: 8, purchasedCredits: 10 },
     });
   });
 });

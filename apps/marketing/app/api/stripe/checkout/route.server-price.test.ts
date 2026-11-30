@@ -1,3 +1,4 @@
+import type Stripe from "stripe";
 import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
 import { generateDrizzleJson, generateMigration } from "drizzle-kit/api";
 import { sql } from "drizzle-orm";
@@ -13,7 +14,12 @@ vi.mock("@/lib/db", async () => {
 
 const mocks = vi.hoisted(() => ({
   auth: vi.fn<() => Promise<{ userId: string | null }>>(),
-  createSession: vi.fn(),
+  createSession:
+    vi.fn<
+      (
+        params: Stripe.Checkout.SessionCreateParams,
+      ) => Promise<{ id: string; url: string }>
+    >(),
 }));
 
 vi.mock("@clerk/nextjs/server", () => ({ auth: mocks.auth }));
@@ -53,7 +59,9 @@ beforeEach(async () => {
     .values({ id: USER_ID, email: "buyer@example.com" });
 });
 
-async function checkout(body: unknown) {
+async function checkout(
+  body: unknown,
+): Promise<{ status: number; body: unknown }> {
   const response = await POST(
     new Request("http://localhost/api/stripe/checkout", {
       method: "POST",
@@ -77,7 +85,7 @@ describe("POST /api/stripe/checkout prices every session on the server", () => {
     });
 
     expect(status).toBe(200);
-    expect(body.url).toBe("https://checkout.stripe.test/cs_test");
+    expect(body).toHaveProperty("url", "https://checkout.stripe.test/cs_test");
     const session = createdSession();
     expect(session.mode).toBe("subscription");
     expect(session.line_items).toEqual([

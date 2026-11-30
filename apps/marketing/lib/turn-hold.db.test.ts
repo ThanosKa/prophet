@@ -9,9 +9,9 @@ import { takeHold } from "./turn-hold";
 
 const logger = vi.hoisted(() => ({
   debug: vi.fn(),
-  info: vi.fn(),
-  warn: vi.fn(),
-  error: vi.fn(),
+  info: vi.fn<(fields: Record<string, unknown>, message: string) => void>(),
+  warn: vi.fn<(fields: Record<string, unknown>, message: string) => void>(),
+  error: vi.fn<(fields: Record<string, unknown>, message: string) => void>(),
 }));
 vi.mock("@/lib/logger", () => ({ logger }));
 
@@ -58,7 +58,9 @@ function faultyDb() {
         };
       }
       const value: unknown = Reflect.get(target, prop, target);
-      return typeof value === "function" ? value.bind(target) : value;
+      return typeof value === "function"
+        ? (...args: unknown[]): unknown => Reflect.apply(value, target, args)
+        : value;
     },
   });
   return {

@@ -2,6 +2,7 @@ import { vi, type Mock } from "vitest";
 import { generateDrizzleJson, generateMigration } from "drizzle-kit/api";
 import { asc, eq, sql } from "drizzle-orm";
 import * as schema from "@/lib/db/schema";
+import type { MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resources/messages";
 import type { checkRateLimit } from "@/lib/ratelimit";
 
 export {
@@ -16,11 +17,20 @@ export {
 } from "./anthropic-stream-stubs";
 export type { ApiBlock, StopReason, Usage } from "./anthropic-stream-stubs";
 
+export type SentParams = MessageCreateParamsNonStreaming;
+
+type LogCall = (fields: Record<string, unknown>, message: string) => void;
+
 const mocks = vi.hoisted(() => ({
   auth: vi.fn<() => Promise<{ userId: string | null }>>(),
   checkRateLimit: vi.fn<typeof checkRateLimit>(),
-  stream: vi.fn(),
-  logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+  stream: vi.fn<(params: SentParams) => unknown>(),
+  logger: {
+    debug: vi.fn<LogCall>(),
+    info: vi.fn<LogCall>(),
+    warn: vi.fn<LogCall>(),
+    error: vi.fn<LogCall>(),
+  },
   logRequest: vi.fn(),
 }));
 
@@ -44,9 +54,11 @@ const { db } = await import("@/lib/db");
 const { POST } = await import("./route");
 
 export { db };
-export const streamMock: Mock = mocks.stream;
-export const loggerMock: Record<"debug" | "info" | "warn" | "error", Mock> =
-  mocks.logger;
+export const streamMock: Mock<(params: SentParams) => unknown> = mocks.stream;
+export const loggerMock: Record<
+  "debug" | "info" | "warn" | "error",
+  Mock<(fields: Record<string, unknown>, message: string) => void>
+> = mocks.logger;
 export const logRequestMock: Mock = mocks.logRequest;
 
 export async function createTables(): Promise<void> {
@@ -159,7 +171,7 @@ export async function readToEnd(
   }
 }
 
-export function sentParams(call = 0) {
+export function sentParams(call = 0): SentParams {
   const params = streamMock.mock.calls[call]?.[0];
   if (!params) throw new Error(`no Anthropic call #${call}`);
   return params;
@@ -172,11 +184,10 @@ export async function storedMessages(
     where: eq(schema.messages.chatId, chatId),
     orderBy: [asc(schema.messages.createdAt)],
   });
-  return rows.map(({ role, content, toolCalls }) => ({
-    role,
-    content,
-    toolCalls: toolCalls === null ? null : JSON.parse(toolCalls),
-  }));
+  return rows.map(({ role, content, toolCalls }) => {
+    const parsed: unknown = toolCalls === null ? null : JSON.parse(toolCalls);
+    return { role, content, toolCalls: parsed };
+  });
 }
 
 export async function balance(userId: string): Promise<number | undefined> {

@@ -57,11 +57,11 @@ describe("GET /api/chats", () => {
 
     const request = new Request("http://localhost:3000/api/chats");
     const response = await GET(request);
-    const data = await response.json();
+    const data: unknown = await response.json();
 
     expect(response.status).toBe(401);
-    expect(data.error).toBe("Unauthorized");
-    expect(data.code).toBe("UNAUTHORIZED");
+    expect(data).toHaveProperty("error", "Unauthorized");
+    expect(data).toHaveProperty("code", "UNAUTHORIZED");
   });
 
   it("returns 429 when rate limited", async () => {
@@ -74,11 +74,11 @@ describe("GET /api/chats", () => {
 
     const request = new Request("http://localhost:3000/api/chats");
     const response = await GET(request);
-    const data = await response.json();
+    const data: unknown = await response.json();
 
     expect(response.status).toBe(429);
-    expect(data.error).toBe("Too many requests");
-    expect(data.code).toBe("RATE_LIMIT_EXCEEDED");
+    expect(data).toHaveProperty("error", "Too many requests");
+    expect(data).toHaveProperty("code", "RATE_LIMIT_EXCEEDED");
   });
 
   it("returns paginated chats with default limit", async () => {
@@ -94,12 +94,12 @@ describe("GET /api/chats", () => {
 
     const request = new Request("http://localhost:3000/api/chats");
     const response = await GET(request);
-    const data = await response.json();
+    const data: unknown = await response.json();
 
     expect(response.status).toBe(200);
-    expect(data.data.chats).toHaveLength(5);
-    expect(data.data.hasMore).toBe(false);
-    expect(data.data.nextCursor).toBe(null);
+    expect(data).toHaveProperty("data.chats.length", 5);
+    expect(data).toHaveProperty("data.hasMore", false);
+    expect(data).toHaveProperty("data.nextCursor", null);
   });
 
   it("respects the limit parameter and returns nextCursor", async () => {
@@ -118,13 +118,14 @@ describe("GET /api/chats", () => {
       `http://localhost:3000/api/chats?limit=${limit}`,
     );
     const response = await GET(request);
-    const data = await response.json();
+    const data: unknown = await response.json();
 
     expect(response.status).toBe(200);
-    expect(data.data.chats).toHaveLength(limit);
-    expect(data.data.hasMore).toBe(true);
-    expect(data.data.nextCursor).toBeTruthy();
-    expect(data.data.nextCursor.beforeUpdatedAt).toBe(
+    expect(data).toHaveProperty("data.chats.length", limit);
+    expect(data).toHaveProperty("data.hasMore", true);
+    expect(data).toHaveProperty("data.nextCursor", expect.anything());
+    expect(data).toHaveProperty(
+      "data.nextCursor.beforeUpdatedAt",
       mockChats[9].updatedAt.toISOString(),
     );
   });
@@ -145,12 +146,12 @@ describe("GET /api/chats", () => {
       `http://localhost:3000/api/chats?limit=${limit}`,
     );
     const response = await GET(request);
-    const data = await response.json();
+    const data: unknown = await response.json();
 
     expect(response.status).toBe(200);
-    expect(data.data.chats).toHaveLength(3);
-    expect(data.data.hasMore).toBe(false);
-    expect(data.data.nextCursor).toBe(null);
+    expect(data).toHaveProperty("data.chats.length", 3);
+    expect(data).toHaveProperty("data.hasMore", false);
+    expect(data).toHaveProperty("data.nextCursor", null);
   });
 
   it("filters chats using beforeUpdatedAt cursor", async () => {
@@ -169,10 +170,10 @@ describe("GET /api/chats", () => {
       `http://localhost:3000/api/chats?beforeUpdatedAt=${cursorDate.toISOString()}`,
     );
     const response = await GET(request);
-    const data = await response.json();
+    const data: unknown = await response.json();
 
     expect(response.status).toBe(200);
-    expect(data.data.chats).toHaveLength(5);
+    expect(data).toHaveProperty("data.chats.length", 5);
 
     expect(mocks.chatsFindMany).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -196,11 +197,11 @@ describe("GET /api/chats", () => {
 
     const request = new Request("http://localhost:3000/api/chats?limit=500");
     const response = await GET(request);
-    const data = await response.json();
+    const data: unknown = await response.json();
 
     expect(response.status).toBe(200);
-    expect(data.data.chats).toHaveLength(200);
-    expect(data.data.hasMore).toBe(true);
+    expect(data).toHaveProperty("data.chats.length", 200);
+    expect(data).toHaveProperty("data.hasMore", true);
 
     expect(mocks.chatsFindMany).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -231,11 +232,11 @@ describe("GET /api/chats", () => {
 
     const request = new Request("http://localhost:3000/api/chats");
     const response = await GET(request);
-    const data = await response.json();
+    const data: unknown = await response.json();
 
     expect(response.status).toBe(200);
-    expect(data.data.chats[0].id).toBe("chat_1");
-    expect(data.data.chats[1].id).toBe("chat_2");
+    expect(data).toHaveProperty("data.chats[0].id", "chat_1");
+    expect(data).toHaveProperty("data.chats[1].id", "chat_2");
   });
 
   it("answers a database failure with a generic 500 that leaks no connection details", async () => {

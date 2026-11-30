@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import type { MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resources/messages";
 import { POST } from "./route";
 import { LEGACY_MODEL_ALIASES } from "@prophet/shared/schemas/agent";
 import {
@@ -13,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   insert: vi.fn(),
   update: vi.fn(),
   transaction: vi.fn(),
-  stream: vi.fn(),
+  stream: vi.fn<(params: MessageCreateParamsNonStreaming) => unknown>(),
 }));
 
 vi.mock("@clerk/nextjs/server", () => ({
@@ -267,12 +268,17 @@ function mockSearchTurn(webSearchRequests: number) {
   mocks.stream.mockResolvedValue(mockStream);
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
 async function drain(response: Response): Promise<Record<string, unknown>[]> {
   const text = await response.text();
   return text
     .split("\n")
     .filter((line) => line.startsWith("data: "))
-    .map((line) => JSON.parse(line.slice(6)));
+    .map((line): unknown => JSON.parse(line.slice(6)))
+    .filter(isRecord);
 }
 
 function post(body: Record<string, unknown>) {
@@ -286,7 +292,7 @@ function post(body: Record<string, unknown>) {
 }
 
 function calledModel(): string {
-  return mocks.stream.mock.calls[0][0].model as string;
+  return mocks.stream.mock.calls[0][0].model;
 }
 
 function calledTools(): Array<{ type?: string; name?: string }> {

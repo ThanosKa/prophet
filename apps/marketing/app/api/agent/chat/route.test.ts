@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({
   chatsFindFirst: vi.fn(),
   usersFindFirst: vi.fn(),
   messagesFindMany: vi.fn(),
-  stream: vi.fn(),
+  stream: vi.fn<(params: { messages: Array<{ role: string }> }) => unknown>(),
 }));
 
 vi.mock("@clerk/nextjs/server", () => ({
@@ -35,7 +35,7 @@ vi.mock("@/lib/db", () => ({
         })),
       })),
     })),
-    transaction: vi.fn((callback) =>
+    transaction: vi.fn((callback: (tx: object) => unknown) =>
       callback({
         insert: vi.fn(() => ({
           values: vi.fn(() => Promise.resolve()),
@@ -122,11 +122,12 @@ describe("POST /api/agent/chat", () => {
       });
 
       const response = await POST(request);
-      const data = await response.json();
+      const data: unknown = await response.json();
 
       expect(response.status).toBe(401);
-      expect(data.code).toBe("UNAUTHORIZED");
-      expect(data.error).toBe(
+      expect(data).toHaveProperty("code", "UNAUTHORIZED");
+      expect(data).toHaveProperty(
+        "error",
         "Your session has expired. Please sign out and sign in again.",
       );
     });
@@ -152,10 +153,13 @@ describe("POST /api/agent/chat", () => {
       });
 
       const response = await POST(request);
-      const data = await response.json();
+      const data: unknown = await response.json();
 
       expect(response.status).toBe(429);
-      expect(data.error).toContain("Too many requests");
+      expect(data).toHaveProperty(
+        "error",
+        expect.stringContaining("Too many requests"),
+      );
       expect(response.headers.get("X-RateLimit-Limit")).toBe("10");
       expect(response.headers.get("X-RateLimit-Remaining")).toBe("0");
     });
@@ -181,10 +185,13 @@ describe("POST /api/agent/chat", () => {
       });
 
       const response = await POST(request);
-      const data = await response.json();
+      const data: unknown = await response.json();
 
       expect(response.status).toBe(400);
-      expect(data.error).toContain("Invalid request body");
+      expect(data).toHaveProperty(
+        "error",
+        expect.stringContaining("Invalid request body"),
+      );
     });
 
     it("accepts initial request with userMessage", async () => {
@@ -240,7 +247,7 @@ describe("POST /api/agent/chat", () => {
         },
         finalMessage: vi.fn(() => Promise.resolve({ stop_reason: "end_turn" })),
       };
-      mocks.stream.mockResolvedValue(mockStream as any);
+      mocks.stream.mockResolvedValue(mockStream);
 
       const request = new Request("http://localhost:3000/api/agent/chat", {
         method: "POST",
@@ -299,7 +306,7 @@ describe("POST /api/agent/chat", () => {
         },
         finalMessage: vi.fn(() => Promise.resolve({ stop_reason: "end_turn" })),
       };
-      mocks.stream.mockResolvedValue(mockStream as any);
+      mocks.stream.mockResolvedValue(mockStream);
 
       const request = new Request("http://localhost:3000/api/agent/chat", {
         method: "POST",
@@ -364,11 +371,14 @@ describe("POST /api/agent/chat", () => {
       });
 
       const response = await POST(request);
-      const data = await response.json();
+      const data: unknown = await response.json();
 
       expect(response.status).toBe(400);
-      expect(data.error).toContain(
-        "Either userMessage or toolResults is required",
+      expect(data).toHaveProperty(
+        "error",
+        expect.stringContaining(
+          "Either userMessage or toolResults is required",
+        ),
       );
     });
   });
@@ -413,7 +423,7 @@ describe("POST /api/agent/chat", () => {
       });
 
       const response = await POST(request);
-      const data = await response.json();
+      const data: unknown = await response.json();
 
       expect(response.status).toBe(409);
       expect(response.headers.get("Retry-After")).toBe("5");
@@ -464,11 +474,12 @@ describe("POST /api/agent/chat", () => {
       });
 
       const response = await POST(request);
-      const data = await response.json();
+      const data: unknown = await response.json();
 
       expect(response.status).toBe(402);
-      expect(data.code).toBe("INSUFFICIENT_BALANCE");
-      expect(data.error).toBe(
+      expect(data).toHaveProperty("code", "INSUFFICIENT_BALANCE");
+      expect(data).toHaveProperty(
+        "error",
         "You're out of credits. Buy more credits or upgrade your plan to keep going.",
       );
     });
@@ -515,7 +526,7 @@ describe("POST /api/agent/chat", () => {
         },
         finalMessage: vi.fn(() => Promise.resolve({ stop_reason: "end_turn" })),
       };
-      mocks.stream.mockResolvedValue(mockStream as any);
+      mocks.stream.mockResolvedValue(mockStream);
 
       const request = new Request("http://localhost:3000/api/agent/chat", {
         method: "POST",
@@ -553,10 +564,13 @@ describe("POST /api/agent/chat", () => {
       });
 
       const response = await POST(request);
-      const data = await response.json();
+      const data: unknown = await response.json();
 
       expect(response.status).toBe(404);
-      expect(data.error).toContain("Chat not found");
+      expect(data).toHaveProperty(
+        "error",
+        expect.stringContaining("Chat not found"),
+      );
     });
   });
 
@@ -593,10 +607,13 @@ describe("POST /api/agent/chat", () => {
       });
 
       const response = await POST(request);
-      const data = await response.json();
+      const data: unknown = await response.json();
 
       expect(response.status).toBe(404);
-      expect(data.error).toContain("User not found");
+      expect(data).toHaveProperty(
+        "error",
+        expect.stringContaining("User not found"),
+      );
     });
   });
 
@@ -645,7 +662,7 @@ describe("POST /api/agent/chat", () => {
         },
       ] as any);
 
-      let capturedMessages: any[] = [];
+      let capturedMessages: Array<{ role: string }> = [];
       const mockStream = {
         [Symbol.asyncIterator]: async function* () {
           yield {
@@ -668,9 +685,9 @@ describe("POST /api/agent/chat", () => {
           }),
         ),
       };
-      mocks.stream.mockImplementation((params: any) => {
+      mocks.stream.mockImplementation((params) => {
         capturedMessages = params.messages;
-        return mockStream as any;
+        return mockStream;
       });
 
       const request = new Request("http://localhost:3000/api/agent/chat", {

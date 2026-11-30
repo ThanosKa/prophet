@@ -49,7 +49,7 @@ describe("redirectToStripeSession", () => {
 
 describe("downloadUsageExport", () => {
   it("saves the CSV on success", async () => {
-    const save = vi.fn();
+    const save = vi.fn<(file: Blob) => void>();
     const notifyError = vi.fn();
     await downloadUsageExport({
       request: async () =>
