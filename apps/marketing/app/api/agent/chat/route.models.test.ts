@@ -292,11 +292,15 @@ function post(body: Record<string, unknown>) {
 }
 
 function calledModel(): string {
-  return mocks.stream.mock.calls[0][0].model;
+  const call = mocks.stream.mock.calls[0];
+  if (!call) throw new Error("stream was not called");
+  return call[0].model;
 }
 
 function calledTools(): Array<{ type?: string; name?: string }> {
-  return (mocks.stream.mock.calls[0][0].tools ?? []) as Array<{
+  const call = mocks.stream.mock.calls[0];
+  if (!call) throw new Error("stream was not called");
+  return (call[0].tools ?? []) as Array<{
     type?: string;
     name?: string;
   }>;
@@ -564,6 +568,6 @@ describe("Web search gating and billing", () => {
     const searchResult = done.contentBlocks.find(
       (b) => b.type === "web_search_tool_result",
     );
-    expect(searchResult?.content?.[0].encrypted_content).toBe("ENC");
+    expect(searchResult?.content?.[0]?.encrypted_content).toBe("ENC");
   });
 });

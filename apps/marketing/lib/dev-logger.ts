@@ -36,7 +36,9 @@ export class DevLogger {
     const timestamp = new Date().toISOString();
 
     const lastMessage = messages[messages.length - 1];
-    const userMessage = this.extractTextFromMessage(lastMessage);
+    const userMessage = lastMessage
+      ? this.extractTextFromMessage(lastMessage)
+      : "";
 
     const llmInput = messages
       .map(

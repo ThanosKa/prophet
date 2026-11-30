@@ -13,6 +13,8 @@ import { observeSentinel } from "@/lib/observe-sentinel";
 import { useUIStore } from "@/store/ui-store";
 import type { Chat } from "@prophet/shared/types";
 
+type ChatGroup = { label: string; chats: Chat[] };
+
 type ChatHistoryProps = {
   chats: Chat[];
   onSelectChat: (chatId: string) => void;
@@ -73,7 +75,7 @@ export function ChatHistory({
     const thirtyDaysAgo = new Date(today);
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
-    const groups: { label: string; chats: Chat[] }[] = [
+    const groups: [ChatGroup, ChatGroup, ChatGroup, ChatGroup, ChatGroup] = [
       { label: "Today", chats: [] },
       { label: "Yesterday", chats: [] },
       { label: "Previous 7 Days", chats: [] },

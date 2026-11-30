@@ -717,11 +717,9 @@ describe("POST /api/agent/chat", () => {
       const response = await POST(request);
       expect(response.status).toBe(200);
 
-      for (let i = 1; i < capturedMessages.length; i++) {
-        const prevRole = capturedMessages[i - 1].role;
-        const currRole = capturedMessages[i].role;
-        expect(currRole).not.toBe(prevRole);
-      }
+      capturedMessages.slice(1).forEach((message, i) => {
+        expect(message.role).not.toBe(capturedMessages[i]?.role);
+      });
     });
   });
 });

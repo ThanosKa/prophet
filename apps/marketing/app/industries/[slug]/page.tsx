@@ -44,10 +44,12 @@ export default async function IndustryPage({
     .map((s) => industries.find((ind) => ind.slug === s))
     .filter(Boolean);
 
+  const firstWorkflowTitle = industry.workflows[0]?.title ?? "everyday tasks";
+
   const faqItems = [
     {
       question: `How does Prophet AI help with ${industry.title.toLowerCase()}?`,
-      answer: `${industry.description} It runs in the Chrome side panel, reads the page you are on, and can act on it with browser automation — so common tasks like "${industry.workflows[0].title}" happen without leaving your workflow.`,
+      answer: `${industry.description} It runs in the Chrome side panel, reads the page you are on, and can act on it with browser automation — so common tasks like "${firstWorkflowTitle}" happen without leaving your workflow.`,
     },
     {
       question: `Is Prophet free to try for ${industry.title.toLowerCase()}?`,

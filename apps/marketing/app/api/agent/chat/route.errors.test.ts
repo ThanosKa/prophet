@@ -38,7 +38,10 @@ function errorEvent(events: string): unknown {
     .split("\n\n")
     .map((frame) => frame.replace(/^data: /, ""))
     .filter((data) => data.includes('"type":"error"'));
-  return errors.length === 1 ? JSON.parse(errors[0]) : undefined;
+  const [only] = errors;
+  return errors.length === 1 && only !== undefined
+    ? JSON.parse(only)
+    : undefined;
 }
 
 describe("Anthropic 400 invalid_request errors in POST /api/agent/chat", () => {
@@ -131,6 +134,7 @@ describe("safety-classifier refusals in POST /api/agent/chat", () => {
   it("ends the run with an error instead of a blank reply, and still bills the tokens", async () => {
     streamMock.mockReturnValue(refusedTurn());
     const [before] = await db.select().from(schema.users);
+    if (!before) throw new Error("no seeded user");
 
     const events = await (
       await post({ userMessage: "Hello", model: "claude-haiku-5-5" })
@@ -144,6 +148,6 @@ describe("safety-classifier refusals in POST /api/agent/chat", () => {
     });
     expect(events).not.toContain('"type":"done"');
     const [after] = await db.select().from(schema.users);
-    expect(after.creditsRemaining).toBe(before.creditsRemaining - 1);
+    expect(after?.creditsRemaining).toBe(before.creditsRemaining - 1);
   });
 });

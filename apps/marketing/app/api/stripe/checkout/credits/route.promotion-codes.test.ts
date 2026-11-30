@@ -64,7 +64,8 @@ describe("POST /api/stripe/checkout/credits", () => {
 
     expect(response.status).toBe(200);
     expect(mocks.createSession).toHaveBeenCalledTimes(1);
-    const session = mocks.createSession.mock.calls[0][0];
+    const session = mocks.createSession.mock.calls[0]?.[0];
+    if (!session) throw new Error("no checkout session was created");
     expect(session.mode).toBe("payment");
     expect(session.line_items).toEqual([
       { price: EXTRA_CREDITS.priceId, quantity: 1 },

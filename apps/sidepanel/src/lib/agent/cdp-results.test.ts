@@ -64,7 +64,7 @@ describe("CDP result schemas", () => {
         },
       ],
     });
-    expect(tree.nodes[0].backendDOMNodeId).toBe(7);
+    expect(tree.nodes[0]?.backendDOMNodeId).toBe(7);
     expect(() => axTreeResultSchema.parse({})).toThrow();
   });
 

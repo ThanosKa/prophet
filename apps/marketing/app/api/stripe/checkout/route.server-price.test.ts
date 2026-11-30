@@ -73,7 +73,9 @@ async function checkout(
 
 function createdSession() {
   expect(mocks.createSession).toHaveBeenCalledTimes(1);
-  return mocks.createSession.mock.calls[0][0];
+  const call = mocks.createSession.mock.calls[0];
+  if (!call) throw new Error("no checkout session was created");
+  return call[0];
 }
 
 describe("POST /api/stripe/checkout prices every session on the server", () => {

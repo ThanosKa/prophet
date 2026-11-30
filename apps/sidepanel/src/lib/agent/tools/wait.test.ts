@@ -63,7 +63,8 @@ describe("waitForSelector", () => {
   it("defaults the page timeout to 10s and gives CDP 1s more", async () => {
     await waitForSelector({ selector: "#a" });
 
-    const [tabId, method, params, cdpTimeout] = cdp.sendCommand.mock.calls[0];
+    const [tabId, method, params, cdpTimeout] =
+      cdp.sendCommand.mock.calls[0] ?? [];
     expect(tabId).toBe(7);
     expect(method).toBe("Runtime.evaluate");
     expect(params).toHaveProperty(
@@ -78,28 +79,28 @@ describe("waitForSelector", () => {
     await waitForSelector({ selector: "#a", timeout: 2500 });
     await waitForSelector({ selector: "#a", timeout: 0 });
 
-    expect(cdp.sendCommand.mock.calls[0][2]).toHaveProperty(
+    expect(cdp.sendCommand.mock.calls[0]?.[2]).toHaveProperty(
       "expression",
       expect.stringContaining("}, 2500);"),
     );
-    expect(cdp.sendCommand.mock.calls[0][3]).toBe(3500);
-    expect(cdp.sendCommand.mock.calls[1][3]).toBe(11000);
+    expect(cdp.sendCommand.mock.calls[0]?.[3]).toBe(3500);
+    expect(cdp.sendCommand.mock.calls[1]?.[3]).toBe(11000);
   });
 
   it("caps the timeout at 30s", async () => {
     await waitForSelector({ selector: "#a", timeout: 120000 });
 
-    expect(cdp.sendCommand.mock.calls[0][2]).toHaveProperty(
+    expect(cdp.sendCommand.mock.calls[0]?.[2]).toHaveProperty(
       "expression",
       expect.stringContaining("}, 30000);"),
     );
-    expect(cdp.sendCommand.mock.calls[0][3]).toBe(31000);
+    expect(cdp.sendCommand.mock.calls[0]?.[3]).toBe(31000);
   });
 
   it("escapes backslashes and single quotes in the selector", async () => {
     await waitForSelector({ selector: `a[title='x\\y']` });
 
-    expect(cdp.sendCommand.mock.calls[0][2]).toHaveProperty(
+    expect(cdp.sendCommand.mock.calls[0]?.[2]).toHaveProperty(
       "expression",
       expect.stringContaining(
         `document.querySelector('a[title=\\'x\\\\y\\']')`,
@@ -111,11 +112,11 @@ describe("waitForSelector", () => {
     await waitForSelector({ selector: "#a" });
     await waitForSelector({ selector: "#a", visible: true });
 
-    expect(cdp.sendCommand.mock.calls[0][2]).toHaveProperty(
+    expect(cdp.sendCommand.mock.calls[0]?.[2]).toHaveProperty(
       "expression",
       expect.stringContaining("if (false) {"),
     );
-    expect(cdp.sendCommand.mock.calls[1][2]).toHaveProperty(
+    expect(cdp.sendCommand.mock.calls[1]?.[2]).toHaveProperty(
       "expression",
       expect.stringContaining("if (true) {"),
     );

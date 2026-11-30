@@ -85,6 +85,9 @@ export async function openRun({
         createdAt: sql`clock_timestamp()`,
       })
       .returning({ id: messages.id, createdAt: messages.createdAt });
+    if (!opening) {
+      throw new Error("Opening message insert returned no row");
+    }
     return { history, opening };
   });
 }

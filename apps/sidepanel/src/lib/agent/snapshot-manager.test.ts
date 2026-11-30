@@ -255,7 +255,7 @@ describe("SnapshotManager", () => {
       const actualUid = Array.from(snapshot.idToNode.keys())[0];
 
       expect(snapshot.idToNode.size).toBeGreaterThan(0);
-      expect(actualUid).toBeDefined();
+      if (actualUid === undefined) throw new Error("snapshot has no nodes");
 
       const node = snapshotManager.getNodeByUid(1, actualUid);
 
@@ -451,21 +451,21 @@ describe("SnapshotManager", () => {
       const results = snapshotManager.searchSnapshot(1, "submit");
 
       expect(results.length).toBe(1);
-      expect(results[0].name).toBe("Submit Form");
+      expect(results[0]?.name).toBe("Submit Form");
     });
 
     it("finds nodes by role", () => {
       const results = snapshotManager.searchSnapshot(1, "textbox");
 
       expect(results.length).toBe(1);
-      expect(results[0].role).toBe("textbox");
+      expect(results[0]?.role).toBe("textbox");
     });
 
     it("finds nodes by value", () => {
       const results = snapshotManager.searchSnapshot(1, "example.com");
 
       expect(results.length).toBe(1);
-      expect(results[0].value).toContain("example.com");
+      expect(results[0]?.value).toContain("example.com");
     });
 
     it("returns empty array for non-matching query", () => {
@@ -484,7 +484,7 @@ describe("SnapshotManager", () => {
       const results = snapshotManager.searchSnapshot(1, "Contact");
 
       expect(results.length).toBe(1);
-      expect(results[0].name).toBe("Contact Us");
+      expect(results[0]?.name).toBe("Contact Us");
     });
   });
 });

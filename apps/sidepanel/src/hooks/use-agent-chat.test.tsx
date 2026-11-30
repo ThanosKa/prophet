@@ -51,12 +51,19 @@ type FakeRun = {
   release: () => void;
 };
 
+function runAt(runs: FakeRun[], index: number): FakeRun {
+  const run = runs[index];
+  if (!run) throw new Error(`run ${index} has not started`);
+  return run;
+}
+
 function scriptRuns(
   script: Array<{ before: AgentRunEvent[]; after: AgentRunEvent[] }>,
 ) {
   const runs: FakeRun[] = [];
   vi.mocked(runAgentLoop).mockImplementation(async function* ({ signal }) {
     const step = script[runs.length];
+    if (!step) throw new Error(`no script step for run ${runs.length}`);
     const gate = deferred();
     runs.push({ signal, release: gate.resolve });
     yield* step.before;
@@ -137,10 +144,10 @@ describe("useAgentChat run isolation", () => {
       void current().sendMessage("chat-1", "second");
     });
 
-    await act(async () => runs[0].release());
+    await act(async () => runAt(runs, 0).release());
 
-    expect(runs[0].signal?.aborted).toBe(true);
-    expect(runs[1].signal?.aborted).toBe(false);
+    expect(runAt(runs, 0).signal?.aborted).toBe(true);
+    expect(runAt(runs, 1).signal?.aborted).toBe(false);
     expect(useChatStore.getState().isStreaming).toBe(true);
     expect(useAgentStore.getState().isActive).toBe(true);
     const contents = (useChatStore.getState().messages["chat-1"] ?? []).map(
@@ -148,7 +155,7 @@ describe("useAgentChat run isolation", () => {
     );
     expect(contents).not.toContain("freshstale");
 
-    await act(async () => runs[1].release());
+    await act(async () => runAt(runs, 1).release());
     expect(useChatStore.getState().isStreaming).toBe(false);
   });
 
@@ -170,7 +177,7 @@ describe("useAgentChat run isolation", () => {
     await act(async () => {
       void current().sendMessage("chat-1", "hi");
     });
-    await act(async () => runs[0].release());
+    await act(async () => runAt(runs, 0).release());
 
     expect(current().errorInfo?.code).toBe("CONCURRENT_REQUEST_LIMIT");
     expect(current().retryAfter).toBe(5);
@@ -191,7 +198,7 @@ describe("useAgentChat run isolation", () => {
     await act(async () => {
       void current().sendMessage("chat-1", "hi");
     });
-    await act(async () => runs[0].release());
+    await act(async () => runAt(runs, 0).release());
 
     expect(current().notice).toBe(
       'This answer hit the length limit and was cut short. Send "continue" for the rest.',
@@ -214,7 +221,7 @@ describe("useAgentChat run isolation", () => {
     await act(async () => {
       void current().sendMessage("chat-1", "hi");
     });
-    await act(async () => runs[0].release());
+    await act(async () => runAt(runs, 0).release());
 
     expect(current().notice).toBe(
       "This answer was cut short because your balance is low. Buy credits or switch to Haiku 5.5 for full-length answers.",
@@ -250,7 +257,7 @@ describe("useAgentChat run isolation", () => {
     await act(async () => {
       void current().sendMessage("chat-1", "hi");
     });
-    await act(async () => runs[0].release());
+    await act(async () => runAt(runs, 0).release());
 
     expect(useUIStore.getState()).toMatchObject({
       contextTokens: 45_200,
@@ -291,7 +298,7 @@ describe("useAgentChat run isolation", () => {
         void current().sendMessage("chat-1", "hi");
       });
       expect(current().notice).toBeNull();
-      await act(async () => runs[0].release());
+      await act(async () => runAt(runs, 0).release());
 
       const assistant = (useChatStore.getState().messages["chat-1"] ?? []).find(
         (m) => m.role === "assistant",
@@ -359,7 +366,7 @@ describe("useAgentChat run isolation", () => {
     await act(async () => {
       void current().sendMessage("chat-1", "hi");
     });
-    await act(async () => runs[0].release());
+    await act(async () => runAt(runs, 0).release());
 
     expect(current().error).toBe("Something went wrong. Please try again.");
   });
@@ -388,7 +395,7 @@ describe("useAgentChat run isolation", () => {
     await act(async () => {
       void current().sendMessage("chat-1", "hi");
     });
-    await act(async () => runs[0].release());
+    await act(async () => runAt(runs, 0).release());
 
     expect(current().error).toBe("Not enough credits for Opus.");
     expect(current().errorInfo).toEqual({
@@ -411,7 +418,7 @@ describe("useAgentChat run isolation", () => {
     await act(async () => {
       void current().sendMessage("chat-1", "hi");
     });
-    await act(async () => runs[0].release());
+    await act(async () => runAt(runs, 0).release());
 
     const assistant = (useChatStore.getState().messages["chat-1"] ?? []).find(
       (m) => m.role === "assistant",
@@ -445,7 +452,7 @@ describe("useAgentChat run isolation", () => {
     await act(async () => {
       void current().sendMessage("chat-1", "snap it");
     });
-    await act(async () => runs[0].release());
+    await act(async () => runAt(runs, 0).release());
 
     const assistant = (useChatStore.getState().messages["chat-1"] ?? []).find(
       (m) => m.role === "assistant",
@@ -476,7 +483,7 @@ describe("useAgentChat run isolation", () => {
     await act(async () => {
       void current().sendMessage("chat-1", "hi");
     });
-    await act(async () => runs[0].release());
+    await act(async () => runAt(runs, 0).release());
     expect(current().error).toBe("Not enough credits.");
 
     await act(async () => useChatStore.getState().setActiveChatId("chat-2"));

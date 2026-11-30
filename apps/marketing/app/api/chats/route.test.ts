@@ -126,7 +126,7 @@ describe("GET /api/chats", () => {
     expect(data).toHaveProperty("data.nextCursor", expect.anything());
     expect(data).toHaveProperty(
       "data.nextCursor.beforeUpdatedAt",
-      mockChats[9].updatedAt.toISOString(),
+      mockChats[9]?.updatedAt.toISOString(),
     );
   });
 

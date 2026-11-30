@@ -220,9 +220,9 @@ describe("Credit Calculation", () => {
 
     costs.sort((a, b) => a.pricing - b.pricing);
 
-    for (let i = 1; i < costs.length; i++) {
-      expect(costs[i].cost).toBeGreaterThan(costs[i - 1].cost);
-    }
+    costs.slice(1).forEach(({ cost }, i) => {
+      expect(cost).toBeGreaterThan(costs[i]?.cost ?? Infinity);
+    });
   });
 
   it("throws for unknown model", () => {

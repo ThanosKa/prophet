@@ -102,7 +102,7 @@ describe("agentChatRequestSchema", () => {
     const result = agentChatRequestSchema.safeParse(data);
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toContain("Invalid chat ID");
+      expect(result.error.issues[0]?.message).toContain("Invalid chat ID");
     }
   });
 
@@ -283,7 +283,7 @@ describe("agentInitialMessageSchema", () => {
     const result = agentInitialMessageSchema.safeParse(data);
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe("Message is required");
+      expect(result.error.issues[0]?.message).toBe("Message is required");
     }
   });
 
@@ -330,7 +330,7 @@ describe("agentContinueMessageSchema", () => {
     const result = agentContinueMessageSchema.safeParse(data);
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe(
+      expect(result.error.issues[0]?.message).toBe(
         "At least one tool result required",
       );
     }
@@ -348,7 +348,7 @@ describe("agentContinueMessageSchema", () => {
     const result = agentContinueMessageSchema.safeParse(data);
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe("Previous content required");
+      expect(result.error.issues[0]?.message).toBe("Previous content required");
     }
   });
 });
@@ -390,7 +390,7 @@ describe("clickElementInputSchema", () => {
     const result = clickElementInputSchema.safeParse(data);
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe("UID is required");
+      expect(result.error.issues[0]?.message).toBe("UID is required");
     }
   });
 
@@ -482,7 +482,7 @@ describe("navigateInputSchema", () => {
       const result = navigateInputSchema.safeParse({ url });
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe("Invalid URL");
+        expect(result.error.issues[0]?.message).toBe("Invalid URL");
       }
     }
   });
@@ -647,7 +647,7 @@ describe("searchSnapshotInputSchema", () => {
     const result = searchSnapshotInputSchema.safeParse(data);
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe("Query is required");
+      expect(result.error.issues[0]?.message).toBe("Query is required");
     }
   });
 
@@ -992,7 +992,7 @@ describe("Web search content blocks", () => {
       const content = result.data.content;
       expect(Array.isArray(content)).toBe(true);
       if (Array.isArray(content)) {
-        expect(content[0].encrypted_content).toBe("EqgfCioIARgBIiQ3");
+        expect(content[0]?.encrypted_content).toBe("EqgfCioIARgBIiQ3");
       }
     }
   });

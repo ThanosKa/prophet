@@ -175,6 +175,6 @@ describe("migration: repair Free users created without included Credits", () => 
       .select()
       .from(users)
       .where(eq(users.id, "webhook_free"));
-    expect(row.creditsIncluded).toBe(FREE_GRANT_AT_REPAIR);
+    expect(row?.creditsIncluded).toBe(FREE_GRANT_AT_REPAIR);
   });
 });

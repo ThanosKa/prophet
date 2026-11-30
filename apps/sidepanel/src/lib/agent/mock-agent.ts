@@ -118,7 +118,12 @@ function pickScenario(userMessage: string): MockScenario {
         runEnd: "run_budget",
       };
     default:
-      return MOCK_RESPONSES[Math.floor(Math.random() * MOCK_RESPONSES.length)];
+      return (
+        MOCK_RESPONSES[Math.floor(Math.random() * MOCK_RESPONSES.length)] ?? {
+          tools: [],
+          text: "Mock response.",
+        }
+      );
   }
 }
 

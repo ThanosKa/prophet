@@ -152,8 +152,8 @@ describe("releasing client tool calls in POST /api/agent/chat", () => {
 
     expect(framesOfType(events, "tool_use")).toEqual([]);
     const [done] = framesOfType(events, "done");
-    expect(done.stopReason).toBe("max_tokens");
-    expect(done.contentBlocks).toEqual([text("Opening the page.")]);
+    expect(done?.stopReason).toBe("max_tokens");
+    expect(done?.contentBlocks).toEqual([text("Opening the page.")]);
     expect(await storedMessages()).toEqual([
       { role: "user", content: "Open example.com", toolCalls: null },
       { role: "assistant", content: "Opening the page.", toolCalls: null },

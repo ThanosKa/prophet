@@ -73,12 +73,10 @@ export async function GET(req: Request) {
     const hasMore = userChats.length > limit;
     const paginatedChats = userChats.slice(0, limit);
 
+    const oldestChat = paginatedChats.at(-1);
     const nextCursor =
-      hasMore && paginatedChats.length > 0
-        ? {
-            beforeUpdatedAt:
-              paginatedChats[paginatedChats.length - 1].updatedAt.toISOString(),
-          }
+      hasMore && oldestChat
+        ? { beforeUpdatedAt: oldestChat.updatedAt.toISOString() }
         : null;
 
     logger.info(
@@ -155,6 +153,10 @@ export async function POST(req: Request) {
         title,
       })
       .returning();
+
+    if (!newChat) {
+      throw new Error("Chat insert returned no row");
+    }
 
     logger.info({ userId, chatId: newChat.id }, "Chat created successfully");
     return NextResponse.json(success(newChat), { status: 201 });

@@ -15,7 +15,7 @@ export function observeSentinel({
 
     observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting) onIntersect();
+        if (entries[0]?.isIntersecting) onIntersect();
       },
       {
         root: rootSelector ? node.closest(rootSelector) : null,
