@@ -237,7 +237,10 @@ function streamEvent(events: string, type: string): unknown {
     .split("\n\n")
     .map((frame) => frame.replace(/^data: /, ""))
     .filter((data) => data.includes(`"type":"${type}"`));
-  return matching.length === 1 ? JSON.parse(matching[0]) : undefined;
+  const [only] = matching;
+  return matching.length === 1 && only !== undefined
+    ? JSON.parse(only)
+    : undefined;
 }
 
 function doneEvent(events: string): unknown {
@@ -426,8 +429,8 @@ describe("credit reservation in POST /api/agent/chat", () => {
         chatId: CHAT_ID,
         holdId: expect.any(String),
       });
-      expect(taken.reserveCents).toBeGreaterThan(0);
-      expect(settled).toMatchObject({ holdId: taken.holdId, actualCents: 2 });
+      expect(taken?.reserveCents).toBeGreaterThan(0);
+      expect(settled).toMatchObject({ holdId: taken?.holdId, actualCents: 2 });
     });
 
     it("logs a disconnected Turn's Hold as settled under the id it was taken with", async () => {
@@ -448,7 +451,7 @@ describe("credit reservation in POST /api/agent/chat", () => {
 
       const [taken] = logged("Credit hold taken");
       expect(logged("Credit hold settled")[0]).toMatchObject({
-        holdId: taken.holdId,
+        holdId: taken?.holdId,
         actualCents: 10,
       });
     });

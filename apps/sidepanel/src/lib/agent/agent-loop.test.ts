@@ -134,7 +134,7 @@ describe("runAgentLoop", () => {
       }
 
       expect(global.fetch).toHaveBeenCalled();
-      const [, init] = vi.mocked(global.fetch).mock.calls[0];
+      const init = vi.mocked(global.fetch).mock.calls[0]?.[1];
       const body: unknown = JSON.parse(bodyText(init));
       expect(body).toHaveProperty("userMessage", "Hi");
     });
@@ -292,14 +292,14 @@ describe("runAgentLoop", () => {
 
       expect(executeToolViaBackground).not.toHaveBeenCalled();
       expect(fetchMock).toHaveBeenCalledTimes(2);
-      const [result] = bodies()[1].previousTurns[0].toolResults;
+      const [result] = bodies()[1]?.previousTurns[0]?.toolResults ?? [];
       expect(result).toMatchObject({
         type: "tool_result",
         tool_use_id: "t1",
         is_error: true,
       });
-      expect(result.content).toContain("direction");
-      expect(result.content).toContain("pixels");
+      expect(result?.content).toContain("direction");
+      expect(result?.content).toContain("pixels");
       expect(events).toContainEqual(
         expect.objectContaining({ type: "tool_call_error", toolCallId: "t1" }),
       );
@@ -360,7 +360,7 @@ describe("runAgentLoop", () => {
         toolName: "read_clipboard",
         toolInput: { format: "text" },
       });
-      expect(bodies()[1].previousTurns[0]).toEqual({
+      expect(bodies()[1]?.previousTurns[0]).toEqual({
         content: [futureTool],
         toolResults: [
           {
@@ -664,7 +664,7 @@ describe("runAgentLoop", () => {
       await collect();
 
       expect(fetchMock).toHaveBeenCalledTimes(2);
-      expect(bodies()[1].previousTurns).toEqual([
+      expect(bodies()[1]?.previousTurns).toEqual([
         { content: pausedBlocks, toolResults: [] },
       ]);
     });
@@ -726,7 +726,7 @@ describe("runAgentLoop", () => {
         (body) => body.previousTurns.length > 0,
       );
       expect(continuation).toBeDefined();
-      expect(continuation?.previousTurns[0].toolResults[0].tool_use_id).toBe(
+      expect(continuation?.previousTurns[0]?.toolResults[0]?.tool_use_id).toBe(
         "tool_1",
       );
     });
@@ -759,7 +759,7 @@ describe("runAgentLoop", () => {
         expect.objectContaining({ type: "tool_call_error", toolCallId: "t1" }),
       );
       expect(fetchMock).toHaveBeenCalledTimes(2);
-      expect(bodies()[1].previousTurns[0].toolResults).toEqual([
+      expect(bodies()[1]?.previousTurns[0]?.toolResults).toEqual([
         {
           type: "tool_result",
           tool_use_id: "t1",
@@ -805,7 +805,7 @@ describe("runAgentLoop", () => {
           toolCallId: "t1",
         }),
       );
-      expect(bodies()[1].previousTurns[0].toolResults).toEqual([
+      expect(bodies()[1]?.previousTurns[0]?.toolResults).toEqual([
         {
           type: "tool_result",
           tool_use_id: "t1",
@@ -999,7 +999,7 @@ describe("runAgentLoop", () => {
       }
 
       expect(global.fetch).toHaveBeenCalled();
-      const [, init] = vi.mocked(global.fetch).mock.calls[0];
+      const init = vi.mocked(global.fetch).mock.calls[0]?.[1];
       expect(init?.headers).toHaveProperty(
         "Authorization",
         "Bearer mock-token",
@@ -1048,7 +1048,7 @@ describe("runAgentLoop", () => {
       await loop.next();
       controller.abort();
 
-      expect(fetchMock.mock.calls[0][1]?.signal?.aborted).toBe(true);
+      expect(fetchMock.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
       await settleWithin(loop.return(undefined), 200);
     });
 
@@ -1448,8 +1448,8 @@ describe("runAgentLoop", () => {
           },
         ],
       };
-      expect(bodies()[1].previousTurns).toEqual([navigateTurn]);
-      expect(bodies()[2].previousTurns).toEqual([navigateTurn, snapshotTurn]);
+      expect(bodies()[1]?.previousTurns).toEqual([navigateTurn]);
+      expect(bodies()[2]?.previousTurns).toEqual([navigateTurn, snapshotTurn]);
     });
 
     it("keeps the user's Thinking choice on every request of the run", async () => {
@@ -1494,7 +1494,7 @@ describe("runAgentLoop", () => {
 
       await run({ model: "claude-sonnet-5-5", enableThinking: true });
 
-      expect(bodies()[1].previousTurns[0].content).toEqual(contentBlocks);
+      expect(bodies()[1]?.previousTurns[0]?.content).toEqual(contentBlocks);
     });
 
     it("replays the server's content blocks as sent when one has a block type it does not know", async () => {
@@ -1517,7 +1517,7 @@ describe("runAgentLoop", () => {
 
       await run({ model: "claude-sonnet-5-5", enableThinking: true });
 
-      expect(bodies()[1].previousTurns[0].content).toEqual(contentBlocks);
+      expect(bodies()[1]?.previousTurns[0]?.content).toEqual(contentBlocks);
     });
 
     it("resends the attached image with every request of the run", async () => {

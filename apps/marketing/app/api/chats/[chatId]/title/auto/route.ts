@@ -133,12 +133,10 @@ export async function POST(
       orderBy: [asc(messages.createdAt)],
     });
 
-    const userMessages = chatMessages.filter((m) => m.role === "user");
-    const assistantMessages = chatMessages.filter(
-      (m) => m.role === "assistant",
-    );
+    const firstUser = chatMessages.find((m) => m.role === "user");
+    const firstAssistant = chatMessages.find((m) => m.role === "assistant");
 
-    if (userMessages.length === 0 || assistantMessages.length === 0) {
+    if (!firstUser || !firstAssistant) {
       logger.info(
         { userId, chatId },
         "Skipping auto-title: insufficient messages",
@@ -146,8 +144,8 @@ export async function POST(
       return NextResponse.json(success({ chatId, title: chat.title }));
     }
 
-    const firstUserMessage = userMessages[0].content;
-    const firstAssistantMessage = assistantMessages[0].content;
+    const firstUserMessage = firstUser.content;
+    const firstAssistantMessage = firstAssistant.content;
     const fallback = fallbackTitle(firstUserMessage);
 
     const claimed = await db

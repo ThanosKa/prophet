@@ -38,11 +38,13 @@ describe("logger on the Workers runtime", () => {
     logger.info({ userId: "user_1" }, "Turn finished");
 
     expect(consoleOut.log).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(String(consoleOut.log.mock.calls[0][0]))).toMatchObject({
-      level: "info",
-      userId: "user_1",
-      msg: "Turn finished",
-    });
+    expect(JSON.parse(String(consoleOut.log.mock.calls[0]?.[0]))).toMatchObject(
+      {
+        level: "info",
+        userId: "user_1",
+        msg: "Turn finished",
+      },
+    );
   });
 
   it("files errors at console error level and warnings at warn level, where Workers Logs can filter them", async () => {
@@ -87,7 +89,7 @@ describe("logger", () => {
       "Webhook signature verification failed",
     );
 
-    const line = loggedLine(consoleOut.error.mock.calls[0][0]);
+    const line = loggedLine(consoleOut.error.mock.calls[0]?.[0]);
     expect(line.error).toMatchObject({
       type: "Error",
       message: "No signatures found matching the expected signature",
@@ -104,7 +106,7 @@ describe("logger", () => {
 
     logger.error({ error: "connection refused" }, "Agent streaming error");
 
-    expect(loggedLine(consoleOut.error.mock.calls[0][0]).error).toBe(
+    expect(loggedLine(consoleOut.error.mock.calls[0]?.[0]).error).toBe(
       "connection refused",
     );
   });

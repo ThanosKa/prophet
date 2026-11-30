@@ -428,11 +428,14 @@ describe("echoed tool calls in POST /api/agent/chat", () => {
 
     expect(response.status).toBe(200);
     expect(sentParams().model).toBe("claude-haiku-5-5");
+    const [firstTurn, secondTurn] = previousTurns;
+    if (!firstTurn || !secondTurn)
+      throw new Error("expected two previous Turns");
     expect(sentParams().messages.slice(-4)).toEqual([
-      { role: "assistant", content: previousTurns[0].content },
-      { role: "user", content: previousTurns[0].toolResults },
-      { role: "assistant", content: previousTurns[1].content },
-      { role: "user", content: previousTurns[1].toolResults },
+      { role: "assistant", content: firstTurn.content },
+      { role: "user", content: firstTurn.toolResults },
+      { role: "assistant", content: secondTurn.content },
+      { role: "user", content: secondTurn.toolResults },
     ]);
   });
 

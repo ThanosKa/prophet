@@ -146,7 +146,7 @@ describe("POST /api/stripe/checkout still opens a plan checkout without a live p
 
     expect(status).toBe(200);
     expect(mocks.createSession).toHaveBeenCalledTimes(1);
-    expect(mocks.createSession.mock.calls[0][0].customer).toBe("cus_former");
+    expect(mocks.createSession.mock.calls[0]?.[0]?.customer).toBe("cus_former");
   });
 
   it("creates a session for an incomplete user, so a failed first payment can be retried", async () => {
@@ -169,6 +169,6 @@ describe("POST /api/stripe/checkout still opens a plan checkout without a live p
 
     expect(status).toBe(200);
     expect(mocks.createSession).toHaveBeenCalledTimes(1);
-    expect(mocks.createSession.mock.calls[0][0].mode).toBe("payment");
+    expect(mocks.createSession.mock.calls[0]?.[0]?.mode).toBe("payment");
   });
 });

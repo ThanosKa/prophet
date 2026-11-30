@@ -308,9 +308,12 @@ describe("SmartLocator", () => {
           String(param(call, "expression")).includes("dispatchEvent"),
       );
 
-      expect(eventCalls.length).toBeGreaterThan(0);
-      expect(param(eventCalls[0], "expression")).toContain("new Event('input'");
-      expect(param(eventCalls[0], "expression")).toContain(
+      const [firstEventCall] = eventCalls;
+      if (!firstEventCall) throw new Error("no dispatchEvent call was made");
+      expect(param(firstEventCall, "expression")).toContain(
+        "new Event('input'",
+      );
+      expect(param(firstEventCall, "expression")).toContain(
         "new Event('change'",
       );
     });

@@ -154,8 +154,11 @@ async function callAutoTitle() {
 }
 
 function sentPrompt(): string {
-  const [request] = mocks.createMessage.mock.calls[0];
-  return request.messages[0].content;
+  const call = mocks.createMessage.mock.calls[0];
+  if (!call) throw new Error("createMessage was not called");
+  const message = call[0].messages[0];
+  if (!message) throw new Error("createMessage was called without messages");
+  return message.content;
 }
 
 describe("POST /api/chats/[chatId]/title/auto", () => {

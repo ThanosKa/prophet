@@ -78,9 +78,10 @@ export async function GET(
     const paginatedMessages = chatMessages.slice(0, limit);
     const reversed = paginatedMessages.reverse();
 
+    const oldest = paginatedMessages[0];
     const nextCursor =
-      hasMore && paginatedMessages.length > 0
-        ? { beforeCreatedAt: paginatedMessages[0].createdAt.toISOString() }
+      hasMore && oldest
+        ? { beforeCreatedAt: oldest.createdAt.toISOString() }
         : null;
 
     const parsedMessages = reversed.map((msg) => {

@@ -103,7 +103,7 @@ describe("runAgentLoop with a fake Turn source and tool runner", () => {
       error: "Debugger detached",
       toolCallId: "toolu_1",
     });
-    expect(bodies[1].previousTurns).toEqual([
+    expect(bodies[1]?.previousTurns).toEqual([
       {
         content: [
           { type: "tool_use", id: "toolu_1", name: "take_snapshot", input: {} },
@@ -145,8 +145,8 @@ describe("runAgentLoop with a fake Turn source and tool runner", () => {
     expect(bodies).toHaveLength(3);
     expect(bodies[0]).toMatchObject({ chatId: "chat-1", userMessage: "Hi" });
     expect(bodies[0]).not.toHaveProperty("runId");
-    expect(bodies[1].runId).toBe(RUN_ID);
-    expect(bodies[2].runId).toBe(RUN_ID);
+    expect(bodies[1]?.runId).toBe(RUN_ID);
+    expect(bodies[2]?.runId).toBe(RUN_ID);
   });
 
   it("ends with the server’s run_notice after the last Turn’s reply", async () => {

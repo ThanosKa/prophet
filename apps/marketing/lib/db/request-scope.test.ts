@@ -35,7 +35,11 @@ function fakeContext() {
 describe("serveWithRequestDb", () => {
   it("gives each concurrent request its own client", async () => {
     const opened = [fakeClient(), fakeClient()];
-    const open = vi.fn(() => opened[open.mock.calls.length - 1]);
+    const open = vi.fn(() => {
+      const client = opened[open.mock.calls.length - 1];
+      if (!client) throw new Error("opened more clients than expected");
+      return client;
+    });
     const { ctx } = fakeContext();
     let release = () => {};
     const bothStarted = new Promise<void>((resolve) => {

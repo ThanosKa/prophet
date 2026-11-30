@@ -48,12 +48,14 @@ export default async function IntegrationPage({
     { length: Math.min(4, integrations.length - 1) },
     (_, offset) =>
       integrations[(currentIndex + offset + 1) % integrations.length],
-  );
+  ).filter((related) => related !== undefined);
+
+  const firstTask = integration.tasks[0] ?? "get your work done";
 
   const faqItems = [
     {
       question: `Is there an AI Chrome extension for ${integration.platform}?`,
-      answer: `Yes. Prophet is a Chrome side panel that works on ${integration.platform} and any other website. It reads the page you are viewing and can act on it using browser automation, so you can ${integration.tasks[0].charAt(0).toLowerCase() + integration.tasks[0].slice(1)} without leaving ${integration.platform}.`,
+      answer: `Yes. Prophet is a Chrome side panel that works on ${integration.platform} and any other website. It reads the page you are viewing and can act on it using browser automation, so you can ${firstTask.charAt(0).toLowerCase() + firstTask.slice(1)} without leaving ${integration.platform}.`,
     },
     {
       question: `How do I use Prophet AI with ${integration.platform}?`,

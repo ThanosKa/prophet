@@ -130,6 +130,9 @@ function generateLongConversation({
 
   for (let i = 0; i < messageCount / 2; i++) {
     const qa = qaTemplates[qaIndex % qaTemplates.length];
+    if (!qa) {
+      throw new Error("qaTemplates is empty");
+    }
     msgs.push({ role: "user", content: qa.q });
     msgs.push({ role: "assistant", content: qa.a });
     qaIndex++;
@@ -173,6 +176,10 @@ async function seed() {
         ),
       })
       .returning();
+
+    if (!chat) {
+      throw new Error("Chat insert returned no row");
+    }
 
     totalChats++;
 

@@ -78,8 +78,8 @@ describe.each(tools)(
         data,
         durationMs: expect.any(Number),
       });
-      expect(method.mock.calls[0][0]).toBe(7);
-      expect(method.mock.calls[0][1]).toBe("e1");
+      expect(method.mock.calls[0]?.[0]).toBe(7);
+      expect(method.mock.calls[0]?.[1]).toBe("e1");
     });
 
     it("returns an Error's message as the error", async () => {

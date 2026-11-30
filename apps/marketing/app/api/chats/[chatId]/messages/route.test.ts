@@ -182,7 +182,7 @@ describe("GET /api/chats/[chatId]/messages", () => {
     expect(data).toHaveProperty("data.messages.length", limit);
     expect(data).toHaveProperty("data.hasMore", true);
     expect(data).toHaveProperty("data.nextCursor", {
-      beforeCreatedAt: mockMessages[limit - 1].createdAt.toISOString(),
+      beforeCreatedAt: mockMessages[limit - 1]?.createdAt.toISOString(),
     });
   });
 

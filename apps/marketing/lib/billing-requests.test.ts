@@ -61,7 +61,7 @@ describe("downloadUsageExport", () => {
       notifyError,
     });
     expect(save).toHaveBeenCalledOnce();
-    expect(await save.mock.calls[0][0].text()).toBe("a,b");
+    expect(await save.mock.calls[0]?.[0]?.text()).toBe("a,b");
     expect(notifyError).not.toHaveBeenCalled();
   });
 

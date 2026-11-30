@@ -312,12 +312,12 @@ describe("scrollPage", () => {
     const down = await scroll({ direction: "down", pixels: 120 });
     const upNegative = await scroll({ direction: "up", pixels: -300 });
 
-    expect(cdp.sendCommand.mock.calls[0][2]).toHaveProperty(
+    expect(cdp.sendCommand.mock.calls[0]?.[2]).toHaveProperty(
       "expression",
       "window.scrollBy(0, 120)",
     );
     expect(down.data).toBe("Scrolled down by 120px");
-    expect(cdp.sendCommand.mock.calls[1][2]).toHaveProperty(
+    expect(cdp.sendCommand.mock.calls[1]?.[2]).toHaveProperty(
       "expression",
       "window.scrollBy(0, 300)",
     );
@@ -579,7 +579,7 @@ describe("waiting for a page to load", () => {
       await promise;
 
       expect(chromeStub.tabs.onUpdated.removeListener).toHaveBeenCalledWith(
-        chromeStub.tabs.onUpdated.addListener.mock.calls[0][0],
+        chromeStub.tabs.onUpdated.addListener.mock.calls[0]?.[0],
       );
       expect(listeners.size).toBe(0);
     },

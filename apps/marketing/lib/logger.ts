@@ -2,7 +2,7 @@ import pino, { type DestinationStream, type LoggerOptions } from "pino";
 import { reportErrorLog } from "./error-tracking";
 import { isWorkerRuntime } from "./runtime";
 
-const ERROR_LEVEL = pino.levels.values.error;
+const ERROR_LEVEL = pino.levels.values.error ?? 50;
 
 const isDevelopment = process.env.NODE_ENV === "development";
 const onWorker = isWorkerRuntime();

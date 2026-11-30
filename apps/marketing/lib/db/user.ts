@@ -59,6 +59,10 @@ export async function ensureDbUser() {
     })
     .returning();
 
+  if (!newUser) {
+    throw new Error("User upsert returned no row");
+  }
+
   logger.info({ userId }, "User synced to database via ensureDbUser");
   return newUser;
 }
