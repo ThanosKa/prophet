@@ -1,6 +1,10 @@
+import type { CdpCommander } from "@/lib/agent/cdp-commander";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-const cdp = vi.hoisted(() => ({ enable: vi.fn(), sendCommand: vi.fn() }));
+const cdp = vi.hoisted(() => ({
+  enable: vi.fn(),
+  sendCommand: vi.fn<CdpCommander["sendCommand"]>(),
+}));
 vi.mock("@/lib/agent/cdp-commander", () => ({ cdpCommander: cdp }));
 
 const { waitForSelector, waitForNavigation, waitForTimeout } =
@@ -62,7 +66,10 @@ describe("waitForSelector", () => {
     const [tabId, method, params, cdpTimeout] = cdp.sendCommand.mock.calls[0];
     expect(tabId).toBe(7);
     expect(method).toBe("Runtime.evaluate");
-    expect(params.expression).toContain("}, 10000);");
+    expect(params).toHaveProperty(
+      "expression",
+      expect.stringContaining("}, 10000);"),
+    );
     expect(params).toMatchObject({ awaitPromise: true, returnByValue: true });
     expect(cdpTimeout).toBe(11000);
   });
@@ -71,7 +78,10 @@ describe("waitForSelector", () => {
     await waitForSelector({ selector: "#a", timeout: 2500 });
     await waitForSelector({ selector: "#a", timeout: 0 });
 
-    expect(cdp.sendCommand.mock.calls[0][2].expression).toContain("}, 2500);");
+    expect(cdp.sendCommand.mock.calls[0][2]).toHaveProperty(
+      "expression",
+      expect.stringContaining("}, 2500);"),
+    );
     expect(cdp.sendCommand.mock.calls[0][3]).toBe(3500);
     expect(cdp.sendCommand.mock.calls[1][3]).toBe(11000);
   });
@@ -79,15 +89,21 @@ describe("waitForSelector", () => {
   it("caps the timeout at 30s", async () => {
     await waitForSelector({ selector: "#a", timeout: 120000 });
 
-    expect(cdp.sendCommand.mock.calls[0][2].expression).toContain("}, 30000);");
+    expect(cdp.sendCommand.mock.calls[0][2]).toHaveProperty(
+      "expression",
+      expect.stringContaining("}, 30000);"),
+    );
     expect(cdp.sendCommand.mock.calls[0][3]).toBe(31000);
   });
 
   it("escapes backslashes and single quotes in the selector", async () => {
     await waitForSelector({ selector: `a[title='x\\y']` });
 
-    expect(cdp.sendCommand.mock.calls[0][2].expression).toContain(
-      `document.querySelector('a[title=\\'x\\\\y\\']')`,
+    expect(cdp.sendCommand.mock.calls[0][2]).toHaveProperty(
+      "expression",
+      expect.stringContaining(
+        `document.querySelector('a[title=\\'x\\\\y\\']')`,
+      ),
     );
   });
 
@@ -95,11 +111,13 @@ describe("waitForSelector", () => {
     await waitForSelector({ selector: "#a" });
     await waitForSelector({ selector: "#a", visible: true });
 
-    expect(cdp.sendCommand.mock.calls[0][2].expression).toContain(
-      "if (false) {",
+    expect(cdp.sendCommand.mock.calls[0][2]).toHaveProperty(
+      "expression",
+      expect.stringContaining("if (false) {"),
     );
-    expect(cdp.sendCommand.mock.calls[1][2].expression).toContain(
-      "if (true) {",
+    expect(cdp.sendCommand.mock.calls[1][2]).toHaveProperty(
+      "expression",
+      expect.stringContaining("if (true) {"),
     );
   });
 
