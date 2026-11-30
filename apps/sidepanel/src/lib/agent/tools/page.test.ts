@@ -1,3 +1,4 @@
+import type { CdpCommander } from "@/lib/agent/cdp-commander";
 import {
   describe,
   it,
@@ -10,7 +11,10 @@ import {
 
 type AsyncMock = Mock<() => Promise<unknown>>;
 
-const cdp = vi.hoisted(() => ({ enable: vi.fn(), sendCommand: vi.fn() }));
+const cdp = vi.hoisted(() => ({
+  enable: vi.fn(),
+  sendCommand: vi.fn<CdpCommander["sendCommand"]>(),
+}));
 vi.mock("@/lib/agent/cdp-commander", () => ({ cdpCommander: cdp }));
 
 const {
@@ -308,11 +312,13 @@ describe("scrollPage", () => {
     const down = await scroll({ direction: "down", pixels: 120 });
     const upNegative = await scroll({ direction: "up", pixels: -300 });
 
-    expect(cdp.sendCommand.mock.calls[0][2].expression).toBe(
+    expect(cdp.sendCommand.mock.calls[0][2]).toHaveProperty(
+      "expression",
       "window.scrollBy(0, 120)",
     );
     expect(down.data).toBe("Scrolled down by 120px");
-    expect(cdp.sendCommand.mock.calls[1][2].expression).toBe(
+    expect(cdp.sendCommand.mock.calls[1][2]).toHaveProperty(
+      "expression",
       "window.scrollBy(0, 300)",
     );
     expect(upNegative.data).toBe("Scrolled up by -300px");

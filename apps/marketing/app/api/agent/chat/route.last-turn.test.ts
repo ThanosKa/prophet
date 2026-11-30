@@ -4,6 +4,7 @@ import {
   HISTORY_BUDGET_TOKENS,
   RUN_BUDGET_TOKENS,
 } from "@prophet/shared/schemas/agent";
+import { z } from "zod";
 import * as schema from "@/lib/db/schema";
 import { estimateInputTokens } from "@/lib/credit-reservation";
 import { AGENT_SYSTEM_PROMPT } from "@/lib/agent/system-prompt";
@@ -142,7 +143,11 @@ const systemMessages = (call = 0): unknown[] =>
 
 function estimateOfSentPrompt(call: number) {
   const { tools, messages } = sentParams(call);
-  return estimateInputTokens({ system: AGENT_SYSTEM_PROMPT, tools, messages });
+  return estimateInputTokens({
+    system: AGENT_SYSTEM_PROMPT,
+    tools: tools ?? [],
+    messages,
+  });
 }
 
 describe("the Run budget in POST /api/agent/chat", () => {
@@ -224,13 +229,13 @@ describe("the last Turn of a Run in POST /api/agent/chat", () => {
     });
 
     const messages = sentParams().messages;
-    expect(messages.at(-2).role).toBe("user");
+    expect(messages.at(-2)?.role).toBe("user");
     expect(messages.at(-1)).toEqual({
       role: "system",
       content: expect.stringContaining("continue"),
     });
-    expect(messages.at(-1).content).toMatch(/last Turn/i);
-    expect(messages.at(-1).content).toMatch(/not call (any )?tools/i);
+    expect(messages.at(-1)?.content).toMatch(/last Turn/i);
+    expect(messages.at(-1)?.content).toMatch(/not call (any )?tools/i);
     expect(sentParams()).not.toHaveProperty("tool_choice");
     expect(releasedToolUses(events)).toEqual([]);
     expect(doneOf(events).runEnd).toBe("turn_limit");
@@ -331,9 +336,11 @@ describe("the last Turn of a Run in POST /api/agent/chat", () => {
     expect(
       reply?.content.endsWith("\nI archived 19 threads; 4 are left."),
     ).toBe(true);
-    const storedIds = JSON.parse(reply?.toolCalls ?? "[]").map(
-      (call: { id: string }) => call.id,
-    );
+    const storedCalls: unknown = JSON.parse(reply?.toolCalls ?? "[]");
+    const storedIds = z
+      .array(z.object({ id: z.string() }))
+      .parse(storedCalls)
+      .map((call) => call.id);
     expect(storedIds).toEqual(
       earlierTurns(19).map((turn) => turn.toolResults[0]?.tool_use_id),
     );

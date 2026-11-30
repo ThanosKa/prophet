@@ -16,6 +16,13 @@ vi.mock("./snapshot-manager", () => ({
   snapshotManager: { getNodeByUid },
 }));
 
+type SendCommandCall = Parameters<CdpCommander["sendCommand"]>;
+
+function param(call: SendCommandCall, key: string): unknown {
+  const params = call[2];
+  return params ? Reflect.get(params, key) : undefined;
+}
+
 describe("SmartLocator", () => {
   let smartLocator: SmartLocator;
 
@@ -234,7 +241,7 @@ describe("SmartLocator", () => {
       const calls = sendCommand.mock.calls;
       const selectAllCalls = calls.filter(
         (call) =>
-          call[1] === "Input.dispatchKeyEvent" && (call[2] as any)?.key === "a",
+          call[1] === "Input.dispatchKeyEvent" && param(call, "key") === "a",
       );
 
       expect(selectAllCalls.length).toBeGreaterThan(0);
@@ -275,7 +282,7 @@ describe("SmartLocator", () => {
       const backspaceCalls = calls.filter(
         (call) =>
           call[1] === "Input.dispatchKeyEvent" &&
-          (call[2] as any)?.key === "Backspace",
+          param(call, "key") === "Backspace",
       );
 
       expect(backspaceCalls.length).toBeGreaterThan(0);
@@ -298,14 +305,12 @@ describe("SmartLocator", () => {
       const eventCalls = calls.filter(
         (call) =>
           call[1] === "Runtime.evaluate" &&
-          (call[2] as any)?.expression.includes("dispatchEvent"),
+          String(param(call, "expression")).includes("dispatchEvent"),
       );
 
       expect(eventCalls.length).toBeGreaterThan(0);
-      expect((eventCalls[0][2] as any)?.expression).toContain(
-        "new Event('input'",
-      );
-      expect((eventCalls[0][2] as any)?.expression).toContain(
+      expect(param(eventCalls[0], "expression")).toContain("new Event('input'");
+      expect(param(eventCalls[0], "expression")).toContain(
         "new Event('change'",
       );
     });
@@ -368,11 +373,11 @@ describe("SmartLocator", () => {
 
       const calls = sendCommand.mock.calls;
       const keyDownCall = calls.find(
-        (call) => (call[2] as any)?.type === "keyDown",
+        (call) => param(call, "type") === "keyDown",
       );
 
       expect(keyDownCall).toBeDefined();
-      expect((keyDownCall![2] as any)?.modifiers).toBe(10);
+      expect(param(keyDownCall!, "modifiers")).toBe(10);
     });
 
     it("maps special keys to correct keyCodes", async () => {
@@ -382,10 +387,10 @@ describe("SmartLocator", () => {
 
       const calls = sendCommand.mock.calls;
       const keyDownCall = calls.find(
-        (call) => (call[2] as any)?.type === "keyDown",
+        (call) => param(call, "type") === "keyDown",
       );
 
-      expect((keyDownCall![2] as any)?.code).toBe("Enter");
+      expect(param(keyDownCall!, "code")).toBe("Enter");
     });
 
     it("maps single chars to KeyA, Digit0 format", async () => {
@@ -395,10 +400,10 @@ describe("SmartLocator", () => {
 
       const calls = sendCommand.mock.calls;
       const keyDownCall = calls.find(
-        (call) => (call[2] as any)?.type === "keyDown",
+        (call) => param(call, "type") === "keyDown",
       );
 
-      expect((keyDownCall![2] as any)?.code).toBe("KeyA");
+      expect(param(keyDownCall!, "code")).toBe("KeyA");
     });
 
     it("dispatches keyDown, char, keyUp", async () => {
@@ -409,7 +414,7 @@ describe("SmartLocator", () => {
       const calls = sendCommand.mock.calls;
       const types = calls
         .filter((call) => call[1] === "Input.dispatchKeyEvent")
-        .map((call) => (call[2] as any)?.type);
+        .map((call) => param(call, "type"));
 
       expect(types).toContain("keyDown");
       expect(types).toContain("char");

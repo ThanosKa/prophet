@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { logger } from "@/lib/logger";
 import { isRecord } from "@/lib/utils";
+import { authTokenFrom } from "./messages";
 import { executeToolViaBackground } from "./background-bridge";
 import {
   AGENT_ERROR_CODES,
@@ -261,10 +262,10 @@ async function* streamAgentChat({
   body: string;
   signal?: AbortSignal;
 }): AsyncGenerator<TurnEvent> {
-  const tokenResponse = await chrome.runtime.sendMessage({
+  const tokenResponse: unknown = await chrome.runtime.sendMessage({
     type: "GET_AUTH_TOKEN",
   });
-  const token = tokenResponse?.token;
+  const token = authTokenFrom(tokenResponse);
 
   const url = baseUrl.includes("/api/")
     ? new URL(baseUrl)

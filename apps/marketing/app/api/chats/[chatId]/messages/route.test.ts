@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { z } from "zod";
 import { GET } from "./route";
 import type { Message } from "@/lib/db/schema";
 
@@ -54,6 +55,12 @@ function storedMessage(
   };
 }
 
+const messagesReply = z.object({
+  data: z.object({
+    messages: z.array(z.object({ id: z.string(), toolCalls: z.unknown() })),
+  }),
+});
+
 describe("GET /api/chats/[chatId]/messages", () => {
   const userId = "user_123";
 
@@ -89,14 +96,14 @@ describe("GET /api/chats/[chatId]/messages", () => {
     const response = await GET(request, {
       params: Promise.resolve({ chatId }),
     });
-    const data = await response.json();
+    const data: unknown = await response.json();
 
     expect(response.status).toBe(200);
-    expect(data.data.messages).toHaveLength(5);
-    expect(data.data.hasMore).toBe(false);
-    expect(data.data.nextCursor).toBe(null);
-    expect(data.data.messages[0].id).toBe("msg_4");
-    expect(data.data.messages[4].id).toBe("msg_0");
+    expect(data).toHaveProperty("data.messages.length", 5);
+    expect(data).toHaveProperty("data.hasMore", false);
+    expect(data).toHaveProperty("data.nextCursor", null);
+    expect(data).toHaveProperty("data.messages[0].id", "msg_4");
+    expect(data).toHaveProperty("data.messages[4].id", "msg_0");
   });
 
   it("returns stored tool calls through the shared schema and drops a column that fails it", async () => {
@@ -127,15 +134,14 @@ describe("GET /api/chats/[chatId]/messages", () => {
     const request = new Request(
       `http://localhost:3000/api/chats/${chatId}/messages`,
     );
-    const data = await (
+    const data: unknown = await (
       await GET(request, { params: Promise.resolve({ chatId }) })
     ).json();
 
     expect(
-      data.data.messages.map((message: { id: string; toolCalls: unknown }) => [
-        message.id,
-        message.toolCalls,
-      ]),
+      messagesReply
+        .parse(data)
+        .data.messages.map((message) => [message.id, message.toolCalls]),
     ).toEqual([
       ["msg_invalid", null],
       [
@@ -171,11 +177,11 @@ describe("GET /api/chats/[chatId]/messages", () => {
     const response = await GET(request, {
       params: Promise.resolve({ chatId }),
     });
-    const data = await response.json();
+    const data: unknown = await response.json();
 
-    expect(data.data.messages).toHaveLength(limit);
-    expect(data.data.hasMore).toBe(true);
-    expect(data.data.nextCursor).toEqual({
+    expect(data).toHaveProperty("data.messages.length", limit);
+    expect(data).toHaveProperty("data.hasMore", true);
+    expect(data).toHaveProperty("data.nextCursor", {
       beforeCreatedAt: mockMessages[limit - 1].createdAt.toISOString(),
     });
   });

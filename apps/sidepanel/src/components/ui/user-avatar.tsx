@@ -27,12 +27,12 @@ export function UserAvatar() {
 
   const handleSettingsClick = () => {
     const optionsUrl = chrome.runtime.getURL("options.html");
-    chrome.tabs.create({ url: optionsUrl });
+    void chrome.tabs.create({ url: optionsUrl });
   };
 
   const handleAccountClick = () => {
     const accountUrl = `${config.apiUrl}/account`;
-    chrome.tabs.create({ url: accountUrl });
+    void chrome.tabs.create({ url: accountUrl });
   };
 
   return (

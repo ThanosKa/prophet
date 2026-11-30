@@ -1,4 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
+import { z } from "zod";
+import type { AgentRunEvent } from "./agent-loop";
 
 vi.mock("./background-bridge", () => ({
   executeToolViaBackground: vi.fn(),
@@ -18,11 +20,46 @@ const API = "http://localhost:3000";
 const sse = (events: unknown[]) =>
   events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join("");
 
-const requestBodies = (fetchMock: ReturnType<typeof vi.fn>) =>
-  fetchMock.mock.calls.map((call) => JSON.parse(String(call[1]?.body)));
+function bodyText(init: RequestInit | undefined): string {
+  if (typeof init?.body !== "string") throw new Error("expected a string body");
+  return init.body;
+}
+
+const toolResultSchema = z
+  .object({
+    type: z.string(),
+    tool_use_id: z.string(),
+    content: z.unknown(),
+    is_error: z.boolean().optional(),
+  })
+  .passthrough();
+
+const requestBodySchema = z
+  .object({
+    runId: z.string().optional(),
+    userMessage: z.string().optional(),
+    enableThinking: z.boolean().optional(),
+    image: z.unknown(),
+    previousTurns: z
+      .array(
+        z
+          .object({
+            content: z.unknown(),
+            toolResults: z.array(toolResultSchema),
+          })
+          .passthrough(),
+      )
+      .default([]),
+  })
+  .passthrough();
+
+const requestBodies = (fetchMock: Mock<typeof fetch>) =>
+  fetchMock.mock.calls.map((call) =>
+    requestBodySchema.parse(JSON.parse(bodyText(call[1]))),
+  );
 
 function serveTurns(turns: unknown[][]) {
-  const fetchMock = vi.fn();
+  const fetchMock = vi.fn<typeof fetch>();
   for (const turn of turns)
     fetchMock.mockResolvedValueOnce(new Response(sse(turn)));
   vi.stubGlobal("fetch", fetchMock);
@@ -30,7 +67,9 @@ function serveTurns(turns: unknown[][]) {
 }
 
 function serveEveryTurn(turn: unknown[]) {
-  const fetchMock = vi.fn(() => Promise.resolve(new Response(sse(turn))));
+  const fetchMock = vi.fn<typeof fetch>(() =>
+    Promise.resolve(new Response(sse(turn))),
+  );
   vi.stubGlobal("fetch", fetchMock);
   return { fetchMock, bodies: () => requestBodies(fetchMock) };
 }
@@ -38,7 +77,7 @@ function serveEveryTurn(turn: unknown[]) {
 async function collect(
   options: Partial<Parameters<typeof runAgentLoop>[0]> = {},
 ) {
-  const events = [];
+  const events: AgentRunEvent[] = [];
   for await (const event of runAgentLoop({
     baseUrl: API,
     chatId: "chat-1",
@@ -54,7 +93,9 @@ describe("runAgentLoop", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    vi.mocked(chrome.runtime.sendMessage).mockResolvedValue({
+    vi.mocked<(message: unknown) => Promise<{ token: string }>>(
+      chrome.runtime.sendMessage,
+    ).mockResolvedValue({
       token: "mock-token",
     });
   });
@@ -82,7 +123,7 @@ describe("runAgentLoop", () => {
         } as any),
       );
 
-      const events: any[] = [];
+      const events: AgentRunEvent[] = [];
       for await (const event of runAgentLoop({
         baseUrl: API,
         chatId: "chat-1",
@@ -93,9 +134,9 @@ describe("runAgentLoop", () => {
       }
 
       expect(global.fetch).toHaveBeenCalled();
-      const call = (global.fetch as any).mock.calls[0];
-      const body = JSON.parse(call[1].body);
-      expect(body.userMessage).toBe("Hi");
+      const [, init] = vi.mocked(global.fetch).mock.calls[0];
+      const body: unknown = JSON.parse(bodyText(init));
+      expect(body).toHaveProperty("userMessage", "Hi");
     });
   });
 
@@ -162,7 +203,7 @@ describe("runAgentLoop", () => {
         } as any),
       );
 
-      const events: any[] = [];
+      const events: AgentRunEvent[] = [];
       for await (const event of runAgentLoop({
         baseUrl: API,
         chatId: "chat-1",
@@ -174,7 +215,7 @@ describe("runAgentLoop", () => {
 
       const contentDelta = events.find((e) => e.type === "content_delta");
       expect(contentDelta).toBeDefined();
-      expect(contentDelta.delta).toBe("Hello");
+      expect(contentDelta).toHaveProperty("delta", "Hello");
     });
   });
 
@@ -207,7 +248,7 @@ describe("runAgentLoop", () => {
         durationMs: 100,
       });
 
-      const events: any[] = [];
+      const events: AgentRunEvent[] = [];
       for await (const event of runAgentLoop({
         baseUrl: API,
         chatId: "chat-1",
@@ -224,7 +265,7 @@ describe("runAgentLoop", () => {
 
       const toolComplete = events.find((e) => e.type === "tool_call_complete");
       expect(toolComplete).toBeDefined();
-      expect(toolComplete.toolName).toBe("take_snapshot");
+      expect(toolComplete).toHaveProperty("toolName", "take_snapshot");
     });
   });
 
@@ -656,30 +697,12 @@ describe("runAgentLoop", () => {
       const turn1 = `data: {"type":"tool_use","toolUse":{"type":"tool_use","id":"tool_1","name":"navigate","input":{"url":"https://example.com"}}}\n\ndata: {"type":"done"}\n\n`;
       const turn2 = `data: {"type":"content_delta","delta":"Done"}\n\ndata: {"type":"done"}\n\n`;
 
-      const makeStreamResponse = (payload: string) =>
-        ({
-          ok: true,
-          body: {
-            getReader: () => ({
-              read: vi
-                .fn()
-                .mockResolvedValueOnce({
-                  done: false,
-                  value: new TextEncoder().encode(payload),
-                })
-                .mockResolvedValueOnce({ done: true, value: undefined }),
-              releaseLock: vi.fn(),
-              cancel: vi.fn(() => Promise.resolve()),
-            }),
-          },
-        }) as any;
-
       const fetchMock = vi
-        .fn()
-        .mockResolvedValueOnce(makeStreamResponse(turn1))
-        .mockResolvedValueOnce(makeStreamResponse(turn2));
+        .fn<typeof fetch>()
+        .mockResolvedValueOnce(new Response(turn1))
+        .mockResolvedValueOnce(new Response(turn2));
 
-      global.fetch = fetchMock as any;
+      vi.stubGlobal("fetch", fetchMock);
 
       vi.mocked(executeToolViaBackground).mockResolvedValue({
         success: true,
@@ -687,7 +710,7 @@ describe("runAgentLoop", () => {
         durationMs: 1,
       });
 
-      const events: any[] = [];
+      const events: AgentRunEvent[] = [];
       for await (const event of runAgentLoop({
         baseUrl: API,
         chatId: "chat-1",
@@ -699,12 +722,11 @@ describe("runAgentLoop", () => {
 
       expect(fetchMock).toHaveBeenCalledTimes(2);
 
-      const bodies = (fetchMock as any).mock.calls.map((call: any[]) =>
-        JSON.parse(call[1].body),
+      const continuation = requestBodies(fetchMock).find(
+        (body) => body.previousTurns.length > 0,
       );
-      const continuation = bodies.find((b: any) => b.previousTurns);
       expect(continuation).toBeDefined();
-      expect(continuation.previousTurns[0].toolResults[0].tool_use_id).toBe(
+      expect(continuation?.previousTurns[0].toolResults[0].tool_use_id).toBe(
         "tool_1",
       );
     });
@@ -900,7 +922,7 @@ describe("runAgentLoop", () => {
         } as any),
       );
 
-      const events: any[] = [];
+      const events: AgentRunEvent[] = [];
       for await (const event of runAgentLoop({
         baseUrl: API,
         chatId: "chat-1",
@@ -912,7 +934,10 @@ describe("runAgentLoop", () => {
 
       const errorEvent = events.find((e) => e.type === "error");
       expect(errorEvent).toBeDefined();
-      expect(errorEvent.error).toContain("Something failed");
+      expect(errorEvent).toHaveProperty(
+        "error",
+        expect.stringContaining("Something failed"),
+      );
     });
 
     it("yields error event on HTTP error", async () => {
@@ -924,7 +949,7 @@ describe("runAgentLoop", () => {
         ),
       );
 
-      const events: any[] = [];
+      const events: AgentRunEvent[] = [];
       for await (const event of runAgentLoop({
         baseUrl: API,
         chatId: "chat-1",
@@ -936,7 +961,7 @@ describe("runAgentLoop", () => {
 
       const errorEvent = events.find((e) => e.type === "error");
       expect(errorEvent).toBeDefined();
-      expect(errorEvent.error).toBe("Server error");
+      expect(errorEvent).toHaveProperty("error", "Server error");
     });
   });
 
@@ -963,7 +988,7 @@ describe("runAgentLoop", () => {
         } as any),
       );
 
-      const events: any[] = [];
+      const events: AgentRunEvent[] = [];
       for await (const event of runAgentLoop({
         baseUrl: API,
         chatId: "chat-1",
@@ -974,8 +999,11 @@ describe("runAgentLoop", () => {
       }
 
       expect(global.fetch).toHaveBeenCalled();
-      const call = (global.fetch as any).mock.calls[0];
-      expect(call[1].headers.Authorization).toBe("Bearer mock-token");
+      const [, init] = vi.mocked(global.fetch).mock.calls[0];
+      expect(init?.headers).toHaveProperty(
+        "Authorization",
+        "Bearer mock-token",
+      );
     });
   });
 
@@ -1067,7 +1095,7 @@ describe("runAgentLoop", () => {
         return { success: true, data: "clicked", durationMs: 1 };
       });
 
-      const events = [];
+      const events: AgentRunEvent[] = [];
       for await (const event of runAgentLoop({
         baseUrl: API,
         chatId: "chat-1",

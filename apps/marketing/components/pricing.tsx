@@ -16,6 +16,7 @@ import {
 } from "@/lib/pricing";
 import { useUserOptional } from "@/contexts/user-context";
 import { type User } from "@prophet/shared/types";
+import { fetchAccountUser } from "@/lib/fetch-account-user";
 import { formatDollars } from "@prophet/shared/utils/balance";
 
 const plans: Array<{
@@ -99,10 +100,9 @@ export function Pricing({ showHeader = true }: PricingProps) {
 
   React.useEffect(() => {
     if (userContext?.user) return;
-    fetch("/api/auth/user")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.data) setFetchedUser(data.data);
+    fetchAccountUser()
+      .then((user) => {
+        if (user) setFetchedUser(user);
       })
       .catch(() => {});
   }, [userContext?.user]);

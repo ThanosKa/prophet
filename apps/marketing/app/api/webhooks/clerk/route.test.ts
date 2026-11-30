@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => {
   return {
     inserted,
     logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn() },
-    verify: vi.fn(),
+    verify: vi.fn<(...args: unknown[]) => unknown>(),
     set,
     update: vi.fn(() => ({ set })),
     values,

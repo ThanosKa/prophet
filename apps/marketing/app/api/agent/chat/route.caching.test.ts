@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll, beforeEach } from "vitest";
+import { z } from "zod";
 import * as schema from "@/lib/db/schema";
 import {
   anthropicTurn as harnessTurn,
@@ -199,13 +200,14 @@ describe("append-only agent runs in POST /api/agent/chat", () => {
       .split("\n\n")
       .map((frame) => frame.replace(/^data: /, ""))
       .filter((data) => data.includes('"type":"done"'))
-      .map((data) => JSON.parse(data))[0];
+      .map((data): unknown => JSON.parse(data))[0];
     const second = await post({
       model: "claude-opus-5-5",
       enableThinking: true,
       previousTurns: [
         {
-          content: done.contentBlocks,
+          content: z.object({ contentBlocks: z.unknown() }).parse(done)
+            .contentBlocks,
           toolResults: [
             { type: "tool_result", tool_use_id: "toolu_9", content: "Clicked" },
           ],

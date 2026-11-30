@@ -55,8 +55,12 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json();
-    const parseBody = { ...body, mode: body.mode || "subscription" };
+    const body: unknown = await request.json();
+    const { mode, ...rest } = z
+      .object({ mode: z.unknown() })
+      .passthrough()
+      .parse(body);
+    const parseBody = { ...rest, mode: mode || "subscription" };
     const data = checkoutSchema.parse(parseBody);
 
     const user = await db.query.users.findFirst({

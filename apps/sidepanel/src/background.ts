@@ -12,6 +12,7 @@ import {
   isExecuteToolRequest,
   isGetAgentStateRequest,
   isStopAgentLoopRequest,
+  getMessageType,
 } from "./lib/agent/messages";
 
 const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
@@ -54,90 +55,96 @@ chrome.runtime.onConnect.addListener((port) => {
   }
 });
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.type === "GET_AUTH_TOKEN") {
-    createClerkClient({ publishableKey })
-      .then((clerk) => {
-        if (!clerk.session) {
-          logger.log("Background", "No active session");
+chrome.runtime.onMessage.addListener(
+  (message: unknown, sender, sendResponse) => {
+    const messageType = getMessageType(message);
+
+    if (messageType === "GET_AUTH_TOKEN") {
+      createClerkClient({ publishableKey })
+        .then((clerk) => {
+          if (!clerk.session) {
+            logger.log("Background", "No active session");
+            sendResponse({ token: null });
+            return;
+          }
+          return clerk.session.getToken();
+        })
+        .then((token) => {
+          if (token !== undefined) {
+            sendResponse({ token });
+          }
+        })
+        .catch(() => {
           sendResponse({ token: null });
-          return;
-        }
-        return clerk.session.getToken();
-      })
-      .then((token) => {
-        if (token !== undefined) {
-          sendResponse({ token });
-        }
-      })
-      .catch(() => {
-        sendResponse({ token: null });
-      });
-    return true;
-  }
-
-  if (message.type === "CLOSE_AUTH_TAB") {
-    if (sender.tab?.id) {
-      chrome.tabs.remove(sender.tab.id).catch(() => {});
+        });
+      return true;
     }
-    sendResponse({ success: true });
-    return true;
-  }
 
-  if (message.type === "OPEN_SIDE_PANEL") {
-    if (sender.tab?.id) {
-      chrome.sidePanel
-        .open({ tabId: sender.tab.id, windowId: sender.tab.windowId })
-        .catch((err) =>
-          logger.error("Background", "Failed to open side panel:", err),
-        );
-    }
-    sendResponse({ success: true });
-    return true;
-  }
-
-  if (isExecuteToolRequest(message)) {
-    void handleToolExecution({ request: message, sendResponse });
-    return true;
-  }
-
-  if (isGetAgentStateRequest(message)) {
-    sendResponse({ type: "AGENT_STATE", state: agentState });
-    return true;
-  }
-
-  if (isStopAgentLoopRequest(message)) {
-    if (abortController) {
-      abortController.abort();
-      abortController = null;
-    }
-    agentState = { ...DEFAULT_AGENT_STATE };
-    sendResponse({ success: true });
-    return true;
-  }
-
-  if (message.type === "AGENT_ABORT") {
-    logger.log("Background", "Agent abort requested");
-    if (abortController) {
-      abortController.abort();
-      abortController = null;
-    }
-    agentState = { ...DEFAULT_AGENT_STATE };
-
-    chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
-      if (tab?.id) {
-        chrome.tabs
-          .sendMessage(tab.id, { type: "AGENT_INACTIVE" })
-          .catch(() => {});
+    if (messageType === "CLOSE_AUTH_TAB") {
+      if (sender.tab?.id) {
+        chrome.tabs.remove(sender.tab.id).catch(() => {});
       }
-    });
+      sendResponse({ success: true });
+      return true;
+    }
 
-    sendResponse({ success: true });
-    return true;
-  }
+    if (messageType === "OPEN_SIDE_PANEL") {
+      if (sender.tab?.id) {
+        chrome.sidePanel
+          .open({ tabId: sender.tab.id, windowId: sender.tab.windowId })
+          .catch((err) =>
+            logger.error("Background", "Failed to open side panel:", err),
+          );
+      }
+      sendResponse({ success: true });
+      return true;
+    }
 
-  return false;
-});
+    if (isExecuteToolRequest(message)) {
+      void handleToolExecution({ request: message, sendResponse });
+      return true;
+    }
+
+    if (isGetAgentStateRequest(message)) {
+      sendResponse({ type: "AGENT_STATE", state: agentState });
+      return true;
+    }
+
+    if (isStopAgentLoopRequest(message)) {
+      if (abortController) {
+        abortController.abort();
+        abortController = null;
+      }
+      agentState = { ...DEFAULT_AGENT_STATE };
+      sendResponse({ success: true });
+      return true;
+    }
+
+    if (messageType === "AGENT_ABORT") {
+      logger.log("Background", "Agent abort requested");
+      if (abortController) {
+        abortController.abort();
+        abortController = null;
+      }
+      agentState = { ...DEFAULT_AGENT_STATE };
+
+      void chrome.tabs
+        .query({ active: true, currentWindow: true })
+        .then(([tab]) => {
+          if (tab?.id) {
+            chrome.tabs
+              .sendMessage(tab.id, { type: "AGENT_INACTIVE" })
+              .catch(() => {});
+          }
+        });
+
+      sendResponse({ success: true });
+      return true;
+    }
+
+    return false;
+  },
+);
 
 async function handleToolExecution({
   request,

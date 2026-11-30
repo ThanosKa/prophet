@@ -43,8 +43,11 @@ function resolveDb(): Database {
   return getSharedDb();
 }
 
-export const db: Database = new Proxy(Object.create(null), {
-  get(_target, property) {
+// oxlint-disable-next-line typescript/no-unsafe-assignment -- a forwarding Proxy needs a Database-typed target, and no property of it is ever read
+const dbTarget: Database = Object.create(null);
+
+export const db: Database = new Proxy(dbTarget, {
+  get(_target, property): unknown {
     const target = resolveDb();
     return Reflect.get(target, property, target);
   },

@@ -3,7 +3,7 @@ import { config } from "@/lib/config";
 
 export function SignInButton() {
   const handleSignIn = () => {
-    chrome.tabs.create({ url: `${config.apiUrl}/sign-in` });
+    void chrome.tabs.create({ url: `${config.apiUrl}/sign-in` });
     window.close();
   };
 
