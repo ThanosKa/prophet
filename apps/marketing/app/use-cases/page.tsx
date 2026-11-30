@@ -1,7 +1,7 @@
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
-import { useCases } from "@/lib/seo/use-cases";
+import { allUseCases } from "@/lib/seo/use-cases";
 import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -51,7 +51,7 @@ export default function UseCasesPage() {
       <section className="py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {useCases.map((uc) => (
+            {allUseCases.map((uc) => (
               <Link key={uc.slug} href={`/use-cases/${uc.slug}`}>
                 <Card className="h-full hover:bg-muted/50 transition-colors group">
                   <CardContent className="pt-6">

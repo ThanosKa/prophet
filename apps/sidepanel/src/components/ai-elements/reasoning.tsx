@@ -41,83 +41,76 @@ export type ReasoningProps = Omit<
 const AUTO_CLOSE_DELAY = 1000;
 const MS_IN_S = 1000;
 
-export const Reasoning = React.memo(
-  ({
-    className,
-    isStreaming = false,
-    duration: durationProp,
-    children,
-    defaultOpen = true,
-    open: openProp,
-    onOpenChange,
-    ...props
-  }: ReasoningProps) => {
-    const [internalOpen, setInternalOpen] = React.useState(defaultOpen);
-    const [duration, setDuration] = React.useState<number | undefined>(
-      durationProp,
-    );
-    const [lastDurationProp, setLastDurationProp] =
-      React.useState(durationProp);
-    const [hasAutoClosed, setHasAutoClosed] = React.useState(false);
-    const startTimeRef = React.useRef<number | null>(null);
+export const Reasoning = ({
+  className,
+  isStreaming = false,
+  duration: durationProp,
+  children,
+  defaultOpen = true,
+  open: openProp,
+  onOpenChange,
+  ...props
+}: ReasoningProps) => {
+  const [internalOpen, setInternalOpen] = React.useState(defaultOpen);
+  const [duration, setDuration] = React.useState<number | undefined>(
+    durationProp,
+  );
+  const [lastDurationProp, setLastDurationProp] = React.useState(durationProp);
+  const [hasAutoClosed, setHasAutoClosed] = React.useState(false);
+  const startTimeRef = React.useRef<number | null>(null);
 
-    if (lastDurationProp !== durationProp) {
-      setLastDurationProp(durationProp);
-      if (durationProp !== undefined) setDuration(durationProp);
+  if (lastDurationProp !== durationProp) {
+    setLastDurationProp(durationProp);
+    if (durationProp !== undefined) setDuration(durationProp);
+  }
+
+  const isOpen = openProp !== undefined ? openProp : internalOpen;
+  const setIsOpen = (open: boolean) => {
+    setInternalOpen(open);
+    onOpenChange?.(open);
+  };
+
+  React.useEffect(() => {
+    if (isStreaming) {
+      if (startTimeRef.current === null) startTimeRef.current = Date.now();
+    } else if (startTimeRef.current !== null) {
+      const elapsed = Date.now() - startTimeRef.current;
+      startTimeRef.current = null;
+      setDuration(Math.ceil(elapsed / MS_IN_S));
     }
+  }, [isStreaming]);
 
-    const isOpen = openProp !== undefined ? openProp : internalOpen;
-    const setIsOpen = React.useCallback(
-      (open: boolean) => {
-        setInternalOpen(open);
-        onOpenChange?.(open);
-      },
-      [onOpenChange],
-    );
+  React.useEffect(() => {
+    if (defaultOpen && !isStreaming && isOpen && !hasAutoClosed) {
+      const timer = setTimeout(() => {
+        setIsOpen(false);
+        setHasAutoClosed(true);
+      }, AUTO_CLOSE_DELAY);
 
-    React.useEffect(() => {
-      if (isStreaming) {
-        startTimeRef.current ??= Date.now();
-      } else if (startTimeRef.current !== null) {
-        const elapsed = Date.now() - startTimeRef.current;
-        startTimeRef.current = null;
-        setDuration(Math.ceil(elapsed / MS_IN_S));
-      }
-    }, [isStreaming]);
+      return () => clearTimeout(timer);
+    }
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- React Compiler keeps setIsOpen stable, so the auto-close timer restarts only when its other inputs change
+  }, [isStreaming, isOpen, defaultOpen, setIsOpen, hasAutoClosed]);
 
-    React.useEffect(() => {
-      if (defaultOpen && !isStreaming && isOpen && !hasAutoClosed) {
-        const timer = setTimeout(() => {
-          setIsOpen(false);
-          setHasAutoClosed(true);
-        }, AUTO_CLOSE_DELAY);
+  const handleOpenChange = (newOpen: boolean) => {
+    setIsOpen(newOpen);
+  };
 
-        return () => clearTimeout(timer);
-      }
-    }, [isStreaming, isOpen, defaultOpen, setIsOpen, hasAutoClosed]);
-
-    const handleOpenChange = (newOpen: boolean) => {
-      setIsOpen(newOpen);
-    };
-
-    return (
-      <ReasoningContext.Provider
-        value={{ isStreaming, isOpen, setIsOpen, duration }}
+  return (
+    <ReasoningContext.Provider
+      value={{ isStreaming, isOpen, setIsOpen, duration }}
+    >
+      <Collapsible
+        className={cn("not-prose mb-4", className)}
+        onOpenChange={handleOpenChange}
+        open={isOpen}
+        {...props}
       >
-        <Collapsible
-          className={cn("not-prose mb-4", className)}
-          onOpenChange={handleOpenChange}
-          open={isOpen}
-          {...props}
-        >
-          {children}
-        </Collapsible>
-      </ReasoningContext.Provider>
-    );
-  },
-);
-
-Reasoning.displayName = "Reasoning";
+        {children}
+      </Collapsible>
+    </ReasoningContext.Provider>
+  );
+};
 
 export type ReasoningTriggerProps = React.ComponentProps<
   typeof CollapsibleTrigger
@@ -144,41 +137,37 @@ const defaultGetThinkingMessage = ({
   return <p>Thought for {duration} seconds</p>;
 };
 
-export const ReasoningTrigger = React.memo(
-  ({
-    className,
-    children,
-    getThinkingMessage = defaultGetThinkingMessage,
-    ...props
-  }: ReasoningTriggerProps) => {
-    const { isStreaming, isOpen, duration } = useReasoning();
+export const ReasoningTrigger = ({
+  className,
+  children,
+  getThinkingMessage = defaultGetThinkingMessage,
+  ...props
+}: ReasoningTriggerProps) => {
+  const { isStreaming, isOpen, duration } = useReasoning();
 
-    return (
-      <CollapsibleTrigger
-        className={cn(
-          "flex w-full items-center gap-2 text-muted-foreground text-sm transition-colors hover:text-foreground",
-          className,
-        )}
-        {...props}
-      >
-        {children ?? (
-          <>
-            <Brain className="size-4" />
-            {getThinkingMessage({ isStreaming, duration })}
-            <ChevronDown
-              className={cn(
-                "size-4 transition-transform",
-                isOpen ? "rotate-180" : "rotate-0",
-              )}
-            />
-          </>
-        )}
-      </CollapsibleTrigger>
-    );
-  },
-);
-
-ReasoningTrigger.displayName = "ReasoningTrigger";
+  return (
+    <CollapsibleTrigger
+      className={cn(
+        "flex w-full items-center gap-2 text-muted-foreground text-sm transition-colors hover:text-foreground",
+        className,
+      )}
+      {...props}
+    >
+      {children ?? (
+        <>
+          <Brain className="size-4" />
+          {getThinkingMessage({ isStreaming, duration })}
+          <ChevronDown
+            className={cn(
+              "size-4 transition-transform",
+              isOpen ? "rotate-180" : "rotate-0",
+            )}
+          />
+        </>
+      )}
+    </CollapsibleTrigger>
+  );
+};
 
 export type ReasoningContentProps = React.ComponentProps<
   typeof CollapsibleContent
@@ -186,19 +175,19 @@ export type ReasoningContentProps = React.ComponentProps<
   children: React.ReactNode;
 };
 
-export const ReasoningContent = React.memo(
-  ({ className, children, ...props }: ReasoningContentProps) => (
-    <CollapsibleContent
-      className={cn(
-        "mt-4 text-sm text-muted-foreground",
-        "data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-top-2 data-[state=open]:slide-in-from-top-2 outline-none data-[state=closed]:animate-out data-[state=open]:animate-in",
-        className,
-      )}
-      {...props}
-    >
-      <div className="border-l-2 border-muted pl-4">{children}</div>
-    </CollapsibleContent>
-  ),
+export const ReasoningContent = ({
+  className,
+  children,
+  ...props
+}: ReasoningContentProps) => (
+  <CollapsibleContent
+    className={cn(
+      "mt-4 text-sm text-muted-foreground",
+      "data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-top-2 data-[state=open]:slide-in-from-top-2 outline-none data-[state=closed]:animate-out data-[state=open]:animate-in",
+      className,
+    )}
+    {...props}
+  >
+    <div className="border-l-2 border-muted pl-4">{children}</div>
+  </CollapsibleContent>
 );
-
-ReasoningContent.displayName = "ReasoningContent";

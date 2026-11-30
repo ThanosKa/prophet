@@ -141,6 +141,28 @@ export type CodeBlockCopyButtonProps = ComponentProps<typeof Button> & {
   timeout?: number;
 };
 
+async function copyText({
+  text,
+  onCopied,
+  onError,
+}: {
+  text: string;
+  onCopied: () => void;
+  onError?: (error: Error) => void;
+}) {
+  if (typeof window === "undefined" || !navigator?.clipboard?.writeText) {
+    onError?.(new Error("Clipboard API not available"));
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(text);
+    onCopied();
+  } catch (error) {
+    onError?.(error instanceof Error ? error : new Error(String(error)));
+  }
+}
+
 export const CodeBlockCopyButton = ({
   onCopy,
   onError,
@@ -152,21 +174,16 @@ export const CodeBlockCopyButton = ({
   const [isCopied, setIsCopied] = useState(false);
   const { code } = useContext(CodeBlockContext);
 
-  const copyToClipboard = async () => {
-    if (typeof window === "undefined" || !navigator?.clipboard?.writeText) {
-      onError?.(new Error("Clipboard API not available"));
-      return;
-    }
-
-    try {
-      await navigator.clipboard.writeText(code);
-      setIsCopied(true);
-      onCopy?.();
-      setTimeout(() => setIsCopied(false), timeout);
-    } catch (error) {
-      onError?.(error instanceof Error ? error : new Error(String(error)));
-    }
-  };
+  const copyToClipboard = () =>
+    copyText({
+      text: code,
+      onCopied: () => {
+        setIsCopied(true);
+        onCopy?.();
+        setTimeout(() => setIsCopied(false), timeout);
+      },
+      onError,
+    });
 
   const Icon = isCopied ? CheckIcon : CopyIcon;
 

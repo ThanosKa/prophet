@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useMemo, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useChatStore } from "@/store/chat-store";
 import { useUIStore } from "@/store/ui-store";
 import { useAgentStore } from "@/store/agent-store";
@@ -23,6 +23,39 @@ import type { ToolCallView } from "@/components/chat/tool-call-collapsible";
 export type AgentMessage = {
   streamingContent?: string;
 } & Message;
+
+async function runGuarded({
+  run,
+  onError,
+  onSettled,
+}: {
+  run: () => Promise<void>;
+  onError: (error: unknown) => void;
+  onSettled: () => void;
+}) {
+  try {
+    await run();
+  } catch (error) {
+    onError(error);
+  } finally {
+    onSettled();
+  }
+}
+
+async function forEachEvent<T>({
+  stream,
+  signal,
+  onEvent,
+}: {
+  stream: AsyncIterable<T>;
+  signal: AbortSignal;
+  onEvent: (event: T) => void;
+}) {
+  for await (const event of stream) {
+    if (signal.aborted) break;
+    onEvent(event);
+  }
+}
 
 export function useAgentChat() {
   const {
@@ -53,33 +86,29 @@ export function useAgentChat() {
     onActivated: (activeInfo: chrome.tabs.OnActivatedInfo) => void;
   } | null>(null);
 
-  const adapter = useMemo(() => chatAdapter, []);
-
-  const clearBanner = useCallback(() => {
+  const clearBanner = () => {
     setError(null);
     setErrorInfo(null);
     setRetryAfter(null);
     setRemaining(null);
     setNotice(null);
-  }, []);
+  };
 
-  const showError = useCallback(
-    (message: string) => {
-      clearBanner();
-      setError(message);
-    },
-    [clearBanner],
-  );
+  const showError = (message: string) => {
+    clearBanner();
+    setError(message);
+  };
 
   useEffect(
     () =>
       useChatStore.subscribe((state, prev) => {
         if (state.activeChatId !== prev.activeChatId) clearBanner();
       }),
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- React Compiler keeps clearBanner stable; the store subscription is renewed only when it changes
     [clearBanner],
   );
 
-  const cleanupOverlayListeners = useCallback(() => {
+  const cleanupOverlayListeners = () => {
     const listeners = overlayListenersRef.current;
     if (listeners) {
       chrome.tabs.onUpdated.removeListener(listeners.onUpdated);
@@ -87,9 +116,9 @@ export function useAgentChat() {
       overlayListenersRef.current = null;
     }
     overlayTabIdRef.current = null;
-  }, []);
+  };
 
-  const sendAgentActiveToTab = useCallback((tabId: number) => {
+  const sendAgentActiveToTab = (tabId: number) => {
     chrome.tabs.sendMessage(tabId, { type: "AGENT_ACTIVE" }).catch(() => {
       setTimeout(() => {
         chrome.tabs
@@ -97,18 +126,22 @@ export function useAgentChat() {
           .catch(() => {});
       }, 250);
     });
-  }, []);
+  };
 
-  const sendMessage = useCallback(
-    async (chatId: string, content: string, image?: ImageData) => {
-      activeRunRef.current?.abort();
+  const sendMessage = async (
+    chatId: string,
+    content: string,
+    image?: ImageData,
+  ) => {
+    activeRunRef.current?.abort();
 
-      setActive(true);
-      const run = createAbortController();
-      activeRunRef.current = run;
-      const { signal } = run;
+    setActive(true);
+    const run = createAbortController();
+    activeRunRef.current = run;
+    const { signal } = run;
 
-      try {
+    await runGuarded({
+      run: async () => {
         clearBanner();
         setStatus("submitted");
         setStreaming(true);
@@ -154,7 +187,7 @@ export function useAgentChat() {
           });
 
         const userMessageId = crypto.randomUUID();
-        const userMessage = adapter.addUserMessage(
+        const userMessage = chatAdapter.addUserMessage(
           userMessageId,
           image ? `${content}\n[Image attached]` : content,
         );
@@ -163,13 +196,13 @@ export function useAgentChat() {
           id: userMessage.id,
           chatId,
           role: "user",
-          content: adapter.getTextContent(userMessage),
+          content: chatAdapter.getTextContent(userMessage),
           createdAt: userMessage.createdAt,
         });
 
         const assistantMessageId = crypto.randomUUID();
         const assistantMessage =
-          adapter.startAssistantMessage(assistantMessageId);
+          chatAdapter.startAssistantMessage(assistantMessageId);
 
         addLegacyMessage(chatId, {
           id: assistantMessage.id,
@@ -198,95 +231,98 @@ export function useAgentChat() {
         let truncated = false;
         let stoppedEarly = false;
 
-        for await (const event of eventStream) {
-          if (signal.aborted) break;
-
-          if (event.type === "output_truncated") {
-            truncated = true;
-            setNotice(
-              event.reducedForBalance
-                ? USER_FACING_TEXT.truncatedLowBalance
-                : USER_FACING_TEXT.truncated,
-            );
-            continue;
-          }
-
-          if (event.type === "run_notice") {
-            stoppedEarly = true;
-            setNotice(event.message);
-            continue;
-          }
-
-          if (
-            event.type === "tool_call_start" &&
-            event.toolCallId &&
-            event.toolName
-          ) {
-            setCurrentToolCall({
-              id: event.toolCallId,
-              name: event.toolName,
-              input: isRecord(event.params) ? event.params : {},
-            });
-          } else if (
-            event.type === "tool_call_complete" ||
-            event.type === "tool_call_error"
-          ) {
-            setCurrentToolCall(null);
-          }
-
-          const changedMessages = adapter.processEvent(event);
-
-          const adapterStatus = adapter.getStatus();
-          if (adapterStatus !== status) {
-            setStatus(adapterStatus);
-          }
-
-          for (const uiMessage of changedMessages) {
-            const toolCalls = adapter.extractToolCalls(uiMessage);
-            updateLegacyMessage(chatId, uiMessage.id, {
-              content: adapter.getTextContent(uiMessage),
-              thinkingContent: uiMessage.thinkingContent,
-              toolCalls: toolCalls.length > 0 ? toolCalls : undefined,
-              parts: uiMessage.parts,
-              inputTokens: uiMessage.inputTokens,
-              outputTokens: uiMessage.outputTokens,
-            });
-          }
-
-          if (event.type === "metrics_update" && event.metrics) {
-            setContextUsage({
-              contextTokens:
-                event.metrics.inputTokens + event.metrics.outputTokens,
-              contextInputTokens: event.metrics.inputTokens,
-              contextOutputTokens: event.metrics.outputTokens,
-              contextReasoningTokens: 0,
-              contextCachedInputTokens: event.metrics.cacheReadInputTokens ?? 0,
-            });
-          }
-
-          if (event.type === "done" || event.type === "execution_complete")
-            finishedCleanly = true;
-
-          if (event.type === "error") {
-            sawError = true;
-            const details = parseErrorDetails(event.details);
-            setStatus("error");
-            setError(event.error || USER_FACING_TEXT.generic);
-            setErrorInfo({
-              code: event.code,
-              pricingUrl: details?.pricingUrl,
-              suggestedModel: details?.suggestedModel,
-              suggestDisableThinking: details?.suggestDisableThinking,
-              canUpgrade: details?.canUpgrade,
-            });
-            if (details?.retryAfter !== undefined) {
-              setRetryAfter(details.retryAfter);
+        await forEachEvent({
+          stream: eventStream,
+          signal,
+          onEvent: (event) => {
+            if (event.type === "output_truncated") {
+              truncated = true;
+              setNotice(
+                event.reducedForBalance
+                  ? USER_FACING_TEXT.truncatedLowBalance
+                  : USER_FACING_TEXT.truncated,
+              );
+              return;
             }
-            if (details?.remaining !== undefined) {
-              setRemaining(details.remaining);
+
+            if (event.type === "run_notice") {
+              stoppedEarly = true;
+              setNotice(event.message);
+              return;
             }
-          }
-        }
+
+            if (
+              event.type === "tool_call_start" &&
+              event.toolCallId &&
+              event.toolName
+            ) {
+              setCurrentToolCall({
+                id: event.toolCallId,
+                name: event.toolName,
+                input: isRecord(event.params) ? event.params : {},
+              });
+            } else if (
+              event.type === "tool_call_complete" ||
+              event.type === "tool_call_error"
+            ) {
+              setCurrentToolCall(null);
+            }
+
+            const changedMessages = chatAdapter.processEvent(event);
+
+            const adapterStatus = chatAdapter.getStatus();
+            if (adapterStatus !== status) {
+              setStatus(adapterStatus);
+            }
+
+            for (const uiMessage of changedMessages) {
+              const toolCalls = chatAdapter.extractToolCalls(uiMessage);
+              updateLegacyMessage(chatId, uiMessage.id, {
+                content: chatAdapter.getTextContent(uiMessage),
+                thinkingContent: uiMessage.thinkingContent,
+                toolCalls: toolCalls.length > 0 ? toolCalls : undefined,
+                parts: uiMessage.parts,
+                inputTokens: uiMessage.inputTokens,
+                outputTokens: uiMessage.outputTokens,
+              });
+            }
+
+            if (event.type === "metrics_update" && event.metrics) {
+              setContextUsage({
+                contextTokens:
+                  event.metrics.inputTokens + event.metrics.outputTokens,
+                contextInputTokens: event.metrics.inputTokens,
+                contextOutputTokens: event.metrics.outputTokens,
+                contextReasoningTokens: 0,
+                contextCachedInputTokens:
+                  event.metrics.cacheReadInputTokens ?? 0,
+              });
+            }
+
+            if (event.type === "done" || event.type === "execution_complete")
+              finishedCleanly = true;
+
+            if (event.type === "error") {
+              sawError = true;
+              const details = parseErrorDetails(event.details);
+              setStatus("error");
+              setError(event.error || USER_FACING_TEXT.generic);
+              setErrorInfo({
+                code: event.code,
+                pricingUrl: details?.pricingUrl,
+                suggestedModel: details?.suggestedModel,
+                suggestDisableThinking: details?.suggestDisableThinking,
+                canUpgrade: details?.canUpgrade,
+              });
+              if (details?.retryAfter !== undefined) {
+                setRetryAfter(details.retryAfter);
+              }
+              if (details?.remaining !== undefined) {
+                setRemaining(details.remaining);
+              }
+            }
+          },
+        });
 
         if (
           finishedCleanly &&
@@ -297,13 +333,15 @@ export function useAgentChat() {
         ) {
           void useReviewPromptStore.getState().recordSuccessfulRun();
         }
-      } catch (err) {
+      },
+      onError: (err) => {
         if (!signal.aborted) {
           logger.error("useAgentChat", "Agent run failed:", err);
           setStatus("error");
           setError(describeThrownError(err));
         }
-      } finally {
+      },
+      onSettled: () => {
         if (activeRunRef.current === run) {
           activeRunRef.current = null;
           setStreaming(false);
@@ -329,33 +367,17 @@ export function useAgentChat() {
               });
           }
         }
-      }
-    },
-    [
-      addLegacyMessage,
-      updateLegacyMessage,
-      setStreaming,
-      selectedModel,
-      setContextUsage,
-      status,
-      adapter,
-      createAbortController,
-      setActive,
-      clearActions,
-      cleanupOverlayListeners,
-      sendAgentActiveToTab,
-      enableThinking,
-      clearBanner,
-    ],
-  );
+      },
+    });
+  };
 
-  const abort = useCallback(() => {
+  const abort = () => {
     setStreaming(false);
     activeRunRef.current?.abort();
     abortAgentStore();
-    adapter.clear();
+    chatAdapter.clear();
     setCurrentToolCall(null);
-  }, [abortAgentStore, adapter, setStreaming]);
+  };
 
   return {
     sendMessage,

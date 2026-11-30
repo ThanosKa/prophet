@@ -64,6 +64,28 @@ function formatTokens(tokens: number): string {
   return tokens.toString();
 }
 
+async function fetchUsagePage({
+  params,
+  signal,
+}: {
+  params: URLSearchParams;
+  signal: AbortSignal;
+}): Promise<UsageState | null> {
+  try {
+    const response = await fetch(`/api/usage?${params.toString()}`, { signal });
+    if (!response.ok)
+      throw new Error(`Usage request failed with ${response.status}`);
+    const body: unknown = await response.json();
+    const parsed = usageResponseSchema.safeParse(body);
+    if (!parsed.success)
+      throw new Error("Usage response did not match the expected shape");
+    return { status: "success", page: parsed.data.data };
+  } catch {
+    if (signal.aborted) return null;
+    return { status: "error" };
+  }
+}
+
 export default function UsagePage() {
   const [usage, setUsage] = useState<UsageState>({ status: "loading" });
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
@@ -84,21 +106,11 @@ export default function UsagePage() {
 
     async function loadUsage() {
       setUsage({ status: "loading" });
-      try {
-        const response = await fetch(`/api/usage?${params.toString()}`, {
-          signal: controller.signal,
-        });
-        if (!response.ok)
-          throw new Error(`Usage request failed with ${response.status}`);
-        const body: unknown = await response.json();
-        const parsed = usageResponseSchema.safeParse(body);
-        if (!parsed.success)
-          throw new Error("Usage response did not match the expected shape");
-        setUsage({ status: "success", page: parsed.data.data });
-      } catch {
-        if (controller.signal.aborted) return;
-        setUsage({ status: "error" });
-      }
+      const result = await fetchUsagePage({
+        params,
+        signal: controller.signal,
+      });
+      if (result) setUsage(result);
     }
 
     void loadUsage();

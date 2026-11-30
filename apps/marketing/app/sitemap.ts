@@ -7,7 +7,7 @@ import { integrations } from "@/lib/seo/integrations";
 import { professions } from "@/lib/seo/professions";
 import { isPrunedPath } from "@/lib/seo/pruned.mjs";
 import { redirectSources } from "@/lib/seo/redirects.mjs";
-import { useCases } from "@/lib/seo/use-cases";
+import { allUseCases } from "@/lib/seo/use-cases";
 
 const baseUrl = "https://prophetchrome.com";
 
@@ -181,7 +181,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       items: alternatives,
       priority: 0.7,
     }),
-    ...collection({ prefix: "/use-cases", items: useCases, priority: 0.7 }),
+    ...collection({ prefix: "/use-cases", items: allUseCases, priority: 0.7 }),
     ...collection({ prefix: "/for", items: professions, priority: 0.6 }),
     ...collection({ prefix: "/guides", items: guides, priority: 0.6 }),
     ...collection({

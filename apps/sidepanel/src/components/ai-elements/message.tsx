@@ -108,10 +108,7 @@ export const MessageBranch = ({
     setCurrentIndex(defaultIndex);
   }
 
-  const value = React.useMemo(
-    () => ({ currentIndex, totalCount, setCurrentIndex, isStreaming }),
-    [currentIndex, totalCount, isStreaming],
-  );
+  const value = { currentIndex, totalCount, setCurrentIndex, isStreaming };
 
   return (
     <MessageBranchContext.Provider value={value}>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -103,21 +103,17 @@ export default function AiApiCostCalculatorPage() {
   );
   const [requestsPerDay, setRequestsPerDay] = useState(10);
 
-  const effectiveTokens = useMemo(() => {
-    if (inputMode === "tokens") {
-      return { input: inputTokens, output: outputTokens };
-    }
-    const avg = AVG_TOKENS_MAP[avgLength];
-    return { input: avg.input, output: avg.output };
-  }, [inputMode, inputTokens, outputTokens, avgLength]);
+  const avg = AVG_TOKENS_MAP[avgLength];
+  const effectiveTokens =
+    inputMode === "tokens"
+      ? { input: inputTokens, output: outputTokens }
+      : { input: avg.input, output: avg.output };
 
   const pricing: CalculatorModel = MODELS[model];
 
-  const rawCostPerRequest = useMemo(() => {
-    const inputCost = (effectiveTokens.input / 1_000_000) * pricing.input;
-    const outputCost = (effectiveTokens.output / 1_000_000) * pricing.output;
-    return inputCost + outputCost;
-  }, [effectiveTokens, pricing]);
+  const inputCost = (effectiveTokens.input / 1_000_000) * pricing.input;
+  const outputCost = (effectiveTokens.output / 1_000_000) * pricing.output;
+  const rawCostPerRequest = inputCost + outputCost;
 
   const prophetModel = pricing.prophetModel;
   const prophetCostPerRequest = prophetModel

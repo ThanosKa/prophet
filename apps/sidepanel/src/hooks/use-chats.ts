@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import {
   useMutation,
   useInfiniteQuery,
@@ -44,16 +44,15 @@ export function useChats() {
     staleTime: 1000 * 60 * 5,
   });
 
-  const chats = useMemo(
-    () => data?.pages.flatMap((page) => page.chats) ?? [],
-    [data?.pages],
-  );
+  const pages = data?.pages;
+  const chats = pages?.flatMap((page) => page.chats) ?? [];
 
   useEffect(() => {
-    if (chats.length > 0) {
-      setChats(chats);
+    const loaded = pages?.flatMap((page) => page.chats) ?? [];
+    if (loaded.length > 0) {
+      setChats(loaded);
     }
-  }, [chats, setChats]);
+  }, [pages, setChats]);
 
   const createMutation = useMutation({
     mutationFn: (title: string) => apiClient.createChat(title),

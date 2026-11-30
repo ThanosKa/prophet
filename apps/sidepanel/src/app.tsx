@@ -20,6 +20,16 @@ import { shouldReloadForSessionCookie } from "@/lib/clerk-session-cookie";
 import { config } from "@/lib/config";
 import type { ImageData } from "@prophet/shared/schemas/agent";
 
+async function requestAutoTitle(chatId: string) {
+  try {
+    const response = await apiClient.autoTitleChat(chatId);
+    return response.data?.title;
+  } catch (err) {
+    logger.error("App", "Failed to auto-generate title:", err);
+    return undefined;
+  }
+}
+
 export function App() {
   const queryClient = useQueryClient();
   const { isSignedIn, user } = useAuth();
@@ -180,16 +190,11 @@ export function App() {
     if (!currentChat) return;
 
     if (currentChat.title.startsWith("New Chat")) {
-      try {
-        const response = await apiClient.autoTitleChat(chatId);
-        const newTitle = response.data?.title;
-        if (newTitle) {
-          const { updateChat } = useChatStore.getState();
-          updateChat(chatId, { title: newTitle });
-          void queryClient.invalidateQueries({ queryKey: ["chats"] });
-        }
-      } catch (err) {
-        logger.error("App", "Failed to auto-generate title:", err);
+      const newTitle = await requestAutoTitle(chatId);
+      if (newTitle) {
+        const { updateChat } = useChatStore.getState();
+        updateChat(chatId, { title: newTitle });
+        void queryClient.invalidateQueries({ queryKey: ["chats"] });
       }
     }
   };

@@ -10,13 +10,24 @@ import { useAuth } from "@/hooks/use-auth";
 import { config } from "@/lib/config";
 import { describeBalance } from "@prophet/shared/utils/balance";
 
+function userInitials({
+  firstName,
+  lastName,
+}: {
+  firstName: string | null;
+  lastName: string | null;
+}) {
+  return `${firstName?.[0] || ""}${lastName?.[0] || ""}`.toUpperCase() || "U";
+}
+
 export function UserAvatar() {
   const { clerkUser, user } = useAuth();
 
   const initials = clerkUser
-    ? `${clerkUser.firstName?.[0] || ""}${
-        clerkUser.lastName?.[0] || ""
-      }`.toUpperCase() || "U"
+    ? userInitials({
+        firstName: clerkUser.firstName,
+        lastName: clerkUser.lastName,
+      })
     : "U";
 
   const imageUrl = clerkUser?.imageUrl;

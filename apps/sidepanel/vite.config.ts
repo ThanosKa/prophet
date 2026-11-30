@@ -6,7 +6,13 @@ import path from "path";
 import { manifest } from "./manifest";
 
 export default defineConfig({
-  plugins: [tailwindcss(), react(), crx({ manifest })] as PluginOption[],
+  plugins: [
+    tailwindcss(),
+    react({
+      babel: { plugins: [["babel-plugin-react-compiler", { target: "18" }]] },
+    }),
+    crx({ manifest }),
+  ] as PluginOption[],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

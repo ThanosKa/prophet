@@ -50,6 +50,26 @@ function usePromptInputContext() {
   return ctx;
 }
 
+type SubmitOutcome = "accepted" | "refused" | "failed";
+
+async function submitMessage({
+  onSubmit,
+  message,
+}: {
+  onSubmit: (
+    message: PromptInputMessage,
+  ) => void | boolean | Promise<void | boolean>;
+  message: PromptInputMessage;
+}): Promise<SubmitOutcome> {
+  try {
+    const accepted = await onSubmit(message);
+    return accepted === false ? "refused" : "accepted";
+  } catch (error) {
+    logger.error("PromptInput", "Failed to submit:", error);
+    return "failed";
+  }
+}
+
 export function PromptInput({
   children,
   onSubmit,
@@ -79,78 +99,70 @@ export function PromptInput({
   const isSubmittingRef = React.useRef(false);
   const inputRef = React.useRef<HTMLInputElement>(null);
 
-  const openFilePicker = React.useCallback(() => {
+  const openFilePicker = () => {
     inputRef.current?.click();
-  }, []);
+  };
 
-  const addFiles = React.useCallback(
-    (files: FileList | File[]) => {
-      const accepted: File[] = [];
-      let refusal: string | null = null;
-      for (const file of Array.from(files)) {
-        const check: FileCheck = validateFile?.(file) ?? { ok: true };
-        if (check.ok) accepted.push(file);
-        else refusal ??= check.message;
-      }
-      setFileError(refusal);
-      if (accepted.length === 0) return;
+  const addFiles = (files: FileList | File[]) => {
+    const accepted: File[] = [];
+    let refusal: string | null = null;
+    for (const file of Array.from(files)) {
+      const check: FileCheck = validateFile?.(file) ?? { ok: true };
+      if (check.ok) accepted.push(file);
+      else if (refusal === null) refusal = check.message;
+    }
+    setFileError(refusal);
+    if (accepted.length === 0) return;
 
-      const next = accepted.map((file) => ({
-        id: crypto.randomUUID(),
-        file,
-        url: URL.createObjectURL(file),
-      }));
-      setAttachments((prev) =>
-        multiple ? [...prev, ...next] : next.slice(0, 1),
-      );
-    },
-    [multiple, validateFile],
-  );
+    const next = accepted.map((file) => ({
+      id: crypto.randomUUID(),
+      file,
+      url: URL.createObjectURL(file),
+    }));
+    setAttachments((prev) =>
+      multiple ? [...prev, ...next] : next.slice(0, 1),
+    );
+  };
 
-  const removeAttachment = React.useCallback((id: string) => {
+  const removeAttachment = (id: string) => {
     setAttachments((prev) => {
       const removed = prev.find((a) => a.id === id);
       if (removed) URL.revokeObjectURL(removed.url);
       return prev.filter((a) => a.id !== id);
     });
-  }, []);
+  };
 
-  const clear = React.useCallback(() => {
+  const clear = () => {
     setText("");
     setFileError(null);
     setAttachments((prev) => {
       prev.forEach((a) => URL.revokeObjectURL(a.url));
       return [];
     });
-  }, []);
+  };
 
   const resolvedInputDisabled = disabled ?? inputDisabled;
   const resolvedSubmitDisabled = disabled ?? submitDisabled;
 
-  const handleSubmit = React.useCallback(
-    async (e: React.FormEvent) => {
-      e.preventDefault();
-      if (resolvedSubmitDisabled || isSubmittingRef.current) return;
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (resolvedSubmitDisabled || isSubmittingRef.current) return;
 
-      const hasText = Boolean(text.trim());
-      const hasAttachments = attachments.length > 0;
-      if (!hasText && !hasAttachments) return;
+    const hasText = Boolean(text.trim());
+    const hasAttachments = attachments.length > 0;
+    if (!hasText && !hasAttachments) return;
 
-      isSubmittingRef.current = true;
-      try {
-        const accepted = await onSubmit({
-          text: text.trim() || undefined,
-          files: attachments.map((a) => a.file),
-        });
-        if (accepted !== false) clear();
-      } catch (error) {
-        logger.error("PromptInput", "Failed to submit:", error);
-      } finally {
-        isSubmittingRef.current = false;
-      }
-    },
-    [attachments, clear, onSubmit, resolvedSubmitDisabled, text],
-  );
+    isSubmittingRef.current = true;
+    const outcome = await submitMessage({
+      onSubmit,
+      message: {
+        text: text.trim() || undefined,
+        files: attachments.map((a) => a.file),
+      },
+    });
+    if (outcome === "accepted") clear();
+    isSubmittingRef.current = false;
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -159,29 +171,17 @@ export function PromptInput({
     e.target.value = "";
   };
 
-  const ctx: PromptInputContextValue = React.useMemo(
-    () => ({
-      text,
-      setText,
-      disabled: resolvedInputDisabled,
-      submitDisabled: resolvedSubmitDisabled,
-      attachments,
-      addFiles,
-      removeAttachment,
-      clear,
-      openFilePicker,
-    }),
-    [
-      addFiles,
-      attachments,
-      clear,
-      openFilePicker,
-      removeAttachment,
-      resolvedInputDisabled,
-      resolvedSubmitDisabled,
-      text,
-    ],
-  );
+  const ctx: PromptInputContextValue = {
+    text,
+    setText,
+    disabled: resolvedInputDisabled,
+    submitDisabled: resolvedSubmitDisabled,
+    attachments,
+    addFiles,
+    removeAttachment,
+    clear,
+    openFilePicker,
+  };
 
   return (
     <PromptInputContext.Provider value={ctx}>

@@ -4,7 +4,8 @@
     "./tooling/oxlint/base.json",
     "./tooling/oxlint/style.json",
     "./tooling/oxlint/bugs.json",
-    "./tooling/oxlint/unsafe.json"
+    "./tooling/oxlint/unsafe.json",
+    "./tooling/oxlint/react-compiler.json"
   ],
   "plugins": ["typescript", "import", "react"],
   "env": {
@@ -36,7 +37,7 @@
     "local/object-arguments": [
       "error",
       {
-        "allow": ["listener", "onUpdated"]
+        "allow": ["listener", "onUpdated", "sendMessage"]
       }
     ]
   },

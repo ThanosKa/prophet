@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Badge } from "@/components/ui/badge";
@@ -155,22 +155,20 @@ export default function AiModelComparisonPage() {
     }
   };
 
-  const sorted = useMemo(() => {
-    return [...MODELS].sort((a, b) => {
-      let cmp: number;
-      if (sortKey === "speed") {
-        cmp = speedOrder[a.speed] - speedOrder[b.speed];
-      } else {
-        const aValue = a[sortKey];
-        const bValue = b[sortKey];
-        cmp =
-          typeof aValue === "number" && typeof bValue === "number"
-            ? aValue - bValue
-            : String(aValue).localeCompare(String(bValue));
-      }
-      return sortAsc ? cmp : -cmp;
-    });
-  }, [sortKey, sortAsc]);
+  const sorted = [...MODELS].sort((a, b) => {
+    let cmp: number;
+    if (sortKey === "speed") {
+      cmp = speedOrder[a.speed] - speedOrder[b.speed];
+    } else {
+      const aValue = a[sortKey];
+      const bValue = b[sortKey];
+      cmp =
+        typeof aValue === "number" && typeof bValue === "number"
+          ? aValue - bValue
+          : String(aValue).localeCompare(String(bValue));
+    }
+    return sortAsc ? cmp : -cmp;
+  });
 
   const speedVariant = (speed: Speed) => {
     if (speed === "Fast") return "default" as const;

@@ -3,7 +3,7 @@ import { Footer } from "@/components/footer";
 import { RelatedLinks } from "@/components/related-links";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
 import {
-  useCases,
+  allUseCases,
   getUseCaseBySlug,
   getRelatedUseCases,
 } from "@/lib/seo/use-cases";
@@ -330,7 +330,7 @@ const workflows: Record<string, WorkflowStep[]> = {
 };
 
 export function generateStaticParams() {
-  return useCases.map((uc) => ({ slug: uc.slug }));
+  return allUseCases.map((uc) => ({ slug: uc.slug }));
 }
 
 export async function generateMetadata({

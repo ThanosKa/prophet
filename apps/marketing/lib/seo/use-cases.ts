@@ -33,7 +33,7 @@ export type UseCaseData = {
   relatedSlugs: UseCaseSlug[];
 };
 
-export const useCases: UseCaseData[] = [
+export const allUseCases: UseCaseData[] = [
   {
     slug: "research",
     title: "AI Research Assistant in Chrome",
@@ -457,11 +457,11 @@ export const useCases: UseCaseData[] = [
 ];
 
 export function getUseCaseBySlug(slug: string): UseCaseData | undefined {
-  return useCases.find((uc) => uc.slug === slug);
+  return allUseCases.find((uc) => uc.slug === slug);
 }
 
 export function getRelatedUseCases(slugs: string[]): UseCaseData[] {
   return slugs
-    .map((slug) => useCases.find((uc) => uc.slug === slug))
+    .map((slug) => allUseCases.find((uc) => uc.slug === slug))
     .filter((uc): uc is UseCaseData => uc !== undefined);
 }
