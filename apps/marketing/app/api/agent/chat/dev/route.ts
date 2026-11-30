@@ -47,7 +47,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const body = await req.json();
+    const body: unknown = await req.json();
     logger.debug({ body: sanitizeForLog(body) }, "[DEV] Request body received");
 
     const validation = agentChatRequestSchema.safeParse(body);

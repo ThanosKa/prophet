@@ -7,8 +7,8 @@ import {
   deleteResultSchema,
   messagesPageSchema,
   syncResultSchema,
-  userSchema,
 } from "./api-schemas";
+import { userSchema } from "@prophet/shared/schemas";
 import { authTokenFrom } from "./agent/messages";
 import { logger } from "./logger";
 import {

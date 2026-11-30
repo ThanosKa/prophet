@@ -21,6 +21,7 @@ import {
   Shield,
 } from "lucide-react";
 import { type User } from "@prophet/shared/types";
+import { fetchAccountUser } from "@/lib/fetch-account-user";
 import { describeBalance } from "@prophet/shared/utils/balance";
 import { describeAccountBalance } from "@/lib/credit-balance";
 
@@ -34,10 +35,9 @@ export function UserMenu() {
   React.useEffect(() => {
     if (userContext?.user) return;
 
-    fetch("/api/auth/user")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.data) setFetchedUser(data.data);
+    fetchAccountUser()
+      .then((user) => {
+        if (user) setFetchedUser(user);
       })
       .catch(() => undefined);
   }, [userContext?.user]);

@@ -44,6 +44,36 @@ export const userBalanceSchema = z.object({
   purchasedCredits: z.number().int().min(0).optional(),
 });
 
+const tierSchema = z.enum(["free", "pro", "premium", "ultra"]);
+
+const subscriptionStatusSchema = z.enum([
+  "active",
+  "canceled",
+  "past_due",
+  "incomplete",
+]);
+
+export const userSchema = z
+  .object({
+    id: z.string(),
+    email: z.string(),
+    firstName: z.string().nullish(),
+    lastName: z.string().nullish(),
+    profileImageUrl: z.string().nullish(),
+    tier: tierSchema,
+    creditsIncluded: z.number(),
+    billingPeriodStart: z.coerce.date().nullish(),
+    billingPeriodEnd: z.coerce.date().nullish(),
+    stripeCustomerId: z.string().nullish(),
+    stripeSubscriptionId: z.string().nullish(),
+    stripePriceId: z.string().nullish(),
+    subscriptionStatus: subscriptionStatusSchema.nullish(),
+    cancelAtPeriodEnd: z.boolean().nullish(),
+    createdAt: z.coerce.date(),
+    updatedAt: z.coerce.date(),
+  })
+  .and(userBalanceSchema);
+
 export type CreateChatInput = z.infer<typeof createChatSchema>;
 export type UpdateChatInput = z.infer<typeof updateChatSchema>;
 export type CreateMessageInput = z.infer<typeof createMessageSchema>;

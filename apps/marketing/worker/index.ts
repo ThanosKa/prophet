@@ -12,10 +12,12 @@ import {
 import { ERROR_TRACKING } from "@/lib/error-tracking";
 import { withEdgeHeaders } from "./edge-headers";
 
+type WorkerEnv = DatabaseEnv & NonNullable<Parameters<typeof handler.fetch>[1]>;
+
 const worker = {
   async fetch(
     request: Request,
-    env: DatabaseEnv,
+    env: WorkerEnv,
     ctx: WaitUntilContext,
   ): Promise<Response> {
     const response = await serveWithRequestDb({

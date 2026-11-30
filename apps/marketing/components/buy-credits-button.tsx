@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { z } from "zod";
 import { useCheckout } from "@/hooks/use-checkout";
 
 type BuyCreditsButtonProps = {
@@ -11,6 +12,11 @@ type BuyCreditsButtonProps = {
   className?: string;
   children?: React.ReactNode;
 };
+
+const checkoutReplySchema = z.object({
+  url: z.string().optional().catch(undefined),
+  error: z.string().optional().catch(undefined),
+});
 
 export function BuyCreditsButton({
   variant = "outline",
@@ -27,7 +33,9 @@ export function BuyCreditsButton({
         method: "POST",
         headers: { "Content-Type": "application/json" },
       });
-      const data = await response.json();
+      const body: unknown = await response.json();
+      const parsed = checkoutReplySchema.safeParse(body);
+      const data = parsed.success ? parsed.data : {};
 
       if (!response.ok || !data.url) {
         throw new Error(data.error || "Failed to start checkout");

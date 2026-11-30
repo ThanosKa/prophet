@@ -74,7 +74,10 @@ export function serveWithRequestDb({
       ) {
         return response;
       }
-      const { readable, writable } = new TransformStream();
+      const { readable, writable } = new TransformStream<
+        Uint8Array<ArrayBuffer>,
+        Uint8Array<ArrayBuffer>
+      >();
       scope.pending.add(response.body.pipeTo(writable).catch(() => {}));
       return new Response(readable, response);
     });
