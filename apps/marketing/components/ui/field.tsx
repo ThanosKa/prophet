@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
@@ -183,6 +182,35 @@ function FieldSeparator({
   );
 }
 
+function fieldErrorContent({
+  children,
+  errors,
+}: {
+  children?: React.ReactNode;
+  errors?: Array<{ message?: string } | undefined>;
+}) {
+  if (children) {
+    return children;
+  }
+
+  if (!errors) {
+    return null;
+  }
+
+  if (errors?.length === 1 && errors[0]?.message) {
+    return errors[0].message;
+  }
+
+  return (
+    <ul className="ml-4 flex list-disc flex-col gap-1">
+      {errors.map(
+        (error, index) =>
+          error?.message && <li key={index}>{error.message}</li>,
+      )}
+    </ul>
+  );
+}
+
 function FieldError({
   className,
   children,
@@ -191,28 +219,7 @@ function FieldError({
 }: React.ComponentProps<"div"> & {
   errors?: Array<{ message?: string } | undefined>;
 }) {
-  const content = useMemo(() => {
-    if (children) {
-      return children;
-    }
-
-    if (!errors) {
-      return null;
-    }
-
-    if (errors?.length === 1 && errors[0]?.message) {
-      return errors[0].message;
-    }
-
-    return (
-      <ul className="ml-4 flex list-disc flex-col gap-1">
-        {errors.map(
-          (error, index) =>
-            error?.message && <li key={index}>{error.message}</li>,
-        )}
-      </ul>
-    );
-  }, [children, errors]);
+  const content = fieldErrorContent({ children, errors });
 
   if (!content) {
     return null;

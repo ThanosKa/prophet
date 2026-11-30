@@ -6,7 +6,7 @@ import { guides } from "./seo/guides";
 import { industries } from "./seo/industries";
 import { integrations } from "./seo/integrations";
 import { professions } from "./seo/professions";
-import { useCases } from "./seo/use-cases";
+import { allUseCases } from "./seo/use-cases";
 
 const TITLE_MAX = 60;
 const DESCRIPTION_MAX = 155;
@@ -54,7 +54,7 @@ const programmaticPages = [
   ["industries", industries],
   ["integrations", integrations],
   ["professions", professions],
-  ["useCases", useCases],
+  ["allUseCases", allUseCases],
 ] as const satisfies ReadonlyArray<
   readonly [
     string,

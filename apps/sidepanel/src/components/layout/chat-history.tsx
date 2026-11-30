@@ -1,5 +1,5 @@
 import { Trash2, Plus, Loader2 } from "lucide-react";
-import { useRef, useEffect, useMemo } from "react";
+import { useRef, useEffect } from "react";
 import {
   Sheet,
   SheetContent,
@@ -126,7 +126,7 @@ export function ChatHistory({
   };
 
   const realChats = chats.filter((chat) => !chat.id.startsWith("draft-"));
-  const groupedChats = useMemo(() => groupChatsByDate(realChats), [realChats]);
+  const groupedChats = groupChatsByDate(realChats);
 
   return (
     <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>

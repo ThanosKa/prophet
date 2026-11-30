@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -131,12 +131,10 @@ export default function AiPricingComparisonPage() {
   const prophetMonthlyCost = perMessage * messagesPerDay * 30;
   const breakeven = Math.floor(20 / (perMessage * 30));
 
-  const services = useMemo(() => {
-    return SERVICES.map((s) => ({
-      ...s,
-      cost: s.type === "fixed" ? s.monthly : prophetMonthlyCost,
-    })).sort((a, b) => a.cost - b.cost);
-  }, [prophetMonthlyCost]);
+  const services = SERVICES.map((s) => ({
+    ...s,
+    cost: s.type === "fixed" ? s.monthly : prophetMonthlyCost,
+  })).sort((a, b) => a.cost - b.cost);
 
   const cheapest = services[0]?.cost ?? 0;
 

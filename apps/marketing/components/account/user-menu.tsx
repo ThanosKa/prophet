@@ -25,6 +25,16 @@ import { fetchAccountUser } from "@/lib/fetch-account-user";
 import { describeBalance } from "@prophet/shared/utils/balance";
 import { describeAccountBalance } from "@/lib/credit-balance";
 
+function userInitials({
+  firstName,
+  lastName,
+}: {
+  firstName: string | null;
+  lastName: string | null;
+}) {
+  return `${firstName?.[0] || ""}${lastName?.[0] || ""}`.toUpperCase() || "U";
+}
+
 export function UserMenu() {
   const { user: clerkUser } = useClerkUser();
   const { signOut } = useAuth();
@@ -51,10 +61,10 @@ export function UserMenu() {
 
   if (!clerkUser) return null;
 
-  const initials =
-    `${clerkUser.firstName?.[0] || ""}${
-      clerkUser.lastName?.[0] || ""
-    }`.toUpperCase() || "U";
+  const initials = userInitials({
+    firstName: clerkUser.firstName,
+    lastName: clerkUser.lastName,
+  });
 
   return (
     <DropdownMenu>

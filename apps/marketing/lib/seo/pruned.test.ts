@@ -13,7 +13,7 @@ import {
   redirectedPaths,
 } from "./pruned.mjs";
 import { professions } from "./professions";
-import { useCases } from "./use-cases";
+import { allUseCases } from "./use-cases";
 
 const PROTECTED_EXACT = new Set([
   "/",
@@ -49,7 +49,7 @@ const existingPaths = new Set([
   ...industries.map((i) => `/industries/${i.slug}`),
   ...integrations.map((i) => `/integrations/${i.slug}`),
   ...professions.map((p) => `/for/${p.slug}`),
-  ...useCases.map((u) => `/use-cases/${u.slug}`),
+  ...allUseCases.map((u) => `/use-cases/${u.slug}`),
   ...getAllBlogPosts().map((p) => `/blog/${p.slug}`),
   "/industries",
   "/for/sales-professionals",

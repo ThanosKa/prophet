@@ -9,7 +9,7 @@ import { guides } from "./seo/guides";
 import { industries } from "./seo/industries";
 import { integrations } from "./seo/integrations";
 import { professions } from "./seo/professions";
-import { useCases } from "./seo/use-cases";
+import { allUseCases } from "./seo/use-cases";
 
 const MARKETING_ROOT = path.resolve(__dirname, "..");
 
@@ -33,7 +33,7 @@ const publishedText: ReadonlyArray<readonly [string, string]> = [
     industries,
     integrations,
     professions,
-    useCases,
+    allUseCases,
   }).map(([set, entries]) => [`seo/${set}`, JSON.stringify(entries)] as const),
   ...[
     "public/llms.txt",

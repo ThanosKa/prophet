@@ -43,9 +43,9 @@ export const ConversationScrollButton = ({
 }: ConversationScrollButtonProps) => {
   const { isAtBottom, scrollToBottom } = useStickToBottomContext();
 
-  const handleScrollToBottom = React.useCallback(() => {
+  const handleScrollToBottom = () => {
     void scrollToBottom();
-  }, [scrollToBottom]);
+  };
 
   if (isAtBottom) return null;
 
