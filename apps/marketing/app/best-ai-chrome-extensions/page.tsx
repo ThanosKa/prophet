@@ -161,12 +161,12 @@ const extensions = [
     tagline: 'OpenAI\'s official browser agent extension',
     bestFor: 'Users who already use ChatGPT and want it to read and act on tabs, including in Edge, Brave and Opera.',
     url: 'https://chromewebstore.google.com/detail/chatgpt/hehggadaopoacecdllhhajmbjkdcmajg',
-    pricing: 'The extension listing names no price or plan. ChatGPT itself has Free, Go, Plus and Pro plans (chatgpt.com/pricing, read November 18, 2026)',
-    description: 'OpenAI\'s own "ChatGPT" extension in the Chrome Web Store (updated November 17, 2026) says it can pull in context and take action in your tabs, summarize and answer questions about any tab, and do data entry. It asks permission before using your browser history or uploading and downloading files, and the listing names Edge, Brave and Opera as well as Chrome. It is not a third-party ChatGPT sidebar: those mostly read the page and chat about it. Which GPT models you get depends on your ChatGPT plan.',
+    pricing: 'The extension listing names no price or plan. ChatGPT itself has individual Free, Go, Plus and Pro plans plus business plans (chatgpt.com/pricing)',
+    description: 'OpenAI\'s own "ChatGPT" extension in the Chrome Web Store (listing updated November 23, 2026) says it can pull in context and take action in your tabs, summarize and answer questions about any tab, and do data entry. It asks permission before using your browser history or uploading and downloading files, and the listing says it is compatible with other Chromium-based browsers, including Edge, Brave and Opera. It is not a third-party ChatGPT sidebar: those mostly read the page and chat about it. Which GPT models you get depends on your ChatGPT plan.',
     pros: [
       'Official OpenAI agent that reads and acts on your tabs',
       'Brings your ChatGPT account and history into the browser, per the listing',
-      'Works in Chrome, Edge, Brave and Opera per the listing',
+      'Listing says it also works in Edge, Brave and Opera',
     ],
     cons: [
       'GPT models only; no Claude or Gemini',
@@ -263,7 +263,7 @@ const faqItems = [
   {
     question: 'How much do AI Chrome extensions cost per month?',
     answer:
-      'Most sit between $9 and $15 per month for an entry paid tier: Sider from $8.99, Monica from $9.90, MaxAI and Compose AI from $9.99, Merlin from $14.25, Harpa from $12. Anthropic\'s Claude in Chrome is the outlier at $20/month because it requires a Claude Pro subscription, and OpenAI\'s ChatGPT extension names no price on its listing (ChatGPT has Free, Go, Plus and Pro plans). Prophet is the only pay-per-use option, billing credits for the tokens you use, which means a light month costs cents rather than a flat fee.',
+      'Most sit between $9 and $15 per month for an entry paid tier: Sider from $8.99, Monica from $9.90, MaxAI and Compose AI from $9.99, Merlin from $14.25, Harpa from $12. Anthropic\'s Claude in Chrome is the outlier at $20/month because it requires a Claude Pro subscription, and OpenAI\'s ChatGPT extension names no price on its listing (ChatGPT has individual Free, Go, Plus and Pro plans). Prophet is the only pay-per-use option, billing credits for the tokens you use, which means a light month costs cents rather than a flat fee.',
   },
   {
     question: 'Does Anthropic have an official Chrome extension for Claude?',
