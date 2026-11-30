@@ -22,7 +22,6 @@ Installed extension builds outlive deploys, so the API keeps accepting what olde
 
 ## Before working on
 
-- Any code (writing, editing or reviewing a diff) → read `CODING_STANDARDS.md`; every rule there applies
 - Agent route, prompt caching, model IDs, rate limits or credit billing → read `.claude/docs/patterns.md`
 - Agent loop, tool execution or SSE events → read `ARCHITECTURE.md`
 - Naming anything about Runs, Turns or Credits → read `GLOSSARY.md` and use its terms in code, commits and copy
@@ -33,6 +32,22 @@ Installed extension builds outlive deploys, so the API keeps accepting what olde
 - Pricing, tiers or Margin → read `.claude/docs/pricing-model.md`
 - Marketing copy, SEO pages or blog posts → read `.claude/docs/product-marketing-context.md`
 - Noindexing or redirecting a URL → edit the list in `apps/marketing/lib/seo/pruned.mjs`; `PRUNED.md` records what was pruned and why
+
+## Code conventions
+
+TypeScript judgment rules are in the shared coding standards; these are prophet's own, each with its reason.
+
+- Data access is Drizzle (query API, builders, `sql` tagged templates), so every value is parameterised. Derive row types from the schema (`$inferSelect` / `$inferInsert`), inputs from Zod (`z.infer`) and cross-app shapes from `@prophet/shared`.
+- Open every API route with Clerk `auth()` and return 401 when `userId` is missing, because the API is the only backend and the extension is untrusted. Webhook routes authenticate by signature instead and are listed in `isPublicRoute` in `apps/marketing/proxy.ts`; `/api/agent/chat/dev` answers 403 outside `NODE_ENV=development`.
+- Scope every query on user-owned rows by `userId` as well as the row id (`and(eq(chats.id, chatId), eq(chats.userId, userId))`) and return 404 when nothing matches, so a guessed id leaks nothing.
+- Parse every request input (body, query, params) with a Zod schema via `safeParse` and return 400 on failure; data from the extension and content scripts is untrusted.
+- Rate-limit every authenticated API route with `checkRateLimit({ userId, type })` (`apps/marketing/lib/ratelimit.ts`) right after `auth()`: `'chat'` for the agent route, `'api'` for the rest. Treat Redis as optional: rate limiting and caching keep working when Upstash is unset, and `lib/cache.ts` falls back to the database when Redis fails.
+- Verify webhook signatures before trusting the payload: Stripe with `await stripe.webhooks.constructEventAsync` on the raw `request.text()` body (the sync `constructEvent` throws on Workers), Clerk with `svix` on the raw `req.text()` body. Make handlers idempotent, because both redeliver events.
+- Change `creditsRemaining` and `purchasedCredits` only in a single `UPDATE`, never read-modify-write, so concurrent Turns cannot lose a debit: a SQL expression for debits and refunds (``sql`${users.creditsRemaining} - ${cost}` ``), an absolute value only for a Stripe plan reset. Wrap writes that must land together in one `db.transaction`, such as a credit settlement and its `usageRecords` row.
+- Build response bodies with `success(data)` / `error({ message, code })` from `apps/marketing/types`, with an UPPER_SNAKE `code`. Answer unexpected failures with status 500 and `error(INTERNAL_ERROR_MESSAGE, 'INTERNAL_ERROR')`; the real error and stack go to the log, not the client. Log server-side through `logger` (`apps/marketing/lib/logger.ts`).
+- Annotate return types on exported functions in `lib/` and `apps/shared`; React components, route handlers and locals infer theirs.
+- Give every image and icon-only control alt text or an `aria-label`.
+- Billing, credit-calculation and auth changes ship with tests.
 
 ## Git
 

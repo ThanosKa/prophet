@@ -1,6 +1,6 @@
 # Key Patterns
 
-The agent route and rate limiting. Auth, ownership, validation and transaction rules live in `CODING_STANDARDS.md`.
+The agent route and rate limiting. Auth, ownership, validation and transaction rules live in `CLAUDE.md`, Code conventions.
 
 ## Streaming AI Response
 
