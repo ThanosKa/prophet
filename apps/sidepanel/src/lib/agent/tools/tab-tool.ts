@@ -68,7 +68,7 @@ function watchTabStatus(): {
 } {
   const seen = new Map<number, string[]>();
   let onComplete: ((tabId: number) => void) | undefined;
-  const listener = (tabId: number, changeInfo: chrome.tabs.TabChangeInfo) => {
+  const listener = (tabId: number, changeInfo: chrome.tabs.OnUpdatedInfo) => {
     if (!changeInfo.status) return;
     if (onComplete) {
       if (changeInfo.status === "complete") onComplete(tabId);

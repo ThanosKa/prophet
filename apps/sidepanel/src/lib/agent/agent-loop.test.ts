@@ -54,7 +54,9 @@ describe("runAgentLoop", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    vi.mocked(chrome.runtime.sendMessage).mockResolvedValue({
+    vi.mocked<(message: unknown) => Promise<{ token: string }>>(
+      chrome.runtime.sendMessage,
+    ).mockResolvedValue({
       token: "mock-token",
     });
   });

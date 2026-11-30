@@ -49,8 +49,8 @@ export function useAgentChat() {
   const activeRunRef = useRef<AbortController | null>(null);
   const overlayTabIdRef = useRef<number | null>(null);
   const overlayListenersRef = useRef<{
-    onUpdated: (tabId: number, changeInfo: chrome.tabs.TabChangeInfo) => void;
-    onActivated: (activeInfo: chrome.tabs.TabActiveInfo) => void;
+    onUpdated: (tabId: number, changeInfo: chrome.tabs.OnUpdatedInfo) => void;
+    onActivated: (activeInfo: chrome.tabs.OnActivatedInfo) => void;
   } | null>(null);
 
   const adapter = useMemo(() => chatAdapter, []);
@@ -127,7 +127,7 @@ export function useAgentChat() {
 
             const onUpdated = (
               updatedTabId: number,
-              changeInfo: chrome.tabs.TabChangeInfo,
+              changeInfo: chrome.tabs.OnUpdatedInfo,
             ) => {
               if (updatedTabId !== overlayTabIdRef.current) return;
               if (changeInfo.status === "complete") {
@@ -135,7 +135,7 @@ export function useAgentChat() {
               }
             };
 
-            const onActivated = (activeInfo: chrome.tabs.TabActiveInfo) => {
+            const onActivated = (activeInfo: chrome.tabs.OnActivatedInfo) => {
               const prevTabId = overlayTabIdRef.current;
               overlayTabIdRef.current = activeInfo.tabId;
 
