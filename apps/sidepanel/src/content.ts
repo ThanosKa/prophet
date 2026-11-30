@@ -1,4 +1,7 @@
-import type { OpenSidePanelRequest } from "./lib/agent/messages";
+import {
+  getMessageType,
+  type OpenSidePanelRequest,
+} from "./lib/agent/messages";
 import { logger } from "./lib/logger";
 
 let agentOverlayContainer: HTMLDivElement | null = null;
@@ -113,7 +116,7 @@ function createAgentOverlay(): void {
   pauseButton.innerHTML = "<span>Stop</span>";
   pauseButton.style.display = "none";
   pauseButton.addEventListener("click", () => {
-    chrome.runtime.sendMessage({ type: "AGENT_ABORT" });
+    void chrome.runtime.sendMessage({ type: "AGENT_ABORT" });
     hideAgentOverlay();
   });
   shadowRoot.appendChild(pauseButton);
@@ -132,46 +135,48 @@ function hideAgentOverlay(): void {
   if (pauseButton) pauseButton.style.display = "none";
 }
 
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  try {
-    switch (message.type) {
-      case "ANALYZE_PAGE": {
-        const pageInfo = {
-          title: document.title,
-          url: window.location.href,
-          content: document.body.innerText.substring(0, 5000),
-        };
-        sendResponse(pageInfo);
-        break;
-      }
+chrome.runtime.onMessage.addListener(
+  (message: unknown, _sender, sendResponse) => {
+    try {
+      switch (getMessageType(message)) {
+        case "ANALYZE_PAGE": {
+          const pageInfo = {
+            title: document.title,
+            url: window.location.href,
+            content: document.body.innerText.substring(0, 5000),
+          };
+          sendResponse(pageInfo);
+          break;
+        }
 
-      case "AGENT_ACTIVE": {
-        showAgentOverlay();
-        sendResponse({ success: true });
-        break;
-      }
+        case "AGENT_ACTIVE": {
+          showAgentOverlay();
+          sendResponse({ success: true });
+          break;
+        }
 
-      case "AGENT_INACTIVE": {
-        hideAgentOverlay();
-        sendResponse({ success: true });
-        break;
-      }
+        case "AGENT_INACTIVE": {
+          hideAgentOverlay();
+          sendResponse({ success: true });
+          break;
+        }
 
-      default:
-        return false;
+        default:
+          return false;
+      }
+    } catch (error) {
+      logger.error("Prophet Content", "Error handling message:", error);
+      sendResponse({ success: false, error: String(error) });
     }
-  } catch (error) {
-    logger.error("Prophet Content", "Error handling message:", error);
-    sendResponse({ success: false, error: String(error) });
-  }
 
-  return true;
-});
+    return true;
+  },
+);
 
 if (window.location.pathname === "/auth-success") {
   const handleOpenProphet = () => {
     const msg: OpenSidePanelRequest = { type: "OPEN_SIDE_PANEL" };
-    chrome.runtime.sendMessage(msg);
+    void chrome.runtime.sendMessage(msg);
   };
 
   const setupButtonListener = () => {

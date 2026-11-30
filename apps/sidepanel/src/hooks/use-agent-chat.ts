@@ -117,7 +117,7 @@ export function useAgentChat() {
 
         cleanupOverlayListeners();
 
-        chrome.tabs
+        void chrome.tabs
           .query({ active: true, currentWindow: true })
           .then(([tab]) => {
             if (!tab?.id) return;
@@ -318,7 +318,7 @@ export function useAgentChat() {
               .sendMessage(lastOverlayTabId, { type: "AGENT_INACTIVE" })
               .catch(() => {});
           } else {
-            chrome.tabs
+            void chrome.tabs
               .query({ active: true, currentWindow: true })
               .then(([tab]) => {
                 if (tab?.id) {

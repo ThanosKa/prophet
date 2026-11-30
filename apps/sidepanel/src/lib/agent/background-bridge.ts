@@ -2,9 +2,12 @@ import { attempt } from "@prophet/shared/utils/attempt";
 import type { ToolExecutionResult, AgentLoopEvent } from "./types";
 import { logger } from "@/lib/logger";
 import type { AgentState, ToolExecutionResponse } from "./messages";
-import { isAgentEventMessage, isAgentStateResponse } from "./messages";
+import {
+  isAgentEventMessage,
+  isAgentStateResponse,
+  isSuccessResponse,
+} from "./messages";
 
-// oxlint-disable-next-line typescript/no-redundant-type-constituents -- oxlint-tsgolint does not resolve @types/chrome, so chrome.* types read as errors
 let backgroundPort: chrome.runtime.Port | null = null;
 const eventListeners: Set<(event: AgentLoopEvent) => void> = new Set();
 const stateListeners: Set<(state: AgentState) => void> = new Set();
@@ -91,41 +94,47 @@ export async function executeToolViaBackground({
 
 export async function getAgentState(): Promise<AgentState | null> {
   return new Promise((resolve) => {
-    chrome.runtime.sendMessage({ type: "GET_AGENT_STATE" }, (response) => {
-      if (chrome.runtime.lastError) {
-        logger.error(
-          "BackgroundBridge",
-          "Error getting agent state:",
-          chrome.runtime.lastError,
-        );
-        resolve(null);
-        return;
-      }
+    chrome.runtime.sendMessage(
+      { type: "GET_AGENT_STATE" },
+      (response: unknown) => {
+        if (chrome.runtime.lastError) {
+          logger.error(
+            "BackgroundBridge",
+            "Error getting agent state:",
+            chrome.runtime.lastError,
+          );
+          resolve(null);
+          return;
+        }
 
-      if (response?.type === "AGENT_STATE") {
-        resolve(response.state);
-      } else {
-        resolve(null);
-      }
-    });
+        if (isAgentStateResponse(response)) {
+          resolve(response.state);
+        } else {
+          resolve(null);
+        }
+      },
+    );
   });
 }
 
 export async function stopAgentLoop(): Promise<boolean> {
   return new Promise((resolve) => {
-    chrome.runtime.sendMessage({ type: "STOP_AGENT_LOOP" }, (response) => {
-      if (chrome.runtime.lastError) {
-        logger.error(
-          "BackgroundBridge",
-          "Error stopping agent loop:",
-          chrome.runtime.lastError,
-        );
-        resolve(false);
-        return;
-      }
+    chrome.runtime.sendMessage(
+      { type: "STOP_AGENT_LOOP" },
+      (response: unknown) => {
+        if (chrome.runtime.lastError) {
+          logger.error(
+            "BackgroundBridge",
+            "Error stopping agent loop:",
+            chrome.runtime.lastError,
+          );
+          resolve(false);
+          return;
+        }
 
-      resolve(response?.success ?? false);
-    });
+        resolve(isSuccessResponse(response));
+      },
+    );
   });
 }
 

@@ -14,12 +14,12 @@ function OptionsApp() {
 
   const handleSignOut = () => {
     signOut(() => {
-      chrome.runtime.sendMessage({ type: "SIGN_OUT" });
+      void chrome.runtime.sendMessage({ type: "SIGN_OUT" });
     }).catch(() => {});
   };
 
   const handleLogin = () => {
-    chrome.tabs.create({ url: `${config.apiUrl}/sign-in` });
+    void chrome.tabs.create({ url: `${config.apiUrl}/sign-in` });
   };
 
   if (!isLoaded) {

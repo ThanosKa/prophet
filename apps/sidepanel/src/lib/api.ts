@@ -1,6 +1,18 @@
+import { z } from "zod";
 import { config } from "./config";
+import {
+  autoTitleResultSchema,
+  chatSchema,
+  chatsPageSchema,
+  deleteResultSchema,
+  messagesPageSchema,
+  syncResultSchema,
+  userSchema,
+} from "./api-schemas";
+import { authTokenFrom } from "./agent/messages";
 import { logger } from "./logger";
 import {
+  USER_FACING_TEXT,
   describeHttpFailure,
   describeThrownError,
   parseErrorBody,
@@ -25,13 +37,14 @@ class ApiClient {
 
   private async request<T>(
     endpoint: string,
+    dataSchema: z.ZodType<T, z.ZodTypeDef, unknown>,
     options?: RequestInit,
   ): Promise<ApiResponse<T>> {
     try {
-      const tokenResponse = await chrome.runtime.sendMessage({
+      const tokenResponse: unknown = await chrome.runtime.sendMessage({
         type: "GET_AUTH_TOKEN",
       });
-      const token = tokenResponse?.token;
+      const token = authTokenFrom(tokenResponse);
 
       const url = new URL(endpoint, this._baseUrl);
       const headers: Record<string, string> = {
@@ -70,8 +83,19 @@ class ApiClient {
         };
       }
 
-      const data = await response.json();
-      return data;
+      const body: unknown = await response.json();
+      const parsed = z
+        .object({
+          data: dataSchema.optional(),
+          error: z.string().optional(),
+          code: z.string().optional(),
+        })
+        .safeParse(body);
+      if (!parsed.success) {
+        logger.error("API", `${endpoint} returned an unexpected reply`);
+        return { error: USER_FACING_TEXT.generic, code: "INVALID_RESPONSE" };
+      }
+      return parsed.data;
     } catch (err) {
       logger.error("API", `${endpoint} request failed:`, err);
       return {
@@ -82,11 +106,11 @@ class ApiClient {
   }
 
   async getUser(): Promise<ApiResponse<User>> {
-    return this.request("/api/auth/user");
+    return this.request("/api/auth/user", userSchema);
   }
 
   async syncUser(): Promise<ApiResponse<{ success: boolean }>> {
-    return this.request("/api/auth/sync", {
+    return this.request("/api/auth/sync", syncResultSchema, {
       method: "POST",
     });
   }
@@ -106,22 +130,22 @@ class ApiClient {
     if (beforeUpdatedAt) params.append("beforeUpdatedAt", beforeUpdatedAt);
     const query = params.toString();
     const endpoint = query ? `/api/chats?${query}` : "/api/chats";
-    return this.request(endpoint);
+    return this.request(endpoint, chatsPageSchema);
   }
 
   async createChat(title: string): Promise<ApiResponse<Chat>> {
-    return this.request("/api/chats", {
+    return this.request("/api/chats", chatSchema, {
       method: "POST",
       body: JSON.stringify({ title }),
     });
   }
 
   async getChat(chatId: string): Promise<ApiResponse<Chat>> {
-    return this.request(`/api/chats/${chatId}`);
+    return this.request(`/api/chats/${chatId}`, chatSchema);
   }
 
   async deleteChat(chatId: string): Promise<ApiResponse<{ deleted: boolean }>> {
-    return this.request(`/api/chats/${chatId}`, {
+    return this.request(`/api/chats/${chatId}`, deleteResultSchema, {
       method: "DELETE",
     });
   }
@@ -129,9 +153,13 @@ class ApiClient {
   async autoTitleChat(
     chatId: string,
   ): Promise<ApiResponse<{ chatId: string; title: string }>> {
-    return this.request(`/api/chats/${chatId}/title/auto`, {
-      method: "POST",
-    });
+    return this.request(
+      `/api/chats/${chatId}/title/auto`,
+      autoTitleResultSchema,
+      {
+        method: "POST",
+      },
+    );
   }
 
   async getMessages(
@@ -146,7 +174,7 @@ class ApiClient {
     const endpoint = query
       ? `/api/chats/${chatId}/messages?${query}`
       : `/api/chats/${chatId}/messages`;
-    return this.request(endpoint);
+    return this.request(endpoint, messagesPageSchema);
   }
 }
 

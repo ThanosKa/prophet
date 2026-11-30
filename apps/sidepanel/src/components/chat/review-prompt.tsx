@@ -24,7 +24,7 @@ export function ReviewPrompt({ isRunning }: ReviewPromptProps) {
   if (!visible || isRunning) return null;
 
   const handleReview = () => {
-    chrome.tabs.create({ url: CWS_REVIEWS_URL });
+    void chrome.tabs.create({ url: CWS_REVIEWS_URL });
     void optOut();
   };
 

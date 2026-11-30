@@ -106,7 +106,7 @@ export const DEFAULT_AGENT_STATE: AgentState = {
   error: null,
 };
 
-function messageOfType(type: string) {
+export function messageOfType(type: string) {
   return (msg: unknown): msg is { type: string } =>
     typeof msg === "object" &&
     msg !== null &&
@@ -236,5 +236,32 @@ export function isAgentStateResponse(msg: unknown): msg is AgentStateResponse {
     messageOfType("AGENT_STATE")(msg) &&
     "state" in msg &&
     isAgentState(msg.state)
+  );
+}
+
+/** The `type` field of a message from `chrome.runtime`, or `undefined`. */
+export function getMessageType(msg: unknown): unknown {
+  return typeof msg === "object" && msg !== null && "type" in msg
+    ? msg.type
+    : undefined;
+}
+
+/** The token in a reply to `GET_AUTH_TOKEN`; `undefined` unless it is a string. */
+export function authTokenFrom(response: unknown): string | undefined {
+  return typeof response === "object" &&
+    response !== null &&
+    "token" in response &&
+    typeof response.token === "string"
+    ? response.token
+    : undefined;
+}
+
+/** Whether a reply to `STOP_AGENT_LOOP` or similar reports `success: true`. */
+export function isSuccessResponse(response: unknown): boolean {
+  return (
+    typeof response === "object" &&
+    response !== null &&
+    "success" in response &&
+    response.success === true
   );
 }

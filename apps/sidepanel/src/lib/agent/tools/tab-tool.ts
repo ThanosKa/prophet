@@ -1,11 +1,9 @@
 import type { ToolExecutionResult } from "@/lib/agent/types";
 import type { ToolExecutor } from "./index";
 
-// oxlint-disable-next-line typescript/no-redundant-type-constituents -- oxlint-tsgolint does not resolve @types/chrome, so chrome.* types read as errors
 export type ActiveTab = chrome.tabs.Tab & { id: number };
 export type ToolOutcome = { data: unknown } | { error: string };
 
-// oxlint-disable-next-line typescript/no-redundant-type-constituents -- oxlint-tsgolint does not resolve @types/chrome, so chrome.* types read as errors
 function isActiveTab(tab: chrome.tabs.Tab | undefined): tab is ActiveTab {
   return Boolean(tab?.id);
 }
