@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useMountEffect } from "@/hooks/use-mount-effect";
 import {
   useMutation,
   useInfiniteQuery,
@@ -44,15 +44,26 @@ export function useChats() {
     staleTime: 1000 * 60 * 5,
   });
 
-  const pages = data?.pages;
-  const chats = pages?.flatMap((page) => page.chats) ?? [];
+  const chats = data?.pages.flatMap((page) => page.chats) ?? [];
 
-  useEffect(() => {
-    const loaded = pages?.flatMap((page) => page.chats) ?? [];
-    if (loaded.length > 0) {
-      setChats(loaded);
-    }
-  }, [pages, setChats]);
+  useMountEffect(() => {
+    let syncedPages: InfiniteData<ChatsPage, string | undefined> | undefined;
+    const syncChats = () => {
+      const pages = queryClient.getQueryData<
+        InfiniteData<ChatsPage, string | undefined>
+      >(["chats"]);
+      if (pages === syncedPages) return;
+      syncedPages = pages;
+      const loaded = pages?.pages.flatMap((page) => page.chats) ?? [];
+      if (loaded.length > 0) setChats(loaded);
+    };
+
+    syncChats();
+    return queryClient.getQueryCache().subscribe((event) => {
+      const queryKey: unknown = event.query.queryKey;
+      if (Array.isArray(queryKey) && queryKey[0] === "chats") syncChats();
+    });
+  });
 
   const createMutation = useMutation({
     mutationFn: (title: string) => apiClient.createChat(title),

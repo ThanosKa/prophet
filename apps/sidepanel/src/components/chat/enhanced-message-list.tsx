@@ -1,12 +1,8 @@
 import { Copy, Check, Loader2 } from "lucide-react";
-import {
-  useState,
-  useEffect,
-  useRef,
-  forwardRef,
-  useImperativeHandle,
-} from "react";
+import { useState, useRef, forwardRef, useImperativeHandle } from "react";
 import { Button } from "@/components/ui/button";
+import { useMountEffect } from "@/hooks/use-mount-effect";
+import { observeSentinel } from "@/lib/observe-sentinel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { useAgentStore } from "@/store/agent-store";
@@ -60,11 +56,11 @@ function ScrollTrigger({
 }) {
   const { scrollToBottom } = useStickToBottomContext();
 
-  useEffect(() => {
+  useMountEffect(() => {
     if (scrollRef.current === null) {
       scrollRef.current = { scrollToBottom: () => void scrollToBottom() };
     }
-  }, [scrollToBottom, scrollRef]);
+  });
 
   return null;
 }
@@ -206,31 +202,15 @@ export const EnhancedMessageList = forwardRef<
   },
   ref,
 ) {
-  const sentinelRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<{ scrollToBottom: () => void } | null>(null);
 
   useImperativeHandle(ref, () => ({
     scrollToBottom: () => scrollRef.current?.scrollToBottom(),
   }));
 
-  useEffect(() => {
-    if (!hasMore || isLoadingOlder || !onLoadOlder) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          onLoadOlder();
-        }
-      },
-      { threshold: 0.1 },
-    );
-
-    if (sentinelRef.current) {
-      observer.observe(sentinelRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, [hasMore, isLoadingOlder, onLoadOlder]);
+  const sentinelRef = observeSentinel({
+    onIntersect: hasMore && !isLoadingOlder ? onLoadOlder : undefined,
+  });
 
   if (isLoading && messages.length === 0) {
     return (

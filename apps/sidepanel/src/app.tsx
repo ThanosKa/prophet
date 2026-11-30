@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useMountEffect } from "@/hooks/use-mount-effect";
 import { logger } from "@/lib/logger";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
@@ -6,7 +6,7 @@ import { useChats } from "@/hooks/use-chats";
 import { useMessages } from "@/hooks/use-messages";
 import { useAgentChat } from "@/hooks/use-agent-chat";
 import { useChatStore } from "@/store/chat-store";
-import { useUIStore } from "@/store/ui-store";
+import { useUIStore, type Theme } from "@/store/ui-store";
 import { useAgentStore } from "@/store/agent-store";
 import { AppShell } from "@/components/layout/app-shell";
 import { WelcomeScreen } from "@/components/chat/welcome-screen";
@@ -30,7 +30,76 @@ async function requestAutoTitle(chatId: string) {
   }
 }
 
+type ContextUsage = {
+  contextTokens: number;
+  contextInputTokens: number;
+  contextOutputTokens: number;
+  contextReasoningTokens: number;
+  contextCachedInputTokens: number;
+};
+
+function SessionReloadListeners({
+  isSignedIn,
+}: {
+  isSignedIn: boolean | undefined;
+}) {
+  useMountEffect(() => {
+    const handleSignOutMessage = (message: { type?: string }) => {
+      if (message?.type === "SIGN_OUT" && isSignedIn) {
+        window.location.reload();
+      }
+    };
+    chrome.runtime.onMessage.addListener(handleSignOutMessage);
+    return () => chrome.runtime.onMessage.removeListener(handleSignOutMessage);
+  });
+
+  useMountEffect(() => {
+    const syncHostname = new URL(config.clerkSyncHost).hostname;
+    const handleCookieChange = (change: chrome.cookies.CookieChangeInfo) => {
+      if (shouldReloadForSessionCookie({ change, isSignedIn, syncHostname })) {
+        logger.log("App", "Clerk session changed, reloading sidepanel");
+        window.location.reload();
+      }
+    };
+
+    chrome.cookies.onChanged.addListener(handleCookieChange);
+
+    return () => {
+      chrome.cookies.onChanged.removeListener(handleCookieChange);
+    };
+  });
+
+  return null;
+}
+
+function ContextUsageSync({ usage }: { usage: ContextUsage | null }) {
+  useMountEffect(() => {
+    const { setContextUsage, resetContextTokens } = useUIStore.getState();
+    if (usage) {
+      setContextUsage(usage);
+    } else {
+      resetContextTokens();
+    }
+  });
+
+  return null;
+}
+
 export function App() {
+  const { isSignedIn } = useAuth();
+
+  return (
+    <>
+      <SessionReloadListeners
+        key={String(isSignedIn)}
+        isSignedIn={isSignedIn}
+      />
+      <AppContent />
+    </>
+  );
+}
+
+function AppContent() {
   const queryClient = useQueryClient();
   const { isSignedIn, user } = useAuth();
   const {
@@ -49,7 +118,6 @@ export function App() {
     isStreaming,
     messages: messagesByChat,
   } = useChatStore();
-  const { resetContextTokens, setContextUsage, theme } = useUIStore();
   const {
     isLoading: messagesLoading,
     loadOlder,
@@ -70,7 +138,7 @@ export function App() {
     setNotice,
   } = useAgentChat();
 
-  useEffect(() => {
+  useMountEffect(() => {
     const handleStatusUpdate = (message: { type: string; status: string }) => {
       if (message.type === "AGENT_STATUS_UPDATE") {
         useAgentStore.getState().addAction(message.status);
@@ -78,9 +146,9 @@ export function App() {
     };
     chrome.runtime.onMessage.addListener(handleStatusUpdate);
     return () => chrome.runtime.onMessage.removeListener(handleStatusUpdate);
-  }, []);
+  });
 
-  useEffect(() => {
+  useMountEffect(() => {
     const handleAbortFromPage = (message: { type?: string }) => {
       if (message?.type === "AGENT_ABORT") {
         abort();
@@ -88,55 +156,18 @@ export function App() {
     };
     chrome.runtime.onMessage.addListener(handleAbortFromPage);
     return () => chrome.runtime.onMessage.removeListener(handleAbortFromPage);
-  }, [abort]);
+  });
 
-  useEffect(() => {
-    const handleSignOutMessage = (message: { type?: string }) => {
-      if (message?.type === "SIGN_OUT" && isSignedIn) {
-        window.location.reload();
-      }
+  useMountEffect(() => {
+    const applyTheme = (theme: Theme) => {
+      document.documentElement.classList.remove("light", "dark");
+      document.documentElement.classList.add(theme);
     };
-    chrome.runtime.onMessage.addListener(handleSignOutMessage);
-    return () => chrome.runtime.onMessage.removeListener(handleSignOutMessage);
-  }, [isSignedIn]);
-
-  useEffect(() => {
-    const syncHostname = new URL(config.clerkSyncHost).hostname;
-    const handleCookieChange = (change: chrome.cookies.CookieChangeInfo) => {
-      if (shouldReloadForSessionCookie({ change, isSignedIn, syncHostname })) {
-        logger.log("App", "Clerk session changed, reloading sidepanel");
-        window.location.reload();
-      }
-    };
-
-    chrome.cookies.onChanged.addListener(handleCookieChange);
-
-    return () => {
-      chrome.cookies.onChanged.removeListener(handleCookieChange);
-    };
-  }, [isSignedIn]);
-
-  useEffect(() => {
-    document.documentElement.classList.remove("light", "dark");
-    document.documentElement.classList.add(theme);
-  }, [theme]);
-
-  useEffect(() => {
-    if (activeChatId) {
-      const activeChat = chats.find((c) => c?.id === activeChatId);
-      if (activeChat) {
-        setContextUsage({
-          contextTokens: activeChat.contextTokens,
-          contextInputTokens: activeChat.contextInputTokens,
-          contextOutputTokens: activeChat.contextOutputTokens,
-          contextReasoningTokens: activeChat.contextReasoningTokens,
-          contextCachedInputTokens: activeChat.contextCachedInputTokens,
-        });
-      } else {
-        resetContextTokens();
-      }
-    }
-  }, [activeChatId, chats, setContextUsage, resetContextTokens]);
+    applyTheme(useUIStore.getState().theme);
+    return useUIStore.subscribe((state, previous) => {
+      if (state.theme !== previous.theme) applyTheme(state.theme);
+    });
+  });
 
   const handleNewChat = () => {
     const draftId = `draft-${crypto.randomUUID()}`;
@@ -237,61 +268,78 @@ export function App() {
   }
 
   const activeChat = chats.find((c) => c?.id === activeChatId);
+  const contextUsage: ContextUsage | null = activeChat
+    ? {
+        contextTokens: activeChat.contextTokens,
+        contextInputTokens: activeChat.contextInputTokens,
+        contextOutputTokens: activeChat.contextOutputTokens,
+        contextReasoningTokens: activeChat.contextReasoningTokens,
+        contextCachedInputTokens: activeChat.contextCachedInputTokens,
+      }
+    : null;
   const activeMessages = activeChatId
     ? (messagesByChat[activeChatId] ?? [])
     : [];
 
   return (
-    <AppShell
-      chatTitle={activeChat?.title}
-      chats={chats}
-      activeChatId={activeChatId}
-      deletingChatId={deletingChatId}
-      onSelectChat={handleSelectChat}
-      onDeleteChat={handleDeleteChat}
-      onNewChat={handleNewChat}
-      hasMore={chatsHasMore}
-      isLoadingMore={isLoadingMoreChats}
-      onLoadMore={loadMore}
-    >
-      {activeChatId ? (
-        <ChatView
-          messages={activeMessages}
-          isLoading={messagesLoading}
-          isStreaming={isStreaming}
-          currentToolCall={currentToolCall}
-          onSend={handleSendMessage}
-          onAbort={abort}
-          disabled={isStreaming}
-          inputPlaceholder={
-            user?.creditsRemaining === 0
-              ? "Upgrade to continue chatting"
-              : "Ask anything..."
-          }
-          hasMore={hasMore}
-          isLoadingOlder={isLoadingOlder}
-          onLoadOlder={loadOlder}
-          error={error}
-          errorInfo={errorInfo}
-          retryAfter={retryAfter}
-          remaining={remaining}
-          notice={notice}
-          onDismissError={() => setError(null)}
-          onDismissNotice={() => setNotice(null)}
-        />
-      ) : (
-        <WelcomeScreen
-          onSend={handleSendMessage}
-          disabled={isStreaming}
-          error={error}
-          errorInfo={errorInfo}
-          retryAfter={retryAfter}
-          remaining={remaining}
-          notice={notice}
-          onDismissError={() => setError(null)}
-          onDismissNotice={() => setNotice(null)}
+    <>
+      {activeChatId && (
+        <ContextUsageSync
+          key={JSON.stringify([activeChatId, contextUsage])}
+          usage={contextUsage}
         />
       )}
-    </AppShell>
+      <AppShell
+        chatTitle={activeChat?.title}
+        chats={chats}
+        activeChatId={activeChatId}
+        deletingChatId={deletingChatId}
+        onSelectChat={handleSelectChat}
+        onDeleteChat={handleDeleteChat}
+        onNewChat={handleNewChat}
+        hasMore={chatsHasMore}
+        isLoadingMore={isLoadingMoreChats}
+        onLoadMore={loadMore}
+      >
+        {activeChatId ? (
+          <ChatView
+            messages={activeMessages}
+            isLoading={messagesLoading}
+            isStreaming={isStreaming}
+            currentToolCall={currentToolCall}
+            onSend={handleSendMessage}
+            onAbort={abort}
+            disabled={isStreaming}
+            inputPlaceholder={
+              user?.creditsRemaining === 0
+                ? "Upgrade to continue chatting"
+                : "Ask anything..."
+            }
+            hasMore={hasMore}
+            isLoadingOlder={isLoadingOlder}
+            onLoadOlder={loadOlder}
+            error={error}
+            errorInfo={errorInfo}
+            retryAfter={retryAfter}
+            remaining={remaining}
+            notice={notice}
+            onDismissError={() => setError(null)}
+            onDismissNotice={() => setNotice(null)}
+          />
+        ) : (
+          <WelcomeScreen
+            onSend={handleSendMessage}
+            disabled={isStreaming}
+            error={error}
+            errorInfo={errorInfo}
+            retryAfter={retryAfter}
+            remaining={remaining}
+            notice={notice}
+            onDismissError={() => setError(null)}
+            onDismissNotice={() => setNotice(null)}
+          />
+        )}
+      </AppShell>
+    </>
   );
 }

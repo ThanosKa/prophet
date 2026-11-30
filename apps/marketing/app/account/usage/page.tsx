@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
+import { useMountEffect } from "@/hooks/use-mount-effect";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -86,8 +87,30 @@ async function fetchUsagePage({
   }
 }
 
+function UsageLoader({
+  params,
+  onLoaded,
+}: {
+  params: URLSearchParams;
+  onLoaded: (state: UsageState) => void;
+}) {
+  useMountEffect(() => {
+    const controller = new AbortController();
+    void fetchUsagePage({ params, signal: controller.signal }).then(
+      (loaded) => {
+        if (loaded) onLoaded(loaded);
+      },
+    );
+    return () => controller.abort();
+  });
+  return null;
+}
+
 export default function UsagePage() {
-  const [usage, setUsage] = useState<UsageState>({ status: "loading" });
+  const [result, setResult] = useState<{
+    requestKey: string;
+    state: UsageState;
+  } | null>(null);
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
   const [daysPerPage, setDaysPerPage] = useState<number>(
     DAYS_PER_PAGE_OPTIONS[0],
@@ -96,26 +119,21 @@ export default function UsagePage() {
   const [reloadKey, setReloadKey] = useState(0);
   const before = cursors.at(-1);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const params = new URLSearchParams({ days: daysPerPage.toString() });
-    if (before) params.append("before", before);
-    if (dateRange?.from)
-      params.append("from", format(dateRange.from, "yyyy-MM-dd"));
-    if (dateRange?.to) params.append("to", format(dateRange.to, "yyyy-MM-dd"));
-
-    async function loadUsage() {
-      setUsage({ status: "loading" });
-      const result = await fetchUsagePage({
-        params,
-        signal: controller.signal,
-      });
-      if (result) setUsage(result);
-    }
-
-    void loadUsage();
-    return () => controller.abort();
-  }, [before, daysPerPage, dateRange, reloadKey]);
+  const requestKey = JSON.stringify([
+    before ?? null,
+    daysPerPage,
+    dateRange?.from?.getTime() ?? null,
+    dateRange?.to?.getTime() ?? null,
+    reloadKey,
+  ]);
+  const usage: UsageState =
+    result?.requestKey === requestKey ? result.state : { status: "loading" };
+  const requestParams = new URLSearchParams({ days: daysPerPage.toString() });
+  if (before) requestParams.append("before", before);
+  if (dateRange?.from)
+    requestParams.append("from", format(dateRange.from, "yyyy-MM-dd"));
+  if (dateRange?.to)
+    requestParams.append("to", format(dateRange.to, "yyyy-MM-dd"));
 
   const showOlderDays = () => {
     if (usage.status !== "success" || !usage.page.nextBefore) return;
@@ -176,6 +194,11 @@ export default function UsagePage() {
       transition={{ duration: 0.3 }}
       className="space-y-6"
     >
+      <UsageLoader
+        key={requestKey}
+        params={requestParams}
+        onLoaded={(state) => setResult({ requestKey, state })}
+      />
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col gap-1">
           <h2 className="text-3xl font-bold tracking-tight">Usage History</h2>

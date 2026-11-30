@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useMountEffect } from "@/hooks/use-mount-effect";
 import { Clock, X } from "lucide-react";
 
 type RateLimitErrorProps = {
@@ -7,6 +8,14 @@ type RateLimitErrorProps = {
   remaining?: number | null;
   onDismiss?: () => void;
 };
+
+function CountdownTicker({ onTick }: { onTick: () => void }) {
+  useMountEffect(() => {
+    const interval = setInterval(onTick, 1000);
+    return () => clearInterval(interval);
+  });
+  return null;
+}
 
 export function RateLimitError({
   error,
@@ -24,14 +33,6 @@ export function RateLimitError({
   const total = retryAfter && retryAfter > 0 ? retryAfter : 0;
   const countdown = Math.max(0, total - elapsed);
   const running = countdown > 0;
-
-  useEffect(() => {
-    if (!running) return;
-
-    const interval = setInterval(() => setElapsed((prev) => prev + 1), 1000);
-
-    return () => clearInterval(interval);
-  }, [running, retryAfter]);
 
   const progressPercent = retryAfter
     ? ((retryAfter - countdown) / retryAfter) * 100
@@ -51,6 +52,12 @@ export function RateLimitError({
       role="alert"
       className="mx-4 mb-2 p-3 bg-destructive/10 border border-destructive/20 rounded-lg"
     >
+      {running && (
+        <CountdownTicker
+          key={retryAfter}
+          onTick={() => setElapsed((prev) => prev + 1)}
+        />
+      )}
       <div className="flex items-start gap-3">
         <Clock className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0">

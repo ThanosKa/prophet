@@ -10,10 +10,9 @@ import {
   createContext,
   type HTMLAttributes,
   useContext,
-  useEffect,
-  useRef,
   useState,
 } from "react";
+import { useMountEffect } from "@/hooks/use-mount-effect";
 import { type BundledLanguage, codeToHtml, type ShikiTransformer } from "shiki";
 
 type CodeBlockProps = HTMLAttributes<HTMLDivElement> & {
@@ -78,6 +77,31 @@ export async function highlightCode({
   ]);
 }
 
+const Highlighter = ({
+  code,
+  language,
+  showLineNumbers,
+  onHighlighted,
+}: {
+  code: string;
+  language: BundledLanguage;
+  showLineNumbers?: boolean;
+  onHighlighted: (light: string, dark: string) => void;
+}) => {
+  useMountEffect(() => {
+    let cancelled = false;
+    highlightCode({ code, language, showLineNumbers })
+      .then(([light, dark]) => {
+        if (!cancelled) onHighlighted(light, dark);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  });
+  return null;
+};
+
 export const CodeBlock = ({
   code,
   language,
@@ -88,26 +112,19 @@ export const CodeBlock = ({
 }: CodeBlockProps) => {
   const [html, setHtml] = useState<string>("");
   const [darkHtml, setDarkHtml] = useState<string>("");
-  const mounted = useRef(false);
-
-  useEffect(() => {
-    highlightCode({ code, language, showLineNumbers })
-      .then(([light, dark]) => {
-        if (!mounted.current) {
-          setHtml(light);
-          setDarkHtml(dark);
-          mounted.current = true;
-        }
-      })
-      .catch(() => undefined);
-
-    return () => {
-      mounted.current = false;
-    };
-  }, [code, language, showLineNumbers]);
 
   return (
     <CodeBlockContext.Provider value={{ code }}>
+      <Highlighter
+        key={JSON.stringify([code, language, showLineNumbers])}
+        code={code}
+        language={language}
+        showLineNumbers={showLineNumbers}
+        onHighlighted={(light, dark) => {
+          setHtml(light);
+          setDarkHtml(dark);
+        }}
+      />
       <div
         className={cn(
           "group relative w-full overflow-hidden rounded-md border bg-background text-foreground",

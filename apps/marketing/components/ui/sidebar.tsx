@@ -6,6 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { PanelLeft } from "lucide-react";
 
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useMountEffect } from "@/hooks/use-mount-effect";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -95,21 +96,22 @@ const SidebarProvider = React.forwardRef<
         : setOpen((open) => !open);
     };
 
-    React.useEffect(() => {
+    const onShortcut = React.useEffectEvent(() => toggleSidebar());
+
+    useMountEffect(() => {
       const handleKeyDown = (event: KeyboardEvent) => {
         if (
           event.key === SIDEBAR_KEYBOARD_SHORTCUT &&
           (event.metaKey || event.ctrlKey)
         ) {
           event.preventDefault();
-          toggleSidebar();
+          onShortcut();
         }
       };
 
       window.addEventListener("keydown", handleKeyDown);
       return () => window.removeEventListener("keydown", handleKeyDown);
-      // oxlint-disable-next-line react-hooks/exhaustive-deps -- React Compiler keeps toggleSidebar stable, so the keydown listener is renewed only when it changes
-    }, [toggleSidebar]);
+    });
 
     const state = open ? "expanded" : "collapsed";
 
