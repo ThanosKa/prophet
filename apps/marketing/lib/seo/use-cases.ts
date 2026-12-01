@@ -1,9 +1,3 @@
-/**
- * Every slug that has a page under /use-cases/. Typing slugs against this union
- * rather than `string` is what makes a link to a non-existent use case a compile
- * error: the relatedUseCases lists in professions.ts previously pointed at ten
- * slugs with no page, and only the redirect table stopped them 404ing.
- */
 export type UseCaseSlug =
   | "research"
   | "writing"

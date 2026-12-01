@@ -39,7 +39,6 @@ async function main() {
     headers: { "Content-Type": "application/json; charset=utf-8" },
     body: JSON.stringify(payload),
   });
-  // 200 = accepted, 202 = accepted and key validation pending. Anything else is a problem. https://www.indexnow.org/documentation
   console.log(`IndexNow responded ${response.status} ${response.statusText}`);
   if (response.status !== 200 && response.status !== 202) process.exitCode = 1;
 }

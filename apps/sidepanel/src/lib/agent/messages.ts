@@ -239,14 +239,12 @@ export function isAgentStateResponse(msg: unknown): msg is AgentStateResponse {
   );
 }
 
-/** The `type` field of a message from `chrome.runtime`, or `undefined`. */
 export function getMessageType(msg: unknown): unknown {
   return typeof msg === "object" && msg !== null && "type" in msg
     ? msg.type
     : undefined;
 }
 
-/** The token in a reply to `GET_AUTH_TOKEN`; `undefined` unless it is a string. */
 export function authTokenFrom(response: unknown): string | undefined {
   return typeof response === "object" &&
     response !== null &&
@@ -256,7 +254,6 @@ export function authTokenFrom(response: unknown): string | undefined {
     : undefined;
 }
 
-/** Whether a reply to `STOP_AGENT_LOOP` or similar reports `success: true`. */
 export function isSuccessResponse(response: unknown): boolean {
   return (
     typeof response === "object" &&

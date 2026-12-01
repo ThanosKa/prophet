@@ -7,10 +7,6 @@ type ReviewPromptProps = {
   isRunning: boolean;
 };
 
-/**
- * Small non-modal ask for a Chrome Web Store review. Same prompt for everyone: there is no
- * "are you happy?" step that would route only satisfied users to the store.
- */
 export function ReviewPrompt({ isRunning }: ReviewPromptProps) {
   const visible = useReviewPromptStore((state) => state.visible);
   const hydrate = useReviewPromptStore((state) => state.hydrate);

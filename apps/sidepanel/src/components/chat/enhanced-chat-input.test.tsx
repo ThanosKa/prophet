@@ -53,6 +53,7 @@ describe("EnhancedChatInput image attach", () => {
     document.body.appendChild(container);
     root = createRoot(container);
     onSend = vi.fn<OnSend>();
+    // oxlint-disable-next-line local/no-comments -- jsdom has no object URLs
     // jsdom has no object URLs https://github.com/jsdom/jsdom/issues/1721
     Object.assign(URL, {
       createObjectURL: vi.fn(() => "blob:shot"),

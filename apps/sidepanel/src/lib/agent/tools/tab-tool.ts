@@ -8,11 +8,6 @@ function isActiveTab(tab: chrome.tabs.Tab | undefined): tab is ActiveTab {
   return Boolean(tab?.id);
 }
 
-/**
- * Wrap a browser tool that acts on the active tab. The wrapper finds the tab,
- * times the call and shapes the result, so `run` says only what it does to the
- * page. With no active tab it returns 'No active tab found' without running.
- */
 export function activeTabTool<Input>({
   failure,
   run,
@@ -95,11 +90,6 @@ function watchTabStatus(): {
   };
 }
 
-/**
- * Wait for a tab to finish loading. Resolves 'complete' when the tab reports
- * status 'complete', or 'timed_out' after `timeoutMs`. The listener is removed
- * on both paths.
- */
 export function waitForTabComplete({
   tabId,
   timeoutMs,
@@ -110,15 +100,6 @@ export function waitForTabComplete({
   return watchTabStatus().waitFor({ tabId, timeoutMs });
 }
 
-/**
- * Request a navigation in a tab, then wait for the tab to finish loading the new
- * page. Listening starts before the request, so a load that finishes while the
- * request is in progress ends the wait at once. During the request only a load
- * that started after listening counts, so a load-complete left over from the
- * page before the request never ends it. The timeout starts once the request
- * returns, as it did before listening moved. The listener is removed on every
- * path, including a failing request, whose error is rethrown.
- */
 export async function navigateAndWaitForLoad({
   tabId,
   timeoutMs,
@@ -143,13 +124,6 @@ export async function navigateAndWaitForLoad({
   return watch.waitFor({ tabId, timeoutMs });
 }
 
-/**
- * Open a tab, then wait for it to finish loading. Listening starts before the
- * tab is created, so a load that finishes while it is being created ends the
- * wait at once (a new tab has no earlier page to confuse it with). A created
- * tab without an id is returned without waiting. The listener is removed on
- * every path, including a failing `open`, whose error is rethrown.
- */
 export async function openTabAndWaitForLoad({
   timeoutMs,
   open,
@@ -173,12 +147,6 @@ export async function openTabAndWaitForLoad({
   return tab;
 }
 
-/**
- * Wait for a tab's current load to finish, unless it has already. Listening
- * starts before the tab's status is read, so a load that finishes while it is
- * being read is not missed. The listener is removed on every path, including a
- * failing read, whose error is rethrown.
- */
 export async function waitForLoadUnlessComplete({
   tabId,
   timeoutMs,

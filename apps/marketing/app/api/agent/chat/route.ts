@@ -71,12 +71,6 @@ import type { MessageParam } from "@anthropic-ai/sdk/resources/messages";
 
 const BALANCE_HELD_RETRY_AFTER_SECONDS = 5;
 
-/*
- * Vercel only: a function killed at this limit never settles, so the user forfeits that
- * Turn's Hold. Workers ignore it; there a Turn's settlement runs under `waitUntil`
- * (`keepRequestOpenUntil`), which survives a hang-up but not an isolate that dies.
- * https://vercel.com/docs/functions/configuring-functions/duration
- */
 export const maxDuration = 300;
 
 export async function POST(req: Request) {

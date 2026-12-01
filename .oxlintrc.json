@@ -25,7 +25,9 @@
     "**/.cloudflare/**",
     "**/.vinext/**",
     "**/dist/**",
-    "**/next-env.d.ts"
+    "**/next-env.d.ts",
+    "apps/marketing/lib/seo/pruned.mjs",
+    "apps/marketing/lib/seo/redirects.mjs"
   ],
   "rules": {
     "no-unused-expressions": "error",

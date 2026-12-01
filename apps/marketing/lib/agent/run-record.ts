@@ -55,11 +55,6 @@ async function readHistory({
     .orderBy(asc(messages.createdAt));
 }
 
-/**
- * Starts a Run: under the chat lock, re-reads the history the prompt is built from and
- * saves the opening message. `clock_timestamp()` rather than `now()` keeps rows in their
- * real order when several transactions queue on the lock.
- */
 export async function openRun({
   db,
   chatId,
@@ -94,12 +89,6 @@ export async function openRun({
 
 export const DECLINED_NOTE = "Claude declined to continue this request.";
 
-/**
- * A continuation that names its Run by `runId` goes on only while that Run is live: its
- * opening is the chat's newest user row. Its prompt is built from the rows up to and
- * including the opening, so nothing another Run wrote later can slip in. Returns null
- * once a newer Run has started (or the id isn't one of the chat's user rows).
- */
 export function resumeRun<Row extends HistoryRow & RunOpening>({
   history,
   runId,
@@ -310,12 +299,6 @@ async function findLiveOpening({
     : { status: "none" };
 }
 
-/**
- * Saves a Turn's progress into its Run's single assistant row: the first assistant row
- * after the Run's opening row, inserted by the first Turn with anything to show. Locks
- * the chat row, so call it before anything that locks the user row. A superseded Run
- * writes nothing; its caller still settles the Turn's billing.
- */
 export async function writeRunRecord({
   tx,
   chatId,

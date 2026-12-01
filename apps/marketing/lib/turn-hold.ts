@@ -57,7 +57,6 @@ export type HoldOutcome =
     }
   | { type: "unfinished"; request: RunRequest; partial: PartialTurn };
 
-/** A taken Hold. However the Turn ends, closing it is the only way to settle it. */
 export type TurnHold = {
   readonly reserveCents: number;
   close(outcome: HoldOutcome): Promise<{ chargedCents: number } | null>;
@@ -232,13 +231,6 @@ function settle({
   }
 }
 
-/**
- * Takes a Turn's Hold and logs it. Every Hold is logged when taken and again when
- * settled, under one id. A Worker that dies mid-Turn (memory, CPU, restart) settles
- * nothing and logs nothing, so a taken Hold with no settled line is a lost Hold to
- * return by hand. Returns null when the balance can't cover the Hold, which means
- * another request holds part of it.
- */
 export async function takeHold({
   db,
   userId,

@@ -18,7 +18,6 @@ export type WaitUntilContext = {
   waitUntil: (promise: Promise<unknown>) => void;
 };
 
-/** True once this process has served a request through a scope, which only a Worker does. */
 export function requestScopesInUse(): boolean {
   return scopesInUse;
 }
@@ -31,11 +30,6 @@ export function currentRequestDb(): Database | undefined {
   return scope.client.db;
 }
 
-/**
- * Keeps this request's client open until `work` settles, however early the response ends.
- * A Turn needs it: the client can hang up long before its Hold is settled. On a Worker the
- * same promise also keeps the request alive after the hang-up. Outside one it does nothing.
- */
 export function keepRequestOpenUntil(work: Promise<unknown>): void {
   scopes.getStore()?.pending.add(work);
 }

@@ -14,7 +14,6 @@ import { checkRateLimit } from "@/lib/ratelimit";
 
 const utcDay = sql<string>`to_char(${usageRecords.createdAt} AT TIME ZONE 'UTC', 'YYYY-MM-DD')`;
 
-// count() and sum() over integer columns return bigint, which drivers hand back as strings. https://node-postgres.com/features/types
 const total = (column: AnyPgColumn) =>
   sql`coalesce(sum(${column}), 0)`.mapWith(Number);
 

@@ -9,10 +9,6 @@ const REQUIRED_PUBLIC_KEYS = [
 
 type BuildEnv = Record<string, string | undefined>;
 
-/**
- * What is wrong with a production build's public values, by name only. A Clerk test key
- * passes only with `ALLOW_CLERK_TEST_KEY=1`, for local previews on placeholder values.
- */
 export function publicBuildEnvProblems(env: BuildEnv): string[] {
   const problems: string[] = REQUIRED_PUBLIC_KEYS.filter(
     (key) => !env[key],
@@ -30,10 +26,6 @@ export function publicBuildEnvProblems(env: BuildEnv): string[] {
   return problems;
 }
 
-/**
- * Vite plugin that stops a production build whose public values are missing or wrong.
- * It checks in `configResolved`, after vinext has loaded the `.env*` files into `env`.
- */
 export function requirePublicBuildEnv({
   env = process.env,
 }: { env?: BuildEnv } = {}): {

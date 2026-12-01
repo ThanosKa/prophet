@@ -16,7 +16,6 @@ export type Balance = {
   total: number;
 };
 
-/** Reads the balances from a DB user row, whose `creditsRemaining` is Subscription credits only. */
 export function balanceOf(user: BalanceColumns): Balance {
   return {
     subscription: user.creditsRemaining,
@@ -25,10 +24,6 @@ export function balanceOf(user: BalanceColumns): Balance {
   };
 }
 
-/**
- * The user row as clients see it: the DB column holds only Subscription credits, so
- * `creditsRemaining` is replaced by the total and `purchasedCredits` stays alongside it.
- */
 export function withTotalBalance<T extends BalanceColumns>(user: T): T {
   return { ...user, creditsRemaining: totalCredits(user) };
 }

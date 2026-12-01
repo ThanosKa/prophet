@@ -31,11 +31,6 @@ const worker = {
 
 const { enabled, ...errorTrackingOptions } = ERROR_TRACKING;
 
-/**
- * Worker entry: vinext serves every request, inside a scope that owns that request's
- * database client. A Worker cannot reuse a connection across requests. With error tracking
- * on, Sentry captures what the request throws and flushes before the Worker ends.
- */
 export default enabled
   ? withSentry(() => errorTrackingOptions, worker)
   : worker;

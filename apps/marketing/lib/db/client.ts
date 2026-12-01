@@ -13,11 +13,6 @@ export type DatabaseEnv = {
   HYPERDRIVE?: { connectionString: string };
 };
 
-/**
- * Where a Worker request connects: Hyperdrive only. A Worker that dialled DATABASE_URL
- * itself would send the password and Credit data without TLS, so a missing binding is
- * an error, never a fallback. Node and scripts keep using DATABASE_URL (`./index.ts`).
- */
 export function databaseConnectionString(env: DatabaseEnv): string {
   const connectionString = env.HYPERDRIVE?.connectionString;
   if (!connectionString) {

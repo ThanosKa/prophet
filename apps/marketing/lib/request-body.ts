@@ -2,11 +2,6 @@ export type BoundedBody =
   | { status: "ok"; text: string }
   | { status: "too_large" };
 
-/**
- * Reads a request body as text, refusing it once it passes `maxBytes`. A declared
- * Content-Length over the limit is refused before any byte is read; without one (or
- * with a wrong one) the bytes actually read decide, and reading stops at the limit.
- */
 export async function readBodyWithinLimit({
   req,
   maxBytes,
@@ -42,7 +37,6 @@ export type ParsedJson =
   | { status: "ok"; value: unknown }
   | { status: "invalid" };
 
-/** Parses a request body that should be JSON, without throwing on one that isn't. */
 export function parseJsonBody(text: string): ParsedJson {
   try {
     return { status: "ok", value: JSON.parse(text) };

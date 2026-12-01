@@ -174,7 +174,6 @@ export async function checkRateLimit({
 
   const { success, limit, remaining, reset, pending } =
     await limiter.limit(userId);
-  // Analytics writes finish after the answer; on a Worker they would be cancelled. https://developers.cloudflare.com/workers/runtime-apis/context/#waituntil
   keepRequestOpenUntil(pending);
 
   return { success, limit, remaining, reset };

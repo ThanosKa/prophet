@@ -46,15 +46,6 @@ function renderStoredMessage(row: HistoryRow): string {
   return text === "" ? list : `${text}\n\n${list}`;
 }
 
-/**
- * The history window: the newest of the rows strictly older than a Run's opening row
- * whose rendered size fits `HISTORY_BUDGET_TOKENS`. The newest row is always kept, so
- * "continue" never loses the previous Run's record. A window never starts with an
- * assistant row, because a prompt must open with a user message.
- *
- * Every Turn of a Run passes the same rows and so gets the same window: the bytes before
- * the opening message never change, which keeps the prompt cache and replayed thinking valid.
- */
 export function windowHistory(rows: HistoryRow[]): HistoryRow[] {
   let start = rows.length;
   let used = 0;
@@ -163,12 +154,6 @@ function userContent({
   ];
 }
 
-/**
- * Earlier turns of the current run. Installed extension builds send only the latest
- * turn as `previousContent` + `toolResults`; newer ones send the whole run. A
- * `pause_turn` resume is a turn with no tool results: the assistant turn is replayed
- * on its own so the server tool can finish.
- */
 export function resolveRunTurns({
   previousTurns,
   previousContent,
@@ -183,16 +168,6 @@ export function resolveRunTurns({
     : [];
 }
 
-/**
- * Rebuilds the prompt for one request of an agent run. Every request of a run must
- * start with the previous request's messages unchanged, or the prompt cache misses
- * and replayed thinking blocks no longer match their history.
- *
- * The run's opening user message is saved before its first turn, and its record is
- * the assistant row after it, so a continuation drops that trailing row and finds
- * the opening message at the end of the stored history. Only the history window of
- * the rows before the opening message is sent.
- */
 export function buildAgentMessages({
   history,
   userMessage,

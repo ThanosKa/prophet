@@ -14,10 +14,6 @@ const utcDaySchema = z
 
 export const DAILY_USAGE_MAX_DAYS = 90;
 
-/**
- * Query string of `GET /api/usage`: a page of `days` UTC days, strictly older than
- * `before`, optionally limited to the UTC days `from` through `to`, both inclusive.
- */
 export const dailyUsageQuerySchema = z.object({
   days: z.coerce.number().int().min(1).max(DAILY_USAGE_MAX_DAYS).default(7),
   before: utcDaySchema.optional(),
