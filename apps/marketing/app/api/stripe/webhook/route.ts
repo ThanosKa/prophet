@@ -50,6 +50,7 @@ export async function POST(request: Request) {
   let event: Stripe.Event;
 
   try {
+    // oxlint-disable-next-line local/no-comments -- Stripe sync verifier needs sync crypto, Workers WebCrypto is async
     // The sync version throws on Workers, whose WebCrypto is async, so every event would get a 400. https://github.com/stripe/stripe-node#webhook-signing
     event = await stripe.webhooks.constructEventAsync(
       body,
@@ -162,7 +163,6 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
         where: eq(users.id, userId),
       });
       if (user) {
-        // Awaited, with a timeout inside: a Worker may cancel work left running after the response. https://developers.cloudflare.com/workers/runtime-apis/context/#waituntil
         await sendPurchaseEmail({
           to: user.email,
           firstName: user.firstName,
@@ -283,7 +283,6 @@ async function handleSubscriptionChange(subscription: Stripe.Subscription) {
 
   if (isNewSubscription) {
     const tierLabel = tier.charAt(0).toUpperCase() + tier.slice(1);
-    // Awaited, with a timeout inside: a Worker may cancel work left running after the response. https://developers.cloudflare.com/workers/runtime-apis/context/#waituntil
     await sendPurchaseEmail({
       to: user.email,
       firstName: user.firstName,

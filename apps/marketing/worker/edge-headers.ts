@@ -30,10 +30,11 @@ export function withEdgeHeaders({
   if (additions.length === 0) return response;
 
   let target = response;
+  // oxlint-disable-next-line local/no-comments -- Response.redirect() and static files have immutable headers
+  // Static files and Response.redirect() have immutable headers. https://developer.mozilla.org/en-US/docs/Web/API/Response/redirect_static
   try {
     additions.forEach(([name, value]) => target.headers.set(name, value));
   } catch {
-    // Static files and Response.redirect() have immutable headers. https://developer.mozilla.org/en-US/docs/Web/API/Response/redirect_static
     target = new Response(response.body, response);
     additions.forEach(([name, value]) => target.headers.set(name, value));
   }

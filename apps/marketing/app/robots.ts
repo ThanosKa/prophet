@@ -5,11 +5,6 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      /*
-       * /sign-in and /sign-up themselves stay crawlable so Googlebot can read their
-       * noindex tag; only the Clerk catch-all sub-routes are blocked.
-       * https://developers.google.com/search/docs/crawling-indexing/block-indexing
-       */
       disallow: [
         "/api/",
         "/account/",

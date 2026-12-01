@@ -40,7 +40,6 @@ const UNKNOWN_DISPLAY: SiteStateDisplay = {
   dotClass: "invisible",
 };
 
-/** Picks this site's state out of a Better Stack status page `index.json`, or null when the body is not one. */
 export function readSiteState(body: unknown): SiteState | null {
   const page = statusPageSchema.safeParse(body);
   if (!page.success) return null;
@@ -58,7 +57,6 @@ export function readSiteState(body: unknown): SiteState | null {
   return state.success ? state.data : null;
 }
 
-/** Fetches the live state from the public status page; null on any network, HTTP or shape error. */
 export async function fetchSiteState(
   signal: AbortSignal,
 ): Promise<SiteState | null> {
@@ -75,7 +73,6 @@ export async function fetchSiteState(
   }
 }
 
-/** Label and dot colour for a state; an unknown state shows the neutral "Status" with no dot. */
 export function describeSiteState(state: SiteState | null): SiteStateDisplay {
   return state ? SITE_STATE_DISPLAY[state] : UNKNOWN_DISPLAY;
 }

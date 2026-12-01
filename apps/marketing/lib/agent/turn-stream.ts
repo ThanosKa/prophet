@@ -116,10 +116,6 @@ function describeInvalidRequest(
   };
 }
 
-/**
- * The user-facing error frame for a Turn cut short by `err`: never the raw error, which
- * goes to the log instead.
- */
 export function describeTurnError(err: unknown): ErrorFrame {
   let userFriendlyError = "Something went wrong. Please try again.";
   let errorCode: string | undefined;
@@ -171,8 +167,6 @@ export function describeTurnError(err: unknown): ErrorFrame {
   };
 }
 
-/** The extension shows `inputTokens` as context size, so it carries the whole prompt;
- * Anthropic's own `input_tokens` is only the uncached remainder. */
 export function reportedUsage({
   usage,
   costCents,
@@ -213,12 +207,6 @@ function extractCitations(blocks: ContentBlock[]): Citation[] {
   return citations;
 }
 
-/**
- * Reads one Turn of Claude's stream: opens it through `open`, sends `session_created`
- * once it is open, then the live frames as they stream. Client tool calls are held back
- * in the result, never sent. Never throws: on Stop or an error it returns `cut_short`
- * with what was measured so far.
- */
 export async function readTurnStream({
   open,
   sessionFrame,
@@ -389,19 +377,9 @@ export async function readTurnStream({
         usage: turnUsage(webSearchRequests),
         text: fullTextResponse,
         clientToolCalls,
-        /*
-         * The API's own blocks are authoritative for replay: they carry the
-         * encrypted web-search payloads that must round-trip untouched.
-         * https://docs.claude.com/en/docs/agents-and-tools/tool-use/web-search-tool
-         */
         echoableContent: toEchoableContent(finalMessage.content),
         citations: extractCitations(finalMessage.content),
         refusalCategory: finalMessage.stop_details?.category ?? null,
-        /*
-         * `pause_turn` means Anthropic stopped a long server-tool turn early and
-         * the client has to replay the assistant turn, so it is not final either.
-         * https://docs.claude.com/en/api/handling-stop-reasons
-         */
         runContinues: stopReason === "tool_use" || stopReason === "pause_turn",
       },
       partial: partialTurn(),
@@ -436,13 +414,6 @@ export type ClosingFrame =
       runEnd?: RunEnd;
     };
 
-/**
- * The client tool calls a finished Turn releases. Only a clean `tool_use` stop releases
- * any: every other ending ran none of them, and on `max_tokens` the last one is cut off
- * mid-input. A Run's last Turn (`runEnd` set) releases none whatever Claude does: the Run
- * ends with its text as the reply. The Run record and the `tool_use` frames both read
- * this, so they cannot disagree.
- */
 export function releasedToolCalls({
   final,
   runEnd,
@@ -455,12 +426,6 @@ export function releasedToolCalls({
     : [];
 }
 
-/**
- * The frames that end a finished Turn, built after settlement and sent as they are.
- * A refused Turn gets only the error frame; any other Turn gets the released `tool_use`
- * frames, then `citations` if there are any, then `execution_complete`, then `done`.
- * Pure: it does not log, send or read the clock.
- */
 export function closingFrames({
   final,
   costCents,
@@ -474,11 +439,6 @@ export function closingFrames({
 }): ClosingFrame[] {
   const { stopReason, citations } = final;
 
-  /*
-   * Safety classifiers decline with HTTP 200 and no answer; without an error the
-   * extension would end the run on a blank reply.
-   * https://docs.claude.com/en/api/handling-stop-reasons
-   */
   if (stopReason === "refusal") {
     return [
       {

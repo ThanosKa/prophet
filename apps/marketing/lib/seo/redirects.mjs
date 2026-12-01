@@ -1,8 +1,5 @@
 import { prunedRedirects } from "./pruned.mjs";
 
-/** @typedef {{ source: string, destination: string, permanent: boolean }} Redirect */
-
-/** @type {Redirect[]} */
 export const permanentRedirects = [
   {
     source: "/blog/best-ai-chrome-extensions-2026",

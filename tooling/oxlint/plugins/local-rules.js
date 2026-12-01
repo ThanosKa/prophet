@@ -4,7 +4,6 @@ const ALLOWED_COMMENTS = [
   /^\s*@(vitest|jest)-environment\s/,
   /^\s*(@vite-ignore|webpackIgnore:)/,
   /^\/\s*<reference\s/,
-  /https?:\/\/\S+/,
   /\b(copyright|license|SPDX-License-Identifier)\b/i,
 ];
 
@@ -34,18 +33,27 @@ function isDocOnExport({ comment, sourceCode }) {
 const noComments = {
   meta: {
     type: "suggestion",
+    schema: [
+      {
+        type: "object",
+        properties: { allowExportDocs: { type: "boolean" } },
+        additionalProperties: false,
+      },
+    ],
     messages: {
       banned:
-        "Delete this comment and let the code say it. Allowed: a license header, oxfmt-ignore, oxlint-disable, /** */ on an export, or a link to the issue, RFC or vendor doc that forces the behaviour.",
+        "Delete this comment and let the code say it. Allowed: a license header, oxfmt-ignore, oxlint-disable or @ts-expect-error with a reason, a test-environment or bundler pragma, and a triple-slash reference.",
     },
   },
   create(context) {
     const sourceCode = context.sourceCode;
+    const allowExportDocs = context.options[0]?.allowExportDocs === true;
     return {
       Program() {
         for (const comment of sourceCode.getAllComments()) {
           if (comment.type === "Shebang") continue;
-          if (isDocOnExport({ comment, sourceCode })) continue;
+          if (allowExportDocs && isDocOnExport({ comment, sourceCode }))
+            continue;
           if (ALLOWED_COMMENTS.some((pattern) => pattern.test(comment.value)))
             continue;
           context.report({ loc: comment.loc, messageId: "banned" });

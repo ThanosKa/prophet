@@ -15,10 +15,6 @@ function modelLabel(model: ModelName): string {
   return MODEL_CONFIG.find((config) => config.id === model)?.label ?? model;
 }
 
-/**
- * Installed extension builds show only the `error` text, so each variant must name
- * the way out on its own; `details` carries the same advice for newer clients.
- */
 export function describeInsufficientBalance({
   model,
   enableThinking,

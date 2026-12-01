@@ -27,11 +27,6 @@ export type SendPurchaseEmailParams = {
   isSubscription: boolean;
 };
 
-/**
- * Webhooks await their email before answering (a Worker cancels work left running after
- * the response), so a slow Resend must not hold the answer past the sender's timeout.
- * https://developers.cloudflare.com/workers/runtime-apis/context/#waituntil
- */
 const SEND_TIMEOUT_MS = 5_000;
 
 type SendResult = Awaited<ReturnType<Resend["emails"]["send"]>>;

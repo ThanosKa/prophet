@@ -74,13 +74,6 @@ export type CreditReservationPlan =
   | { ok: true; reserveCents: number; maxTokens: number }
   | { ok: false; reason: "INSUFFICIENT_BALANCE"; requiredCents: number };
 
-/**
- * Sizes a Turn's Hold from its estimated prompt in two parts. The cached prefix (what
- * the previous Turn of the Run already sent) is priced as a cache read; the rest as a
- * cache write, since automatic caching writes it. A first Turn has no cached prefix.
- * Pricing goes through the billing function itself, so long-prompt tiers switch exactly
- * as a real bill does. A cache miss settles above the Hold through the overage path.
- */
 export function planCreditReservation({
   model,
   balanceCents,
@@ -141,13 +134,6 @@ export function planCreditReservation({
 
 export type CreditHold = { subscriptionCents: number; purchasedCents: number };
 
-/**
- * Takes the hold Subscription credits first, then Purchased credits, checked against
- * their combined balance, in one UPDATE so parallel requests can never jointly
- * reserve more than the balance. The CTE locks the row and keeps its Subscription
- * credits as they were, so RETURNING can report how the hold was split.
- * Returns null when the balance can't cover the hold or the user doesn't exist.
- */
 export async function reserveCredits({
   db,
   userId,
@@ -202,12 +188,6 @@ export async function reserveCredits({
   };
 }
 
-/**
- * Returns the unused part of the hold Purchased credits first, so the Credits that
- * never expire last longest. A Turn that cost more than its hold takes the overage
- * from Subscription credits down to 0, then Purchased credits down to 0; only what
- * both can't cover pushes Subscription credits negative.
- */
 export async function settleCredits({
   db,
   userId,

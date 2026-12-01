@@ -62,6 +62,7 @@ async function generateTitle({
   const response = await anthropic.messages.create({
     model: CLAUDE_MODELS.HAIKU,
     max_tokens: 50,
+    // oxlint-disable-next-line local/no-comments -- Anthropic Haiku 5.5 thinks by default
     // Haiku 5.5 thinks by default, which would spend this small budget before the title. https://docs.claude.com/en/docs/build-with-claude/extended-thinking
     thinking: { type: "disabled" },
     messages: [

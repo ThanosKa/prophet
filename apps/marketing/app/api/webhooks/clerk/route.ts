@@ -53,6 +53,7 @@ export async function POST(req: Request) {
       );
     }
 
+    // oxlint-disable-next-line local/no-comments -- Svix signs the raw bytes
     // Verified as received: a JSON round trip can change bytes and break the signature. https://docs.svix.com/receiving/verifying-payloads/how
     const body = await req.text();
 
@@ -135,7 +136,6 @@ export async function POST(req: Request) {
         return NextResponse.json(success({ received: true }));
       }
 
-      // Awaited, with a timeout inside: a Worker may cancel work left running after the response. https://developers.cloudflare.com/workers/runtime-apis/context/#waituntil
       await sendWelcomeEmail({
         to: primaryEmail,
         firstName: first_name,

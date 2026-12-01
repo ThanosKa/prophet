@@ -49,11 +49,6 @@ export async function downloadUsageExport({
   }
 }
 
-/**
- * Start a plan change from the pricing page. A subscriber switches the plan they have in the
- * billing portal; everyone else gets a Checkout. A checkout refused with `SUBSCRIPTION_EXISTS`
- * (a page loaded before the user subscribed) opens the portal instead of showing an error.
- */
 export async function startPlanChange({
   hasPlan,
   checkout,

@@ -45,12 +45,6 @@ export const websiteNode = {
   inLanguage: "en-US",
 };
 
-/**
- * Google's Software App rich result additionally requires `aggregateRating`.
- * Prophet has no verified public review corpus yet, so no rating is emitted —
- * inventing one would violate Google's structured-data policy. The node is still
- * worth shipping: `offers` feeds price extraction and AI Overview grounding.
- */
 export const softwareApplicationNode = {
   "@type": "SoftwareApplication",
   "@id": SOFTWARE_ID,
@@ -165,13 +159,6 @@ export type ListicleItem = {
   price: string;
 };
 
-/**
- * Emits an ordered ItemList in Google's "all items on one page" form: each
- * ListItem carries `position` plus a fully typed nested `item` and no per-item
- * URL, because every entry is described on this page rather than a separate one.
- * A bare name/url ListItem is not enough for Google to read a listicle as a
- * ranked set.
- */
 export function listicleItemListNode(params: {
   name: string;
   description: string;

@@ -7,11 +7,6 @@ import { logger } from "@/lib/logger";
 import { TIER_CONFIG } from "@/lib/pricing";
 import { eq } from "drizzle-orm";
 
-/**
- * Ensures a user exists in the database and is synced with Clerk.
- * Returns the user record.
- * Throws an error if unauthorized or sync fails.
- */
 export async function ensureDbUser() {
   const { userId } = await auth();
 

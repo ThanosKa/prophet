@@ -39,7 +39,6 @@ type ErrorTrackingSettings =
   | { enabled: false }
   | ({ enabled: true } & ErrorTrackingOptions);
 
-/** Replaces image data URLs, emails, bearer tokens, JWTs, API keys and Clerk/Stripe IDs in a string. */
 export function redact(text: string): string {
   return REDACTIONS.reduce(
     (out, [pattern, replacement]) => out.replace(pattern, replacement),
@@ -51,7 +50,6 @@ function stripQuery(url: string): string {
   return redact(url.split(/[?#]/, 1)[0] ?? "");
 }
 
-/** Drops request breadcrumbs for `data:` URLs and strips query strings and secrets from the rest. */
 export function scrubBreadcrumb(breadcrumb: Breadcrumb): Breadcrumb | null {
   const url: unknown = breadcrumb.data?.url;
   if (typeof url === "string" && url.startsWith("data:")) return null;
@@ -66,7 +64,6 @@ export function scrubBreadcrumb(breadcrumb: Breadcrumb): Breadcrumb | null {
   };
 }
 
-/** Keeps only the error, its stack and the request path: no user or IP address, cookies, headers, bodies or query strings. */
 export function scrubEvent(event: ErrorEvent): ErrorEvent {
   const { request } = event;
   return {
@@ -106,10 +103,6 @@ function loggedError(fields: unknown): unknown {
   return undefined;
 }
 
-/**
- * Sends an error-level log line (`logger.error({ error }, 'Failed to ...')`) as an event: the logged
- * Error with the message as context, or the message alone. Other fields stay out, since they carry user IDs.
- */
 export function reportErrorLog(args: readonly unknown[]): void {
   const [first, second] = args;
   const message =
@@ -133,10 +126,6 @@ export function reportErrorLog(args: readonly unknown[]): void {
   });
 }
 
-/**
- * Reads the build's error tracking env. Off unless `environment` is "production" or "development".
- * `dataCollection` keeps users, cookies, headers, query strings, bodies, queries and AI inputs out of events.
- */
 export function errorTrackingSettings({
   environment,
   release,

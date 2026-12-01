@@ -645,6 +645,7 @@ export async function* runAgentLoop({
             } catch (error) {
               const message =
                 error instanceof Error ? error.message : String(error);
+              // oxlint-disable-next-line local/no-comments -- Anthropic API rejects a turn with an unanswered tool_use
               // Anthropic rejects the next turn if any tool_use lacks a matching tool_result. https://docs.claude.com/en/docs/agents-and-tools/tool-use/implement-tool-use
               toolResults.push({
                 type: "tool_result",

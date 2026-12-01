@@ -89,11 +89,6 @@ export const EXTRA_CREDITS = {
 export type ModelName = keyof typeof MODEL_PRICING;
 export type TierName = keyof typeof TIER_CONFIG;
 
-/**
- * Mirrors Anthropic's `usage` buckets, which are disjoint: `inputTokens` is only the
- * uncached remainder after the last cache breakpoint, so the prompt's full size is
- * inputTokens + cacheCreationInputTokens + cacheReadInputTokens.
- */
 export type TokenUsage = {
   inputTokens: number;
   cacheCreationInputTokens: number;
@@ -210,11 +205,6 @@ export function calculateCostInCents({
 export const STRIPE_FEE_PERCENT = 2.9;
 export const STRIPE_FEE_FIXED_CENTS = 30;
 
-/**
- * Profit from one charge (a plan's billing period or an extra-credits purchase) when the
- * buyer spends every Credit. Anthropic's cost is then at most Credits / (1 + Margin):
- * rounding up and the Minimum charge only ever bill more than cost plus the Margin.
- */
 export function calculateWorstCaseProfit(plan: {
   price: number;
   credits: number;
@@ -231,11 +221,6 @@ export function calculateWorstCaseProfit(plan: {
   return { stripeFeeCents, maxAnthropicCostCents, profitCents };
 }
 
-/**
- * The user has a plan that a second Checkout would duplicate: a subscription id with status
- * `active` (a scheduled cancellation included) or `past_due`. `incomplete` is not a live plan,
- * so a failed first payment can be retried through Checkout.
- */
 export function hasLivePlan(user: {
   stripeSubscriptionId?: string | null;
   subscriptionStatus?: string | null;

@@ -5,10 +5,6 @@ import type {
 import type { RunOpening, RunRequest } from "@/lib/agent/run-record";
 import { resolveRunTurns } from "@/lib/agent/conversation";
 
-/**
- * Which request of a Run arrived, by the build generation that sent it. Pure: it reads
- * the validated body once and touches no database, network or log.
- */
 export type RequestKind =
   | {
       kind: "first";
@@ -27,7 +23,6 @@ export type RequestKind =
 
 export type RequestKindOrInvalid = RequestKind | { kind: "invalid" };
 
-/** `invalid` is exactly where the route answers 400 "Either userMessage or toolResults is required". */
 export function readRequestKind(data: AgentChatRequest): RequestKindOrInvalid {
   const runTurns = resolveRunTurns(data);
   if (data.userMessage) {
@@ -53,11 +48,6 @@ export function readRequestKind(data: AgentChatRequest): RequestKindOrInvalid {
   };
 }
 
-/**
- * The Turns the previous Turn already sent (and cached), or null when nothing is cached:
- * a first Turn and the legacy form write their whole prompt. An empty array means the
- * previous Turn cached the prompt without any Run Turn.
- */
 export function cachedPrefixTurns(kind: RequestKind): AgentTurn[] | null {
   switch (kind.kind) {
     case "first":
@@ -70,10 +60,6 @@ export function cachedPrefixTurns(kind: RequestKind): AgentTurn[] | null {
   }
 }
 
-/**
- * The `RunRequest` for this kind. A first Turn needs the opening it just wrote and a
- * `run` the opening it resumed; asking otherwise is a caller bug.
- */
 export function toRunRequest({
   kind,
   from,

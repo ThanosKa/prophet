@@ -12,11 +12,6 @@ export const LAST_TURN_NOTICE =
   "Reply to the user with a short summary of what you did and what is left to do, " +
   'and tell them they can say "continue" to carry on from here.';
 
-/**
- * Decides whether this Turn ends its Run. Requests without a `runId` come from 1.0.5,
- * which stops after `LEGACY_MAX_AGENT_TURNS`. `estimatedPromptTokens` is the Hold's
- * estimate of the prompt without the notice.
- */
 export function lastTurnReason({
   runTurns,
   hasRunId,
@@ -35,11 +30,6 @@ export function lastTurnReason({
   return null;
 }
 
-/**
- * Appends the last-Turn notice after the newest tool results. `tool_choice` and the
- * tools stay as they are: changing either would invalidate the messages cache on the
- * Run's largest prompt.
- */
 export function withLastTurnNotice(messages: MessageParam[]): MessageParam[] {
   return [...messages, { role: "system", content: LAST_TURN_NOTICE }];
 }

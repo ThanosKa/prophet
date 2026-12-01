@@ -56,11 +56,6 @@ export const toolNameSchema = z.enum([
   "get_page_info",
 ]);
 
-/**
- * Cuts a tool result to the server cap and says so. Pure: the same result is cut the same
- * way on every Turn of a Run, so the resent prompt keeps its cached prefix, and an older
- * build's huge snapshot can't end a Run with a 400.
- */
 export function shortenToolResult(content: string): string {
   const cap = AGENT_SIZE_LIMITS.toolResultChars;
   if (content.length <= cap) return content;
@@ -136,15 +131,6 @@ export function getModelContextWindow(model: CurrentAgentModel): number {
   return config.contextWindowTokens;
 }
 
-/**
- * Model IDs baked into Chrome extension builds shipped before each model
- * upgrade. Vite inlines MODEL_CONFIG at build time, so every already-installed
- * extension keeps sending these strings. They must stay valid in the request
- * schema — dropping them would 400 every request from the live user base on a
- * server-only deploy — and the API remaps them to the current model.
- *
- * Retire an entry only once telemetry shows no installs still sending it.
- */
 export const LEGACY_MODEL_ALIASES = {
   "claude-haiku-4-5": CLAUDE_MODELS.HAIKU,
   "claude-sonnet-5": CLAUDE_MODELS.SONNET,
@@ -181,11 +167,6 @@ function isLegacyModelId(
 export const LEGACY_MODEL_IDS =
   agentModelSchema.options.filter(isLegacyModelId);
 
-/**
- * Maps a client-supplied model ID to the model the API will actually call.
- * Everything downstream — pricing, credit deduction, usage rows — must use the
- * return value, never the raw request field, or billing drifts from real cost.
- */
 export function resolveAgentModel(
   model: z.infer<typeof agentModelSchema>,
 ): CurrentAgentModel {
@@ -302,13 +283,6 @@ export const toolUseSchema = z.object({
   caller: toolCallerSchema.optional(),
 });
 
-/*
- * Anthropic-executed web search. These blocks arrive inside the assistant turn and
- * must be echoed back byte-for-byte on continuation turns — the API decrypts
- * `encrypted_content` / `encrypted_index` to restore results into Claude's context,
- * and rejects the request if either is missing or altered.
- * https://docs.claude.com/en/docs/agents-and-tools/tool-use/web-search-tool
- */
 export const WEB_SEARCH_TOOL_NAME = "web_search" as const;
 
 export const webSearchResultSchema = z.object({

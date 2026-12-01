@@ -1,11 +1,3 @@
-/**
- * @typedef {{ clicks: number, impressions: number }} PrunedGsc
- * @typedef {{ path: string, action: 'noindex', reason: string, gsc: PrunedGsc }} NoindexEntry
- * @typedef {{ path: string, action: 'redirect', target: string, reason: string, gsc: PrunedGsc }} RedirectEntry
- * @typedef {NoindexEntry | RedirectEntry} PrunedEntry
- */
-
-/** @type {PrunedEntry[]} */
 export const pruned = [
   {
     path: "/guides/summarize-articles",
@@ -470,25 +462,18 @@ export const pruned = [
   },
 ];
 
-/** @type {Set<string>} */
 export const noindexPaths = new Set(
   pruned.flatMap((entry) => (entry.action === "noindex" ? [entry.path] : [])),
 );
 
-/** @type {Array<{ source: string, destination: string, permanent: boolean }>} */
 export const prunedRedirects = pruned.flatMap((entry) =>
   entry.action === "redirect"
     ? [{ source: entry.path, destination: entry.target, permanent: true }]
     : [],
 );
 
-/** @type {Set<string>} */
 export const redirectedPaths = new Set(prunedRedirects.map((r) => r.source));
 
-/**
- * @param {string} path
- * @returns {boolean}
- */
 export function isPrunedPath(path) {
   return noindexPaths.has(path) || redirectedPaths.has(path);
 }

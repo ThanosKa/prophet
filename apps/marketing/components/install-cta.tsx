@@ -12,10 +12,6 @@ type InstallCtaProps = {
   className?: string;
 };
 
-/**
- * Install call to action that always points at the Chrome Web Store listing from
- * lib/constants.ts, so the URL cannot drift between pages.
- */
 export function InstallCta({
   title,
   description,
