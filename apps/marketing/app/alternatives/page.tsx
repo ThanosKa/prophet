@@ -1,18 +1,20 @@
-import { Header } from '@/components/Header'
-import { Footer } from '@/components/Footer'
-import { breadcrumbJsonLd } from '@/lib/structured-data'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import Link from 'next/link'
-import type { Metadata } from 'next'
-import { alternatives } from '@/lib/seo/comparisons'
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { breadcrumbJsonLd } from "@/lib/structured-data";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { alternatives } from "@/lib/seo/comparisons";
 
 export const metadata: Metadata = {
-  title: { absolute: 'Alternatives to Sider, Monica, MaxAI & Claude in Chrome' },
+  title: {
+    absolute: "Alternatives to Sider, Monica, MaxAI & Claude in Chrome",
+  },
   description:
-    'Leaving a flat-fee AI sidebar? Compare each one against pay-per-use credits, 19 browser tools and open-source code. Six swaps covered.',
-  alternates: { canonical: '/alternatives' },
-}
+    "Leaving a flat-fee AI sidebar? Compare each one against pay-per-use credits, 19 browser tools and open-source code. Six swaps covered.",
+  alternates: { canonical: "/alternatives" },
+};
 
 export default function AlternativesPage() {
   return (
@@ -22,9 +24,12 @@ export default function AlternativesPage() {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(
             breadcrumbJsonLd([
-              { name: 'Home', url: 'https://prophetchrome.com' },
-              { name: 'Alternatives', url: 'https://prophetchrome.com/alternatives' },
-            ])
+              { name: "Home", url: "https://prophetchrome.com" },
+              {
+                name: "Alternatives",
+                url: "https://prophetchrome.com/alternatives",
+              },
+            ]),
           ),
         }}
       />
@@ -37,8 +42,8 @@ export default function AlternativesPage() {
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
               Switching from another AI browser extension? See why users choose
-              Prophet for browser automation, transparent pricing, and open-source
-              trust.
+              Prophet for browser automation, transparent pricing, and
+              open-source trust.
             </p>
           </div>
 
@@ -65,8 +70,8 @@ export default function AlternativesPage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl font-bold mb-4">Ready to switch?</h2>
           <p className="text-muted-foreground mb-6">
-            Install Prophet in under a minute. Free plan included -- no credit card
-            required.
+            Install Prophet in under a minute. Free plan included -- no credit
+            card required.
           </p>
           <Button asChild>
             <Link href="https://chromewebstore.google.com/detail/prophet/febgdmgcdimmjfkfblbpjmkjfepmfkif">
@@ -78,5 +83,5 @@ export default function AlternativesPage() {
 
       <Footer />
     </main>
-  )
+  );
 }

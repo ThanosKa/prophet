@@ -1,25 +1,31 @@
-import { Header } from '@/components/Header'
-import { Pricing } from '@/components/Pricing'
-import { Footer } from '@/components/Footer'
-import { breadcrumbNode, graphJsonLd, softwareApplicationNode } from '@/lib/structured-data'
-import Link from 'next/link'
-import { TIER_CONFIG } from '@/lib/pricing'
-import { formatDollars } from '@prophet/shared'
-import type { Metadata } from 'next'
+import { Header } from "@/components/header";
+import { Pricing } from "@/components/pricing";
+import { Footer } from "@/components/footer";
+import {
+  breadcrumbNode,
+  graphJsonLd,
+  softwareApplicationNode,
+} from "@/lib/structured-data";
+import Link from "next/link";
+import { TIER_CONFIG } from "@/lib/pricing";
+import { formatDollars } from "@prophet/shared/utils/balance";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: { absolute: `Prophet Pricing: Free ${formatDollars(TIER_CONFIG.free.credits)} Credits, Plans from $9.99` },
-  description: `Pay only for the Claude tokens you use. Free credits to try Haiku, no card. Pro: $9.99/mo for ${TIER_CONFIG.pro.credits.toLocaleString('en-US')} credits. Cancel anytime.`,
-  alternates: { canonical: '/pricing' },
-}
+  title: {
+    absolute: `Prophet Pricing: Free ${formatDollars(TIER_CONFIG.free.credits)} Credits, Plans from $9.99`,
+  },
+  description: `Pay only for the Claude tokens you use. Free credits to try Haiku, no card. Pro: $9.99/mo for ${TIER_CONFIG.pro.credits.toLocaleString("en-US")} credits. Cancel anytime.`,
+  alternates: { canonical: "/pricing" },
+};
 
 const pricingJsonLd = graphJsonLd([
   softwareApplicationNode,
   breadcrumbNode([
-    { name: 'Home', url: 'https://prophetchrome.com' },
-    { name: 'Pricing', url: 'https://prophetchrome.com/pricing' },
+    { name: "Home", url: "https://prophetchrome.com" },
+    { name: "Pricing", url: "https://prophetchrome.com/pricing" },
   ]),
-])
+]);
 
 export default function PricingPage() {
   return (
@@ -31,11 +37,15 @@ export default function PricingPage() {
       <Header />
       <div className="py-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-12">
-          <h1 className="text-4xl sm:text-5xl font-bold mb-4">Simple pricing</h1>
+          <h1 className="text-4xl sm:text-5xl font-bold mb-4">
+            Simple pricing
+          </h1>
           <p className="text-lg text-muted-foreground">
             Choose the plan that fits your needs
           </p>
-          <p className="text-xs text-muted-foreground mt-2">Last updated: October 2026</p>
+          <p className="text-xs text-muted-foreground mt-2">
+            Last updated: October 2026
+          </p>
         </div>
         <Pricing showHeader={false} />
       </div>
@@ -43,17 +53,38 @@ export default function PricingPage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl font-bold mb-4">How Credits Work</h2>
           <p className="text-muted-foreground leading-relaxed mb-4">
-            Prophet uses simple pay-per-use credits where 1 credit equals 1 cent. When you send a message, the agent works on it in Turns, one call to Claude each, and every Turn is charged by the tokens it uses, with a minimum of 1 credit per Turn. Different Claude models have different per-token rates — Haiku is the most affordable for quick tasks, while Opus delivers the deepest reasoning for complex work.
+            Prophet uses simple pay-per-use credits where 1 credit equals 1
+            cent. When you send a message, the agent works on it in Turns, one
+            call to Claude each, and every Turn is charged by the tokens it
+            uses, with a minimum of 1 credit per Turn. Different Claude models
+            have different per-token rates — Haiku is the most affordable for
+            quick tasks, while Opus delivers the deepest reasoning for complex
+            work.
           </p>
           <p className="text-muted-foreground leading-relaxed mb-8">
-            A plan&apos;s credits equal its price: Pro is $9.99 for {TIER_CONFIG.pro.credits.toLocaleString('en-US')} credits every month. Subscription credits renew monthly and don&apos;t roll over. Credits you buy once never expire, and each Turn spends your subscription credits first. New accounts get a one-time {formatDollars(TIER_CONFIG.free.credits)} to try Haiku. For most users, this is significantly cheaper than a flat $20/month Claude Pro subscription — especially if you use AI occasionally rather than all day. Curious about the free options?{' '}
-            <Link href="/blog/is-claude-ai-free" className="text-primary hover:underline">
+            A plan&apos;s credits equal its price: Pro is $9.99 for{" "}
+            {TIER_CONFIG.pro.credits.toLocaleString("en-US")} credits every
+            month. Subscription credits renew monthly and don&apos;t roll over.
+            Credits you buy once never expire, and each Turn spends your
+            subscription credits first. New accounts get a one-time{" "}
+            {formatDollars(TIER_CONFIG.free.credits)} to try Haiku. For most
+            users, this is significantly cheaper than a flat $20/month Claude
+            Pro subscription — especially if you use AI occasionally rather than
+            all day. Curious about the free options?{" "}
+            <Link
+              href="/blog/is-claude-ai-free"
+              className="text-primary hover:underline"
+            >
               See every way to use Claude AI for free
-            </Link>{' '}
-            or{' '}
-            <Link href="/blog/use-claude-without-subscription" className="text-primary hover:underline">
+            </Link>{" "}
+            or{" "}
+            <Link
+              href="/blog/use-claude-without-subscription"
+              className="text-primary hover:underline"
+            >
               use Claude without a subscription
-            </Link>.
+            </Link>
+            .
           </p>
 
           <h2 className="text-2xl font-bold mb-4">All Plans Include</h2>
@@ -69,5 +100,5 @@ export default function PricingPage() {
       </section>
       <Footer />
     </main>
-  )
+  );
 }

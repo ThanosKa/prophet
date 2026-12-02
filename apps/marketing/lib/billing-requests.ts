@@ -3,24 +3,28 @@ export async function redirectToStripeSession({
   redirect,
   notifyError,
 }: {
-  request: () => Promise<Response>
-  redirect: (url: string) => void
-  notifyError: () => void
+  request: () => Promise<Response>;
+  redirect: (url: string) => void;
+  notifyError: () => void;
 }): Promise<void> {
   try {
-    const response = await request()
-    const data: unknown = await response.json()
+    const response = await request();
+    const data: unknown = await response.json();
     const url =
-      response.ok && typeof data === 'object' && data !== null && 'url' in data && typeof data.url === 'string'
+      response.ok &&
+      typeof data === "object" &&
+      data !== null &&
+      "url" in data &&
+      typeof data.url === "string"
         ? data.url
-        : null
+        : null;
     if (!url) {
-      notifyError()
-      return
+      notifyError();
+      return;
     }
-    redirect(url)
+    redirect(url);
   } catch {
-    notifyError()
+    notifyError();
   }
 }
 
@@ -29,27 +33,22 @@ export async function downloadUsageExport({
   save,
   notifyError,
 }: {
-  request: () => Promise<Response>
-  save: (file: Blob) => void
-  notifyError: () => void
+  request: () => Promise<Response>;
+  save: (file: Blob) => void;
+  notifyError: () => void;
 }): Promise<void> {
   try {
-    const response = await request()
+    const response = await request();
     if (!response.ok) {
-      notifyError()
-      return
+      notifyError();
+      return;
     }
-    save(await response.blob())
+    save(await response.blob());
   } catch {
-    notifyError()
+    notifyError();
   }
 }
 
-/**
- * Start a plan change from the pricing page. A subscriber switches the plan they have in the
- * billing portal; everyone else gets a Checkout. A checkout refused with `SUBSCRIPTION_EXISTS`
- * (a page loaded before the user subscribed) opens the portal instead of showing an error.
- */
 export async function startPlanChange({
   hasPlan,
   checkout,
@@ -57,26 +56,29 @@ export async function startPlanChange({
   redirect,
   notifyError,
 }: {
-  hasPlan: boolean
-  checkout: () => Promise<Response>
-  portal: () => Promise<Response>
-  redirect: (url: string) => void
-  notifyError: () => void
+  hasPlan: boolean;
+  checkout: () => Promise<Response>;
+  portal: () => Promise<Response>;
+  redirect: (url: string) => void;
+  notifyError: () => void;
 }): Promise<void> {
   if (hasPlan) {
-    await redirectToStripeSession({ request: portal, redirect, notifyError })
-    return
+    await redirectToStripeSession({ request: portal, redirect, notifyError });
+    return;
   }
   await redirectToStripeSession({
     request: async () => {
-      const response = await checkout()
-      if (response.status !== 409) return response
-      const data: unknown = await response.clone().json()
+      const response = await checkout();
+      if (response.status !== 409) return response;
+      const data: unknown = await response.clone().json();
       const subscriptionExists =
-        typeof data === 'object' && data !== null && 'code' in data && data.code === 'SUBSCRIPTION_EXISTS'
-      return subscriptionExists ? portal() : response
+        typeof data === "object" &&
+        data !== null &&
+        "code" in data &&
+        data.code === "SUBSCRIPTION_EXISTS";
+      return subscriptionExists ? portal() : response;
     },
     redirect,
     notifyError,
-  })
+  });
 }

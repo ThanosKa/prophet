@@ -17,7 +17,10 @@ import {
   shouldUseWebSearch,
   WEB_SEARCH_MAX_USES,
 } from "@/lib/agent/web-search";
-import { estimateInputTokens, planCreditReservation } from "@/lib/credit-reservation";
+import {
+  estimateInputTokens,
+  planCreditReservation,
+} from "@/lib/credit-reservation";
 import { parseJsonBody, readBodyWithinLimit } from "@/lib/request-body";
 import { takeHold, type PartialTurn } from "@/lib/turn-hold";
 import {
@@ -25,15 +28,19 @@ import {
   AGENT_SIZE_LIMITS,
   agentChatRequestSchema,
   DEFAULT_AGENT_MODEL,
-  errorMessage,
   resolveAgentModel,
   RUN_SUPERSEDED_MESSAGE,
-  sanitizeForLog,
-} from "@prophet/shared";
+} from "@prophet/shared/schemas/agent";
+import { sanitizeForLog } from "@prophet/shared/utils";
+import { errorMessage } from "@prophet/shared/utils/text";
 import { describeInsufficientBalance } from "@/lib/agent/insufficient-balance";
 import { totalCredits } from "@/lib/credit-balance";
 import { buildAgentMessages } from "@/lib/agent/conversation";
-import { cachedPrefixTurns, readRequestKind, toRunRequest } from "@/lib/agent/request-kind";
+import {
+  cachedPrefixTurns,
+  readRequestKind,
+  toRunRequest,
+} from "@/lib/agent/request-kind";
 import { lastTurnReason, withLastTurnNotice } from "@/lib/agent/last-turn";
 import {
   openRun,
@@ -42,7 +49,11 @@ import {
   type RunRequest,
   type TurnEnding,
 } from "@/lib/agent/run-record";
-import { error, INTERNAL_ERROR_MESSAGE, SESSION_EXPIRED_MESSAGE } from "@/types";
+import {
+  error,
+  INTERNAL_ERROR_MESSAGE,
+  SESSION_EXPIRED_MESSAGE,
+} from "@/types";
 import { logger } from "@/lib/logger";
 import {
   calculateUsageCostInCredits,
@@ -60,12 +71,6 @@ import type { MessageParam } from "@anthropic-ai/sdk/resources/messages";
 
 const BALANCE_HELD_RETRY_AFTER_SECONDS = 5;
 
-/*
- * Vercel only: a function killed at this limit never settles, so the user forfeits that
- * Turn's Hold. Workers ignore it; there a Turn's settlement runs under `waitUntil`
- * (`keepRequestOpenUntil`), which survives a hang-up but not an isolate that dies.
- * https://vercel.com/docs/functions/configuring-functions/duration
- */
 export const maxDuration = 300;
 
 export async function POST(req: Request) {
@@ -73,46 +78,69 @@ export async function POST(req: Request) {
     const auth_ = await auth();
     const userId = auth_.userId;
     if (!userId) {
-      return NextResponse.json(error({ message: SESSION_EXPIRED_MESSAGE, code: "UNAUTHORIZED" }), {
-        status: 401,
-      });
+      return NextResponse.json(
+        error({ message: SESSION_EXPIRED_MESSAGE, code: "UNAUTHORIZED" }),
+        {
+          status: 401,
+        },
+      );
     }
 
     const rateLimitResult = await checkRateLimit({ userId, type: "chat" });
     if (!rateLimitResult.success) {
       logger.warn(
         { userId, remaining: rateLimitResult.remaining },
-        "Rate limit exceeded for agent chat"
+        "Rate limit exceeded for agent chat",
       );
       return NextResponse.json(
-        error({ message: "Too many requests. Please try again later.", code: "RATE_LIMIT_EXCEEDED" }),
+        error({
+          message: "Too many requests. Please try again later.",
+          code: "RATE_LIMIT_EXCEEDED",
+        }),
         {
           status: 429,
           headers: {
-            "Retry-After": String(Math.ceil(((rateLimitResult.reset ?? Date.now()) - Date.now()) / 1000)),
+            "Retry-After": String(
+              Math.ceil(
+                ((rateLimitResult.reset ?? Date.now()) - Date.now()) / 1000,
+              ),
+            ),
             "X-RateLimit-Limit": rateLimitResult.limit?.toString() || "",
             "X-RateLimit-Remaining":
               rateLimitResult.remaining?.toString() || "",
             "X-RateLimit-Reset": rateLimitResult.reset?.toString() || "",
           },
-        }
+        },
       );
     }
 
-    const bounded = await readBodyWithinLimit({ req, maxBytes: AGENT_SIZE_LIMITS.requestBytes });
+    const bounded = await readBodyWithinLimit({
+      req,
+      maxBytes: AGENT_SIZE_LIMITS.requestBytes,
+    });
     if (bounded.status === "too_large") {
       logger.warn({ userId }, "Agent chat request body over the size limit");
       return NextResponse.json(
-        error({ message: "This request is too large to send. Start a new chat to continue.", code: AGENT_ERROR_CODES.requestTooLarge }),
-        { status: 413 }
+        error({
+          message:
+            "This request is too large to send. Start a new chat to continue.",
+          code: AGENT_ERROR_CODES.requestTooLarge,
+        }),
+        { status: 413 },
       );
     }
     const parsed = parseJsonBody(bounded.text);
     if (parsed.status === "invalid") {
       logger.warn({ userId }, "Agent chat request body is not JSON");
-      return NextResponse.json(error({ message: "Request body must be JSON", code: "VALIDATION_ERROR" }), {
-        status: 400,
-      });
+      return NextResponse.json(
+        error({
+          message: "Request body must be JSON",
+          code: "VALIDATION_ERROR",
+        }),
+        {
+          status: 400,
+        },
+      );
     }
     const body = parsed.value;
     const validation = agentChatRequestSchema.safeParse(body);
@@ -122,13 +150,17 @@ export async function POST(req: Request) {
         {
           userId,
           errors: validation.error.format(),
-          body: sanitizeForLog(body)
+          body: sanitizeForLog(body),
         },
-        "Validation failed for agent chat request"
+        "Validation failed for agent chat request",
       );
       return NextResponse.json(
-        error({ message: "Invalid request body", code: "VALIDATION_ERROR", details: validation.error.issues }),
-        { status: 400 }
+        error({
+          message: "Invalid request body",
+          code: "VALIDATION_ERROR",
+          details: validation.error.issues,
+        }),
+        { status: 400 },
       );
     }
 
@@ -154,22 +186,31 @@ export async function POST(req: Request) {
     ]);
 
     if (!chat) {
-      return NextResponse.json(error({ message: "Chat not found", code: "CHAT_NOT_FOUND" }), {
-        status: 404,
-      });
+      return NextResponse.json(
+        error({ message: "Chat not found", code: "CHAT_NOT_FOUND" }),
+        {
+          status: 404,
+        },
+      );
     }
 
     if (!user) {
-      return NextResponse.json(error({ message: "User not found", code: "USER_NOT_FOUND" }), {
-        status: 404,
-      });
+      return NextResponse.json(
+        error({ message: "User not found", code: "USER_NOT_FOUND" }),
+        {
+          status: 404,
+        },
+      );
     }
 
     const requestKind = readRequestKind(validation.data);
     if (requestKind.kind === "invalid") {
       return NextResponse.json(
-        error({ message: "Either userMessage or toolResults is required", code: "VALIDATION_ERROR" }),
-        { status: 400 }
+        error({
+          message: "Either userMessage or toolResults is required",
+          code: "VALIDATION_ERROR",
+        }),
+        { status: 400 },
       );
     }
     const { runTurns } = requestKind;
@@ -184,22 +225,37 @@ export async function POST(req: Request) {
         ? resumeRun({ history: unlockedHistory, runId: requestKind.runId })
         : undefined;
     if (resumed === null) {
-      logger.info({ userId, chatId, runId }, "Continuation of a superseded Run");
+      logger.info(
+        { userId, chatId, runId },
+        "Continuation of a superseded Run",
+      );
       return NextResponse.json(
-        error({ message: RUN_SUPERSEDED_MESSAGE, code: AGENT_ERROR_CODES.runSuperseded }),
-        { status: 409 }
+        error({
+          message: RUN_SUPERSEDED_MESSAGE,
+          code: AGENT_ERROR_CODES.runSuperseded,
+        }),
+        { status: 409 },
       );
     }
-    const runHistory: HistoryRow[] = resumed ? resumed.history : unlockedHistory;
+    const runHistory: HistoryRow[] = resumed
+      ? resumed.history
+      : unlockedHistory;
     const estimatedMessages = buildAgentMessages({
       history: runHistory,
       userMessage,
       image,
       runTurns,
     });
-    const tools = buildAgentTools({ clientTools: AGENT_TOOLS, enableWebSearch: webSearchEnabled });
+    const tools = buildAgentTools({
+      clientTools: AGENT_TOOLS,
+      enableWebSearch: webSearchEnabled,
+    });
     const estimatePrompt = (promptMessages: MessageParam[]) =>
-      estimateInputTokens({ system: AGENT_SYSTEM_PROMPT, tools, messages: promptMessages });
+      estimateInputTokens({
+        system: AGENT_SYSTEM_PROMPT,
+        tools,
+        messages: promptMessages,
+      });
     const estimatedPromptTokens = estimatePrompt(estimatedMessages);
     const runEnd = lastTurnReason({
       runTurns,
@@ -217,7 +273,7 @@ export async function POST(req: Request) {
             userMessage,
             image,
             runTurns: cachedTurns,
-          })
+          }),
         )
       : 0;
     const restTokens = Math.max(0, estimatedInputTokens - cachedPrefixTokens);
@@ -242,7 +298,7 @@ export async function POST(req: Request) {
           balanceCents,
           requiredCents: plan.requiredCents,
         },
-        "Insufficient balance for agent chat"
+        "Insufficient balance for agent chat",
       );
       const { message, details } = describeInsufficientBalance({
         model,
@@ -253,22 +309,33 @@ export async function POST(req: Request) {
       });
       return NextResponse.json(
         error({ message, code: "INSUFFICIENT_BALANCE", details }),
-        { status: 402 }
+        { status: 402 },
       );
     }
 
-    const turnHold = await takeHold({ db, userId, chatId, model, reserveCents: plan.reserveCents });
+    const turnHold = await takeHold({
+      db,
+      userId,
+      chatId,
+      model,
+      reserveCents: plan.reserveCents,
+    });
     if (!turnHold) {
       logger.warn(
         { userId, model, balanceCents, requiredCents: plan.reserveCents },
-        "Credit reservation lost a race for the balance"
+        "Credit reservation lost a race for the balance",
       );
       return NextResponse.json(
-        error({ message: "Some of your balance is held by another request that's still running. Try again in a few seconds.", code: "BALANCE_HELD", details: { retryAfter: BALANCE_HELD_RETRY_AFTER_SECONDS } }),
+        error({
+          message:
+            "Some of your balance is held by another request that's still running. Try again in a few seconds.",
+          code: "BALANCE_HELD",
+          details: { retryAfter: BALANCE_HELD_RETRY_AFTER_SECONDS },
+        }),
         {
           status: 409,
           headers: { "Retry-After": String(BALANCE_HELD_RETRY_AFTER_SECONDS) },
-        }
+        },
       );
     }
     const { reserveCents, maxTokens } = plan;
@@ -279,25 +346,47 @@ export async function POST(req: Request) {
     let anthropicMessages: MessageParam[];
     try {
       if (requestKind.kind === "first") {
-        const started = await openRun({ db, chatId, userMessage: requestKind.userMessage });
+        const started = await openRun({
+          db,
+          chatId,
+          userMessage: requestKind.userMessage,
+        });
         history = started.history;
-        runRequest = toRunRequest({ kind: requestKind, from: { opened: started.opening } });
+        runRequest = toRunRequest({
+          kind: requestKind,
+          from: { opened: started.opening },
+        });
       } else {
         runRequest = toRunRequest({
           kind: requestKind,
           from: resumed ? { resumed: resumed.opening } : null,
         });
       }
-      const builtMessages = buildAgentMessages({ history, userMessage, image, runTurns });
-      anthropicMessages = runEnd ? withLastTurnNotice(builtMessages) : builtMessages;
-      await devLogger.logRequest(model, anthropicMessages, AGENT_SYSTEM_PROMPT, { enableThinking });
+      const builtMessages = buildAgentMessages({
+        history,
+        userMessage,
+        image,
+        runTurns,
+      });
+      anthropicMessages = runEnd
+        ? withLastTurnNotice(builtMessages)
+        : builtMessages;
+      await devLogger.logRequest(
+        model,
+        anthropicMessages,
+        AGENT_SYSTEM_PROMPT,
+        { enableThinking },
+      );
     } catch (startError) {
       logger.error(
         { userId, chatId, error: errorMessage(startError) },
-        "Failed to start the Turn; returning its hold"
+        "Failed to start the Turn; returning its hold",
       );
       await turnHold.close({ type: "not_started" });
-      return NextResponse.json(error({ message: INTERNAL_ERROR_MESSAGE, code: "INTERNAL_ERROR" }), { status: 500 });
+      return NextResponse.json(
+        error({ message: INTERNAL_ERROR_MESSAGE, code: "INTERNAL_ERROR" }),
+        { status: 500 },
+      );
     }
 
     logger.debug(
@@ -313,7 +402,7 @@ export async function POST(req: Request) {
         runEnd,
         kind: requestKind.kind,
       },
-      "Starting agent stream"
+      "Starting agent stream",
     );
 
     const encoder = new TextEncoder();
@@ -322,9 +411,11 @@ export async function POST(req: Request) {
     req.signal.addEventListener("abort", abortUpstream, { once: true });
     let clientConnected = !req.signal.aborted;
     let releaseRequestScope = () => {};
-    keepRequestOpenUntil(new Promise<void>((resolve) => {
-      releaseRequestScope = resolve;
-    }));
+    keepRequestOpenUntil(
+      new Promise<void>((resolve) => {
+        releaseRequestScope = resolve;
+      }),
+    );
 
     const stream = new ReadableStream({
       async start(controller) {
@@ -348,7 +439,7 @@ export async function POST(req: Request) {
               userId,
               chatId,
             },
-            "Agent streaming error"
+            "Agent streaming error",
           );
 
           send(JSON.stringify(describeTurnError(err)));
@@ -370,33 +461,38 @@ export async function POST(req: Request) {
         };
 
         try {
-          if (!clientConnected) throw new Error("Client disconnected before the stream started");
+          if (!clientConnected)
+            throw new Error("Client disconnected before the stream started");
 
           const thinkingConfig = buildThinkingConfig(enableThinking);
           const outputConfig = buildOutputConfig(enableThinking);
 
           const turn = await readTurnStream({
             open: async () =>
-              anthropic.messages.stream({
-                model,
-                max_tokens: maxTokens,
-                cache_control: { type: "ephemeral" },
-                system: [
-                  {
-                    type: "text",
-                    text: AGENT_SYSTEM_PROMPT,
-                    cache_control: { type: "ephemeral" },
-                  },
-                ],
-                tools,
-                messages: anthropicMessages,
-                ...(thinkingConfig && { thinking: thinkingConfig }),
-                ...(outputConfig && { output_config: outputConfig }),
-              }, { signal: upstream.signal }),
+              anthropic.messages.stream(
+                {
+                  model,
+                  max_tokens: maxTokens,
+                  cache_control: { type: "ephemeral" },
+                  system: [
+                    {
+                      type: "text",
+                      text: AGENT_SYSTEM_PROMPT,
+                      cache_control: { type: "ephemeral" },
+                    },
+                  ],
+                  tools,
+                  messages: anthropicMessages,
+                  ...(thinkingConfig && { thinking: thinkingConfig }),
+                  ...(outputConfig && { output_config: outputConfig }),
+                },
+                { signal: upstream.signal },
+              ),
             sessionFrame: {
               type: "session_created",
               sessionId: chatId,
-              ...((runRequest.type === "first" || runRequest.type === "run") && {
+              ...((runRequest.type === "first" ||
+                runRequest.type === "run") && {
                 runId: runRequest.opening.id,
               }),
             },
@@ -419,7 +515,10 @@ export async function POST(req: Request) {
             webSearchRequests,
           } = final.usage;
 
-          const costCents = calculateUsageCostInCredits({ model, usage: final.usage });
+          const costCents = calculateUsageCostInCredits({
+            model,
+            usage: final.usage,
+          });
           const webSearchCostCents =
             calculateWebSearchCostInCredits(webSearchRequests);
 
@@ -457,7 +556,7 @@ export async function POST(req: Request) {
               webSearchCostCents,
               stopReason,
             },
-            "Agent stream completed"
+            "Agent stream completed",
           );
 
           await devLogger.logResponse(final.text, {
@@ -470,7 +569,7 @@ export async function POST(req: Request) {
           if (stopReason === "refusal") {
             logger.warn(
               { userId, chatId, model, category: final.refusalCategory },
-              "Model declined the request"
+              "Model declined the request",
             );
           }
 
@@ -489,7 +588,11 @@ export async function POST(req: Request) {
         } finally {
           try {
             req.signal.removeEventListener("abort", abortUpstream);
-            await turnHold.close({ type: "unfinished", request: runRequest, partial });
+            await turnHold.close({
+              type: "unfinished",
+              request: runRequest,
+              partial,
+            });
           } finally {
             releaseRequestScope();
           }
@@ -509,13 +612,10 @@ export async function POST(req: Request) {
       },
     });
   } catch (err) {
-    logger.error(
-      { error: errorMessage(err) },
-      "Agent chat endpoint error"
-    );
+    logger.error({ error: errorMessage(err) }, "Agent chat endpoint error");
     return NextResponse.json(
       error({ message: INTERNAL_ERROR_MESSAGE, code: "INTERNAL_ERROR" }),
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

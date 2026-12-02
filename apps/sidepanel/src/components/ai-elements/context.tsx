@@ -9,9 +9,9 @@ import {
 } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { MODEL_CONFIG } from "@prophet/shared";
+import { MODEL_CONFIG } from "@prophet/shared/schemas/agent";
 
-interface ContextProps {
+type ContextProps = {
   maxTokens: number;
   modelId: string;
   usage: {
@@ -23,14 +23,14 @@ interface ContextProps {
   };
   usedTokens: number;
   children: React.ReactNode;
-}
+};
 
-interface ContextValue {
+type ContextValue = {
   maxTokens: number;
   modelId: string;
   usage: ContextProps["usage"];
   usedTokens: number;
-}
+};
 
 const ContextContext = React.createContext<ContextValue | null>(null);
 
@@ -119,7 +119,7 @@ export function ContextContent({ children }: { children: React.ReactNode }) {
       className={cn(
         "w-64 p-0",
         "rounded-md border bg-popover text-popover-foreground shadow-md",
-        "overflow-hidden"
+        "overflow-hidden",
       )}
     >
       {children}

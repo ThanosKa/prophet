@@ -1,6 +1,6 @@
 # Key Patterns
 
-The agent route and rate limiting. Auth, ownership, validation and transaction rules live in `CODING_STANDARDS.md`.
+The agent route and rate limiting. Auth, ownership, validation and transaction rules live in `CLAUDE.md`, Code conventions.
 
 ## Streaming AI Response
 
@@ -74,10 +74,10 @@ The route's own `ReadableStream` sends these as SSE events (`text/event-stream`)
 Caching is a prefix match over `tools` -> `system` -> `messages`; any changed byte
 invalidates everything after it. The agent route uses two of the four breakpoints:
 
-| Breakpoint | Covers | Why |
-| --- | --- | --- |
-| `cache_control` on the system block | 19 tools + system prompt (~4.4k tokens) | Identical for every user and chat, so it is a guaranteed read point that survives anything later in `messages` |
-| Top-level `cache_control` (automatic) | The whole conversation so far | Moves to the newest block each request, so turn N+1 reads what turn N wrote |
+| Breakpoint                            | Covers                                  | Why                                                                                                            |
+| ------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `cache_control` on the system block   | 19 tools + system prompt (~4.4k tokens) | Identical for every user and chat, so it is a guaranteed read point that survives anything later in `messages` |
+| Top-level `cache_control` (automatic) | The whole conversation so far           | Moves to the newest block each request, so turn N+1 reads what turn N wrote                                    |
 
 Rules that keep it hitting:
 
@@ -110,13 +110,13 @@ still accepts those legacy IDs, and `resolveAgentModel()` maps them to the curre
 model before the Anthropic call. Every cost calculation and DB row must use the
 resolved value, never the raw request field.
 
-| Sent by installed extension builds | Actually called |
-| --- | --- |
-| `claude-opus-5` | `claude-opus-5-5` |
-| `claude-opus-4-6` | `claude-opus-5-5` |
-| `claude-sonnet-5` | `claude-sonnet-5-5` |
-| `claude-sonnet-4-6` | `claude-sonnet-5-5` |
-| `claude-haiku-4-5` | `claude-haiku-5-5` |
+| Sent by installed extension builds | Actually called     |
+| ---------------------------------- | ------------------- |
+| `claude-opus-5`                    | `claude-opus-5-5`   |
+| `claude-opus-4-6`                  | `claude-opus-5-5`   |
+| `claude-sonnet-5`                  | `claude-sonnet-5-5` |
+| `claude-sonnet-4-6`                | `claude-sonnet-5-5` |
+| `claude-haiku-4-5`                 | `claude-haiku-5-5`  |
 
 ### Server-Side Web Search
 
@@ -133,21 +133,26 @@ rebuilt from streamed deltas.
 The limits and limiters live in `apps/marketing/lib/ratelimit.ts`. Answer an over-limit request like the agent route does:
 
 ```typescript
-const rateLimitResult = await checkRateLimit({ userId, type: 'chat' })
+const rateLimitResult = await checkRateLimit({ userId, type: "chat" });
 
 if (!rateLimitResult.success) {
   return NextResponse.json(
-    error({ message: 'Too many requests. Please try again later.', code: 'RATE_LIMIT_EXCEEDED' }),
+    error({
+      message: "Too many requests. Please try again later.",
+      code: "RATE_LIMIT_EXCEEDED",
+    }),
     {
       status: 429,
       headers: {
-        'Retry-After': String(Math.ceil((rateLimitResult.reset! - Date.now()) / 1000)),
-        'X-RateLimit-Limit': rateLimitResult.limit?.toString() || '',
-        'X-RateLimit-Remaining': rateLimitResult.remaining?.toString() || '',
-        'X-RateLimit-Reset': rateLimitResult.reset?.toString() || '',
+        "Retry-After": String(
+          Math.ceil((rateLimitResult.reset! - Date.now()) / 1000),
+        ),
+        "X-RateLimit-Limit": rateLimitResult.limit?.toString() || "",
+        "X-RateLimit-Remaining": rateLimitResult.remaining?.toString() || "",
+        "X-RateLimit-Reset": rateLimitResult.reset?.toString() || "",
       },
-    }
-  )
+    },
+  );
 }
 ```
 

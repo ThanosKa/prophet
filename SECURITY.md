@@ -20,6 +20,7 @@ If you discover a security vulnerability in Prophet, please report it privately:
 ### What to Include
 
 When reporting a vulnerability, please include:
+
 - Description of the vulnerability
 - Steps to reproduce the issue
 - Potential impact and severity
@@ -41,6 +42,7 @@ When reporting a vulnerability, please include:
 When self-hosting Prophet, follow these security practices:
 
 ### Environment Variables
+
 - Never commit `.env.local` files to version control
 - Use strong, randomly generated secrets for:
   - `CLERK_SECRET_KEY`
@@ -50,18 +52,21 @@ When self-hosting Prophet, follow these security practices:
 - Rotate credentials regularly
 
 ### Database
+
 - Use strong database passwords
 - Enable SSL/TLS connections to Supabase
 - Consider enabling Row Level Security (RLS) before production
 - Keep database migrations up to date
 
 ### API Security
+
 - The backend API implements rate limiting (Free: 5 req/min, Pro: 20, Premium/Ultra: 60)
 - All AI requests are proxied through the backend (never expose Anthropic API key to client)
 - Clerk handles authentication - ensure webhook secrets are properly configured
 - Stripe webhooks should be verified with webhook secrets
 
 ### Production Deployment
+
 - Enable HTTPS for all domains
 - Set secure CORS policies
 - Keep dependencies updated (`pnpm update`)
@@ -69,6 +74,7 @@ When self-hosting Prophet, follow these security practices:
 - Use environment-specific configurations (dev, staging, prod)
 
 ### Chrome Extension
+
 - Extension ID should be added to Clerk's Allowed Origins
 - Only communicate with your own backend API
 - Validate all API responses in the extension
@@ -76,6 +82,7 @@ When self-hosting Prophet, follow these security practices:
 ## Disclosure Policy
 
 We follow responsible disclosure practices:
+
 - Security issues will be fixed promptly
 - Users will be notified through GitHub security advisories
 - CVEs will be requested for high-severity vulnerabilities

@@ -1,62 +1,44 @@
 # Prophet
 
-Chrome side panel AI agent sold on prepaid credits, in a pnpm monorepo:
+Chrome side panel AI agent sold on prepaid credits. pnpm monorepo: a Vite/React 18 extension and a Next.js 16/React 19 site that is also the only backend, on a Cloudflare Worker.
 
-- `apps/sidepanel`: the extension (Vite, React 18). It owns the agent loop and runs browser tools over the Chrome DevTools Protocol.
-- `apps/marketing`: landing pages and the only backend (Next.js 16, React 19). The API is `app/api/`.
-- `apps/shared`: Zod schemas, types and limits, imported by both as `@prophet/shared`.
+## Where things are
 
-## Data flow
+- `apps/sidepanel`: the extension. It owns the agent loop and runs browser tools over the Chrome DevTools Protocol.
+- `apps/marketing`: landing pages and the API (`app/api/`). Packages are filtered as `pnpm -F @prophet/marketing`, `@prophet/sidepanel`, `@prophet/shared`.
+- `apps/shared`: Zod schemas, types and limits, imported by both apps as `@prophet/shared`.
+- One Turn is one `POST /api/agent/chat`: side panel → API → Anthropic (streaming) → SSE back → the side panel runs the released tool calls in the user's tab and POSTs the results, until the Run ends. Clerk authenticates both the web app and the extension.
+- Terms (Run, Turn, Credit, Margin): `GLOSSARY.md`.
+- Before working on the agent loop, tool execution or SSE events, read `ARCHITECTURE.md`.
+- Before working on the agent route, prompt caching, model IDs, rate limits or credit billing, read `.claude/docs/patterns.md`.
+- Before changing the database schema, migrations or queries, read `.claude/docs/database-schema.md`.
+- Before touching extension sign-in/sign-out, Clerk config or `/auth-success`, read `.claude/docs/chrome-extension-auth.md`.
+- Before changing pricing or tiers, read `.claude/docs/pricing-model.md`.
+- Before writing marketing copy, SEO pages or blog posts, read `.claude/docs/product-marketing-context.md`.
+- Noindexed and redirected URLs: the list in `apps/marketing/lib/seo/pruned.mjs`; `PRUNED.md` records why.
 
-One `POST /api/agent/chat` is one Turn: side panel → API → Anthropic (streaming) → SSE back → the side panel runs the released tool calls in the user's tab and POSTs the results, until the Run ends. Clerk authenticates both the web app and the extension.
+## Run it
 
-Installed extension builds outlive deploys, so the API keeps accepting what older builds send (`LEGACY_MODEL_ALIASES`, `LEGACY_MAX_AGENT_TURNS`, continuations without `runId`; `apps/marketing/lib/agent/request-kind.ts` names each kind and is where one is retired).
+- `pnpm dev` starts both apps: marketing and API at `localhost:3000`, extension dev server at `localhost:5173`.
+- Before setting up env vars, seeding, or loading the unpacked extension, read `.claude/docs/setup.md`.
+- Before running the agent without spending Credits (`VITE_USE_DEV_API`), read `.claude/docs/MOCK_MODE_GUIDE.md`. `pnpm test:agent` spends real Anthropic money.
+- `db:migrate`, `db:push`, `db:seed` and `db:seed:reset` write to whatever `DATABASE_URL` points at, and a local `.env.local` can point at production.
+- `pnpm build:sidepanel` builds the extension in Vite development mode; `pnpm -F @prophet/sidepanel build:prod` builds it in production mode.
 
-## Commands
+## Deploy
 
-- Filter by package with `pnpm -F @prophet/marketing`, `@prophet/sidepanel` or `@prophet/shared`; root scripts in `package.json` fan out with `pnpm -r`.
-- Run tests once with `pnpm test:run` (`pnpm test` is Vitest watch mode). CI on pull requests runs type-check, lint, `pnpm test:run` and `pnpm build` (both apps, with placeholder env); run them before pushing.
-- `pnpm build:sidepanel` builds in Vite development mode; `pnpm -F @prophet/sidepanel build:prod` builds in production mode.
-- Leave to the developer: `db:migrate`, `db:push`, `db:seed` and `db:seed:reset` write to whatever `DATABASE_URL` points at, and a local `.env.local` can point at production. `pnpm test:agent` spends real Anthropic money. `db:generate` is yours.
+- Production is the `prophet-marketing` Cloudflare Worker, serving `prophetchrome.com`. Merging to `main` deploys it once CI passes (`.github/workflows/deploy.yml`); the deploy stops if migration files changed, and a schema change has an ordering rule in `.claude/docs/database-schema.md`.
+- By hand: from `apps/marketing`, `pnpm build:vinext` then `npx cf deploy --prebuilt`, on Node 26 (README, Deployment). Vercel serves only the `www` → root redirect and is kept as the way back.
+- Logs: `npx wrangler tail prophet-marketing --format pretty` streams live requests (start it before the request). The last 3 days are in Better Stack Logs, source "Prophet (Cloudflare Worker)".
+- Errors: Better Stack Errors (Sentry SDK, `apps/marketing/lib/error-tracking.ts`) gets server errors, `logger.error` lines and browser errors; a build without `NEXT_PUBLIC_ERROR_TRACKING_ENV` sends nothing.
+- Extension release: bump the version in `apps/sidepanel/manifest.ts` and `apps/sidepanel/package.json`, and add notes to `apps/sidepanel/RELEASE_NOTES.md`.
 
-## Before working on
+## Code
 
-- Any code (writing, editing or reviewing a diff) → read `CODING_STANDARDS.md`; every rule there applies
-- Agent route, prompt caching, model IDs, rate limits or credit billing → read `.claude/docs/patterns.md`
-- Agent loop, tool execution or SSE events → read `ARCHITECTURE.md`
-- Naming anything about Runs, Turns or Credits → read `GLOSSARY.md` and use its terms in code, commits and copy
-- Database schema, migrations or queries → read `.claude/docs/database-schema.md`
-- Seeding, local setup, env vars or loading the unpacked extension → read `.claude/docs/setup.md`
-- Extension sign-in/sign-out, Clerk config or `/auth-success` → read `.claude/docs/chrome-extension-auth.md`
-- Running the agent without spending Credits (`VITE_USE_DEV_API`, `pnpm test:agent`) → read `.claude/docs/MOCK_MODE_GUIDE.md`
-- Pricing, tiers or Margin → read `.claude/docs/pricing-model.md`
-- Marketing copy, SEO pages or blog posts → read `.claude/docs/product-marketing-context.md`
-- Noindexing or redirecting a URL → edit the list in `apps/marketing/lib/seo/pruned.mjs`; `PRUNED.md` records what was pruned and why
-
-## Git
-
-- Branch from `main` as `<type>/<topic>` (`feat/`, `fix/`, `chore/`, `docs/`, `seo/`) and open the PR against `main`. `autopilot/seo-*` branches belong to the SEO autopilot.
-- Write Conventional Commits with a scope, naming the behaviour: `fix(marketing): keep one live Run per chat`. Scopes in use: `marketing`, `sidepanel`, `shared`, `seo`, `db`, `claude`.
-- Production is the `prophet-marketing` Cloudflare Worker, serving `prophetchrome.com` since 2026-11-08. Merging to `main` updates it: `.github/workflows/deploy.yml` deploys once CI passes, and stops if migration files changed. By hand: from `apps/marketing`, `pnpm build:vinext` then `npx cf deploy --prebuilt`, on Node 24.22 or newer (README, Deployment). Vercel is no longer connected to GitHub; it serves only the `www` → root redirect and is kept as the way back. A schema change has an ordering rule: see `.claude/docs/database-schema.md`.
-- Logs: `npx wrangler tail prophet-marketing --format pretty` streams live requests through the owner's `wrangler login`, so start it before the request you want to see. The last 3 days of production logs are in Better Stack Logs, source "Prophet (Cloudflare Worker)", which the Better Stack MCP can query.
-- Errors: Better Stack Errors (Sentry SDK, `apps/marketing/lib/error-tracking.ts`) gets the live site's server errors, `logger.error` lines and browser errors; a build without `NEXT_PUBLIC_ERROR_TRACKING_ENV` sends nothing (README, Error tracking).
-- An extension release bumps the version in `apps/sidepanel/manifest.ts` and `apps/sidepanel/package.json`, and adds notes to `apps/sidepanel/RELEASE_NOTES.md`.
-- If your change makes a line in these docs false, fix that line in the same PR.
-
-## Guardrails
-
-- Keep `ANTHROPIC_API_KEY` and every other secret server-side: the extension reaches Anthropic only through the marketing API, and client bundles read only public keys (`VITE_*`, `NEXT_PUBLIC_*`).
-
-## Agent skills
-
-### Issue tracker
-
-Issues and specs are local markdown files under `.scratch/`. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Default labels, recorded as a `Status:` line in each issue. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context. See `docs/agents/domain.md`.
+- Installed extension builds outlive deploys, so the API still accepts what older builds send (`LEGACY_MODEL_ALIASES`, `LEGACY_MAX_AGENT_TURNS`, continuations without `runId`). `apps/marketing/lib/agent/request-kind.ts` names each kind and is where one is retired.
+- API helpers: `checkRateLimit({ userId, type })` (`apps/marketing/lib/ratelimit.ts`, `'chat'` or `'api'`) right after `auth()`; `success(data)` / `error({ message, code })` and `INTERNAL_ERROR_MESSAGE` from `apps/marketing/types`; `logger` from `apps/marketing/lib/logger.ts`. Webhook routes are listed in `isPublicRoute` in `apps/marketing/proxy.ts`; `/api/agent/chat/dev` answers 403 outside development.
+- Stripe webhooks use `constructEventAsync` on the raw body: the sync `constructEvent` throws on Workers.
+- Concurrent Turns lose a debit under read-modify-write, so `creditsRemaining` and `purchasedCredits` change only in one `UPDATE` with a SQL expression (``sql`${users.creditsRemaining} - ${cost}` ``), and a settlement and its `usageRecords` row share one `db.transaction`.
+- Redis (Upstash) is optional: rate limiting and caching keep working without it, and `apps/marketing/lib/cache.ts` falls back to the database.
+- React Compiler is on in all three builds. `useMountEffect` lives in `apps/marketing/hooks/` and `apps/sidepanel/src/hooks/`.
+- `ANTHROPIC_API_KEY` stays server-side: the extension reaches Anthropic only through the marketing API.

@@ -10,10 +10,9 @@ import {
   createContext,
   type HTMLAttributes,
   useContext,
-  useEffect,
-  useRef,
   useState,
 } from "react";
+import { useMountEffect } from "@/hooks/use-mount-effect";
 import { type BundledLanguage, codeToHtml, type ShikiTransformer } from "shiki";
 
 type CodeBlockProps = HTMLAttributes<HTMLDivElement> & {
@@ -56,9 +55,9 @@ export async function highlightCode({
   language,
   showLineNumbers = false,
 }: {
-  code: string
-  language: BundledLanguage
-  showLineNumbers?: boolean
+  code: string;
+  language: BundledLanguage;
+  showLineNumbers?: boolean;
 }) {
   const transformers: ShikiTransformer[] = showLineNumbers
     ? [lineNumberTransformer]
@@ -78,6 +77,31 @@ export async function highlightCode({
   ]);
 }
 
+const Highlighter = ({
+  code,
+  language,
+  showLineNumbers,
+  onHighlighted,
+}: {
+  code: string;
+  language: BundledLanguage;
+  showLineNumbers?: boolean;
+  onHighlighted: (light: string, dark: string) => void;
+}) => {
+  useMountEffect(() => {
+    let cancelled = false;
+    highlightCode({ code, language, showLineNumbers })
+      .then(([light, dark]) => {
+        if (!cancelled) onHighlighted(light, dark);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  });
+  return null;
+};
+
 export const CodeBlock = ({
   code,
   language,
@@ -88,28 +112,23 @@ export const CodeBlock = ({
 }: CodeBlockProps) => {
   const [html, setHtml] = useState<string>("");
   const [darkHtml, setDarkHtml] = useState<string>("");
-  const mounted = useRef(false);
-
-  useEffect(() => {
-    highlightCode({ code, language, showLineNumbers }).then(([light, dark]) => {
-      if (!mounted.current) {
-        setHtml(light);
-        setDarkHtml(dark);
-        mounted.current = true;
-      }
-    });
-
-    return () => {
-      mounted.current = false;
-    };
-  }, [code, language, showLineNumbers]);
 
   return (
     <CodeBlockContext.Provider value={{ code }}>
+      <Highlighter
+        key={JSON.stringify([code, language, showLineNumbers])}
+        code={code}
+        language={language}
+        showLineNumbers={showLineNumbers}
+        onHighlighted={(light, dark) => {
+          setHtml(light);
+          setDarkHtml(dark);
+        }}
+      />
       <div
         className={cn(
           "group relative w-full overflow-hidden rounded-md border bg-background text-foreground",
-          className
+          className,
         )}
         {...props}
       >
@@ -139,6 +158,28 @@ export type CodeBlockCopyButtonProps = ComponentProps<typeof Button> & {
   timeout?: number;
 };
 
+async function copyText({
+  text,
+  onCopied,
+  onError,
+}: {
+  text: string;
+  onCopied: () => void;
+  onError?: (error: Error) => void;
+}) {
+  if (typeof window === "undefined" || !navigator?.clipboard?.writeText) {
+    onError?.(new Error("Clipboard API not available"));
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(text);
+    onCopied();
+  } catch (error) {
+    onError?.(error instanceof Error ? error : new Error(String(error)));
+  }
+}
+
 export const CodeBlockCopyButton = ({
   onCopy,
   onError,
@@ -150,28 +191,23 @@ export const CodeBlockCopyButton = ({
   const [isCopied, setIsCopied] = useState(false);
   const { code } = useContext(CodeBlockContext);
 
-  const copyToClipboard = async () => {
-    if (typeof window === "undefined" || !navigator?.clipboard?.writeText) {
-      onError?.(new Error("Clipboard API not available"));
-      return;
-    }
-
-    try {
-      await navigator.clipboard.writeText(code);
-      setIsCopied(true);
-      onCopy?.();
-      setTimeout(() => setIsCopied(false), timeout);
-    } catch (error) {
-      onError?.(error instanceof Error ? error : new Error(String(error)));
-    }
-  };
+  const copyToClipboard = () =>
+    copyText({
+      text: code,
+      onCopied: () => {
+        setIsCopied(true);
+        onCopy?.();
+        setTimeout(() => setIsCopied(false), timeout);
+      },
+      onError,
+    });
 
   const Icon = isCopied ? CheckIcon : CopyIcon;
 
   return (
     <Button
       className={cn("shrink-0", className)}
-      onClick={copyToClipboard}
+      onClick={() => void copyToClipboard()}
       size="icon"
       variant="ghost"
       {...props}

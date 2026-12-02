@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { logger } from "../logger";
-import { isRecord } from "../utils";
+import { logger } from "@/lib/logger";
+import { isRecord } from "@/lib/utils";
+import { authTokenFrom } from "./messages";
 import { executeToolViaBackground } from "./background-bridge";
 import {
   AGENT_ERROR_CODES,
@@ -11,7 +12,7 @@ import {
   toolInputSchemas,
   toolNameSchema,
   type RunEnd,
-} from "@prophet/shared";
+} from "@prophet/shared/schemas/agent";
 import {
   USER_FACING_TEXT,
   describeHttpFailure,
@@ -20,16 +21,18 @@ import {
   type ErrorDetails,
 } from "@/lib/user-facing-errors";
 import type {
-  AgentStreamEvent,
   AgentModel,
   ToolResult,
   ContentBlock,
   ImageData,
+} from "@prophet/shared/schemas/agent";
+import type {
+  AgentStreamEvent,
   AgentLoopEvent,
-} from "@prophet/shared";
+} from "@prophet/shared/types/agent";
 import type { ToolExecutionResult } from "./types";
 
-interface StreamAgentChatOptions {
+type StreamAgentChatOptions = {
   chatId: string;
   model: AgentModel;
   userMessage?: string;
@@ -37,16 +40,36 @@ interface StreamAgentChatOptions {
   runId?: string;
   image?: ImageData;
   enableThinking?: boolean;
-}
+};
 
-export type AgentRunErrorEvent = { type: "error"; error: string; code?: string; details?: ErrorDetails };
+export type AgentRunErrorEvent = {
+  type: "error";
+  error: string;
+  code?: string;
+  details?: ErrorDetails;
+};
 
 export type RunNoticeReason = RunEnd | "superseded" | "request_too_large";
 
 type ToolCallEvent =
-  | { type: "tool_call_start"; toolName: string; params: unknown; toolCallId: string }
-  | { type: "tool_call_complete"; toolName: string; result: unknown; toolCallId: string }
-  | { type: "tool_call_error"; toolName: string; error: string; toolCallId: string };
+  | {
+      type: "tool_call_start";
+      toolName: string;
+      params: unknown;
+      toolCallId: string;
+    }
+  | {
+      type: "tool_call_complete";
+      toolName: string;
+      result: unknown;
+      toolCallId: string;
+    }
+  | {
+      type: "tool_call_error";
+      toolName: string;
+      error: string;
+      toolCallId: string;
+    };
 
 export type AgentRunEvent =
   | Exclude<AgentLoopEvent, { type: "error" | ToolCallEvent["type"] }>
@@ -66,7 +89,9 @@ const REQUEST_TOO_LARGE_NOTICE: AgentRunEvent = {
   message: USER_FACING_TEXT.requestTooLarge,
 };
 
-const reducedForBalanceSchema = z.object({ maxTokensReducedForBalance: z.literal(true) });
+const reducedForBalanceSchema = z.object({
+  maxTokensReducedForBalance: z.literal(true),
+});
 const runIdSchema = z.object({ runId: z.string().uuid() });
 const runEndFieldSchema = z.object({ runEnd: runEndSchema });
 
@@ -75,20 +100,34 @@ const CANCELLED_EVENT: AgentRunEvent = {
   error: "Agent execution cancelled by user",
 };
 
-const optionalField = <T extends z.ZodTypeAny>(schema: T) => schema.optional().catch(undefined);
+const optionalField = <T extends z.ZodTypeAny>(schema: T) =>
+  schema.optional().catch(undefined);
 
-type StreamedToolUse = { type?: unknown; id: string; name: string; input: Record<string, unknown> };
+type StreamedToolUse = {
+  type?: unknown;
+  id: string;
+  name: string;
+  input: Record<string, unknown>;
+};
 
 type RunTurn = { content: unknown[]; toolResults: ToolResult[] };
 
-export type TurnEvent = Omit<AgentStreamEvent, "name" | "toolUse" | "contentBlocks"> & {
+export type TurnEvent = Omit<
+  AgentStreamEvent,
+  "name" | "toolUse" | "contentBlocks"
+> & {
   name?: string;
   toolUse?: StreamedToolUse;
   contentBlocks?: unknown[];
 };
 
 function isStreamedToolUse(value: unknown): value is StreamedToolUse {
-  return isRecord(value) && typeof value.id === "string" && typeof value.name === "string" && isRecord(value.input);
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    typeof value.name === "string" &&
+    isRecord(value.input)
+  );
 }
 
 function blockList(value: unknown): unknown[] | undefined {
@@ -131,17 +170,29 @@ const streamEventSchema = z
     delta: optionalField(z.string()),
     id: optionalField(z.string()),
     name: optionalField(z.string()),
-    toolUse: z.unknown().transform((value) => (isStreamedToolUse(value) ? value : undefined)),
+    toolUse: z
+      .unknown()
+      .transform((value) => (isStreamedToolUse(value) ? value : undefined)),
     error: optionalField(z.string()),
     code: optionalField(z.string()),
     details: z.unknown().transform(parseErrorDetails),
     toolUseId: optionalField(z.string()),
     query: optionalField(z.string()),
     sources: optionalField(
-      z.array(z.object({ url: z.string(), title: z.string(), pageAge: z.string().nullable().optional() }))
+      z.array(
+        z.object({
+          url: z.string(),
+          title: z.string(),
+          pageAge: z.string().nullable().optional(),
+        }),
+      ),
     ),
     errorCode: optionalField(z.string()),
-    citations: optionalField(z.array(z.object({ url: z.string(), title: z.string(), citedText: z.string() }))),
+    citations: optionalField(
+      z.array(
+        z.object({ url: z.string(), title: z.string(), citedText: z.string() }),
+      ),
+    ),
     contentBlocks: z.unknown().transform(blockList),
     stopReason: optionalField(z.string().nullable()),
     usage: optionalField(
@@ -153,7 +204,7 @@ const streamEventSchema = z
         costCents: z.number().optional(),
         webSearchRequests: z.number().optional(),
         webSearchCostCents: z.number().optional(),
-      })
+      }),
     ),
     metrics: optionalField(metricsSchema),
     finalOutput: optionalField(z.string()),
@@ -175,16 +226,31 @@ function parseStreamEvent(payload: string): TurnEvent | null {
   }
 }
 
-type ToolInputCheck = { ok: true; input: Record<string, unknown> } | { ok: false; error: string };
+type ToolInputCheck =
+  | { ok: true; input: Record<string, unknown> }
+  | { ok: false; error: string };
 
-function checkToolInput({ name, input }: { name: string; input: Record<string, unknown> }): ToolInputCheck {
+function checkToolInput({
+  name,
+  input,
+}: {
+  name: string;
+  input: Record<string, unknown>;
+}): ToolInputCheck {
   const knownName = toolNameSchema.safeParse(name);
-  const schema = knownName.success ? toolInputSchemas[knownName.data] : undefined;
+  const schema = knownName.success
+    ? toolInputSchemas[knownName.data]
+    : undefined;
   if (!schema) return { ok: true, input };
   const parsed = schema.safeParse(input);
   if (parsed.success) return { ok: true, input: parsed.data };
-  const fields = parsed.error.issues.map((issue) => `${issue.path.join(".") || "input"}: ${issue.message}`);
-  return { ok: false, error: `Invalid input for ${name}, so it did not run. ${fields.join("; ")}` };
+  const fields = parsed.error.issues.map(
+    (issue) => `${issue.path.join(".") || "input"}: ${issue.message}`,
+  );
+  return {
+    ok: false,
+    error: `Invalid input for ${name}, so it did not run. ${fields.join("; ")}`,
+  };
 }
 
 async function* streamAgentChat({
@@ -196,10 +262,10 @@ async function* streamAgentChat({
   body: string;
   signal?: AbortSignal;
 }): AsyncGenerator<TurnEvent> {
-  const tokenResponse = await chrome.runtime.sendMessage({
+  const tokenResponse: unknown = await chrome.runtime.sendMessage({
     type: "GET_AUTH_TOKEN",
   });
-  const token = tokenResponse?.token;
+  const token = authTokenFrom(tokenResponse);
 
   const url = baseUrl.includes("/api/")
     ? new URL(baseUrl)
@@ -230,24 +296,36 @@ async function* streamAgentChat({
     const errorData = parseErrorBody(await response.json().catch(() => ({})));
 
     if (response.status === 429) {
-      const retryAfter = parseInt(response.headers.get('Retry-After') || '60', 10)
-      const remainingHeader = response.headers.get('X-RateLimit-Remaining')
+      const retryAfter = parseInt(
+        response.headers.get("Retry-After") || "60",
+        10,
+      );
+      const remainingHeader = response.headers.get("X-RateLimit-Remaining");
 
       yield {
         type: "error",
-        error: errorData.error || 'Too many requests. Please try again later.',
+        error: errorData.error || "Too many requests. Please try again later.",
         code: errorData.code,
         details: {
           ...errorData.details,
           retryAfter,
-          ...(remainingHeader !== null && { remaining: parseInt(remainingHeader, 10) }),
+          ...(remainingHeader !== null && {
+            remaining: parseInt(remainingHeader, 10),
+          }),
         },
       };
     } else {
       if (!errorData.error) {
-        logger.error("agent-loop", "HTTP error without a JSON error body", response.status);
+        logger.error(
+          "agent-loop",
+          "HTTP error without a JSON error body",
+          response.status,
+        );
       }
-      const retryAfterHeader = Number.parseInt(response.headers.get("Retry-After") ?? "", 10);
+      const retryAfterHeader = Number.parseInt(
+        response.headers.get("Retry-After") ?? "",
+        10,
+      );
       const details =
         errorData.details?.retryAfter === undefined && retryAfterHeader > 0
           ? { ...errorData.details, retryAfter: retryAfterHeader }
@@ -255,8 +333,15 @@ async function* streamAgentChat({
 
       yield {
         type: "error",
-        error: describeHttpFailure({ status: response.status, body: errorData }),
-        code: errorData.code ?? (response.status === 413 ? AGENT_ERROR_CODES.requestTooLarge : undefined),
+        error: describeHttpFailure({
+          status: response.status,
+          body: errorData,
+        }),
+        code:
+          errorData.code ??
+          (response.status === 413
+            ? AGENT_ERROR_CODES.requestTooLarge
+            : undefined),
         details,
       };
     }
@@ -322,13 +407,20 @@ async function* streamAgentChat({
   }
 }
 
-export type ToolRunner = (call: { name: string; input: Record<string, unknown> }) => Promise<ToolExecutionResult>;
+export type ToolRunner = (call: {
+  name: string;
+  input: Record<string, unknown>;
+}) => Promise<ToolExecutionResult>;
 
-const runToolViaBackground: ToolRunner = ({ name, input }) => executeToolViaBackground({ toolName: name, toolInput: input });
+const runToolViaBackground: ToolRunner = ({ name, input }) =>
+  executeToolViaBackground({ toolName: name, toolInput: input });
 
-export type TurnSource = (request: { body: string; signal?: AbortSignal }) => AsyncIterable<TurnEvent>;
+export type TurnSource = (request: {
+  body: string;
+  signal?: AbortSignal;
+}) => AsyncIterable<TurnEvent>;
 
-export interface RunAgentLoopOptions {
+export type RunAgentLoopOptions = {
   baseUrl: string;
   chatId: string;
   userMessage: string;
@@ -338,7 +430,7 @@ export interface RunAgentLoopOptions {
   enableThinking?: boolean;
   runTool?: ToolRunner;
   openTurn?: TurnSource;
-}
+};
 
 export async function* runAgentLoop({
   baseUrl,
@@ -383,7 +475,9 @@ export async function* runAgentLoop({
     }
 
     const body = JSON.stringify(streamOptions);
-    if (new TextEncoder().encode(body).length > AGENT_SIZE_LIMITS.requestBytes) {
+    if (
+      new TextEncoder().encode(body).length > AGENT_SIZE_LIMITS.requestBytes
+    ) {
       yield REQUEST_TOO_LARGE_NOTICE;
       return;
     }
@@ -479,7 +573,10 @@ export async function* runAgentLoop({
               toolCallId: toolUse.id,
             };
 
-            const checked = checkToolInput({ name: toolUse.name, input: toolUse.input });
+            const checked = checkToolInput({
+              name: toolUse.name,
+              input: toolUse.input,
+            });
             if (!checked.ok) {
               toolResults.push({
                 type: "tool_result",
@@ -497,7 +594,10 @@ export async function* runAgentLoop({
             }
 
             try {
-              const toolResult = await runTool({ name: toolUse.name, input: checked.input });
+              const toolResult = await runTool({
+                name: toolUse.name,
+                input: checked.input,
+              });
 
               let resultContent: string;
               if (toolResult.success) {
@@ -512,7 +612,7 @@ export async function* runAgentLoop({
               const toolName = toolUse.name;
               const inputHash = JSON.stringify(toolUse.input);
               const repeatCount = toolCallHistory.filter(
-                (t) => t.name === toolName && t.inputHash === inputHash
+                (t) => t.name === toolName && t.inputHash === inputHash,
               ).length;
               toolCallHistory.push({ name: toolName, inputHash });
 
@@ -543,7 +643,9 @@ export async function* runAgentLoop({
                     toolCallId: toolUse.id,
                   };
             } catch (error) {
-              const message = error instanceof Error ? error.message : String(error);
+              const message =
+                error instanceof Error ? error.message : String(error);
+              // oxlint-disable-next-line local/no-comments -- Anthropic API rejects a turn with an unanswered tool_use
               // Anthropic rejects the next turn if any tool_use lacks a matching tool_result. https://docs.claude.com/en/docs/agents-and-tools/tool-use/implement-tool-use
               toolResults.push({
                 type: "tool_result",
@@ -585,10 +687,17 @@ export async function* runAgentLoop({
 
         case "error":
           if (event.code === AGENT_ERROR_CODES.runSuperseded) {
-            yield { type: "run_notice", reason: "superseded", message: USER_FACING_TEXT.runSuperseded };
+            yield {
+              type: "run_notice",
+              reason: "superseded",
+              message: USER_FACING_TEXT.runSuperseded,
+            };
             return;
           }
-          if (event.code === AGENT_ERROR_CODES.requestTooLarge && isContinuation) {
+          if (
+            event.code === AGENT_ERROR_CODES.requestTooLarge &&
+            isContinuation
+          ) {
             yield REQUEST_TOO_LARGE_NOTICE;
             return;
           }
@@ -618,14 +727,18 @@ export async function* runAgentLoop({
     }
 
     if (!doneEvent) {
-      logger.error("agent-loop", "Stream ended without done or error", { chatId, turnCount });
+      logger.error("agent-loop", "Stream ended without done or error", {
+        chatId,
+        turnCount,
+      });
       yield { type: "error", error: USER_FACING_TEXT.streamCut };
       return;
     }
 
     const paused = doneEvent.stopReason === "pause_turn";
     const serverRunEnd = runEndFieldSchema.safeParse(doneEvent);
-    const wantedMore = paused || skippedToolCall || doneEvent.stopReason === "tool_use";
+    const wantedMore =
+      paused || skippedToolCall || doneEvent.stopReason === "tool_use";
     const runEnd = serverRunEnd.success
       ? serverRunEnd.data.runEnd
       : isLastTurn && wantedMore
@@ -637,11 +750,17 @@ export async function* runAgentLoop({
       if (doneEvent.stopReason === "max_tokens") {
         yield {
           type: "output_truncated",
-          reducedForBalance: reducedForBalanceSchema.safeParse(doneEvent).success,
+          reducedForBalance:
+            reducedForBalanceSchema.safeParse(doneEvent).success,
         };
       }
       yield { type: "done", usage: doneEvent.usage };
-      if (runEnd) yield { type: "run_notice", reason: runEnd, message: RUN_END_NOTICES[runEnd] };
+      if (runEnd)
+        yield {
+          type: "run_notice",
+          reason: runEnd,
+          message: RUN_END_NOTICES[runEnd],
+        };
       return;
     }
 
@@ -652,6 +771,9 @@ export async function* runAgentLoop({
       });
     }
 
-    previousTurns.push({ content: serverContent ?? assistantContent, toolResults });
+    previousTurns.push({
+      content: serverContent ?? assistantContent,
+      toolResults,
+    });
   }
 }

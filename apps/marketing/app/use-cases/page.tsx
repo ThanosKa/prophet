@@ -1,24 +1,24 @@
-import { Header } from '@/components/Header'
-import { Footer } from '@/components/Footer'
-import { breadcrumbJsonLd } from '@/lib/structured-data'
-import { useCases } from '@/lib/seo/use-cases'
-import { Card, CardContent } from '@/components/ui/card'
-import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
-import type { Metadata } from 'next'
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { breadcrumbJsonLd } from "@/lib/structured-data";
+import { allUseCases } from "@/lib/seo/use-cases";
+import { Card, CardContent } from "@/components/ui/card";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: { absolute: 'AI Chrome Extension Use Cases: 15 Real Workflows' },
+  title: { absolute: "AI Chrome Extension Use Cases: 15 Real Workflows" },
   description:
-    'Research, writing, coding, data analysis, form filling and more. What an AI side panel actually does all day, with prompts for each.',
-  alternates: { canonical: '/use-cases' },
+    "Research, writing, coding, data analysis, form filling and more. What an AI side panel actually does all day, with prompts for each.",
+  alternates: { canonical: "/use-cases" },
   keywords: [
-    'AI Chrome extension use cases',
-    'AI assistant workflows',
-    'browser AI automation',
-    'Chrome AI productivity',
+    "AI Chrome extension use cases",
+    "AI assistant workflows",
+    "browser AI automation",
+    "Chrome AI productivity",
   ],
-}
+};
 
 export default function UseCasesPage() {
   return (
@@ -28,9 +28,9 @@ export default function UseCasesPage() {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(
             breadcrumbJsonLd([
-              { name: 'Home', url: 'https://prophetchrome.com' },
-              { name: 'Use Cases', url: 'https://prophetchrome.com/use-cases' },
-            ])
+              { name: "Home", url: "https://prophetchrome.com" },
+              { name: "Use Cases", url: "https://prophetchrome.com/use-cases" },
+            ]),
           ),
         }}
       />
@@ -51,7 +51,7 @@ export default function UseCasesPage() {
       <section className="py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {useCases.map((uc) => (
+            {allUseCases.map((uc) => (
               <Link key={uc.slug} href={`/use-cases/${uc.slug}`}>
                 <Card className="h-full hover:bg-muted/50 transition-colors group">
                   <CardContent className="pt-6">
@@ -75,5 +75,5 @@ export default function UseCasesPage() {
 
       <Footer />
     </main>
-  )
+  );
 }

@@ -1,19 +1,22 @@
-import type { OpenSidePanelRequest } from './lib/agent/messages'
-import { logger } from './lib/logger'
+import {
+  getMessageType,
+  type OpenSidePanelRequest,
+} from "./lib/agent/messages";
+import { logger } from "./lib/logger";
 
-let agentOverlayContainer: HTMLDivElement | null = null
-let viewportBorder: HTMLDivElement | null = null
-let pauseButton: HTMLButtonElement | null = null
+let agentOverlayContainer: HTMLDivElement | null = null;
+let viewportBorder: HTMLDivElement | null = null;
+let pauseButton: HTMLButtonElement | null = null;
 
 function createAgentOverlay(): void {
-  if (agentOverlayContainer) return
+  if (agentOverlayContainer) return;
 
-  agentOverlayContainer = document.createElement('div')
-  agentOverlayContainer.id = 'prophet-agent-overlay'
+  agentOverlayContainer = document.createElement("div");
+  agentOverlayContainer.id = "prophet-agent-overlay";
 
-  const shadowRoot = agentOverlayContainer.attachShadow({ mode: 'open' })
+  const shadowRoot = agentOverlayContainer.attachShadow({ mode: "open" });
 
-  const style = document.createElement('style')
+  const style = document.createElement("style");
   style.textContent = `
     :host {
       all: initial;
@@ -99,96 +102,100 @@ function createAgentOverlay(): void {
       transform: translateX(-50%) translateY(0);
     }
 
-  `
+  `;
 
-  shadowRoot.appendChild(style)
+  shadowRoot.appendChild(style);
 
-  viewportBorder = document.createElement('div')
-  viewportBorder.className = 'viewport-border'
-  viewportBorder.style.display = 'none'
-  shadowRoot.appendChild(viewportBorder)
+  viewportBorder = document.createElement("div");
+  viewportBorder.className = "viewport-border";
+  viewportBorder.style.display = "none";
+  shadowRoot.appendChild(viewportBorder);
 
-  pauseButton = document.createElement('button')
-  pauseButton.className = 'pause-button'
-  pauseButton.innerHTML = '<span>Stop</span>'
-  pauseButton.style.display = 'none'
-  pauseButton.addEventListener('click', () => {
-    chrome.runtime.sendMessage({ type: 'AGENT_ABORT' })
-    hideAgentOverlay()
-  })
-  shadowRoot.appendChild(pauseButton)
+  pauseButton = document.createElement("button");
+  pauseButton.className = "pause-button";
+  pauseButton.innerHTML = "<span>Stop</span>";
+  pauseButton.style.display = "none";
+  pauseButton.addEventListener("click", () => {
+    void chrome.runtime.sendMessage({ type: "AGENT_ABORT" });
+    hideAgentOverlay();
+  });
+  shadowRoot.appendChild(pauseButton);
 
-  document.body.appendChild(agentOverlayContainer)
+  document.body.appendChild(agentOverlayContainer);
 }
 
 function showAgentOverlay(): void {
-  createAgentOverlay()
-  if (viewportBorder) viewportBorder.style.display = 'block'
-  if (pauseButton) pauseButton.style.display = 'block'
+  createAgentOverlay();
+  if (viewportBorder) viewportBorder.style.display = "block";
+  if (pauseButton) pauseButton.style.display = "block";
 }
 
 function hideAgentOverlay(): void {
-  if (viewportBorder) viewportBorder.style.display = 'none'
-  if (pauseButton) pauseButton.style.display = 'none'
+  if (viewportBorder) viewportBorder.style.display = "none";
+  if (pauseButton) pauseButton.style.display = "none";
 }
 
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  try {
-    switch (message.type) {
-      case 'ANALYZE_PAGE': {
-        const pageInfo = {
-          title: document.title,
-          url: window.location.href,
-          content: document.body.innerText.substring(0, 5000),
+chrome.runtime.onMessage.addListener(
+  (message: unknown, _sender, sendResponse) => {
+    try {
+      switch (getMessageType(message)) {
+        case "ANALYZE_PAGE": {
+          const pageInfo = {
+            title: document.title,
+            url: window.location.href,
+            content: document.body.innerText.substring(0, 5000),
+          };
+          sendResponse(pageInfo);
+          break;
         }
-        sendResponse(pageInfo)
-        break
-      }
 
-      case 'AGENT_ACTIVE': {
-        showAgentOverlay()
-        sendResponse({ success: true })
-        break
-      }
+        case "AGENT_ACTIVE": {
+          showAgentOverlay();
+          sendResponse({ success: true });
+          break;
+        }
 
-      case 'AGENT_INACTIVE': {
-        hideAgentOverlay()
-        sendResponse({ success: true })
-        break
-      }
+        case "AGENT_INACTIVE": {
+          hideAgentOverlay();
+          sendResponse({ success: true });
+          break;
+        }
 
-      default:
-        return false
+        default:
+          return false;
+      }
+    } catch (error) {
+      logger.error("Prophet Content", "Error handling message:", error);
+      sendResponse({ success: false, error: String(error) });
     }
-  } catch (error) {
-    logger.error('Prophet Content', 'Error handling message:', error)
-    sendResponse({ success: false, error: String(error) })
-  }
 
-  return true
-})
+    return true;
+  },
+);
 
-if (window.location.pathname === '/auth-success') {
+if (window.location.pathname === "/auth-success") {
   const handleOpenProphet = () => {
-    const msg: OpenSidePanelRequest = { type: 'OPEN_SIDE_PANEL' }
-    chrome.runtime.sendMessage(msg)
-  }
+    const msg: OpenSidePanelRequest = { type: "OPEN_SIDE_PANEL" };
+    void chrome.runtime.sendMessage(msg);
+  };
 
   const setupButtonListener = () => {
-    const btn = document.querySelector('[data-open-prophet]')
+    const btn = document.querySelector("[data-open-prophet]");
     if (btn) {
-      btn.addEventListener('click', handleOpenProphet)
-      return true
+      btn.addEventListener("click", handleOpenProphet);
+      return true;
     }
-    return false
-  }
+    return false;
+  };
 
   if (!setupButtonListener()) {
-    const observer = new MutationObserver((_mutations: MutationRecord[], obs: MutationObserver) => {
-      if (setupButtonListener()) {
-        obs.disconnect()
-      }
-    })
-    observer.observe(document.body, { childList: true, subtree: true })
+    const observer = new MutationObserver(
+      (_mutations: MutationRecord[], obs: MutationObserver) => {
+        if (setupButtonListener()) {
+          obs.disconnect();
+        }
+      },
+    );
+    observer.observe(document.body, { childList: true, subtree: true });
   }
 }

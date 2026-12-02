@@ -1,8 +1,8 @@
-'use client'
+"use client";
 
-import { Moon, Sun, Monitor } from 'lucide-react'
-import { useTheme } from 'next-themes'
-import { Button } from '@/components/ui/button'
+import { Moon, Sun, Monitor } from "lucide-react";
+import { useTheme } from "next-themes";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,39 +12,48 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
   DropdownMenuPortal,
-} from '@/components/ui/dropdown-menu'
+} from "@/components/ui/dropdown-menu";
 
-interface ThemeSelectorProps {
-  variant?: 'dropdown' | 'submenu'
-  align?: 'start' | 'center' | 'end'
-}
+type ThemeSelectorProps = {
+  variant?: "dropdown" | "submenu";
+  align?: "start" | "center" | "end";
+};
 
 function ThemeMenuItems() {
-  const { setTheme } = useTheme()
+  const { setTheme } = useTheme();
 
   return (
     <>
-      <DropdownMenuItem onClick={() => setTheme('light')}>
+      <DropdownMenuItem onClick={() => setTheme("light")}>
         <Sun className="mr-2 h-4 w-4" />
         Light
       </DropdownMenuItem>
-      <DropdownMenuItem onClick={() => setTheme('dark')}>
+      <DropdownMenuItem onClick={() => setTheme("dark")}>
         <Moon className="mr-2 h-4 w-4" />
         Dark
       </DropdownMenuItem>
-      <DropdownMenuItem onClick={() => setTheme('system')}>
+      <DropdownMenuItem onClick={() => setTheme("system")}>
         <Monitor className="mr-2 h-4 w-4" />
         System
       </DropdownMenuItem>
     </>
-  )
+  );
 }
 
-export function ThemeSelectorDropdown({ align = 'end' }: { align?: 'start' | 'center' | 'end' }) {
+export function ThemeSelectorDropdown({
+  align = "end",
+}: {
+  align?: "start" | "center" | "end";
+}) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Toggle theme" suppressHydrationWarning>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Toggle theme"
+          suppressHydrationWarning
+        >
           <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
           <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
           <span className="sr-only">Toggle theme</span>
@@ -54,7 +63,7 @@ export function ThemeSelectorDropdown({ align = 'end' }: { align?: 'start' | 'ce
         <ThemeMenuItems />
       </DropdownMenuContent>
     </DropdownMenu>
-  )
+  );
 }
 
 export function ThemeSelectorSubmenu() {
@@ -71,12 +80,15 @@ export function ThemeSelectorSubmenu() {
         </DropdownMenuSubContent>
       </DropdownMenuPortal>
     </DropdownMenuSub>
-  )
+  );
 }
 
-export function ThemeSelector({ variant = 'dropdown', align = 'end' }: ThemeSelectorProps) {
-  if (variant === 'submenu') {
-    return <ThemeSelectorSubmenu />
+export function ThemeSelector({
+  variant = "dropdown",
+  align = "end",
+}: ThemeSelectorProps) {
+  if (variant === "submenu") {
+    return <ThemeSelectorSubmenu />;
   }
-  return <ThemeSelectorDropdown align={align} />
+  return <ThemeSelectorDropdown align={align} />;
 }

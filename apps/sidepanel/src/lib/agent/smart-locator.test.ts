@@ -1,388 +1,427 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { SmartLocator } from './smart-locator'
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import type { CdpCommander } from "./cdp-commander";
+import type { snapshotManager } from "./snapshot-manager";
+import { SmartLocator } from "./smart-locator";
 
-vi.mock('./cdp-commander', () => ({
-  cdpCommander: {
-    sendCommand: vi.fn(),
-  },
-}))
+const sendCommand = vi.hoisted(() => vi.fn<CdpCommander["sendCommand"]>());
+const getNodeByUid = vi.hoisted(() =>
+  vi.fn<(typeof snapshotManager)["getNodeByUid"]>(),
+);
 
-vi.mock('./snapshot-manager', () => ({
-  snapshotManager: {
-    getNodeByUid: vi.fn(),
-  },
-}))
+vi.mock("./cdp-commander", () => ({
+  cdpCommander: { sendCommand },
+}));
 
-const { cdpCommander } = await import('./cdp-commander')
-const { snapshotManager } = await import('./snapshot-manager')
+vi.mock("./snapshot-manager", () => ({
+  snapshotManager: { getNodeByUid },
+}));
 
-describe('SmartLocator', () => {
-  let smartLocator: SmartLocator
+type SendCommandCall = Parameters<CdpCommander["sendCommand"]>;
+
+function param(call: SendCommandCall, key: string): unknown {
+  const params = call[2];
+  return params ? Reflect.get(params, key) : undefined;
+}
+
+describe("SmartLocator", () => {
+  let smartLocator: SmartLocator;
 
   beforeEach(() => {
-    vi.clearAllMocks()
-    smartLocator = new SmartLocator()
-  })
+    vi.clearAllMocks();
+    smartLocator = new SmartLocator();
+  });
 
-  describe('click', () => {
-    it('throws if node UID not found in snapshot', async () => {
-      vi.mocked(snapshotManager.getNodeByUid).mockReturnValue(undefined)
+  describe("click", () => {
+    it("throws if node UID not found in snapshot", async () => {
+      getNodeByUid.mockReturnValue(undefined);
 
-      await expect(smartLocator.click(1, 'invalid-uid')).rejects.toThrow(
-        'Element with UID "invalid-uid" not found'
-      )
-    })
+      await expect(smartLocator.click(1, "invalid-uid")).rejects.toThrow(
+        'Element with UID "invalid-uid" not found',
+      );
+    });
 
-    it('scrolls element into view before clicking', async () => {
-      vi.mocked(snapshotManager.getNodeByUid).mockReturnValue({
-        uid: 'abc123',
-        role: 'button',
-        name: 'Submit',
+    it("scrolls element into view before clicking", async () => {
+      getNodeByUid.mockReturnValue({
+        uid: "abc123",
+        role: "button",
+        name: "Submit",
         backendDOMNodeId: 42,
         children: [],
-      })
+      });
 
-      vi.mocked(cdpCommander.sendCommand)
+      sendCommand
         .mockResolvedValueOnce(undefined)
-        .mockResolvedValueOnce({ result: { value: { x: 100, y: 200, width: 50, height: 30 } } })
+        .mockResolvedValueOnce({
+          result: { value: { x: 100, y: 200, width: 50, height: 30 } },
+        })
         .mockResolvedValueOnce({ result: { value: { isCovered: false } } })
         .mockResolvedValueOnce(undefined)
-        .mockResolvedValueOnce(undefined)
+        .mockResolvedValueOnce(undefined);
 
-      await smartLocator.click(1, 'abc123')
+      await smartLocator.click(1, "abc123");
 
-      expect(cdpCommander.sendCommand).toHaveBeenCalledWith(
+      expect(sendCommand).toHaveBeenCalledWith(
         1,
-        'DOM.scrollIntoViewIfNeeded',
-        expect.objectContaining({ backendNodeId: 42 })
-      )
-    })
+        "DOM.scrollIntoViewIfNeeded",
+        expect.objectContaining({ backendNodeId: 42 }),
+      );
+    });
 
-    it('calculates center point from bounding box', async () => {
-      vi.mocked(snapshotManager.getNodeByUid).mockReturnValue({
-        uid: 'abc123',
-        role: 'button',
-        name: 'Submit',
+    it("calculates center point from bounding box", async () => {
+      getNodeByUid.mockReturnValue({
+        uid: "abc123",
+        role: "button",
+        name: "Submit",
         backendDOMNodeId: 42,
         children: [],
-      })
+      });
 
-      vi.mocked(cdpCommander.sendCommand)
+      sendCommand
         .mockResolvedValueOnce(undefined)
-        .mockResolvedValueOnce({ result: { value: { x: 100, y: 200, width: 50, height: 30 } } })
+        .mockResolvedValueOnce({
+          result: { value: { x: 100, y: 200, width: 50, height: 30 } },
+        })
         .mockResolvedValueOnce({ result: { value: { isCovered: false } } })
         .mockResolvedValueOnce(undefined)
-        .mockResolvedValueOnce(undefined)
+        .mockResolvedValueOnce(undefined);
 
-      await smartLocator.click(1, 'abc123')
+      await smartLocator.click(1, "abc123");
 
-      expect(cdpCommander.sendCommand).toHaveBeenCalledWith(
+      expect(sendCommand).toHaveBeenCalledWith(
         1,
-        'Input.dispatchMouseEvent',
+        "Input.dispatchMouseEvent",
         expect.objectContaining({
-          type: 'mousePressed',
+          type: "mousePressed",
           x: 125,
           y: 215,
-        })
-      )
-    })
+        }),
+      );
+    });
 
-    it('dispatches mousePressed + mouseReleased to center point', async () => {
-      vi.mocked(snapshotManager.getNodeByUid).mockReturnValue({
-        uid: 'abc123',
-        role: 'button',
-        name: 'Submit',
+    it("dispatches mousePressed + mouseReleased to center point", async () => {
+      getNodeByUid.mockReturnValue({
+        uid: "abc123",
+        role: "button",
+        name: "Submit",
         backendDOMNodeId: 42,
         children: [],
-      })
+      });
 
-      vi.mocked(cdpCommander.sendCommand)
+      sendCommand
         .mockResolvedValueOnce(undefined)
-        .mockResolvedValueOnce({ result: { value: { x: 100, y: 200, width: 50, height: 30 } } })
+        .mockResolvedValueOnce({
+          result: { value: { x: 100, y: 200, width: 50, height: 30 } },
+        })
         .mockResolvedValueOnce({ result: { value: { isCovered: false } } })
         .mockResolvedValueOnce(undefined)
-        .mockResolvedValueOnce(undefined)
+        .mockResolvedValueOnce(undefined);
 
-      await smartLocator.click(1, 'abc123')
+      await smartLocator.click(1, "abc123");
 
-      expect(cdpCommander.sendCommand).toHaveBeenCalledWith(
+      expect(sendCommand).toHaveBeenCalledWith(
         1,
-        'Input.dispatchMouseEvent',
-        expect.objectContaining({ type: 'mousePressed', button: 'left', clickCount: 1 })
-      )
+        "Input.dispatchMouseEvent",
+        expect.objectContaining({
+          type: "mousePressed",
+          button: "left",
+          clickCount: 1,
+        }),
+      );
 
-      expect(cdpCommander.sendCommand).toHaveBeenCalledWith(
+      expect(sendCommand).toHaveBeenCalledWith(
         1,
-        'Input.dispatchMouseEvent',
-        expect.objectContaining({ type: 'mouseReleased', button: 'left', clickCount: 1 })
-      )
-    })
+        "Input.dispatchMouseEvent",
+        expect.objectContaining({
+          type: "mouseReleased",
+          button: "left",
+          clickCount: 1,
+        }),
+      );
+    });
 
-    it('uses clickCount=2 for double-click', async () => {
-      vi.mocked(snapshotManager.getNodeByUid).mockReturnValue({
-        uid: 'abc123',
-        role: 'button',
-        name: 'Submit',
+    it("uses clickCount=2 for double-click", async () => {
+      getNodeByUid.mockReturnValue({
+        uid: "abc123",
+        role: "button",
+        name: "Submit",
         backendDOMNodeId: 42,
         children: [],
-      })
+      });
 
-      vi.mocked(cdpCommander.sendCommand)
+      sendCommand
         .mockResolvedValueOnce(undefined)
-        .mockResolvedValueOnce({ result: { value: { x: 100, y: 200, width: 50, height: 30 } } })
+        .mockResolvedValueOnce({
+          result: { value: { x: 100, y: 200, width: 50, height: 30 } },
+        })
         .mockResolvedValueOnce({ result: { value: { isCovered: false } } })
         .mockResolvedValueOnce(undefined)
-        .mockResolvedValueOnce(undefined)
+        .mockResolvedValueOnce(undefined);
 
-      await smartLocator.click(1, 'abc123', true)
+      await smartLocator.click(1, "abc123", true);
 
-      expect(cdpCommander.sendCommand).toHaveBeenCalledWith(
+      expect(sendCommand).toHaveBeenCalledWith(
         1,
-        'Input.dispatchMouseEvent',
-        expect.objectContaining({ clickCount: 2 })
-      )
-    })
+        "Input.dispatchMouseEvent",
+        expect.objectContaining({ clickCount: 2 }),
+      );
+    });
 
-    it('falls back to synthetic click if bounding box is 0x0', async () => {
-      vi.mocked(snapshotManager.getNodeByUid).mockReturnValue({
-        uid: 'abc123',
-        role: 'button',
-        name: 'Submit',
+    it("falls back to synthetic click if bounding box is 0x0", async () => {
+      getNodeByUid.mockReturnValue({
+        uid: "abc123",
+        role: "button",
+        name: "Submit",
         backendDOMNodeId: 42,
         children: [],
-      })
+      });
 
-      vi.mocked(cdpCommander.sendCommand)
+      sendCommand
         .mockResolvedValueOnce(undefined)
-        .mockResolvedValueOnce({ result: { value: { x: 0, y: 0, width: 0, height: 0 } } })
-        .mockResolvedValueOnce(undefined)
-
-      await smartLocator.click(1, 'abc123')
-
-      expect(cdpCommander.sendCommand).toHaveBeenCalledWith(
-        1,
-        'Runtime.evaluate',
-        expect.objectContaining({
-          expression: expect.stringContaining('.click()'),
+        .mockResolvedValueOnce({
+          result: { value: { x: 0, y: 0, width: 0, height: 0 } },
         })
-      )
-    })
-  })
+        .mockResolvedValueOnce(undefined);
 
-  describe('fill', () => {
-    it('throws if node UID not found', async () => {
-      vi.mocked(snapshotManager.getNodeByUid).mockReturnValue(undefined)
+      await smartLocator.click(1, "abc123");
 
-      await expect(smartLocator.fill(1, 'invalid-uid', 'text')).rejects.toThrow(
-        'Element with UID "invalid-uid" not found'
-      )
-    })
-
-    it('focuses element before filling', async () => {
-      vi.mocked(snapshotManager.getNodeByUid).mockReturnValue({
-        uid: 'abc123',
-        role: 'textbox',
-        name: 'Email',
-        backendDOMNodeId: 42,
-        children: [],
-      })
-
-      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(undefined)
-
-      await smartLocator.fill(1, 'abc123', 'test@example.com')
-
-      expect(cdpCommander.sendCommand).toHaveBeenCalledWith(
+      expect(sendCommand).toHaveBeenCalledWith(
         1,
-        'Runtime.evaluate',
+        "Runtime.evaluate",
         expect.objectContaining({
-          expression: expect.stringContaining('.focus()'),
-        })
-      )
-    })
+          expression: expect.stringContaining(".click()"),
+        }),
+      );
+    });
+  });
 
-    it('selects all text (Cmd+A or Ctrl+A)', async () => {
-      vi.mocked(snapshotManager.getNodeByUid).mockReturnValue({
-        uid: 'abc123',
-        role: 'textbox',
-        name: 'Email',
+  describe("fill", () => {
+    it("throws if node UID not found", async () => {
+      getNodeByUid.mockReturnValue(undefined);
+
+      await expect(smartLocator.fill(1, "invalid-uid", "text")).rejects.toThrow(
+        'Element with UID "invalid-uid" not found',
+      );
+    });
+
+    it("focuses element before filling", async () => {
+      getNodeByUid.mockReturnValue({
+        uid: "abc123",
+        role: "textbox",
+        name: "Email",
         backendDOMNodeId: 42,
         children: [],
-      })
+      });
 
-      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(undefined)
+      sendCommand.mockResolvedValue(undefined);
 
-      await smartLocator.fill(1, 'abc123', 'text')
+      await smartLocator.fill(1, "abc123", "test@example.com");
 
-      const calls = vi.mocked(cdpCommander.sendCommand).mock.calls
+      expect(sendCommand).toHaveBeenCalledWith(
+        1,
+        "Runtime.evaluate",
+        expect.objectContaining({
+          expression: expect.stringContaining(".focus()"),
+        }),
+      );
+    });
+
+    it("selects all text (Cmd+A or Ctrl+A)", async () => {
+      getNodeByUid.mockReturnValue({
+        uid: "abc123",
+        role: "textbox",
+        name: "Email",
+        backendDOMNodeId: 42,
+        children: [],
+      });
+
+      sendCommand.mockResolvedValue(undefined);
+
+      await smartLocator.fill(1, "abc123", "text");
+
+      const calls = sendCommand.mock.calls;
       const selectAllCalls = calls.filter(
-        (call) => call[1] === 'Input.dispatchKeyEvent' && (call[2] as any)?.key === 'a'
-      )
+        (call) =>
+          call[1] === "Input.dispatchKeyEvent" && param(call, "key") === "a",
+      );
 
-      expect(selectAllCalls.length).toBeGreaterThan(0)
-    })
+      expect(selectAllCalls.length).toBeGreaterThan(0);
+    });
 
-    it('inserts text via Input.insertText', async () => {
-      vi.mocked(snapshotManager.getNodeByUid).mockReturnValue({
-        uid: 'abc123',
-        role: 'textbox',
-        name: 'Email',
+    it("inserts text via Input.insertText", async () => {
+      getNodeByUid.mockReturnValue({
+        uid: "abc123",
+        role: "textbox",
+        name: "Email",
         backendDOMNodeId: 42,
         children: [],
-      })
+      });
 
-      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(undefined)
+      sendCommand.mockResolvedValue(undefined);
 
-      await smartLocator.fill(1, 'abc123', 'test@example.com')
+      await smartLocator.fill(1, "abc123", "test@example.com");
 
-      expect(cdpCommander.sendCommand).toHaveBeenCalledWith(
-        1,
-        'Input.insertText',
-        { text: 'test@example.com' }
-      )
-    })
+      expect(sendCommand).toHaveBeenCalledWith(1, "Input.insertText", {
+        text: "test@example.com",
+      });
+    });
 
-    it('clears field with Backspace if value is empty string', async () => {
-      vi.mocked(snapshotManager.getNodeByUid).mockReturnValue({
-        uid: 'abc123',
-        role: 'textbox',
-        name: 'Email',
+    it("clears field with Backspace if value is empty string", async () => {
+      getNodeByUid.mockReturnValue({
+        uid: "abc123",
+        role: "textbox",
+        name: "Email",
         backendDOMNodeId: 42,
         children: [],
-      })
+      });
 
-      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(undefined)
+      sendCommand.mockResolvedValue(undefined);
 
-      await smartLocator.fill(1, 'abc123', '')
+      await smartLocator.fill(1, "abc123", "");
 
-      const calls = vi.mocked(cdpCommander.sendCommand).mock.calls
+      const calls = sendCommand.mock.calls;
       const backspaceCalls = calls.filter(
-        (call) => call[1] === 'Input.dispatchKeyEvent' && (call[2] as any)?.key === 'Backspace'
-      )
+        (call) =>
+          call[1] === "Input.dispatchKeyEvent" &&
+          param(call, "key") === "Backspace",
+      );
 
-      expect(backspaceCalls.length).toBeGreaterThan(0)
-    })
+      expect(backspaceCalls.length).toBeGreaterThan(0);
+    });
 
-    it('dispatches input and change events after filling', async () => {
-      vi.mocked(snapshotManager.getNodeByUid).mockReturnValue({
-        uid: 'abc123',
-        role: 'textbox',
-        name: 'Email',
+    it("dispatches input and change events after filling", async () => {
+      getNodeByUid.mockReturnValue({
+        uid: "abc123",
+        role: "textbox",
+        name: "Email",
         backendDOMNodeId: 42,
         children: [],
-      })
+      });
 
-      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(undefined)
+      sendCommand.mockResolvedValue(undefined);
 
-      await smartLocator.fill(1, 'abc123', 'text')
+      await smartLocator.fill(1, "abc123", "text");
 
-      const calls = vi.mocked(cdpCommander.sendCommand).mock.calls
+      const calls = sendCommand.mock.calls;
       const eventCalls = calls.filter(
         (call) =>
-          call[1] === 'Runtime.evaluate' &&
-          (call[2] as any)?.expression.includes('dispatchEvent')
-      )
+          call[1] === "Runtime.evaluate" &&
+          String(param(call, "expression")).includes("dispatchEvent"),
+      );
 
-      expect(eventCalls.length).toBeGreaterThan(0)
-      expect((eventCalls[0][2] as any)?.expression).toContain("new Event('input'")
-      expect((eventCalls[0][2] as any)?.expression).toContain("new Event('change'")
-    })
-  })
+      const [firstEventCall] = eventCalls;
+      if (!firstEventCall) throw new Error("no dispatchEvent call was made");
+      expect(param(firstEventCall, "expression")).toContain(
+        "new Event('input'",
+      );
+      expect(param(firstEventCall, "expression")).toContain(
+        "new Event('change'",
+      );
+    });
+  });
 
-  describe('hover', () => {
-    it('throws if bounding box not found', async () => {
-      vi.mocked(snapshotManager.getNodeByUid).mockReturnValue({
-        uid: 'abc123',
-        role: 'button',
-        name: 'Submit',
+  describe("hover", () => {
+    it("throws if bounding box not found", async () => {
+      getNodeByUid.mockReturnValue({
+        uid: "abc123",
+        role: "button",
+        name: "Submit",
         backendDOMNodeId: 42,
         children: [],
-      })
+      });
 
-      vi.mocked(cdpCommander.sendCommand)
+      sendCommand
         .mockResolvedValueOnce(undefined)
-        .mockResolvedValueOnce({ result: { value: null } })
+        .mockResolvedValueOnce({ result: { value: null } });
 
-      await expect(smartLocator.hover(1, 'abc123')).rejects.toThrow(
-        'Could not get element bounding box'
-      )
-    })
+      await expect(smartLocator.hover(1, "abc123")).rejects.toThrow(
+        "Could not get element bounding box",
+      );
+    });
 
-    it('dispatches mouseMoved to center point', async () => {
-      vi.mocked(snapshotManager.getNodeByUid).mockReturnValue({
-        uid: 'abc123',
-        role: 'button',
-        name: 'Submit',
+    it("dispatches mouseMoved to center point", async () => {
+      getNodeByUid.mockReturnValue({
+        uid: "abc123",
+        role: "button",
+        name: "Submit",
         backendDOMNodeId: 42,
         children: [],
-      })
+      });
 
-      vi.mocked(cdpCommander.sendCommand)
+      sendCommand
         .mockResolvedValueOnce(undefined)
-        .mockResolvedValueOnce({ result: { value: { x: 100, y: 200, width: 50, height: 30 } } })
-        .mockResolvedValueOnce(undefined)
+        .mockResolvedValueOnce({
+          result: { value: { x: 100, y: 200, width: 50, height: 30 } },
+        })
+        .mockResolvedValueOnce(undefined);
 
-      await smartLocator.hover(1, 'abc123')
+      await smartLocator.hover(1, "abc123");
 
-      expect(cdpCommander.sendCommand).toHaveBeenCalledWith(
+      expect(sendCommand).toHaveBeenCalledWith(
         1,
-        'Input.dispatchMouseEvent',
+        "Input.dispatchMouseEvent",
         expect.objectContaining({
-          type: 'mouseMoved',
+          type: "mouseMoved",
           x: 125,
           y: 215,
-        })
-      )
-    })
-  })
+        }),
+      );
+    });
+  });
 
-  describe('pressKey', () => {
-    it('converts modifier array to bitfield', async () => {
-      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(undefined)
+  describe("pressKey", () => {
+    it("converts modifier array to bitfield", async () => {
+      sendCommand.mockResolvedValue(undefined);
 
-      await smartLocator.pressKey(1, 'a', ['ctrl', 'shift'])
+      await smartLocator.pressKey(1, "a", ["ctrl", "shift"]);
 
-      const calls = vi.mocked(cdpCommander.sendCommand).mock.calls
-      const keyDownCall = calls.find((call) => (call[2] as any)?.type === 'keyDown')
+      const calls = sendCommand.mock.calls;
+      const keyDownCall = calls.find(
+        (call) => param(call, "type") === "keyDown",
+      );
 
-      expect(keyDownCall).toBeDefined()
-      expect((keyDownCall![2] as any)?.modifiers).toBe(10)
-    })
+      expect(keyDownCall).toBeDefined();
+      expect(param(keyDownCall!, "modifiers")).toBe(10);
+    });
 
-    it('maps special keys to correct keyCodes', async () => {
-      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(undefined)
+    it("maps special keys to correct keyCodes", async () => {
+      sendCommand.mockResolvedValue(undefined);
 
-      await smartLocator.pressKey(1, 'Enter', [])
+      await smartLocator.pressKey(1, "Enter", []);
 
-      const calls = vi.mocked(cdpCommander.sendCommand).mock.calls
-      const keyDownCall = calls.find((call) => (call[2] as any)?.type === 'keyDown')
+      const calls = sendCommand.mock.calls;
+      const keyDownCall = calls.find(
+        (call) => param(call, "type") === "keyDown",
+      );
 
-      expect((keyDownCall![2] as any)?.code).toBe('Enter')
-    })
+      expect(param(keyDownCall!, "code")).toBe("Enter");
+    });
 
-    it('maps single chars to KeyA, Digit0 format', async () => {
-      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(undefined)
+    it("maps single chars to KeyA, Digit0 format", async () => {
+      sendCommand.mockResolvedValue(undefined);
 
-      await smartLocator.pressKey(1, 'a', [])
+      await smartLocator.pressKey(1, "a", []);
 
-      const calls = vi.mocked(cdpCommander.sendCommand).mock.calls
-      const keyDownCall = calls.find((call) => (call[2] as any)?.type === 'keyDown')
+      const calls = sendCommand.mock.calls;
+      const keyDownCall = calls.find(
+        (call) => param(call, "type") === "keyDown",
+      );
 
-      expect((keyDownCall![2] as any)?.code).toBe('KeyA')
-    })
+      expect(param(keyDownCall!, "code")).toBe("KeyA");
+    });
 
-    it('dispatches keyDown, char, keyUp', async () => {
-      vi.mocked(cdpCommander.sendCommand).mockResolvedValue(undefined)
+    it("dispatches keyDown, char, keyUp", async () => {
+      sendCommand.mockResolvedValue(undefined);
 
-      await smartLocator.pressKey(1, 'a', [])
+      await smartLocator.pressKey(1, "a", []);
 
-      const calls = vi.mocked(cdpCommander.sendCommand).mock.calls
+      const calls = sendCommand.mock.calls;
       const types = calls
-        .filter((call) => call[1] === 'Input.dispatchKeyEvent')
-        .map((call) => (call[2] as any)?.type)
+        .filter((call) => call[1] === "Input.dispatchKeyEvent")
+        .map((call) => param(call, "type"));
 
-      expect(types).toContain('keyDown')
-      expect(types).toContain('char')
-      expect(types).toContain('keyUp')
-    })
-  })
-})
+      expect(types).toContain("keyDown");
+      expect(types).toContain("char");
+      expect(types).toContain("keyUp");
+    });
+  });
+});

@@ -3,17 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "main": "./index.ts",
-  "types": "./index.ts",
   "exports": {
-    ".": "./index.ts",
     "./types": "./types/index.ts",
     "./utils": "./utils/index.ts",
-    "./schemas/agent": "./schemas/agent.ts"
+    "./schemas": "./schemas/index.ts",
+    "./*": "./*.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "lint": "eslint . --ext ts",
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
@@ -25,12 +22,9 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.2",
     "@types/node": "^22.10.7",
     "@vitest/coverage-v8": "^4.0.16",
-    "eslint": "^9.18.0",
     "typescript": "^5.7.2",
-    "typescript-eslint": "^8.50.1",
     "vitest": "^4.0.16"
   }
 }

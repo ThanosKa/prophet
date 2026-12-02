@@ -1,8 +1,8 @@
-import { Header } from '@/components/Header'
-import { Footer } from '@/components/Footer'
-import { breadcrumbJsonLd } from '@/lib/structured-data'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { breadcrumbJsonLd } from "@/lib/structured-data";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -10,52 +10,54 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table'
-import Link from 'next/link'
-import { notFound } from 'next/navigation'
-import type { Metadata } from 'next'
-import { alternatives, comparisons, getAlternativeBySlug } from '@/lib/seo/comparisons'
+} from "@/components/ui/table";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import {
+  alternatives,
+  comparisons,
+  getAlternativeBySlug,
+} from "@/lib/seo/comparisons";
 
-interface Props {
-  params: Promise<{ slug: string }>
-}
+type Props = {
+  params: Promise<{ slug: string }>;
+};
 
 export async function generateStaticParams() {
-  return alternatives.map((a) => ({ slug: a.slug }))
+  return alternatives.map((a) => ({ slug: a.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params
-  const data = getAlternativeBySlug(slug)
-  if (!data) return {}
+  const { slug } = await params;
+  const data = getAlternativeBySlug(slug);
+  if (!data) return {};
   return {
     title: { absolute: data.title },
     description: data.description,
     alternates: { canonical: `/alternatives/${data.slug}` },
-  }
+  };
 }
 
 const condensedFeatures = [
-  'Page Understanding',
-  'Browser Automation',
-  'Pricing Model',
-  'Starting Price',
-  'Open Source',
-]
+  "Page Understanding",
+  "Browser Automation",
+  "Pricing Model",
+  "Starting Price",
+  "Open Source",
+];
 
 export default async function AlternativePage({ params }: Props) {
-  const { slug } = await params
-  const data = getAlternativeBySlug(slug)
-  if (!data) notFound()
+  const { slug } = await params;
+  const data = getAlternativeBySlug(slug);
+  if (!data) notFound();
 
-  const comparison = comparisons.find(
-    (c) => c.competitor === data.competitor
-  )
+  const comparison = comparisons.find((c) => c.competitor === data.competitor);
   const condensedMatrix = comparison
     ? comparison.featureMatrix.filter((r) =>
-        condensedFeatures.includes(r.feature)
+        condensedFeatures.includes(r.feature),
       )
-    : []
+    : [];
 
   return (
     <main className="flex flex-col min-h-screen">
@@ -64,16 +66,16 @@ export default async function AlternativePage({ params }: Props) {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(
             breadcrumbJsonLd([
-              { name: 'Home', url: 'https://prophetchrome.com' },
+              { name: "Home", url: "https://prophetchrome.com" },
               {
-                name: 'Alternatives',
-                url: 'https://prophetchrome.com/alternatives',
+                name: "Alternatives",
+                url: "https://prophetchrome.com/alternatives",
               },
               {
                 name: `${data.competitor} Alternative`,
                 url: `https://prophetchrome.com/alternatives/${data.slug}`,
               },
-            ])
+            ]),
           ),
         }}
       />
@@ -96,9 +98,9 @@ export default async function AlternativePage({ params }: Props) {
               Why Users Switch From {data.competitor}
             </h2>
             <p className="text-muted-foreground mb-6">
-              {data.competitor} is a capable tool, but it has limitations that push
-              users to look for alternatives. These are the most common pain points
-              we hear from users who switched to Prophet.
+              {data.competitor} is a capable tool, but it has limitations that
+              push users to look for alternatives. These are the most common
+              pain points we hear from users who switched to Prophet.
             </p>
             <div className="space-y-4">
               {data.painPoints.map((point, i) => (
@@ -144,7 +146,7 @@ export default async function AlternativePage({ params }: Props) {
               </h2>
               <p className="text-muted-foreground mb-6">
                 A condensed comparison of the key differences. For the full
-                breakdown, see the{' '}
+                breakdown, see the{" "}
                 <Link
                   href={`/compare/${comparison.slug}`}
                   className="text-primary hover:underline"
@@ -156,15 +158,21 @@ export default async function AlternativePage({ params }: Props) {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[180px] font-semibold">Feature</TableHead>
+                    <TableHead className="w-[180px] font-semibold">
+                      Feature
+                    </TableHead>
                     <TableHead className="font-semibold">Prophet</TableHead>
-                    <TableHead className="font-semibold">{data.competitor}</TableHead>
+                    <TableHead className="font-semibold">
+                      {data.competitor}
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {condensedMatrix.map((row) => (
                     <TableRow key={row.feature}>
-                      <TableCell className="font-medium">{row.feature}</TableCell>
+                      <TableCell className="font-medium">
+                        {row.feature}
+                      </TableCell>
                       <TableCell>{row.prophet}</TableCell>
                       <TableCell>{row.competitor}</TableCell>
                     </TableRow>
@@ -180,25 +188,25 @@ export default async function AlternativePage({ params }: Props) {
             </h2>
             <p className="text-muted-foreground mb-6">
               Moving from {data.competitor} to Prophet is straightforward. There
-              is no data migration or complex setup -- just install, sign in, and
-              start chatting.
+              is no data migration or complex setup -- just install, sign in,
+              and start chatting.
             </p>
             <div className="grid gap-4 sm:grid-cols-3">
               {[
                 {
-                  step: '1',
-                  title: 'Install Prophet',
-                  desc: 'Add Prophet to Chrome from the Web Store. One click.',
+                  step: "1",
+                  title: "Install Prophet",
+                  desc: "Add Prophet to Chrome from the Web Store. One click.",
                 },
                 {
-                  step: '2',
-                  title: 'Create an Account',
-                  desc: 'Sign up for free. You get $0.07 in credits instantly to try Haiku.',
+                  step: "2",
+                  title: "Create an Account",
+                  desc: "Sign up for free. You get $0.07 in credits instantly to try Haiku.",
                 },
                 {
-                  step: '3',
-                  title: 'Start Using It',
-                  desc: 'Open the side panel on any page and ask Claude anything.',
+                  step: "3",
+                  title: "Start Using It",
+                  desc: "Open the side panel on any page and ask Claude anything.",
                 },
               ].map((item) => (
                 <Card key={item.step} className="text-center">
@@ -240,5 +248,5 @@ export default async function AlternativePage({ params }: Props) {
 
       <Footer />
     </main>
-  )
+  );
 }
