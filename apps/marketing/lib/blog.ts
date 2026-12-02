@@ -2616,21 +2616,25 @@ const aiWritingAssistantChrome: BlogPost = {
   title: 'AI Writing Assistant for Chrome: Edit Anywhere You Type',
   description: 'Draft, tighten and re-pitch text in any text box on any site. Prompts for tone, length and audience, with no pasting into another tab.',
   date: '2026-04-16',
+  lastModified: '2026-12-02',
   readingTime: '10 min read',
   category: 'Use Cases',
   keywords: ['ai writing chrome extension', 'ai writing assistant browser', 'chrome ai writing tool', 'ai editor extension', 'ai rewrite chrome'],
   content: `
-<p>Writing is the backbone of most knowledge work: emails, reports, blog posts, documentation, proposals, social media, support tickets, and code comments. Every one of these tasks happens in a browser, yet most AI writing tools require you to leave your browser, visit a separate interface, paste your text, get the result, and paste it back. A writing assistant that lives in your browser's side panel eliminates this friction entirely. Here is how to use Prophet as a writing assistant for the three core operations: editing existing text, rewriting for different contexts, and creating new content from scratch.</p>
+<aside class="quick-answer" aria-label="Quick answer">
+  <strong>Quick answer:</strong> Prophet is a Chrome side panel agent that runs Claude Haiku, Sonnet or Opus 5.5. It reads the page you have open (the text, or a snapshot of the page's elements) and can type into a text box on that page with its fill tool, so you can ask it to draft, edit or rewrite without switching tabs. It has no tracked-changes view and no grammar underlining: it answers in the chat, and you decide what goes into the document.
+</aside>
+<p>Writing is the backbone of most knowledge work: emails, reports, blog posts, documentation, proposals, support tickets, and code comments. Every one of these tasks happens in a browser, yet most AI writing tools make you leave it, paste your text into another interface, and paste the result back. A writing assistant in the side panel removes that round trip. Here is how to use Prophet for the three core operations: editing existing text, rewriting for a different context, and creating new content from scratch.</p>
 
 <h2>Editing: Making Good Writing Better</h2>
 <p>Editing is the most common writing task and the one where AI adds the most value per second spent. You have a draft that conveys your meaning but needs polish. Instead of re-reading it three times to catch issues, ask the AI.</p>
 
 <h3>Clarity Editing</h3>
-<p>Paste your paragraph into the conversation or open the document in your browser and ask: "Edit this for clarity. Shorten sentences that are over 25 words. Replace jargon with plain language where possible. Keep my overall meaning intact." The AI returns an edited version with changes that you can accept, reject, or modify.</p>
+<p>Paste your paragraph into the conversation or open the document in your browser and ask: "Edit this for clarity. Shorten sentences that are over 25 words. Replace jargon with plain language where possible. Keep my overall meaning intact." Prophet replies with the edited version in the chat, and you copy over the parts you want or ask for another pass.</p>
 <p>For example, "The implementation of the aforementioned paradigm shift necessitates a comprehensive reevaluation of our current operational methodologies" becomes "This change requires us to rethink how we work." The meaning is preserved; the filler is removed.</p>
 
 <h3>Grammar and Style</h3>
-<p>Ask: "Check this text for grammatical errors, awkward phrasing, and inconsistent style. List each issue with a suggested fix." This is more thorough than a grammar checker like Grammarly because the AI understands context. It catches subject-verb agreement errors across long sentences, identifies dangling modifiers, and flags tone shifts within a document.</p>
+<p>Ask: "Check this text for grammatical errors, awkward phrasing, and inconsistent style. List each issue with a suggested fix." Because the model reads the whole passage, it can catch problems a rule-based checker tends to miss, such as subject-verb disagreement across a long sentence, a dangling modifier or a tone shift mid-document. Always read its suggestions before you apply them.</p>
 <p>For style consistency, ask: "Review this document and flag any places where the tone shifts from formal to casual or vice versa." Style inconsistency is one of the hardest issues to catch in your own writing because you wrote it, so it all sounds like you.</p>
 
 <h3>Conciseness</h3>
@@ -2656,7 +2660,7 @@ const aiWritingAssistantChrome: BlogPost = {
 <p>Creating from scratch is where many people start with AI writing tools, but it is actually where the AI works best with some human direction.</p>
 
 <h3>First Drafts</h3>
-<p>The blank page is the hardest part of writing. Ask Prophet to generate a first draft that you can refine: "Write a first draft of a product announcement for [feature description]. Target audience is existing customers. Include what the feature does, why it matters, and how to get started. 400 words." The AI produces a draft in 15 seconds that would take you 30 minutes. Your job shifts from writing to editing, which is faster and produces better results because you start from something rather than nothing.</p>
+<p>The blank page is the hardest part of writing. Ask Prophet to generate a first draft that you can refine: "Write a first draft of a product announcement for [feature description]. Target audience is existing customers. Include what the feature does, why it matters, and how to get started. 400 words." Your job shifts from writing to editing, and that is easier because you start from something rather than nothing.</p>
 
 <h3>Outline Generation</h3>
 <p>For longer content, start with structure: "Create a detailed outline for a white paper on [topic]. Include section headings, key points for each section, and suggested evidence or examples to include." The outline gives you a roadmap that you can rearrange, expand, or trim before drafting. This is how professional writers work: structure first, prose second.</p>
@@ -2671,12 +2675,12 @@ const aiWritingAssistantChrome: BlogPost = {
 <p>The practical advantage of Prophet over standalone AI writing tools is the integration with your actual writing context. Here is a typical workflow:</p>
 <ol>
 <li>Open Google Docs, Notion, your CMS, or your email client in the browser</li>
-<li>Open Prophet in the side panel (it persists as you navigate)</li>
+<li>Open Prophet in the side panel</li>
 <li>Ask Prophet to generate or edit content based on your needs</li>
-<li>Copy the result into your document (or use browser automation to paste it directly)</li>
+<li>Copy the result into your document, or for a plain text box (an email body, a form field, a comment box) ask Prophet to fill it in itself: its fill tool types into the field on the page</li>
 <li>Refine with follow-up requests: "Make the second paragraph more specific" or "Add a concrete example to point three"</li>
 </ol>
-<p>Because Prophet reads the current page, you can reference on-screen content: "Rewrite the paragraph I have highlighted" (if you paste it) or "Based on the style of this article, write a similar piece about [different topic]." The AI uses your current browsing context as part of its input.</p>
+<p>Because Prophet reads the current page, you can point at on-screen content: "Rewrite the second paragraph of this draft in a friendlier tone" or "Based on the style of this article, outline a similar piece about [different topic]." The page text becomes part of the input, so you do not have to paste it. If an editor does not expose its text to the page reader, paste the passage into the chat instead.</p>
 
 <h2>Quality Control</h2>
 <p>AI-generated writing should always be reviewed before publishing or sending. Effective quality control includes:</p>
@@ -2686,7 +2690,7 @@ const aiWritingAssistantChrome: BlogPost = {
 <li><strong>Purpose check:</strong> Confirm the output achieves your communication goal. A well-written email that does not clearly state its ask is still a failure.</li>
 <li><strong>Sensitivity check:</strong> Review for anything that could be misinterpreted, offensive, or inappropriate for the context.</li>
 </ul>
-<p>AI is a writing accelerator, not a replacement for human judgment. The best results come from using AI for the mechanical parts of writing (structure, grammar, formatting, first drafts) while applying your own expertise to the strategic parts (what to say, how to frame it, what to leave out). Try Prophet's writing assistance features with our <a href="/pricing">free tier</a> to see how it fits your workflow.</p>
+<p>AI is a writing accelerator, not a replacement for human judgment. The best results come from using AI for the mechanical parts of writing (structure, grammar, formatting, first drafts) while applying your own expertise to the strategic parts (what to say, how to frame it, what to leave out). You can try the workflow on Prophet's <a href="/pricing">free tier</a> ($0.07 in credits, meant for trying Claude Haiku). For rewriting a whole page you are browsing, see <a href="/blog/summarize-web-page-with-ai">how to summarize a web page with AI</a>.</p>
 `
 }
 
