@@ -28,6 +28,10 @@ export function isAutomatedBrowser({
   return webdriver || AUTOMATED_USER_AGENT.test(userAgent);
 }
 
+export function isLoadFailure(text: string): boolean {
+  return LOAD_FAILURE.test(text);
+}
+
 export function isTranslatedPage({
   className,
 }: {
@@ -55,7 +59,7 @@ export function isNoise({
 }): boolean {
   const text = eventText(event);
   return (
-    (page.unloading && LOAD_FAILURE.test(text)) ||
+    (page.unloading && isLoadFailure(text)) ||
     (page.translated && HYDRATION_MISMATCH.test(text))
   );
 }
