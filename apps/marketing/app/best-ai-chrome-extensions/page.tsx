@@ -13,10 +13,10 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Best AI Chrome Extensions 2026: 9 Ranked, Free Tiers Compared",
+    absolute: "Best AI Chrome Extensions 2026: 10 Ranked, Free Tiers Compared",
   },
   description:
-    "Nine AI extensions ranked on install count, real price and free-tier limits. What each one actually does, and which three are worth installing.",
+    "Ten AI extensions ranked on what they do, real price and free-tier limits, including OpenAI's ChatGPT and Anthropic's Claude in Chrome. Which four can act on a page.",
   alternates: { canonical: "/best-ai-chrome-extensions" },
 };
 
@@ -85,7 +85,7 @@ const extensions = [
     ],
     cons: [
       "Higher pricing than some competitors for the Pro tier",
-      "Free tier is very limited (roughly 50 queries per day)",
+      "Free tier is limited to a small number of queries",
       "No browser automation capabilities",
     ],
   },
@@ -181,6 +181,28 @@ const extensions = [
   },
   {
     rank: 8,
+    name: "ChatGPT (OpenAI)",
+    tagline: "OpenAI's official browser agent extension",
+    bestFor:
+      "Users who already use ChatGPT and want it to read and act on tabs, including in Edge, Brave and Opera.",
+    url: "https://chromewebstore.google.com/detail/chatgpt/hehggadaopoacecdllhhajmbjkdcmajg",
+    pricing:
+      "The extension listing names no price or plan. ChatGPT itself has individual Free, Go, Plus and Pro plans plus business plans (chatgpt.com/pricing)",
+    description:
+      'OpenAI\'s own "ChatGPT" extension in the Chrome Web Store (listing updated November 23, 2026) says it can pull in context and take action in your tabs, summarize and answer questions about any tab, and do data entry. It asks permission before using your browser history or uploading and downloading files, and the listing says it is compatible with other Chromium-based browsers, including Edge, Brave and Opera. It is not a third-party ChatGPT sidebar: those mostly read the page and chat about it. Which GPT models you get depends on your ChatGPT plan.',
+    pros: [
+      "Official OpenAI agent that reads and acts on your tabs",
+      "Brings your ChatGPT account and history into the browser, per the listing",
+      "Listing says it also works in Edge, Brave and Opera",
+    ],
+    cons: [
+      "GPT models only; no Claude or Gemini",
+      "The listing does not say which ChatGPT plan you need",
+      "Page content goes to OpenAI; your ChatGPT plan's usage limits apply",
+    ],
+  },
+  {
+    rank: 9,
     name: "Glasp",
     tagline: "Social web highlighter with AI summaries",
     bestFor:
@@ -202,7 +224,7 @@ const extensions = [
     ],
   },
   {
-    rank: 9,
+    rank: 10,
     name: "Compose AI",
     tagline: "AI-powered autocomplete for writing",
     bestFor:
@@ -275,12 +297,12 @@ const faqItems = [
   {
     question: "Which AI Chrome extension can actually automate browser tasks?",
     answer:
-      "Three of the nine can act on a page. Prophet includes 19 tools driven through the Chrome DevTools Protocol that let Claude click buttons, fill form fields, navigate between pages, scroll and manage tabs, using the accessibility tree to target elements deterministically. Harpa AI offers macro recording, page-change monitoring and scraping, which is automation of a different kind — scheduled and rule-based rather than AI-driven. Anthropic's Claude in Chrome is a full AI agent too: it reads the page, clicks, types, fills forms and can take screenshots, and needs a paid Claude plan. Monica, Merlin, Sider, MaxAI, Glasp and Compose AI are read-and-respond tools with no ability to interact with page elements.",
+      "Four of the ten can act on a page. Prophet includes 19 tools driven through the Chrome DevTools Protocol that let Claude click buttons, fill form fields, navigate between pages, scroll and manage tabs, using the accessibility tree to target elements deterministically. Harpa AI offers macro recording, page-change monitoring and scraping, which is automation of a different kind — scheduled and rule-based rather than AI-driven. Anthropic's Claude in Chrome is a full AI agent too: it reads the page, clicks, types, fills forms and can take screenshots, and needs a paid Claude plan. OpenAI's official ChatGPT extension can also take action in your tabs and do data entry (Chrome Web Store listing, November 2026). Monica, Merlin, Sider, MaxAI, Glasp and Compose AI are read-and-respond tools with no ability to interact with page elements.",
   },
   {
     question: "How much do AI Chrome extensions cost per month?",
     answer:
-      "Most sit between $9 and $15 per month for an entry paid tier: Sider from $8.99, Monica from $9.90, MaxAI and Compose AI from $9.99, Merlin from $14.25, Harpa from $12. Anthropic's Claude in Chrome is the outlier at $20/month because it requires a Claude Pro subscription. Prophet is the only pay-per-use option, billing credits for the tokens you use, which means a light month costs cents rather than a flat fee. The break-even against a $10/month subscription lands at roughly 500 Sonnet messages a month.",
+      "Most sit between $9 and $15 per month for an entry paid tier: Sider from $8.99, Monica from $9.90, MaxAI and Compose AI from $9.99, Merlin from $14.25, Harpa from $12. Anthropic's Claude in Chrome is the outlier at $20/month because it requires a Claude Pro subscription, and OpenAI's ChatGPT extension names no price on its listing (ChatGPT has individual Free, Go, Plus and Pro plans). Prophet is the only pay-per-use option, billing credits for the tokens you use, which means a light month costs cents rather than a flat fee.",
   },
   {
     question: "Does Anthropic have an official Chrome extension for Claude?",
@@ -296,7 +318,7 @@ export default function BestAIChromeExtensionsPage() {
     listicleItemListNode({
       name: "Best AI Chrome Extensions 2026",
       description:
-        "Nine AI Chrome extensions ranked on install count, price and free-tier limits.",
+        "Ten AI Chrome extensions ranked on features, price and free-tier limits.",
       url: PAGE_URL,
       items: extensions.map((ext) => ({
         position: ext.rank,
@@ -327,7 +349,7 @@ export default function BestAIChromeExtensionsPage() {
               Best AI Chrome Extensions in 2026
             </h1>
             <p className="text-sm text-muted-foreground mb-6">
-              Last updated: July 29, 2026
+              Last updated: November 30, 2026
             </p>
             <p className="text-lg text-muted-foreground leading-relaxed">
               AI Chrome extensions have become essential productivity tools for
@@ -368,12 +390,13 @@ export default function BestAIChromeExtensionsPage() {
                 against the same five tasks: summarising a long-form article,
                 drafting an email reply, extracting structured data from a
                 complex page, answering a technical reference question, and
-                running a multi-step browser automation where supported. Pricing
-                and feature claims were last checked against vendor
-                documentation in July 2026. Prophet is our own product, so we
-                know it first-hand; for the others we have not run a controlled
-                benchmark, and this page does not report measured latency or
-                per-task cost.
+                running a multi-step browser automation where supported. Claims
+                about Claude in Chrome and ChatGPT were checked against
+                Anthropic's help center and the Chrome Web Store listings in
+                November 2026; other vendors' pricing was last checked in July
+                2026. Prophet is our own product, so we know it first-hand; for
+                the others we have not run a controlled benchmark, and this page
+                does not report measured latency or per-task cost.
               </p>
             </aside>
           </div>
@@ -383,7 +406,7 @@ export default function BestAIChromeExtensionsPage() {
               Best AI Chrome Extensions: Short Picks
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-4">
-              If you want the answer without the detail, here is how the nine AI
+              If you want the answer without the detail, here is how the ten AI
               Chrome extensions rank by what you are actually trying to do:
             </p>
             <ul className="space-y-2 text-muted-foreground">
@@ -434,6 +457,13 @@ export default function BestAIChromeExtensionsPage() {
               </li>
               <li>
                 <strong className="text-foreground">
+                  Best if you already use ChatGPT:
+                </strong>{" "}
+                ChatGPT (OpenAI&apos;s official extension reads and acts on your
+                tabs; the listing does not say which plan it needs)
+              </li>
+              <li>
+                <strong className="text-foreground">
                   Best for research and highlighting:
                 </strong>{" "}
                 Glasp (free, social highlights and YouTube summaries)
@@ -454,14 +484,14 @@ export default function BestAIChromeExtensionsPage() {
             <p className="text-muted-foreground leading-relaxed">
               &ldquo;AI Chrome extension&rdquo; and &ldquo;AI browser
               extension&rdquo; describe the same category. Every extension
-              ranked here installs from the Chrome Web Store and runs on any
-              Chromium browser, which in 2026 means Chrome, Edge, Brave, Arc,
-              Opera and Vivaldi — the install page is Chrome-branded but the
-              extension is not Chrome-exclusive. Firefox and Safari are the real
-              exceptions: none of the nine below ship native builds for either,
-              and the closest equivalents there are general-purpose AI sidebars
-              with noticeably shallower page integration. If you are shopping
-              for Chromium, the list applies as written.
+              ranked here installs from the Chrome Web Store. Most run on other
+              Chromium browsers such as Edge, Brave, Arc, Opera and Vivaldi; the
+              exception is Claude in Chrome, which Anthropic says runs only in
+              Google Chrome. Firefox and Safari are the real exceptions: none of
+              the ten below ship native builds for either, and the closest
+              equivalents there are general-purpose AI sidebars with noticeably
+              shallower page integration. If you are shopping for Chromium, the
+              list applies as written.
             </p>
           </section>
 
@@ -744,6 +774,21 @@ export default function BestAIChromeExtensionsPage() {
                   </tr>
                   <tr className="border-b">
                     <td className="py-3 px-3 font-medium text-foreground">
+                      ChatGPT (OpenAI)
+                    </td>
+                    <td className="py-3 px-3">
+                      OpenAI GPT models (depends on plan)
+                    </td>
+                    <td className="py-3 px-3">
+                      Yes (acts in tabs, data entry)
+                    </td>
+                    <td className="py-3 px-3">Not stated on the listing</td>
+                    <td className="py-3 px-3">
+                      Not stated (ChatGPT plans: Free, Go, Plus, Pro)
+                    </td>
+                  </tr>
+                  <tr className="border-b">
+                    <td className="py-3 px-3 font-medium text-foreground">
                       Glasp
                     </td>
                     <td className="py-3 px-3">Built-in (limited)</td>
@@ -780,7 +825,7 @@ export default function BestAIChromeExtensionsPage() {
                 </strong>{" "}
                 Prophet is the only option that combines all three Claude tiers
                 (Haiku, Sonnet, Opus) with 19 real browser tools and pay-per-use
-                pricing. Light users pay closer to $1/month than $20.
+                pricing. Light users pay only for what they use.
               </li>
               <li>
                 <strong className="text-foreground">
@@ -847,31 +892,6 @@ export default function BestAIChromeExtensionsPage() {
               power users, the answer in 2026 is &quot;both&quot;: leave
               Chrome&apos;s built-in helpers on for quick edits, and install one
               or two extensions for everything heavier.
-            </p>
-          </section>
-
-          <section className="mb-12">
-            <h2 className="text-2xl font-bold mb-6">How We Evaluated</h2>
-            <p className="text-muted-foreground leading-relaxed mb-4">
-              We compared nine AI Chrome extensions across several dimensions.
-              Model quality matters, but what separates the best extensions is
-              how deeply they integrate with your browsing experience. A great
-              AI extension does not just answer questions; it understands the
-              page you are on and can help you take action.
-            </p>
-            <p className="text-muted-foreground leading-relaxed mb-4">
-              Browser automation is an emerging differentiator. Extensions that
-              can interact with web pages, not just read them, unlock workflows
-              that were previously impossible: automated form filling, data
-              extraction, multi-step web tasks. We weighted this capability
-              heavily because it represents the next evolution of AI browser
-              tools.
-            </p>
-            <p className="text-muted-foreground leading-relaxed">
-              Pricing transparency also factored into our rankings. Pay-per-use
-              models like Prophet offer better value for light to moderate users
-              compared to flat subscriptions. We noted which extensions offer
-              genuine free tiers versus token-limited trials.
             </p>
           </section>
 
