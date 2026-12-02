@@ -161,8 +161,8 @@ Quick preview: Sign in → Open Prophet extension → Type message → Claude st
 
 ### Prerequisites
 
-- Node.js 20+
-- pnpm 9+
+- Node.js 26 (`.nvmrc`)
+- pnpm 12 (the version in `packageManager`)
 - Accounts: Clerk, Supabase, Anthropic, Upstash Redis, Stripe
 
 ### Installation
@@ -331,7 +331,7 @@ Only the marketing app (backend API) needs deployment. The Chrome extension runs
 
 `apps/marketing` runs on Cloudflare Workers through vinext, as the Worker `prophet-marketing` (`apps/marketing/cloudflare.config.ts`). It has served `prophetchrome.com` since 2026-11-08. The Next.js scripts (`dev`, `build`) keep working beside it.
 
-**How a change reaches production:** merging to `main` updates the Worker: `.github/workflows/deploy.yml` deploys once CI passes, and stops if `apps/marketing/lib/db/migrations/` changed, so migrate first and then press Run workflow. To deploy by hand, follow the steps below with Node 24.22 or newer and `CLOUDFLARE_ACCOUNT_ID` set.
+**How a change reaches production:** merging to `main` updates the Worker: `.github/workflows/deploy.yml` deploys once CI passes, and stops if `apps/marketing/lib/db/migrations/` changed, so migrate first and then press Run workflow. To deploy by hand, follow the steps below with Node 26 and `CLOUDFLARE_ACCOUNT_ID` set.
 
 1. Put the six `NEXT_PUBLIC_*` values in `apps/marketing/.env.production.local`. They are inlined at build time, and the build stops if one is missing or the Clerk key is not `pk_live_` (set `ALLOW_CLERK_TEST_KEY=1` only for a local preview on placeholder values).
 2. Set the server values as Worker secrets: every name declared with `bindings.secret()` in `cloudflare.config.ts`. `cf deploy --secrets-file <file.json>` uploads them; later deploys keep them. There is no `DATABASE_URL` on the Worker.
@@ -377,7 +377,7 @@ Vercel still builds `main`, but since the cutover it serves only `www.prophetchr
 - TypeScript type checking (`pnpm typecheck`)
 - Tests (`pnpm test`)
 - Next.js and extension builds (`pnpm build`) with placeholder env
-- Uses Node.js 20 and pnpm 9 for consistency
+- Uses Node.js 26 and pnpm 12 for consistency
 - Deploys nothing itself: `.github/workflows/deploy.yml` deploys the Worker after it passes (see Deployment). Vercel is no longer connected to GitHub and only serves the `www` redirect and the fallback
 
 ## Contributing
