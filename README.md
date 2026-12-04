@@ -237,7 +237,10 @@ pnpm typecheck         # TypeScript validation
 pnpm test              # Run tests once
 pnpm test:watch        # Run tests in watch mode
 pnpm test:coverage     # Coverage report
+pnpm check             # lint, format:check, typecheck, test (stops at the first failure)
 ```
+
+`pnpm install` points git at `.githooks/`, whose `pre-push` hook runs `pnpm check` before every push.
 
 ## Project Structure
 
@@ -331,7 +334,7 @@ Only the marketing app (backend API) needs deployment. The Chrome extension runs
 
 `apps/marketing` runs on Cloudflare Workers through vinext, as the Worker `prophet-marketing` (`apps/marketing/cloudflare.config.ts`). It has served `prophetchrome.com` since 2026-11-08. The Next.js scripts (`dev`, `build`) keep working beside it.
 
-**How a change reaches production:** merging to `main` updates the Worker: `.github/workflows/deploy.yml` deploys once CI passes, and stops if `apps/marketing/lib/db/migrations/` changed, so migrate first and then press Run workflow. To deploy by hand, follow the steps below with Node 26 and `CLOUDFLARE_ACCOUNT_ID` set.
+**How a change reaches production:** merging to `main` updates the Worker: `.github/workflows/deploy.yml` deploys on the push to `main` without re-running checks, and stops if `apps/marketing/lib/db/migrations/` changed, so migrate first and then press Run workflow. To deploy by hand, follow the steps below with Node 26 and `CLOUDFLARE_ACCOUNT_ID` set.
 
 1. Put the six `NEXT_PUBLIC_*` values in `apps/marketing/.env.production.local`. They are inlined at build time, and the build stops if one is missing or the Clerk key is not `pk_live_` (set `ALLOW_CLERK_TEST_KEY=1` only for a local preview on placeholder values).
 2. Set the server values as Worker secrets: every name declared with `bindings.secret()` in `cloudflare.config.ts`. `cf deploy --secrets-file <file.json>` uploads them; later deploys keep them. There is no `DATABASE_URL` on the Worker.
@@ -370,15 +373,13 @@ Vercel still builds `main`, but since the cutover it serves only `www.prophetchr
 
 ## CI/CD
 
-`.github/workflows/ci.yml` runs automated checks on every push and pull request:
+Before every push, the `pre-push` hook runs `pnpm check` locally. `.github/workflows/ci.yml` runs on pull requests only:
 
-- Oxlint (`pnpm lint`)
-- Format check (`pnpm format:check`)
-- TypeScript type checking (`pnpm typecheck`)
-- Tests (`pnpm test`)
-- Next.js and extension builds (`pnpm build`) with placeholder env
+- PR into `dev`: Oxlint (`pnpm lint`), format check (`pnpm format:check`) and TypeScript type checking (`pnpm typecheck`)
+- PR into `main`: the same, plus tests (`pnpm test`) and the Next.js and extension builds (`pnpm build`) with placeholder env
+- A new push to a PR cancels the older run; `[skip ci]` in the head commit skips it
 - Uses Node.js 26 and pnpm 12 for consistency
-- Deploys nothing itself: `.github/workflows/deploy.yml` deploys the Worker after it passes (see Deployment). Vercel is no longer connected to GitHub and only serves the `www` redirect and the fallback
+- Deploys nothing itself: `.github/workflows/deploy.yml` deploys the Worker on every push to `main` (see Deployment). Vercel is no longer connected to GitHub and only serves the `www` redirect and the fallback
 
 ## Contributing
 
