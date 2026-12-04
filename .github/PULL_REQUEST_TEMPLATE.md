@@ -28,8 +28,7 @@ Describe the tests you ran to verify your changes. Provide instructions so revie
 - [ ] My changes generate no new warnings or errors
 - [ ] I have added tests that prove my fix is effective or that my feature works
 - [ ] New and existing unit tests pass locally with my changes
-- [ ] I have run `pnpm lint` and fixed any issues
-- [ ] I have run `pnpm typecheck` and fixed any issues
+- [ ] `pnpm check` passes (lint, format:check, typecheck, test)
 
 ## Related Issues
 

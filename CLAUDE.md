@@ -23,11 +23,13 @@ Chrome side panel AI agent sold on prepaid credits. pnpm monorepo: a Vite/React 
 - Before setting up env vars, seeding, or loading the unpacked extension, read `.claude/docs/setup.md`.
 - Before running the agent without spending Credits (`VITE_USE_DEV_API`), read `.claude/docs/MOCK_MODE_GUIDE.md`. `pnpm test:agent` spends real Anthropic money.
 - `db:migrate`, `db:push`, `db:seed` and `db:seed:reset` write to whatever `DATABASE_URL` points at, and a local `.env.local` can point at production.
+- `pnpm check` (lint, format:check, typecheck, test) is what "done" means; the pre-push hook in `.githooks/` runs it before every push (`pnpm install` turns the hook on).
+- CI (`.github/workflows/ci.yml`): a PR into `dev` runs lint, format:check and typecheck; a PR into `main` also runs test and build. Nothing runs on a push.
 - `pnpm build:sidepanel` builds the extension in Vite development mode; `pnpm -F @prophet/sidepanel build:prod` builds it in production mode.
 
 ## Deploy
 
-- Production is the `prophet-marketing` Cloudflare Worker, serving `prophetchrome.com`. Merging to `main` deploys it once CI passes (`.github/workflows/deploy.yml`); the deploy stops if migration files changed, and a schema change has an ordering rule in `.claude/docs/database-schema.md`.
+- Production is the `prophet-marketing` Cloudflare Worker, serving `prophetchrome.com`. Merging to `main` deploys it (`.github/workflows/deploy.yml`, no checks re-run); the deploy stops if migration files changed, and a schema change has an ordering rule in `.claude/docs/database-schema.md`.
 - By hand: from `apps/marketing`, `pnpm build:vinext` then `npx cf deploy --prebuilt`, on Node 26 (README, Deployment). Vercel serves only the `www` → root redirect and is kept as the way back.
 - Logs: `npx wrangler tail prophet-marketing --format pretty` streams live requests (start it before the request). The last 3 days are in Better Stack Logs, source "Prophet (Cloudflare Worker)".
 - Errors: Better Stack Errors (Sentry SDK, `apps/marketing/lib/error-tracking.ts`) gets server errors, `logger.error` lines and browser errors; a build without `NEXT_PUBLIC_ERROR_TRACKING_ENV` sends nothing.
