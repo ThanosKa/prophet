@@ -1,283 +1,287 @@
-import type { AgentStatus } from '@prophet/shared'
-import { isRecord } from '../utils'
+import type { AgentStatus } from "@prophet/shared/types/agent";
+import { isRecord } from "@/lib/utils";
 
-export interface TextPart {
-    type: 'text'
-    text: string
-}
+export type TextPart = {
+  type: "text";
+  text: string;
+};
 
-export interface ToolPart {
-    type: 'tool'
-    toolCallId: string
-    toolName: string
-    state: 'executing' | 'completed' | 'error'
-    input?: Record<string, unknown>
-    output?: string
-    error?: string
-}
+export type ToolPart = {
+  type: "tool";
+  toolCallId: string;
+  toolName: string;
+  state: "executing" | "completed" | "error";
+  input?: Record<string, unknown>;
+  output?: string;
+  error?: string;
+};
 
-export type MessagePart = TextPart | ToolPart
+export type MessagePart = TextPart | ToolPart;
 
-export interface ToolPartView {
-    id: string
-    name: string
-    input: Record<string, unknown>
-    result?: string
-    isError: boolean
-}
+export type ToolPartView = {
+  id: string;
+  name: string;
+  input: Record<string, unknown>;
+  result?: string;
+  isError: boolean;
+};
 
 export function toolPartView(part: ToolPart): ToolPartView {
-    return {
-        id: part.toolCallId,
-        name: part.toolName,
-        input: part.input ?? {},
-        result: part.output ?? part.error,
-        isError: part.state === 'error',
-    }
+  return {
+    id: part.toolCallId,
+    name: part.toolName,
+    input: part.input ?? {},
+    result: part.output ?? part.error,
+    isError: part.state === "error",
+  };
 }
 
-export interface UIMessage {
-    id: string
-    role: 'user' | 'assistant'
-    parts: MessagePart[]
-    thinkingContent?: string
-    createdAt: Date
-    inputTokens?: number
-    outputTokens?: number
-}
+export type UIMessage = {
+  id: string;
+  role: "user" | "assistant";
+  parts: MessagePart[];
+  thinkingContent?: string;
+  createdAt: Date;
+  inputTokens?: number;
+  outputTokens?: number;
+};
 
-export interface AgentEvent {
-    type: string
-    delta?: string
-    toolCallId?: string
-    toolName?: string
-    params?: unknown
-    result?: unknown
-    error?: string
-    metrics?: {
-        inputTokens?: number
-        outputTokens?: number
-    }
-    finalOutput?: string
-}
+export type AgentEvent = {
+  type: string;
+  delta?: string;
+  toolCallId?: string;
+  toolName?: string;
+  params?: unknown;
+  result?: unknown;
+  error?: string;
+  metrics?: {
+    inputTokens?: number;
+    outputTokens?: number;
+  };
+  finalOutput?: string;
+};
 
 export class ChatAdapter {
-    private messages: Map<string, UIMessage> = new Map()
-    private currentAssistantId: string | null = null
-    private pendingToolCalls: Map<string, string> = new Map()
-    private status: AgentStatus = 'idle'
+  private messages: Map<string, UIMessage> = new Map();
+  private currentAssistantId: string | null = null;
+  private pendingToolCalls: Map<string, string> = new Map();
+  private status: AgentStatus = "idle";
 
-    processEvent(event: AgentEvent): UIMessage[] {
-        const changedMessages: UIMessage[] = []
+  processEvent(event: AgentEvent): UIMessage[] {
+    const changedMessages: UIMessage[] = [];
 
-        switch (event.type) {
-            case 'session_created':
-                break
+    switch (event.type) {
+      case "session_created":
+        break;
 
-            case 'content_delta': {
-                const { delta } = event
-                if (delta) {
-                    const msg = this.updateCurrentAssistant((m) => {
-                        const lastPart = m.parts[m.parts.length - 1]
+      case "content_delta": {
+        const { delta } = event;
+        if (delta) {
+          const msg = this.updateCurrentAssistant((m) => {
+            const lastPart = m.parts[m.parts.length - 1];
 
-                        if (lastPart && lastPart.type === 'text') {
-                            lastPart.text += delta
-                        } else {
-                            const hasContent = m.parts.length > 0
-                            const text = hasContent ? `\n${delta}` : delta
-                            m.parts.push({ type: 'text', text })
-                        }
-
-                        return m
-                    })
-                    if (msg) changedMessages.push(msg)
-                    this.status = 'streaming'
-                }
-                break
+            if (lastPart && lastPart.type === "text") {
+              lastPart.text += delta;
+            } else {
+              const hasContent = m.parts.length > 0;
+              const text = hasContent ? `\n${delta}` : delta;
+              m.parts.push({ type: "text", text });
             }
 
-            case 'thinking_delta': {
-                const { delta } = event
-                if (delta) {
-                    const msg = this.updateCurrentAssistant((m) => {
-                        m.thinkingContent = (m.thinkingContent || '') + delta
-                        return m
-                    })
-                    if (msg) changedMessages.push(msg)
-                    this.status = 'streaming'
-                }
-                break
-            }
-
-            case 'tool_call_start': {
-                const { toolCallId, toolName, params } = event
-                if (toolCallId && toolName) {
-                    this.pendingToolCalls.set(toolCallId, toolName)
-
-                    const msg = this.updateCurrentAssistant((m) => {
-                        m.parts.push({
-                            type: 'tool',
-                            toolCallId,
-                            toolName,
-                            state: 'executing',
-                            input: isRecord(params) ? params : undefined,
-                        })
-                        return m
-                    })
-                    if (msg) changedMessages.push(msg)
-                    this.status = 'executing_tools'
-                }
-                break
-            }
-
-            case 'tool_call_complete':
-                if (event.toolCallId) {
-                    const msg = this.updateCurrentAssistant((m) => {
-                        const part = m.parts.find(
-                            (p): p is ToolPart =>
-                                p.type === 'tool' && p.toolCallId === event.toolCallId
-                        )
-
-                        if (part) {
-                            part.state = 'completed'
-                            part.output = typeof event.result === 'string' ? event.result : undefined
-                        }
-
-                        return m
-                    })
-                    if (msg) changedMessages.push(msg)
-                    this.pendingToolCalls.delete(event.toolCallId)
-                    this.status = 'streaming'
-                }
-                break
-
-            case 'tool_call_error':
-                if (event.toolCallId) {
-                    const msg = this.updateCurrentAssistant((m) => {
-                        const part = m.parts.find(
-                            (p): p is ToolPart =>
-                                p.type === 'tool' && p.toolCallId === event.toolCallId
-                        )
-
-                        if (part) {
-                            part.state = 'error'
-                            part.error = event.error
-                        }
-
-                        return m
-                    })
-                    if (msg) changedMessages.push(msg)
-                    this.pendingToolCalls.delete(event.toolCallId)
-                }
-                break
-
-            case 'metrics_update': {
-                const { metrics } = event
-                if (metrics) {
-                    const msg = this.updateCurrentAssistant((m) => {
-                        m.inputTokens = (m.inputTokens || 0) + (metrics.inputTokens || 0)
-                        m.outputTokens = (m.outputTokens || 0) + (metrics.outputTokens || 0)
-                        return m
-                    })
-                    if (msg) changedMessages.push(msg)
-                }
-                break
-            }
-
-            case 'execution_complete': {
-                const { metrics } = event
-                if (metrics) {
-                    const msg = this.updateCurrentAssistant((m) => {
-                        m.inputTokens = metrics.inputTokens
-                        m.outputTokens = metrics.outputTokens
-                        return m
-                    })
-                    if (msg) changedMessages.push(msg)
-                }
-                this.status = 'idle'
-                break
-            }
-
-            case 'error':
-                this.status = 'error'
-                break
-
-            case 'done':
-                this.currentAssistantId = null
-                this.status = 'idle'
-                break
+            return m;
+          });
+          if (msg) changedMessages.push(msg);
+          this.status = "streaming";
         }
+        break;
+      }
 
-        return changedMessages
-    }
-
-    addUserMessage(id: string, content: string): UIMessage {
-        const message: UIMessage = {
-            id,
-            role: 'user',
-            parts: [{ type: 'text', text: content }],
-            createdAt: new Date(),
+      case "thinking_delta": {
+        const { delta } = event;
+        if (delta) {
+          const msg = this.updateCurrentAssistant((m) => {
+            m.thinkingContent = (m.thinkingContent || "") + delta;
+            return m;
+          });
+          if (msg) changedMessages.push(msg);
+          this.status = "streaming";
         }
-        this.messages.set(id, message)
-        return message
-    }
+        break;
+      }
 
-    startAssistantMessage(id: string): UIMessage {
-        const message: UIMessage = {
-            id,
-            role: 'assistant',
-            parts: [],
-            createdAt: new Date(),
+      case "tool_call_start": {
+        const { toolCallId, toolName, params } = event;
+        if (toolCallId && toolName) {
+          this.pendingToolCalls.set(toolCallId, toolName);
+
+          const msg = this.updateCurrentAssistant((m) => {
+            m.parts.push({
+              type: "tool",
+              toolCallId,
+              toolName,
+              state: "executing",
+              input: isRecord(params) ? params : undefined,
+            });
+            return m;
+          });
+          if (msg) changedMessages.push(msg);
+          this.status = "executing_tools";
         }
-        this.messages.set(id, message)
-        this.currentAssistantId = id
-        return message
+        break;
+      }
+
+      case "tool_call_complete":
+        if (event.toolCallId) {
+          const msg = this.updateCurrentAssistant((m) => {
+            const part = m.parts.find(
+              (p): p is ToolPart =>
+                p.type === "tool" && p.toolCallId === event.toolCallId,
+            );
+
+            if (part) {
+              part.state = "completed";
+              part.output =
+                typeof event.result === "string" ? event.result : undefined;
+            }
+
+            return m;
+          });
+          if (msg) changedMessages.push(msg);
+          this.pendingToolCalls.delete(event.toolCallId);
+          this.status = "streaming";
+        }
+        break;
+
+      case "tool_call_error":
+        if (event.toolCallId) {
+          const msg = this.updateCurrentAssistant((m) => {
+            const part = m.parts.find(
+              (p): p is ToolPart =>
+                p.type === "tool" && p.toolCallId === event.toolCallId,
+            );
+
+            if (part) {
+              part.state = "error";
+              part.error = event.error;
+            }
+
+            return m;
+          });
+          if (msg) changedMessages.push(msg);
+          this.pendingToolCalls.delete(event.toolCallId);
+        }
+        break;
+
+      case "metrics_update": {
+        const { metrics } = event;
+        if (metrics) {
+          const msg = this.updateCurrentAssistant((m) => {
+            m.inputTokens = (m.inputTokens || 0) + (metrics.inputTokens || 0);
+            m.outputTokens =
+              (m.outputTokens || 0) + (metrics.outputTokens || 0);
+            return m;
+          });
+          if (msg) changedMessages.push(msg);
+        }
+        break;
+      }
+
+      case "execution_complete": {
+        const { metrics } = event;
+        if (metrics) {
+          const msg = this.updateCurrentAssistant((m) => {
+            m.inputTokens = metrics.inputTokens;
+            m.outputTokens = metrics.outputTokens;
+            return m;
+          });
+          if (msg) changedMessages.push(msg);
+        }
+        this.status = "idle";
+        break;
+      }
+
+      case "error":
+        this.status = "error";
+        break;
+
+      case "done":
+        this.currentAssistantId = null;
+        this.status = "idle";
+        break;
     }
 
-    getStatus(): AgentStatus {
-        return this.status
-    }
+    return changedMessages;
+  }
 
-    getMessages(): UIMessage[] {
-        return Array.from(this.messages.values())
-    }
+  addUserMessage(id: string, content: string): UIMessage {
+    const message: UIMessage = {
+      id,
+      role: "user",
+      parts: [{ type: "text", text: content }],
+      createdAt: new Date(),
+    };
+    this.messages.set(id, message);
+    return message;
+  }
 
-    getMessage(id: string): UIMessage | undefined {
-        return this.messages.get(id)
-    }
+  startAssistantMessage(id: string): UIMessage {
+    const message: UIMessage = {
+      id,
+      role: "assistant",
+      parts: [],
+      createdAt: new Date(),
+    };
+    this.messages.set(id, message);
+    this.currentAssistantId = id;
+    return message;
+  }
 
-    extractToolCalls(message: UIMessage): ToolPartView[] {
-        return message.parts
-            .filter((p): p is ToolPart => p.type === 'tool' && p.state !== 'executing')
-            .map(toolPartView)
-    }
+  getStatus(): AgentStatus {
+    return this.status;
+  }
 
-    getTextContent(message: UIMessage): string {
-        return message.parts
-            .filter((p): p is TextPart => p.type === 'text')
-            .map((p) => p.text)
-            .join('')
-    }
+  getMessages(): UIMessage[] {
+    return Array.from(this.messages.values());
+  }
 
-    clear(): void {
-        this.messages.clear()
-        this.currentAssistantId = null
-        this.pendingToolCalls.clear()
-        this.status = 'idle'
-    }
+  getMessage(id: string): UIMessage | undefined {
+    return this.messages.get(id);
+  }
 
-    private updateCurrentAssistant(
-        updater: (message: UIMessage) => UIMessage
-    ): UIMessage | null {
-        if (!this.currentAssistantId) return null
+  extractToolCalls(message: UIMessage): ToolPartView[] {
+    return message.parts
+      .filter(
+        (p): p is ToolPart => p.type === "tool" && p.state !== "executing",
+      )
+      .map(toolPartView);
+  }
 
-        const message = this.messages.get(this.currentAssistantId)
-        if (!message) return null
+  getTextContent(message: UIMessage): string {
+    return message.parts
+      .filter((p): p is TextPart => p.type === "text")
+      .map((p) => p.text)
+      .join("");
+  }
 
-        const updated = updater(message)
-        this.messages.set(this.currentAssistantId, updated)
-        return updated
-    }
+  clear(): void {
+    this.messages.clear();
+    this.currentAssistantId = null;
+    this.pendingToolCalls.clear();
+    this.status = "idle";
+  }
+
+  private updateCurrentAssistant(
+    updater: (message: UIMessage) => UIMessage,
+  ): UIMessage | null {
+    if (!this.currentAssistantId) return null;
+
+    const message = this.messages.get(this.currentAssistantId);
+    if (!message) return null;
+
+    const updated = updater(message);
+    this.messages.set(this.currentAssistantId, updated);
+    return updated;
+  }
 }
 
-export const chatAdapter = new ChatAdapter()
+export const chatAdapter = new ChatAdapter();

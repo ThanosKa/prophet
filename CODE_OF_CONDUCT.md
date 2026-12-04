@@ -7,6 +7,7 @@ We pledge to make participation in the Prophet project a harassment-free experie
 ## Our Standards
 
 **Examples of positive behavior:**
+
 - Using welcoming and inclusive language
 - Being respectful of differing viewpoints and experiences
 - Gracefully accepting constructive criticism
@@ -14,6 +15,7 @@ We pledge to make participation in the Prophet project a harassment-free experie
 - Showing empathy towards other community members
 
 **Examples of unacceptable behavior:**
+
 - Trolling, insulting or derogatory comments, and personal attacks
 - Public or private harassment
 - Publishing others' private information without explicit permission
@@ -33,6 +35,7 @@ This Code of Conduct applies within all project spaces, including the repository
 ## Enforcement Process
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be reported by:
+
 - Opening a private issue in the repository
 - Contacting the project maintainer at [ThanosKa](https://github.com/ThanosKa)
 

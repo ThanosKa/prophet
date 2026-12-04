@@ -1,18 +1,22 @@
-import type { ToolName, ToolUse, ContentBlock } from "../schemas/agent";
+import type {
+  ToolName,
+  ToolUse,
+  ContentBlock,
+} from "@prophet/shared/schemas/agent";
 
-export interface WebSearchSource {
+export type WebSearchSource = {
   url: string;
   title: string;
   pageAge?: string | null;
-}
+};
 
-export interface WebSearchCitationRef {
+export type WebSearchCitationRef = {
   url: string;
   title: string;
   citedText: string;
-}
+};
 
-export interface ToolDefinition {
+export type ToolDefinition = {
   name: ToolName;
   description: string;
   input_schema: {
@@ -20,9 +24,9 @@ export interface ToolDefinition {
     properties: Record<string, unknown>;
     required: string[];
   };
-}
+};
 
-export interface AgentMetrics {
+export type AgentMetrics = {
   inputTokens: number;
   cacheCreationInputTokens?: number;
   cacheReadInputTokens?: number;
@@ -31,7 +35,7 @@ export interface AgentMetrics {
   durationMs?: number;
   webSearchRequests?: number;
   webSearchCostCents?: number;
-}
+};
 
 export type AgentStatus =
   | "idle"
@@ -45,16 +49,44 @@ export type AgentLoopEvent =
   | { type: "session_resumed"; sessionId: string; itemCount: number }
   | { type: "content_delta"; delta: string }
   | { type: "thinking_delta"; delta: string }
-  | { type: "tool_call_start"; toolName: ToolName; params: unknown; toolCallId: string }
-  | { type: "tool_call_complete"; toolName: ToolName; result: unknown; toolCallId: string }
-  | { type: "tool_call_error"; toolName: ToolName; error: string; toolCallId: string }
+  | {
+      type: "tool_call_start";
+      toolName: ToolName;
+      params: unknown;
+      toolCallId: string;
+    }
+  | {
+      type: "tool_call_complete";
+      toolName: ToolName;
+      result: unknown;
+      toolCallId: string;
+    }
+  | {
+      type: "tool_call_error";
+      toolName: ToolName;
+      error: string;
+      toolCallId: string;
+    }
   | { type: "web_search_start"; toolUseId: string; query: string }
-  | { type: "web_search_results"; toolUseId: string; sources: WebSearchSource[] }
+  | {
+      type: "web_search_results";
+      toolUseId: string;
+      sources: WebSearchSource[];
+    }
   | { type: "web_search_error"; toolUseId: string; errorCode: string }
   | { type: "citations"; citations: WebSearchCitationRef[] }
   | { type: "metrics_update"; metrics: AgentMetrics }
   | { type: "execution_complete"; finalOutput: string; metrics: AgentMetrics }
-  | { type: "error"; error: string; code?: string; details?: { pricingUrl?: string; retryAfter?: number; remaining?: number } }
+  | {
+      type: "error";
+      error: string;
+      code?: string;
+      details?: {
+        pricingUrl?: string;
+        retryAfter?: number;
+        remaining?: number;
+      };
+    }
   | {
       type: "done";
       usage?: {
@@ -70,7 +102,7 @@ export type AgentLoopEvent =
 
 export type AgentEvent = AgentLoopEvent;
 
-export interface AgentStreamEvent {
+export type AgentStreamEvent = {
   type:
     | "content_delta"
     | "thinking_delta"
@@ -121,9 +153,9 @@ export interface AgentStreamEvent {
   params?: unknown;
   input?: Record<string, unknown>;
   result?: unknown;
-}
+};
 
-export interface AgentMessage {
+export type AgentMessage = {
   id: string;
   chatId: string;
   role: "user" | "assistant";
@@ -134,18 +166,18 @@ export interface AgentMessage {
   outputTokens?: number;
   costCents?: number;
   createdAt: Date;
-}
+};
 
-export interface ToolCall {
+export type ToolCall = {
   id: string;
   name: ToolName;
   input: Record<string, unknown>;
   result?: string;
   isError?: boolean;
   durationMs?: number;
-}
+};
 
-export interface SnapshotNode {
+export type SnapshotNode = {
   uid: string;
   role: string;
   name: string;
@@ -157,29 +189,29 @@ export interface SnapshotNode {
   selected?: boolean;
   backendDOMNodeId?: number;
   children: SnapshotNode[];
-}
+};
 
-export interface Snapshot {
+export type Snapshot = {
   root: SnapshotNode;
   tabId: number;
   url: string;
   title: string;
   timestamp: number;
-}
+};
 
-export interface ScreenshotResult {
+export type ScreenshotResult = {
   base64: string;
   mimeType: "image/png" | "image/jpeg";
   width: number;
   height: number;
-}
+};
 
-export interface PageContent {
+export type PageContent = {
   url: string;
   title: string;
   text: string;
   html?: string;
-}
+};
 
 export type ScrollDirection =
   | "up"
@@ -189,9 +221,9 @@ export type ScrollDirection =
   | "top"
   | "bottom";
 
-export interface ToolExecutionResult {
+export type ToolExecutionResult = {
   success: boolean;
   data?: unknown;
   error?: string;
   durationMs?: number;
-}
+};

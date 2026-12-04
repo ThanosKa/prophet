@@ -1,45 +1,58 @@
-export interface BlogPost {
-  slug: string
-  title: string
-  description: string
-  content: string
-  date: string
-  lastModified?: string
-  readingTime: string
-  category: string
-  keywords: string[]
-  faq?: { question: string; answer: string }[]
-}
+export type BlogPost = {
+  slug: string;
+  title: string;
+  description: string;
+  content: string;
+  date: string;
+  lastModified?: string;
+  readingTime: string;
+  category: string;
+  keywords: string[];
+  faq?: { question: string; answer: string }[];
+};
 
 const chatgptVsClaudeExtension: BlogPost = {
-  slug: 'chatgpt-vs-claude-chrome-extension',
-  title: 'Does ChatGPT Have a Chrome Extension Like Claude? (2026)',
-  description: 'Yes. OpenAI\'s ChatGPT extension now reads and acts in your tabs, like Claude in Chrome. Plans, browsers and pricing compared, plus a pay-per-use option.',
-  date: '2026-03-05',
-  lastModified: '2026-11-18',
-  readingTime: '7 min read',
-  category: 'Comparisons',
-  keywords: ['does chatgpt have a chrome extension like claude', 'chatgpt vs claude chrome extension', 'chatgpt chrome extension', 'claude chrome extension', 'claude in chrome vs chatgpt'],
+  slug: "chatgpt-vs-claude-chrome-extension",
+  title: "Does ChatGPT Have a Chrome Extension Like Claude? (2026)",
+  description:
+    "Yes. OpenAI's ChatGPT extension now reads and acts in your tabs, like Claude in Chrome. Plans, browsers and pricing compared, plus a pay-per-use option.",
+  date: "2026-03-05",
+  lastModified: "2026-11-18",
+  readingTime: "7 min read",
+  category: "Comparisons",
+  keywords: [
+    "does chatgpt have a chrome extension like claude",
+    "chatgpt vs claude chrome extension",
+    "chatgpt chrome extension",
+    "claude chrome extension",
+    "claude in chrome vs chatgpt",
+  ],
   faq: [
     {
-      question: 'Does ChatGPT have a Chrome extension like Claude?',
-      answer: 'Yes. OpenAI\'s official "ChatGPT" extension in the Chrome Web Store (offered by OpenAI, updated November 3, 2026) can pull in context from your tabs, summarize and answer questions about any tab, and take action in your tabs. That puts it in the same category as Anthropic\'s Claude in Chrome, which reads, clicks and navigates websites alongside you. OpenAI\'s older "ChatGPT search" extension mainly makes ChatGPT search your default search engine.',
+      question: "Does ChatGPT have a Chrome extension like Claude?",
+      answer:
+        'Yes. OpenAI\'s official "ChatGPT" extension in the Chrome Web Store (offered by OpenAI, updated November 3, 2026) can pull in context from your tabs, summarize and answer questions about any tab, and take action in your tabs. That puts it in the same category as Anthropic\'s Claude in Chrome, which reads, clicks and navigates websites alongside you. OpenAI\'s older "ChatGPT search" extension mainly makes ChatGPT search your default search engine.',
     },
     {
-      question: 'Which plans can use the ChatGPT and Claude Chrome extensions?',
-      answer: 'Claude in Chrome is available on paid Claude plans only (Pro, Max, Ultra, Team and Enterprise), per Anthropic\'s help center. The ChatGPT extension\'s Chrome Web Store listing does not say which ChatGPT plans can use it (checked November 16, 2026), so check your plan in ChatGPT. Prophet needs no Claude or ChatGPT subscription: it starts with $0.07 in free credits and paid plans start at $9.99/month for $10 in credits.',
+      question: "Which plans can use the ChatGPT and Claude Chrome extensions?",
+      answer:
+        "Claude in Chrome is available on paid Claude plans only (Pro, Max, Ultra, Team and Enterprise), per Anthropic's help center. The ChatGPT extension's Chrome Web Store listing does not say which ChatGPT plans can use it (checked November 16, 2026), so check your plan in ChatGPT. Prophet needs no Claude or ChatGPT subscription: it starts with $0.07 in free credits and paid plans start at $9.99/month for $10 in credits.",
     },
     {
-      question: 'Do the ChatGPT and Claude extensions work outside Chrome?',
-      answer: 'Anthropic says Claude in Chrome works in Google Chrome only, not in other Chromium browsers or on mobile. OpenAI\'s Chrome Web Store listing says the ChatGPT extension also works in other Chromium-based browsers, including Microsoft Edge, Brave and Opera (checked November 18, 2026).',
+      question: "Do the ChatGPT and Claude extensions work outside Chrome?",
+      answer:
+        "Anthropic says Claude in Chrome works in Google Chrome only, not in other Chromium browsers or on mobile. OpenAI's Chrome Web Store listing says the ChatGPT extension also works in other Chromium-based browsers, including Microsoft Edge, Brave and Opera (checked November 18, 2026).",
     },
     {
-      question: 'How is Prophet different from Claude in Chrome and the ChatGPT extension?',
-      answer: 'Prophet runs Claude (Haiku 5.5, Sonnet 5.5 or Opus 5.5, your choice per chat) in Chrome\'s side panel and reads the page as an accessibility tree, with an ID for every element, instead of working from pixels. It has 19 browser tools for clicking, typing, navigating, scrolling, waiting and managing tabs, and it bills per use in credits rather than through a monthly AI subscription. Its code is public on GitHub.',
+      question:
+        "How is Prophet different from Claude in Chrome and the ChatGPT extension?",
+      answer:
+        "Prophet runs Claude (Haiku 5.5, Sonnet 5.5 or Opus 5.5, your choice per chat) in Chrome's side panel and reads the page as an accessibility tree, with an ID for every element, instead of working from pixels. It has 19 browser tools for clicking, typing, navigating, scrolling, waiting and managing tabs, and it bills per use in credits rather than through a monthly AI subscription. Its code is public on GitHub.",
     },
     {
-      question: 'What happens to page content when an AI extension reads it?',
-      answer: 'All three send what they read to their AI model in the cloud. Prophet sends page text to Claude through its own API over HTTPS and does not store page content in its database; it does store your chat messages so your history is there next time. For Claude in Chrome and the ChatGPT extension, the provider\'s own privacy policy applies (Anthropic\'s or OpenAI\'s). Whichever you use, read the permissions the extension asks for before installing.',
+      question: "What happens to page content when an AI extension reads it?",
+      answer:
+        "All three send what they read to their AI model in the cloud. Prophet sends page text to Claude through its own API over HTTPS and does not store page content in its database; it does store your chat messages so your history is there next time. For Claude in Chrome and the ChatGPT extension, the provider's own privacy policy applies (Anthropic's or OpenAI's). Whichever you use, read the permissions the extension asks for before installing.",
     },
   ],
   content: `
@@ -84,38 +97,51 @@ const chatgptVsClaudeExtension: BlogPost = {
 <li><strong>You want Claude without a monthly AI subscription, or want to choose between Haiku, Sonnet and Opus per task:</strong> try <a href="/">Prophet</a> with the free $0.07 credit and pay per use from there.</li>
 </ul>
 <p>For a wider list that includes non-Claude tools, see the <a href="/best-ai-chrome-extensions">best AI Chrome extensions</a>.</p>
-`
-}
+`,
+};
 
 const claudeModelComparison: BlogPost = {
-  slug: 'claude-haiku-vs-sonnet-vs-opus',
-  title: 'Claude Haiku vs Sonnet vs Opus 5.5: Cost and When to Use',
-  description: 'Haiku $0.10/$0.50, Sonnet $2/$10, Opus $4/$20 per million tokens. Which to pick for extraction, chat and hard reasoning, with real per-task costs.',
-  date: '2026-02-28',
-  lastModified: '2026-05-19',
-  readingTime: '10 min read',
-  category: 'Guides',
-  keywords: ['claude haiku vs sonnet vs opus', 'claude models comparison', 'claude haiku', 'claude sonnet', 'claude opus', 'which claude model'],
+  slug: "claude-haiku-vs-sonnet-vs-opus",
+  title: "Claude Haiku vs Sonnet vs Opus 5.5: Cost and When to Use",
+  description:
+    "Haiku $0.10/$0.50, Sonnet $2/$10, Opus $4/$20 per million tokens. Which to pick for extraction, chat and hard reasoning, with real per-task costs.",
+  date: "2026-02-28",
+  lastModified: "2026-05-19",
+  readingTime: "10 min read",
+  category: "Guides",
+  keywords: [
+    "claude haiku vs sonnet vs opus",
+    "claude models comparison",
+    "claude haiku",
+    "claude sonnet",
+    "claude opus",
+    "which claude model",
+  ],
   faq: [
     {
-      question: 'Which Claude model should I use?',
-      answer: 'Default to Sonnet 5.5. It handles roughly 80% of professional tasks (code review, document analysis, writing) at $2/$10 per million input/output tokens — about 40% cheaper than Opus. Switch to Haiku 5.5 ($0.10/$0.50 per Mtok) for high-volume or simple tasks, and to Opus 5.5 ($4/$20 per Mtok) only when Sonnet output feels shallow.',
+      question: "Which Claude model should I use?",
+      answer:
+        "Default to Sonnet 5.5. It handles roughly 80% of professional tasks (code review, document analysis, writing) at $2/$10 per million input/output tokens — about 40% cheaper than Opus. Switch to Haiku 5.5 ($0.10/$0.50 per Mtok) for high-volume or simple tasks, and to Opus 5.5 ($4/$20 per Mtok) only when Sonnet output feels shallow.",
     },
     {
-      question: 'How much does each Claude model cost per message?',
-      answer: 'On API list prices (May 2026): a typical Haiku 5.5 message costs about $0.0003, Sonnet 5.5 about $0.013, and Opus 5.5 about $0.035. Output tokens cost 3-5× more than input tokens across all three. A user sending 30 mixed-model messages/day spends roughly $10/month in raw API cost.',
+      question: "How much does each Claude model cost per message?",
+      answer:
+        "On API list prices (May 2026): a typical Haiku 5.5 message costs about $0.0003, Sonnet 5.5 about $0.013, and Opus 5.5 about $0.035. Output tokens cost 3-5× more than input tokens across all three. A user sending 30 mixed-model messages/day spends roughly $10/month in raw API cost.",
     },
     {
-      question: 'Is Claude Haiku good enough for everyday use?',
-      answer: 'For text transformation, summarization under 2,000 words, format conversion, and high-volume batch tasks, Haiku 5.5 produces output nearly identical to Sonnet at one-twentieth the cost. It falters on deep multi-step reasoning where holding many ideas simultaneously matters. Most users underuse Haiku and overspend on Sonnet.',
+      question: "Is Claude Haiku good enough for everyday use?",
+      answer:
+        "For text transformation, summarization under 2,000 words, format conversion, and high-volume batch tasks, Haiku 5.5 produces output nearly identical to Sonnet at one-twentieth the cost. It falters on deep multi-step reasoning where holding many ideas simultaneously matters. Most users underuse Haiku and overspend on Sonnet.",
     },
     {
-      question: 'When is Claude Opus 5.5 worth the cost?',
-      answer: 'Opus is justified for documents over 15,000 words, mathematical or legal reasoning, architecture-level code decisions, and tasks where missing a nuance is expensive. At $0.05/message in credits it costs roughly 2.5× Sonnet, so reserve it for high-stakes outputs. A user sending 5 Opus messages/day spends about $7.50/month — still less than Claude Pro\'s $20 flat rate.',
+      question: "When is Claude Opus 5.5 worth the cost?",
+      answer:
+        "Opus is justified for documents over 15,000 words, mathematical or legal reasoning, architecture-level code decisions, and tasks where missing a nuance is expensive. At $0.05/message in credits it costs roughly 2.5× Sonnet, so reserve it for high-stakes outputs. A user sending 5 Opus messages/day spends about $7.50/month — still less than Claude Pro's $20 flat rate.",
     },
     {
-      question: 'What is the context window for Claude models in 2026?',
-      answer: 'Haiku 5.5, Sonnet 5.5 and Opus 5.5 all support a 1,000,000-token context window — roughly 750,000 words. Longer conversations accumulate input tokens with every message, so a 20-turn chat may cost 5-10× more per message than the first turn even if your text length stays the same.',
+      question: "What is the context window for Claude models in 2026?",
+      answer:
+        "Haiku 5.5, Sonnet 5.5 and Opus 5.5 all support a 1,000,000-token context window — roughly 750,000 words. Longer conversations accumulate input tokens with every message, so a 20-turn chat may cost 5-10× more per message than the first turn even if your text length stays the same.",
     },
   ],
   content: `
@@ -250,38 +276,50 @@ const claudeModelComparison: BlogPost = {
 
 <h2>Bottom Line</h2>
 <p>Start with Sonnet for everything. It handles 80% of tasks well and costs 40% less than Opus. When you notice a response that feels shallow or misses nuance, switch to Opus for that specific conversation. When you are doing something simple and want a faster response, drop to Haiku. This adaptive approach maximizes quality while minimizing cost, and Prophet's per-message pricing makes the switching cost zero.</p>
-`
-}
+`,
+};
 
 const isClaudeAiFree: BlogPost = {
-  slug: 'is-claude-ai-free',
-  title: 'Is Claude AI Free? Sonnet 5.5 Limits + 5 Free Ways (2026)',
-  description: 'Yes, but the free tier caps Sonnet 5.5 at roughly 20-30 messages a day. Here are the exact limits, plus 5 ways to reach Opus 5.5 without $20/mo.',
-  date: '2026-02-20',
-  lastModified: '2026-05-19',
-  readingTime: '8 min read',
-  category: 'Guides',
-  keywords: ['is claude ai free', 'claude ai free tier', 'claude free trial', 'claude pro pricing', 'free ai chatbot'],
+  slug: "is-claude-ai-free",
+  title: "Is Claude AI Free? Sonnet 5.5 Limits + 5 Free Ways (2026)",
+  description:
+    "Yes, but the free tier caps Sonnet 5.5 at roughly 20-30 messages a day. Here are the exact limits, plus 5 ways to reach Opus 5.5 without $20/mo.",
+  date: "2026-02-20",
+  lastModified: "2026-05-19",
+  readingTime: "8 min read",
+  category: "Guides",
+  keywords: [
+    "is claude ai free",
+    "claude ai free tier",
+    "claude free trial",
+    "claude pro pricing",
+    "free ai chatbot",
+  ],
   faq: [
     {
-      question: 'Is Claude AI free?',
-      answer: 'Yes. Claude.ai\'s free tier offers Claude Sonnet 5.5 with a daily cap of roughly 10-30 messages depending on traffic (as of May 2026). The Anthropic API has no free tier but accepts deposits as low as $5. Prophet\'s Chrome extension gives a one-time $0.07 in free credits, enough to try Claude Haiku, with no card required.',
+      question: "Is Claude AI free?",
+      answer:
+        "Yes. Claude.ai's free tier offers Claude Sonnet 5.5 with a daily cap of roughly 10-30 messages depending on traffic (as of May 2026). The Anthropic API has no free tier but accepts deposits as low as $5. Prophet's Chrome extension gives a one-time $0.07 in free credits, enough to try Claude Haiku, with no card required.",
     },
     {
-      question: 'What are Claude\'s free tier limits?',
-      answer: 'Claude.ai\'s free tier permits roughly 10-30 messages per day with Sonnet 5.5 before triggering a cooldown. Limits are not officially published and vary with server load. Free users cannot access Opus 5.5, Projects, or larger file uploads, and are deprioritized during peak hours when paid subscribers maintain access.',
+      question: "What are Claude's free tier limits?",
+      answer:
+        "Claude.ai's free tier permits roughly 10-30 messages per day with Sonnet 5.5 before triggering a cooldown. Limits are not officially published and vary with server load. Free users cannot access Opus 5.5, Projects, or larger file uploads, and are deprioritized during peak hours when paid subscribers maintain access.",
     },
     {
-      question: 'Does Claude have a free trial?',
-      answer: 'Anthropic does not offer a time-limited Claude Pro trial. Instead, the claude.ai free tier acts as an indefinite evaluation with capped daily messages. For API access, new accounts may receive a small starter credit. To try Claude in your browser for free, Prophet\'s one-time $0.07 credit grant covers a first run on Haiku; Sonnet and Opus are pay-per-use after that.',
+      question: "Does Claude have a free trial?",
+      answer:
+        "Anthropic does not offer a time-limited Claude Pro trial. Instead, the claude.ai free tier acts as an indefinite evaluation with capped daily messages. For API access, new accounts may receive a small starter credit. To try Claude in your browser for free, Prophet's one-time $0.07 credit grant covers a first run on Haiku; Sonnet and Opus are pay-per-use after that.",
     },
     {
-      question: 'Is the Claude API free?',
-      answer: 'No — Anthropic\'s API is pure pay-per-use with no free tier. Prices as of May 2026: Haiku 5.5 at $0.10/$0.50 per million input/output tokens (prompts up to 100K tokens), Sonnet 5.5 at $2/$10, Opus 5.5 at $4/$20. Minimum deposit is $5. New AWS Bedrock and Google Cloud Vertex AI accounts sometimes include credits applicable to Claude calls.',
+      question: "Is the Claude API free?",
+      answer:
+        "No — Anthropic's API is pure pay-per-use with no free tier. Prices as of May 2026: Haiku 5.5 at $0.10/$0.50 per million input/output tokens (prompts up to 100K tokens), Sonnet 5.5 at $2/$10, Opus 5.5 at $4/$20. Minimum deposit is $5. New AWS Bedrock and Google Cloud Vertex AI accounts sometimes include credits applicable to Claude calls.",
     },
     {
-      question: 'Is Claude Pro free?',
-      answer: 'No. Claude Pro costs $20/month and unlocks Opus 5.5, higher rate limits, Projects, and larger file uploads. It does not include a free trial period. For users who need Opus access without committing to $20/month, pay-per-use platforms like Prophet ($9.99/month for $10 in credits) typically cost less for under ~50 messages/day.',
+      question: "Is Claude Pro free?",
+      answer:
+        "No. Claude Pro costs $20/month and unlocks Opus 5.5, higher rate limits, Projects, and larger file uploads. It does not include a free trial period. For users who need Opus access without committing to $20/month, pay-per-use platforms like Prophet ($9.99/month for $10 in credits) typically cost less for under ~50 messages/day.",
     },
   ],
   content: `
@@ -378,38 +416,50 @@ const isClaudeAiFree: BlogPost = {
 <p>This post covers the claude.ai free plan specifically. For the wider picture &mdash; including per-model free tier limits, why <a href="/free-claude-ai">free unlimited Claude Sonnet 5.5 does not exist</a>, and which "free Claude" sites are worth avoiding &mdash; see the full breakdown of <a href="/free-claude-ai">every free way to use Claude AI</a>.</p>
 <p>If you have decided the free caps are too tight, <a href="/blog/use-claude-without-subscription">using Claude without a subscription</a> walks through the pay-per-use route in detail, and <a href="/blog/pay-per-use-ai-vs-subscription">pay-per-use AI vs subscription pricing</a> works out where the break-even against a $20/month plan actually sits. To pick the right model for your workload before you spend anything, <a href="/blog/claude-haiku-vs-sonnet-vs-opus">Claude Haiku vs Sonnet vs Opus</a> shows where the extra cost per token is and is not worth paying.</p>
 <p>If what you actually want is Claude inside your browser rather than in a separate tab, the ranked list of <a href="/best-claude-chrome-extensions">Chrome extensions for Claude AI</a> covers which ones have a usable free tier and which gate Claude behind a subscription. Current Prophet credit tiers are on the <a href="/pricing">pricing page</a>.</p>
-`
-}
+`,
+};
 
 const useClaudeWithoutSubscription: BlogPost = {
-  slug: 'use-claude-without-subscription',
-  title: 'Use Claude Without a $20/mo Subscription: 5 Ways (2026)',
-  description: 'Five working routes to Claude with no Pro plan, including a free way to try Haiku in Chrome. What each one costs, what it caps, and who it suits.',
-  date: '2026-02-15',
-  lastModified: '2026-05-19',
-  readingTime: '10 min read',
-  category: 'Guides',
-  keywords: ['use claude without subscription', 'claude ai no subscription', 'claude pay per use', 'claude ai pricing', 'claude without paying monthly'],
+  slug: "use-claude-without-subscription",
+  title: "Use Claude Without a $20/mo Subscription: 5 Ways (2026)",
+  description:
+    "Five working routes to Claude with no Pro plan, including a free way to try Haiku in Chrome. What each one costs, what it caps, and who it suits.",
+  date: "2026-02-15",
+  lastModified: "2026-05-19",
+  readingTime: "10 min read",
+  category: "Guides",
+  keywords: [
+    "use claude without subscription",
+    "claude ai no subscription",
+    "claude pay per use",
+    "claude ai pricing",
+    "claude without paying monthly",
+  ],
   faq: [
     {
-      question: 'How can I use Claude AI without a subscription?',
-      answer: 'Four routes work as of May 2026: (1) claude.ai\'s free tier with Sonnet 5.5 and a daily message cap; (2) the Anthropic API at pay-per-use rates starting at $5 minimum deposit; (3) Prophet\'s $0.07 free credits to try Claude Haiku with browser integration, then pay-per-use access to all three models; (4) cloud platform credits via AWS Bedrock or Google Vertex AI.',
+      question: "How can I use Claude AI without a subscription?",
+      answer:
+        "Four routes work as of May 2026: (1) claude.ai's free tier with Sonnet 5.5 and a daily message cap; (2) the Anthropic API at pay-per-use rates starting at $5 minimum deposit; (3) Prophet's $0.07 free credits to try Claude Haiku with browser integration, then pay-per-use access to all three models; (4) cloud platform credits via AWS Bedrock or Google Vertex AI.",
     },
     {
-      question: 'Is there a Claude Pro alternative cheaper than $20/month?',
-      answer: 'Yes. Prophet Pro at $9.99/month includes $10 in credits and access to all three Claude models — half the price of Claude Pro for most usage profiles. A user sending 20 Sonnet messages/day consumes roughly $12/month in credits on Prophet. Claude Pro becomes cheaper only above roughly 33 Sonnet messages/day.',
+      question: "Is there a Claude Pro alternative cheaper than $20/month?",
+      answer:
+        "Yes. Prophet Pro at $9.99/month includes $10 in credits and access to all three Claude models — half the price of Claude Pro for most usage profiles. A user sending 20 Sonnet messages/day consumes roughly $12/month in credits on Prophet. Claude Pro becomes cheaper only above roughly 33 Sonnet messages/day.",
     },
     {
-      question: 'Can I use Claude Opus 5.5 without paying $20/month?',
-      answer: 'Yes, through pay-per-use. Anthropic locks Opus behind Claude Pro on claude.ai, but the API exposes it to anyone with a deposit. Prophet\'s pay-per-use credits work the same way: a $10 one-time credit purchase never expires and covers Opus too. For sustained Opus use, expect roughly $0.05 per message — light users still spend under $5/month on Opus this way.',
+      question: "Can I use Claude Opus 5.5 without paying $20/month?",
+      answer:
+        "Yes, through pay-per-use. Anthropic locks Opus behind Claude Pro on claude.ai, but the API exposes it to anyone with a deposit. Prophet's pay-per-use credits work the same way: a $10 one-time credit purchase never expires and covers Opus too. For sustained Opus use, expect roughly $0.05 per message — light users still spend under $5/month on Opus this way.",
     },
     {
-      question: 'Is pay-per-use cheaper than Claude Pro for occasional users?',
-      answer: 'For users sending under 30 messages/day, pay-per-use is almost always cheaper. Industry data suggests the average Claude Pro subscriber actively uses the service ~15 days per month, effectively paying full price for half the entitlement. Pay-per-use credits map 1:1 to consumption: spend $3 if you use $3 worth, not $20.',
+      question: "Is pay-per-use cheaper than Claude Pro for occasional users?",
+      answer:
+        "For users sending under 30 messages/day, pay-per-use is almost always cheaper. Industry data suggests the average Claude Pro subscriber actively uses the service ~15 days per month, effectively paying full price for half the entitlement. Pay-per-use credits map 1:1 to consumption: spend $3 if you use $3 worth, not $20.",
     },
     {
-      question: 'What is the cheapest way to use Claude AI in 2026?',
-      answer: 'Claude.ai\'s free tier costs nothing for casual Sonnet 5.5 chat within daily limits. For browser-integrated workflows, Prophet\'s $0.07 free credit is the lowest-cost way to try it on Haiku. The Anthropic API is cheapest per token at scale but requires writing code to invoke it — Prophet\'s backend handles that proxy and charges pay-per-use credits for it.',
+      question: "What is the cheapest way to use Claude AI in 2026?",
+      answer:
+        "Claude.ai's free tier costs nothing for casual Sonnet 5.5 chat within daily limits. For browser-integrated workflows, Prophet's $0.07 free credit is the lowest-cost way to try it on Haiku. The Anthropic API is cheapest per token at scale but requires writing code to invoke it — Prophet's backend handles that proxy and charges pay-per-use credits for it.",
     },
   ],
   content: `
@@ -515,30 +565,41 @@ const useClaudeWithoutSubscription: BlogPost = {
 <h2>Related reading</h2>
 <p>For the complete map of what is available at $0 &mdash; per-model free tier limits, why <a href="/free-claude-ai">free unlimited Claude Sonnet 5.5 is not a real offer</a>, and which free-Claude sites to avoid &mdash; start with <a href="/free-claude-ai">free Claude AI: every free tier and limit</a>. <a href="/blog/is-claude-ai-free">Is Claude AI free?</a> goes deeper on the claude.ai free plan specifically and how its caps tighten under load.</p>
 <p>To put numbers on your own usage before deciding, the <a href="/tools/ai-api-cost-calculator">AI API cost calculator</a> prices real message volume, <a href="/blog/claude-api-pricing-explained">Claude API pricing explained</a> covers how input, output and cached tokens bill differently, and <a href="/blog/hidden-costs-of-ai-subscriptions">the hidden costs of AI subscriptions</a> covers what a flat monthly fee charges you for in the months you barely use it. If you want Claude in the browser without a subscription, the <a href="/best-claude-chrome-extensions">best Chrome extensions for Claude AI</a> notes which ones require one, and <a href="/pricing">Prophet's credit pricing</a> shows the pay-per-use alternative.</p>
-`
-}
+`,
+};
 
 const summarizeWebPageWithAi: BlogPost = {
-  slug: 'summarize-web-page-with-ai',
-  title: 'How to Summarize the Current Webpage With AI (No Copy-Paste)',
-  description: 'Open a side panel that reads the active tab and type "Summarize this page in 5 bullets". The prompts that work on articles and docs, and where it fails.',
-  date: '2026-02-10',
-  lastModified: '2026-10-31',
-  readingTime: '8 min read',
-  category: 'Tutorials',
-  keywords: ['summarize the current webpage', 'summarize this page', 'summarize web page with ai', 'ai page summarizer', 'summarize article ai', 'ai summarization chrome extension'],
+  slug: "summarize-web-page-with-ai",
+  title: "How to Summarize the Current Webpage With AI (No Copy-Paste)",
+  description:
+    'Open a side panel that reads the active tab and type "Summarize this page in 5 bullets". The prompts that work on articles and docs, and where it fails.',
+  date: "2026-02-10",
+  lastModified: "2026-10-31",
+  readingTime: "8 min read",
+  category: "Tutorials",
+  keywords: [
+    "summarize the current webpage",
+    "summarize this page",
+    "summarize web page with ai",
+    "ai page summarizer",
+    "summarize article ai",
+    "ai summarization chrome extension",
+  ],
   faq: [
     {
-      question: 'How do I summarize the current webpage with AI?',
-      answer: 'Use an AI side panel that can read the active tab, so you never copy the text out. In Prophet: open the page, click the Prophet icon to open the Chrome side panel, and type "Summarize this page in 5 bullet points." Prophet reads the page through its accessibility tree and answers in the panel next to the page.',
+      question: "How do I summarize the current webpage with AI?",
+      answer:
+        'Use an AI side panel that can read the active tab, so you never copy the text out. In Prophet: open the page, click the Prophet icon to open the Chrome side panel, and type "Summarize this page in 5 bullet points." Prophet reads the page through its accessibility tree and answers in the panel next to the page.',
     },
     {
-      question: 'Can AI summarize a page I am logged into?',
-      answer: 'Yes, if the extension reads the page in your own browser. Prophet reads the tab you already have open, in your logged-in session, so it sees what you see on dashboards, internal docs and member-only articles. It cannot read content you do not have access to and does not bypass paywalls.',
+      question: "Can AI summarize a page I am logged into?",
+      answer:
+        "Yes, if the extension reads the page in your own browser. Prophet reads the tab you already have open, in your logged-in session, so it sees what you see on dashboards, internal docs and member-only articles. It cannot read content you do not have access to and does not bypass paywalls.",
     },
     {
-      question: 'How much does it cost to summarize a page with Prophet?',
-      answer: 'Prophet bills credits by the tokens each Turn uses, and every Turn costs at least 1 credit (1 cent). New accounts get a one-time $0.07 in credits, enough to try a few summaries on Claude Haiku 5.5. The usage dashboard shows the credits each request used.',
+      question: "How much does it cost to summarize a page with Prophet?",
+      answer:
+        "Prophet bills credits by the tokens each Turn uses, and every Turn costs at least 1 credit (1 cent). New accounts get a one-time $0.07 in credits, enough to try a few summaries on Claude Haiku 5.5. The usage dashboard shows the credits each request used.",
     },
   ],
   content: `
@@ -661,17 +722,24 @@ const summarizeWebPageWithAi: BlogPost = {
 <h2>Getting Started</h2>
 <p>Page summarization is one of the most immediately useful AI capabilities and one of the easiest to adopt. Install Prophet, open a page you would normally spend 10 minutes reading, and ask for a summary. The time savings compound quickly: summarizing just five articles per day at five minutes saved each reclaims over two hours per week.</p>
 <p>New accounts get a one-time $0.07 in credits, enough to try a few summaries on Haiku before you pick a plan. See <a href="/pricing">pricing</a> for what each plan includes, and <a href="/how-it-works">how it works</a> for a walkthrough of Prophet's browser integration features.</p>
-`
-}
+`,
+};
 
 const aiChromeExtensionForDevelopers: BlogPost = {
-  slug: 'ai-chrome-extension-for-developers',
-  title: 'AI Chrome Extension for Developers: Review Code In-Page',
-  description: 'Review a GitHub diff, debug a stack trace and search docs without leaving the tab. The prompts and workflows developers actually use daily.',
-  date: '2026-02-05',
-  readingTime: '12 min read',
-  category: 'Use Cases',
-  keywords: ['ai chrome extension for developers', 'ai code review extension', 'ai debugging chrome', 'developer ai tools', 'ai programming assistant browser'],
+  slug: "ai-chrome-extension-for-developers",
+  title: "AI Chrome Extension for Developers: Review Code In-Page",
+  description:
+    "Review a GitHub diff, debug a stack trace and search docs without leaving the tab. The prompts and workflows developers actually use daily.",
+  date: "2026-02-05",
+  readingTime: "12 min read",
+  category: "Use Cases",
+  keywords: [
+    "ai chrome extension for developers",
+    "ai code review extension",
+    "ai debugging chrome",
+    "developer ai tools",
+    "ai programming assistant browser",
+  ],
   content: `
 <p>Developers spend a surprising amount of time in the browser. Code review on GitHub, researching solutions on Stack Overflow, reading documentation, filing issues, updating project management tools, and reviewing CI/CD logs all happen in browser tabs. An AI assistant that lives in the browser and understands the page you are viewing can accelerate each of these workflows without requiring you to context-switch to a separate AI chat window.</p>
 <p>This guide covers practical developer use cases for Prophet, a Chrome extension that provides Claude AI in a persistent side panel with full page-reading capabilities and browser automation tools.</p>
@@ -790,17 +858,24 @@ const aiChromeExtensionForDevelopers: BlogPost = {
 <h2>Getting Started</h2>
 <p>Install Prophet and try it on your next code review. The workflow requires no configuration: navigate to a GitHub PR, open the side panel, and ask for a review. The AI reads the diff directly from the page, which means you do not need to copy and paste code or set up IDE integrations.</p>
 <p>Prophet's free tier includes enough credits for several dozen developer interactions, so you can evaluate it across multiple use cases before upgrading. Visit <a href="/how-it-works">how it works</a> for setup instructions and <a href="/pricing">pricing</a> for plan details.</p>
-`
-}
+`,
+};
 
 const aiFormFillingAutomation: BlogPost = {
-  slug: 'ai-form-filling-automation',
-  title: 'AI Form Filling: Automate Any Web Form Without Code',
-  description: 'Point an AI at a job application, CRM record or checkout and it fills the fields. How it works, where it breaks, and the prompts to use.',
-  date: '2026-01-30',
-  readingTime: '8 min read',
-  category: 'Tutorials',
-  keywords: ['ai form filling automation', 'ai autofill chrome', 'automate web forms ai', 'ai browser automation forms', 'ai data entry automation'],
+  slug: "ai-form-filling-automation",
+  title: "AI Form Filling: Automate Any Web Form Without Code",
+  description:
+    "Point an AI at a job application, CRM record or checkout and it fills the fields. How it works, where it breaks, and the prompts to use.",
+  date: "2026-01-30",
+  readingTime: "8 min read",
+  category: "Tutorials",
+  keywords: [
+    "ai form filling automation",
+    "ai autofill chrome",
+    "automate web forms ai",
+    "ai browser automation forms",
+    "ai data entry automation",
+  ],
   content: `
 <p>Web forms are one of the most tedious parts of working online. Job applications ask the same questions across every company. CRM updates require entering data from emails into multiple fields. Expense reports, vendor onboarding, customer intake forms, and survey responses all consume time that could be spent on higher-value work. AI-powered browser automation can fill these forms for you, and the technology has reached the point where it works reliably across most standard web forms.</p>
 
@@ -887,38 +962,51 @@ const aiFormFillingAutomation: BlogPost = {
 <h2>Getting Started</h2>
 <p>Start with a low-stakes form to build confidence. A newsletter signup, a feedback survey, or a test account registration form are good first targets. Once you see how Prophet identifies and fills fields, graduate to more complex forms like job applications and CRM updates.</p>
 <p>The free tier provides enough credits for several form-filling sessions. Install Prophet, navigate to a form, and tell the AI what data to enter. Visit <a href="/how-it-works">how it works</a> for a complete setup walkthrough.</p>
-`
-}
+`,
+};
 
 const payPerUseVsSubscription: BlogPost = {
-  slug: 'pay-per-use-ai-vs-subscription',
-  title: 'Pay-Per-Use AI vs Subscriptions: The Breakeven Math',
-  description: 'At what monthly usage does a $20 subscription beat paying per message? We ran the numbers for light, normal and heavy users. Full breakdown.',
-  date: '2026-01-25',
-  lastModified: '2026-05-19',
-  readingTime: '10 min read',
-  category: 'Comparisons',
-  keywords: ['pay per use ai vs subscription', 'ai pricing comparison', 'chatgpt plus worth it', 'claude pro worth it', 'ai cost calculator'],
+  slug: "pay-per-use-ai-vs-subscription",
+  title: "Pay-Per-Use AI vs Subscriptions: The Breakeven Math",
+  description:
+    "At what monthly usage does a $20 subscription beat paying per message? We ran the numbers for light, normal and heavy users. Full breakdown.",
+  date: "2026-01-25",
+  lastModified: "2026-05-19",
+  readingTime: "10 min read",
+  category: "Comparisons",
+  keywords: [
+    "pay per use ai vs subscription",
+    "ai pricing comparison",
+    "chatgpt plus worth it",
+    "claude pro worth it",
+    "ai cost calculator",
+  ],
   faq: [
     {
-      question: 'Is pay-per-use AI cheaper than ChatGPT Plus or Claude Pro?',
-      answer: 'For most users, yes. The average AI subscriber actively uses the service about 15 days per month, paying $20 for what works out to half the entitled access. Pay-per-use breaks even at roughly 33 Sonnet messages/day or 13 Opus messages/day. Users sending fewer than 15 messages/day typically save $10/month or more switching to per-credit pricing.',
+      question: "Is pay-per-use AI cheaper than ChatGPT Plus or Claude Pro?",
+      answer:
+        "For most users, yes. The average AI subscriber actively uses the service about 15 days per month, paying $20 for what works out to half the entitled access. Pay-per-use breaks even at roughly 33 Sonnet messages/day or 13 Opus messages/day. Users sending fewer than 15 messages/day typically save $10/month or more switching to per-credit pricing.",
     },
     {
-      question: 'When do AI subscriptions actually save money?',
-      answer: 'Subscriptions win above 50 mixed-model messages/day or in Opus-heavy workflows above 20 messages/day. They also win when rate limits are tolerable, when team features or claude.ai\'s Projects matter, or when fixed monthly budgeting is required for accounting reasons. Below those thresholds, pay-per-use almost always costs less.',
+      question: "When do AI subscriptions actually save money?",
+      answer:
+        "Subscriptions win above 50 mixed-model messages/day or in Opus-heavy workflows above 20 messages/day. They also win when rate limits are tolerable, when team features or claude.ai's Projects matter, or when fixed monthly budgeting is required for accounting reasons. Below those thresholds, pay-per-use almost always costs less.",
     },
     {
-      question: 'What is the break-even point between pay-per-use and Claude Pro?',
-      answer: 'Against Claude Pro\'s $20/month and current API rates: all-Haiku users break even around 67 messages/day (each Haiku message bills the 1-credit minimum), all-Sonnet around 51 messages/day, all-Opus around 19 messages/day. A typical 60% Sonnet / 30% Haiku / 10% Opus mix breaks even near 55 messages/day. Most knowledge workers send under 30, putting them firmly in pay-per-use\'s favor.',
+      question:
+        "What is the break-even point between pay-per-use and Claude Pro?",
+      answer:
+        "Against Claude Pro's $20/month and current API rates: all-Haiku users break even around 67 messages/day (each Haiku message bills the 1-credit minimum), all-Sonnet around 51 messages/day, all-Opus around 19 messages/day. A typical 60% Sonnet / 30% Haiku / 10% Opus mix breaks even near 55 messages/day. Most knowledge workers send under 30, putting them firmly in pay-per-use's favor.",
     },
     {
-      question: 'Does pay-per-use AI have hidden costs?',
-      answer: 'Two real ones. First, usage anxiety — some users self-censor follow-up questions when each costs visible credits, reducing the value extracted. Second, unpredictable monthly bills during heavy weeks. Tiered credit plans like Prophet\'s ($10, $30, or $60 monthly allocations) cap the upside while still costing less than flat subscriptions for typical use.',
+      question: "Does pay-per-use AI have hidden costs?",
+      answer:
+        "Two real ones. First, usage anxiety — some users self-censor follow-up questions when each costs visible credits, reducing the value extracted. Second, unpredictable monthly bills during heavy weeks. Tiered credit plans like Prophet's ($10, $30, or $60 monthly allocations) cap the upside while still costing less than flat subscriptions for typical use.",
     },
     {
-      question: 'Why don\'t AI companies offer rollover credits?',
-      answer: 'Most do not because unused subscription value is the primary source of margin — providers price plans assuming average users underuse them by 30-50%. Pay-per-use platforms remove that asymmetry: you pay only what you consume that month. Prophet\'s Subscription credits do not roll over either, but Purchased credits, bought once outside a plan, never expire.',
+      question: "Why don't AI companies offer rollover credits?",
+      answer:
+        "Most do not because unused subscription value is the primary source of margin — providers price plans assuming average users underuse them by 30-50%. Pay-per-use platforms remove that asymmetry: you pay only what you consume that month. Prophet's Subscription credits do not roll over either, but Purchased credits, bought once outside a plan, never expire.",
     },
   ],
   content: `
@@ -1065,18 +1153,25 @@ const payPerUseVsSubscription: BlogPost = {
 <h2>Where this argument gets tested</h2>
 <p>The subscription-versus-credits question plays out differently against each competitor, and the specific numbers matter more than the principle. <a href="/compare/prophet-vs-sider">Prophet vs Sider</a> covers Sider's four-tier ladder and the point at which its Unlimited plan becomes the cheaper option. <a href="/compare/prophet-vs-claude-in-chrome">Prophet vs Claude in Chrome</a> covers the $20 subscription floor that Anthropic's own extension sits behind. <a href="/compare/prophet-vs-merlin">Prophet vs Merlin</a> covers query-counting, which overcharges anyone who mostly asks short questions.</p>
 <p>For the mechanics underneath the pricing, <a href="/blog/claude-api-pricing-explained">Claude API pricing explained</a> shows why output tokens cost several times more than input, and <a href="/blog/hidden-costs-of-ai-subscriptions">the hidden costs of AI subscriptions</a> covers quota resets and unused months. If the goal is spending nothing at all, <a href="/free-claude-ai">free Claude AI: every free tier and limit</a> is the honest inventory. Current tiers are on the <a href="/pricing">Prophet pricing page</a>.</p>
-`
-}
+`,
+};
 
 const clientSideVsServerSideAiPrivacy: BlogPost = {
-  slug: 'client-side-vs-server-side-ai-privacy',
-  title: 'Client-Side vs Server-Side AI: Who Sees Your Page Data',
-  description: 'Every AI extension routes your page somewhere. Here is what actually leaves your machine in each architecture, and how to verify the claims.',
-  date: '2026-05-02',
-  lastModified: '2026-11-13',
-  readingTime: '12 min read',
-  category: 'Guides',
-  keywords: ['client side ai privacy', 'ai data privacy', 'local ai processing', 'browser ai privacy', 'server side ai'],
+  slug: "client-side-vs-server-side-ai-privacy",
+  title: "Client-Side vs Server-Side AI: Who Sees Your Page Data",
+  description:
+    "Every AI extension routes your page somewhere. Here is what actually leaves your machine in each architecture, and how to verify the claims.",
+  date: "2026-05-02",
+  lastModified: "2026-11-13",
+  readingTime: "12 min read",
+  category: "Guides",
+  keywords: [
+    "client side ai privacy",
+    "ai data privacy",
+    "local ai processing",
+    "browser ai privacy",
+    "server side ai",
+  ],
   content: `
 <p>Every time you use an AI-powered browser extension, your data takes a journey. Where that journey leads, who sees it along the way, and what happens to it at each stop are questions that most users never think to ask. But the difference between client-side and server-side AI processing fundamentally determines how much of your browsing activity is exposed to third parties. Understanding this distinction is not just a technical exercise. It is the foundation of making informed choices about the AI tools you trust with your data.</p>
 
@@ -1130,18 +1225,25 @@ const clientSideVsServerSideAiPrivacy: BlogPost = {
 <h2>Looking Forward</h2>
 <p>The distinction between client-side and server-side AI processing will become increasingly important as AI extensions become more capable. Extensions that today read page text will tomorrow analyze page layouts, monitor form interactions, and automate complex multi-step workflows. The more capable these tools become, the more data they access, and the more the privacy architecture matters.</p>
 <p>Prophet's approach of local page reading with capped server-side processing provides a template for how AI extensions can deliver powerful functionality without compromising user privacy. As you evaluate <a href="/best-ai-chrome-extensions">the best AI Chrome extensions</a> for your workflow, make privacy architecture a first-class criterion alongside features and pricing. The AI tool that sees everything you browse should be the one you trust the most.</p>
-`
-}
+`,
+};
 
 const aiExtensionsThatSellYourData: BlogPost = {
-  slug: 'ai-extensions-that-sell-your-data',
-  title: 'AI Extensions That Sell Your Data: 7 Red Flags to Check',
-  description: 'The permission requests, policy phrases and ownership changes that mean an extension is monetising you. Audit any extension in five minutes.',
-  date: '2026-05-04',
-  lastModified: '2026-11-05',
-  readingTime: '12 min read',
-  category: 'Guides',
-  keywords: ['ai extension data privacy', 'browser extension privacy', 'ai extensions selling data', 'chrome extension permissions', 'open source ai extension'],
+  slug: "ai-extensions-that-sell-your-data",
+  title: "AI Extensions That Sell Your Data: 7 Red Flags to Check",
+  description:
+    "The permission requests, policy phrases and ownership changes that mean an extension is monetising you. Audit any extension in five minutes.",
+  date: "2026-05-04",
+  lastModified: "2026-11-05",
+  readingTime: "12 min read",
+  category: "Guides",
+  keywords: [
+    "ai extension data privacy",
+    "browser extension privacy",
+    "ai extensions selling data",
+    "chrome extension permissions",
+    "open source ai extension",
+  ],
   content: `
 <p>The AI browser extension market has exploded over the past two years, and the rapid growth has attracted companies whose primary business model is not selling AI features to you. It is selling your data to someone else. A high install count or a strong Chrome Web Store rating does not tell you which kind of company you are dealing with.</p>
 <p>This is not a call to avoid AI extensions entirely. They provide genuine productivity benefits that are hard to replicate any other way. But you need to be able to distinguish between extensions that respect your data and those that treat it as a revenue stream. Here is how to spot the difference.</p>
@@ -1244,17 +1346,24 @@ const aiExtensionsThatSellYourData: BlogPost = {
 
 <h2>The Bottom Line</h2>
 <p>AI browser extensions are powerful tools, but that power comes with access to your browsing data. The extensions worth trusting are the ones with clear business models, minimal permissions, specific privacy policies, transparent AI provider relationships, stable ownership, and ideally open-source codebases. Before installing any AI extension, spend five minutes checking these criteria. It is a small investment that protects your data from becoming someone else's product.</p>
-`
-}
+`,
+};
 
 const aiChromeExtensionForCustomerSupport: BlogPost = {
-  slug: 'ai-chrome-extension-for-customer-support',
-  title: 'AI Chrome Extension for Customer Support Teams',
-  description: 'Summarise a ticket, draft the reply and search the knowledge base from one side panel. Real workflows that cut handle time, with prompts.',
-  date: '2026-05-06',
-  readingTime: '10 min read',
-  category: 'Use Cases',
-  keywords: ['ai customer support extension', 'ai chrome extension support', 'customer support ai tools', 'ticket summarization ai', 'ai response drafting'],
+  slug: "ai-chrome-extension-for-customer-support",
+  title: "AI Chrome Extension for Customer Support Teams",
+  description:
+    "Summarise a ticket, draft the reply and search the knowledge base from one side panel. Real workflows that cut handle time, with prompts.",
+  date: "2026-05-06",
+  readingTime: "10 min read",
+  category: "Use Cases",
+  keywords: [
+    "ai customer support extension",
+    "ai chrome extension support",
+    "customer support ai tools",
+    "ticket summarization ai",
+    "ai response drafting",
+  ],
   content: `
 <p>Customer support teams live in the browser. Zendesk, Intercom, Freshdesk, HubSpot, Salesforce Service Cloud &mdash; every major support platform runs in a browser tab. When your primary workspace is the browser, an AI assistant that integrates directly into that workspace can transform how your team handles tickets, drafts responses, and finds answers in your knowledge base.</p>
 <p>This guide covers three core workflows where AI Chrome extensions deliver measurable improvements for support teams: ticket summarization, response drafting, and knowledge base search. We will use Prophet as the reference tool, but the patterns apply broadly to AI browser extensions with page-reading capabilities.</p>
@@ -1322,17 +1431,24 @@ const aiChromeExtensionForCustomerSupport: BlogPost = {
 <p>Prophet's <a href="/pricing">credit-based pricing</a> scales with usage. A support agent sending 40-60 AI requests per day using Claude Haiku 5.5 (the fastest and most cost-effective model for summarization and drafting) would consume approximately $2-4 in credits per day, or $40-80 per agent per month. For a team of 10 agents, that is $400-800/month.</p>
 <p>Compare this to the labor cost savings. If each agent saves 1.5 hours per day (a conservative estimate based on the metrics above), that is 15 agent-hours saved daily, or roughly $3,000-5,000/month in labor costs for a 10-person team, depending on agent compensation. The return on investment is typically 4-6x within the first month.</p>
 <p>For teams ready to integrate AI into their support workflow, the combination of browser-native AI with the tools agents already use is the fastest path to measurable results. Start with summarization, expand to drafting, and build from there. Visit the <a href="/use-cases">use cases page</a> to see how other teams are using Prophet across different workflows.</p>
-`
-}
+`,
+};
 
 const aiChromeExtensionForProductManagers: BlogPost = {
-  slug: 'ai-chrome-extension-for-product-managers',
-  title: 'AI Chrome Extension for Product Managers',
-  description: 'Synthesise user interviews, scan a competitor page and draft the PRD without leaving Jira or Linear. The prompts PMs reuse every week.',
-  date: '2026-05-08',
-  readingTime: '10 min read',
-  category: 'Use Cases',
-  keywords: ['ai extension product managers', 'ai for product management', 'ai competitive analysis', 'prd drafting ai', 'jira ai extension'],
+  slug: "ai-chrome-extension-for-product-managers",
+  title: "AI Chrome Extension for Product Managers",
+  description:
+    "Synthesise user interviews, scan a competitor page and draft the PRD without leaving Jira or Linear. The prompts PMs reuse every week.",
+  date: "2026-05-08",
+  readingTime: "10 min read",
+  category: "Use Cases",
+  keywords: [
+    "ai extension product managers",
+    "ai for product management",
+    "ai competitive analysis",
+    "prd drafting ai",
+    "jira ai extension",
+  ],
   content: `
 <p>Product managers spend the majority of their workday in a browser. User interviews in Google Docs, analytics in Amplitude or Mixpanel, project management in Jira or Linear, competitive research across dozens of tabs, stakeholder communication in Slack and email. An AI assistant that operates natively in this environment can eliminate hours of context-switching and manual synthesis each week.</p>
 <p>This guide covers four workflows where AI Chrome extensions deliver the most value for PMs: user research synthesis, competitive analysis, PRD drafting, and Jira/Linear workflow optimization.</p>
@@ -1399,17 +1515,24 @@ const aiChromeExtensionForProductManagers: BlogPost = {
 <h2>Getting Started</h2>
 <p>The fastest way to integrate AI into your PM workflow is to start with the task you do most frequently and find least enjoyable. For most PMs, that is either competitive monitoring or ticket writing. Spend a week using the AI for that single workflow, develop prompts that produce output matching your standards, and then expand to additional workflows.</p>
 <p>Prophet's side panel stays open as you move between tabs, maintaining context across your research sources, analytics tools, and project management platforms. This persistent context is what makes browser-native AI more effective for PM workflows than standalone chat interfaces. Explore the full set of <a href="/tools">tools and capabilities</a> to see how the extension integrates with your existing workflow.</p>
-`
-}
+`,
+};
 
 const aiForFreelancersSaveTime: BlogPost = {
-  slug: 'ai-for-freelancers-save-time',
-  title: 'AI for Freelancers: Reclaim 10 Hours a Week',
-  description: 'Where the hours actually go for freelancers, and which four of them an AI side panel takes back. Proposals, client email, research, admin.',
-  date: '2026-05-10',
-  readingTime: '12 min read',
-  category: 'Use Cases',
-  keywords: ['ai for freelancers', 'freelancer productivity ai', 'ai proposal writing', 'freelancer ai tools', 'save time freelancing'],
+  slug: "ai-for-freelancers-save-time",
+  title: "AI for Freelancers: Reclaim 10 Hours a Week",
+  description:
+    "Where the hours actually go for freelancers, and which four of them an AI side panel takes back. Proposals, client email, research, admin.",
+  date: "2026-05-10",
+  readingTime: "12 min read",
+  category: "Use Cases",
+  keywords: [
+    "ai for freelancers",
+    "freelancer productivity ai",
+    "ai proposal writing",
+    "freelancer ai tools",
+    "save time freelancing",
+  ],
   content: `
 <p>Freelancers face a fundamental tension: every hour spent on non-billable work, proposals, client emails, research, invoicing, admin, is an hour not generating revenue. For most freelancers, non-billable work consumes 15 to 25 hours per week. That is 15 to 25 hours of unpaid labor that directly reduces your effective hourly rate.</p>
 <p>AI tools can compress much of this overhead. Not by replacing the skilled work your clients pay for, but by accelerating the operational tasks that surround it. Based on workflows from freelancers across design, development, writing, and consulting, here is how an AI Chrome extension can realistically save 10 or more hours per week.</p>
@@ -1488,18 +1611,25 @@ const aiForFreelancersSaveTime: BlogPost = {
 <h2>Getting Started This Week</h2>
 <p>Do not try to overhaul your entire workflow at once. Pick the single task that consumes the most non-billable time, likely proposal writing or client communication, and use AI for that one task for a full week. Measure the time difference. Once you have validated the savings on one workflow, expand to the next.</p>
 <p>The freelancers who get the most value from AI tools are not the ones who use them for everything. They are the ones who identify the specific bottlenecks in their workflow and apply AI precisely where it eliminates the most friction. Start there, measure the results, and expand deliberately.</p>
-`
-}
+`,
+};
 
 const mcpServersVsProphetBrowserAutomation: BlogPost = {
-  slug: 'mcp-servers-vs-prophet-browser-automation',
-  title: 'Playwright MCP vs Accessibility-Tree Browser Automation',
-  description: 'Two ways to give an AI a browser. One spins up a headless instance, one drives the tab you are in. Architecture, speed and when each wins.',
-  date: '2026-05-12',
-  lastModified: '2026-11-04',
-  readingTime: '12 min read',
-  category: 'Comparisons',
-  keywords: ['playwright mcp browser automation', 'mcp server browser', 'playwright vs prophet', 'browser automation ai', 'model context protocol browser'],
+  slug: "mcp-servers-vs-prophet-browser-automation",
+  title: "Playwright MCP vs Accessibility-Tree Browser Automation",
+  description:
+    "Two ways to give an AI a browser. One spins up a headless instance, one drives the tab you are in. Architecture, speed and when each wins.",
+  date: "2026-05-12",
+  lastModified: "2026-11-04",
+  readingTime: "12 min read",
+  category: "Comparisons",
+  keywords: [
+    "playwright mcp browser automation",
+    "mcp server browser",
+    "playwright vs prophet",
+    "browser automation ai",
+    "model context protocol browser",
+  ],
   content: `
 <p>Browser automation with AI has split into two distinct architectural camps. On one side, Model Context Protocol (MCP) servers like Playwright MCP run a headless browser instance that AI agents control through structured tool calls. On the other, extensions like Prophet embed AI directly into your existing browser session, reading and interacting with pages through Chrome's native APIs. Both approaches let AI agents click, type, navigate, and extract data from web pages, but they differ fundamentally in how they achieve it, and those differences determine which approach works better for each use case.</p>
 
@@ -1573,38 +1703,50 @@ const mcpServersVsProphetBrowserAutomation: BlogPost = {
 <p>These tools are not mutually exclusive. Many teams use both, choosing the right tool for each task. Playwright MCP handles automated pipelines, testing, and batch processing. Prophet handles interactive, authenticated, and ad-hoc browser tasks during daily work.</p>
 <p>The decision comes down to whether you need automated, repeatable browser scripts (Playwright MCP) or intelligent, context-aware browser assistance during your normal browsing (Prophet). Both represent significant advances in how AI agents interact with the web, approaching the same problem from opposite directions. For most knowledge workers whose browser automation needs are interactive and authenticated, Prophet's approach eliminates the setup complexity that makes Playwright MCP impractical for everyday use. For developers and QA engineers who need programmatic control over browser instances, Playwright MCP provides the scripting power that an extension-based approach cannot match.</p>
 <p>For a broader view of how Prophet compares to other browser AI tools, see the <a href="/best-ai-chrome-extensions">best AI Chrome extensions ranking</a> and the <a href="/alternatives">alternatives directory</a>.</p>
-`
-}
+`,
+};
 
 const aiAgentBrowserToolsExplained: BlogPost = {
-  slug: 'ai-agent-browser-tools-explained',
-  title: 'What AI Browser Agents Do: The 19 Tools Behind a Click',
-  description: 'Snapshot, click, fill, navigate, wait, switch tabs: what each of Prophet\'s 19 browser tools does, and why reading the page first decides reliability.',
-  date: '2026-05-14',
-  lastModified: '2026-11-06',
-  readingTime: '10 min read',
-  category: 'Guides',
-  keywords: ['ai browser agent tools', 'browser automation tools', 'ai agent click type', 'chrome extension automation', 'ai web interaction tools'],
+  slug: "ai-agent-browser-tools-explained",
+  title: "What AI Browser Agents Do: The 19 Tools Behind a Click",
+  description:
+    "Snapshot, click, fill, navigate, wait, switch tabs: what each of Prophet's 19 browser tools does, and why reading the page first decides reliability.",
+  date: "2026-05-14",
+  lastModified: "2026-11-06",
+  readingTime: "10 min read",
+  category: "Guides",
+  keywords: [
+    "ai browser agent tools",
+    "browser automation tools",
+    "ai agent click type",
+    "chrome extension automation",
+    "ai web interaction tools",
+  ],
   faq: [
     {
-      question: 'What tools does an AI browser agent need?',
-      answer: 'It needs a way to see the page, act on elements, move between pages, wait for the page to settle and work across tabs. Prophet ships 19 tools in six groups: observation (take snapshot, search snapshot), element interaction (click, fill, hover), navigation (navigate, back, forward, reload), page (scroll, read page content, page info), waiting (wait for selector, wait for navigation, wait for a set time) and tabs (list, switch, close, open).',
+      question: "What tools does an AI browser agent need?",
+      answer:
+        "It needs a way to see the page, act on elements, move between pages, wait for the page to settle and work across tabs. Prophet ships 19 tools in six groups: observation (take snapshot, search snapshot), element interaction (click, fill, hover), navigation (navigate, back, forward, reload), page (scroll, read page content, page info), waiting (wait for selector, wait for navigation, wait for a set time) and tabs (list, switch, close, open).",
     },
     {
-      question: 'How does an AI agent decide which browser tool to use?',
-      answer: 'Claude receives your goal and the tool definitions. It usually starts by taking a snapshot of the page, which lists every interactive element with a short unique ID, then emits a tool call such as "click the element with this ID". The extension runs the call in your tab and returns the result, and Claude decides whether to call another tool or answer. There is no fixed decision tree: the choice follows the goal.',
+      question: "How does an AI agent decide which browser tool to use?",
+      answer:
+        'Claude receives your goal and the tool definitions. It usually starts by taking a snapshot of the page, which lists every interactive element with a short unique ID, then emits a tool call such as "click the element with this ID". The extension runs the call in your tab and returns the result, and Claude decides whether to call another tool or answer. There is no fixed decision tree: the choice follows the goal.',
     },
     {
-      question: 'What is the difference between the click and fill tools?',
-      answer: 'Click activates any element from the snapshot: buttons, links, checkboxes, radio buttons, and it can double-click. If the element is off-screen it is scrolled into view first. Fill targets a text input, textarea, search box, email, password or number field, or a rich text editor: it focuses the field, replaces the existing value and types the new one through Chrome\'s input system, so the page reacts as if you typed it.',
+      question: "What is the difference between the click and fill tools?",
+      answer:
+        "Click activates any element from the snapshot: buttons, links, checkboxes, radio buttons, and it can double-click. If the element is off-screen it is scrolled into view first. Fill targets a text input, textarea, search box, email, password or number field, or a rich text editor: it focuses the field, replaces the existing value and types the new one through Chrome's input system, so the page reacts as if you typed it.",
     },
     {
-      question: 'How does an AI agent read data from a web page?',
-      answer: 'Prophet has two ways. Read page content returns the page URL, title and the cleaned main text, which suits questions about an article or a table. The snapshot returns the interactive elements with their roles, names and current values, which suits forms and buttons. Claude then pulls out the fields you asked for (prices, names, dates) and formats them in its answer; there is no separate extraction tool.',
+      question: "How does an AI agent read data from a web page?",
+      answer:
+        "Prophet has two ways. Read page content returns the page URL, title and the cleaned main text, which suits questions about an article or a table. The snapshot returns the interactive elements with their roles, names and current values, which suits forms and buttons. Claude then pulls out the fields you asked for (prices, names, dates) and formats them in its answer; there is no separate extraction tool.",
     },
     {
-      question: 'Can AI browser agents handle multi-step workflows?',
-      answer: 'Yes. The agent loops: snapshot the page, call a tool, check the result, decide the next tool. "Fill out the contact form and submit it" typically chains a snapshot, two or three fill calls, a click on submit, a wait for the page to update and a fresh snapshot to confirm. Each step uses the previous result, so a validation error is handled mid-loop.',
+      question: "Can AI browser agents handle multi-step workflows?",
+      answer:
+        'Yes. The agent loops: snapshot the page, call a tool, check the result, decide the next tool. "Fill out the contact form and submit it" typically chains a snapshot, two or three fill calls, a click on submit, a wait for the page to update and a fresh snapshot to confirm. Each step uses the previous result, so a validation error is handled mid-loop.',
     },
   ],
   content: `
@@ -1669,17 +1811,24 @@ const aiAgentBrowserToolsExplained: BlogPost = {
 <li><strong>Ask for a check.</strong> "Did the form submit? What does the confirmation say?" makes Claude take a fresh snapshot or read the page and report what is actually there.</li>
 </ul>
 <p>To see the loop in action, visit the <a href="/how-it-works">how it works page</a>. For why reading the accessibility tree beats screenshots, see <a href="/blog/what-is-ai-web-agent">what an AI web agent is</a>, and for the tasks people use these tools for, explore the <a href="/use-cases">use cases directory</a>.</p>
-`
-}
+`,
+};
 
 const aiPoweredResearchFaster: BlogPost = {
-  slug: 'ai-powered-research-faster',
-  title: 'AI Research: A 4-Hour Market Scan in 15 Minutes',
-  description: 'We ran the same market research project by hand and with a browser agent. Same output, 15 minutes instead of four hours. Here is the method.',
-  date: '2026-05-16',
-  readingTime: '12 min read',
-  category: 'Use Cases',
-  keywords: ['ai research tool', 'ai powered research', 'fast research ai', 'browser research ai', 'market research ai tool'],
+  slug: "ai-powered-research-faster",
+  title: "AI Research: A 4-Hour Market Scan in 15 Minutes",
+  description:
+    "We ran the same market research project by hand and with a browser agent. Same output, 15 minutes instead of four hours. Here is the method.",
+  date: "2026-05-16",
+  readingTime: "12 min read",
+  category: "Use Cases",
+  keywords: [
+    "ai research tool",
+    "ai powered research",
+    "fast research ai",
+    "browser research ai",
+    "market research ai tool",
+  ],
   content: `
 <p>Research is one of the most time-consuming knowledge work activities, and also one of the most amenable to AI acceleration. Not because AI replaces human judgment about what matters, but because it compresses the mechanical parts of research: finding sources, extracting relevant data, organizing information, and synthesizing findings across multiple sources.</p>
 <p>This article follows a real research workflow step by step, comparing the traditional manual approach to an AI-assisted approach using Prophet. The task: evaluate the market landscape for AI-powered customer onboarding tools for a product strategy presentation. The deliverable: a structured brief covering five competitors, their positioning, pricing, key features, and identified market gaps.</p>
@@ -1747,17 +1896,24 @@ const aiPoweredResearchFaster: BlogPost = {
 </ul>
 <p>In each case, the pattern is the same: frame the research objective, navigate through sources with the AI extracting and comparing data in real time, and request a synthesized output at the end. The time savings scale with the number of sources and the complexity of the synthesis.</p>
 <p>For more workflows like this, explore the <a href="/use-cases">use cases directory</a> or learn <a href="/how-it-works">how Prophet works</a> under the hood.</p>
-`
-}
+`,
+};
 
 const hiddenCostsOfAiSubscriptions: BlogPost = {
-  slug: 'hidden-costs-of-ai-subscriptions',
-  title: 'The Hidden Costs of AI Subscriptions Nobody Mentions',
-  description: 'Unused capacity, lock-in, and the data you cannot export. What a $20/mo AI plan really costs in a light month, and the usage-based option.',
-  date: '2026-05-18',
-  readingTime: '12 min read',
-  category: 'Comparisons',
-  keywords: ['ai subscription hidden costs', 'ai pricing transparency', 'ai tool costs', 'ai subscription value', 'usage based ai pricing'],
+  slug: "hidden-costs-of-ai-subscriptions",
+  title: "The Hidden Costs of AI Subscriptions Nobody Mentions",
+  description:
+    "Unused capacity, lock-in, and the data you cannot export. What a $20/mo AI plan really costs in a light month, and the usage-based option.",
+  date: "2026-05-18",
+  readingTime: "12 min read",
+  category: "Comparisons",
+  keywords: [
+    "ai subscription hidden costs",
+    "ai pricing transparency",
+    "ai tool costs",
+    "ai subscription value",
+    "usage based ai pricing",
+  ],
   content: `
 <p>The AI tools market runs on subscriptions. ChatGPT Plus at $20/month, Claude Pro at $20/month, Copilot Pro at $20/month, Jasper at $49/month, and dozens of other tools charging fixed monthly fees. These prices look straightforward, but the actual cost of using AI tools is often significantly higher than the subscription fee suggests. Understanding these hidden costs helps you make better purchasing decisions and avoid paying for value you never receive.</p>
 
@@ -1811,17 +1967,24 @@ const hiddenCostsOfAiSubscriptions: BlogPost = {
 <p>Usage-based pricing is not perfect. It introduces cost variability, which can be harder to budget for. Heavy users may pay more than they would with a flat subscription. And without a fixed monthly cost, it is possible to be surprised by a bill during an unusually intensive period.</p>
 <p>But usage-based pricing eliminates the hidden costs outlined above. You never pay for unused capacity. You do not subsidize features you do not use. There are no rate limits hiding behind "unlimited" branding. Lock-in is reduced because you are not pre-committing capital. And your costs always reflect the value you are receiving.</p>
 <p>Prophet's credit system makes this concrete: one credit equals one cent, charged per Turn by the tokens it uses. You can see the cost of every message in your chat history. You can predict your monthly spend based on your actual usage patterns. And you can adjust your usage in real time based on your budget. For a transparent look at how credits map to different models and usage levels, visit the <a href="/pricing">pricing page</a> or compare AI pricing across providers with the <a href="/tools/ai-pricing-comparison">pricing comparison tool</a>.</p>
-`
-}
+`,
+};
 
 const aiChromeExtensionForRecruiters: BlogPost = {
-  slug: 'ai-chrome-extension-for-recruiters',
-  title: 'AI Chrome Extension for Recruiters: Screen 3x Faster',
-  description: 'Pull structured detail off a LinkedIn profile, draft the outreach and score the CV without tab-switching. Recruiter prompts that work today.',
-  date: '2026-05-22',
-  readingTime: '10 min read',
-  category: 'Use Cases',
-  keywords: ['ai extension for recruiters', 'ai recruiting tool', 'linkedin ai extension', 'ai job description writing', 'ai candidate screening'],
+  slug: "ai-chrome-extension-for-recruiters",
+  title: "AI Chrome Extension for Recruiters: Screen 3x Faster",
+  description:
+    "Pull structured detail off a LinkedIn profile, draft the outreach and score the CV without tab-switching. Recruiter prompts that work today.",
+  date: "2026-05-22",
+  readingTime: "10 min read",
+  category: "Use Cases",
+  keywords: [
+    "ai extension for recruiters",
+    "ai recruiting tool",
+    "linkedin ai extension",
+    "ai job description writing",
+    "ai candidate screening",
+  ],
   content: `
 <p>Recruiting is a browser-first profession. LinkedIn, job boards, applicant tracking systems, email, and scheduling tools all live in browser tabs. Recruiters spend 60-70% of their workday in the browser, much of it on repetitive tasks: reviewing profiles, writing outreach messages, drafting job descriptions, and summarizing candidate qualifications for hiring managers. An AI extension that operates natively in this environment can transform each of these workflows.</p>
 
@@ -1891,17 +2054,24 @@ const aiChromeExtensionForRecruiters: BlogPost = {
 </ul>
 <p>At Prophet's <a href="/pricing">Pro plan pricing</a>, the cost per recruiter is approximately $10-30/month depending on usage intensity. The time savings translate to hours per day per recruiter, making the ROI compelling for any team spending significant time on sourcing and screening.</p>
 <p>For recruiting teams looking to integrate AI into their workflow, Prophet's side panel approach means the AI is always available alongside your ATS, LinkedIn, and job boards without switching between applications. Explore additional professional use cases on the <a href="/use-cases">use cases page</a> or see how Prophet compares to other tools in the <a href="/compare">comparisons directory</a>.</p>
-`
-}
+`,
+};
 
 const naturalLanguageBrowserAutomation: BlogPost = {
-  slug: 'natural-language-browser-automation',
-  title: 'Natural Language Browser Automation: No Selectors',
-  description: 'Say what you want and the browser does it. Why plain-English automation is replacing brittle Selenium scripts, and where it still falls over.',
-  date: '2026-05-26',
-  readingTime: '14 min read',
-  category: 'Guides',
-  keywords: ['natural language browser automation', 'ai browser automation future', 'ai web interaction', 'browser agent ai', 'natural language web control'],
+  slug: "natural-language-browser-automation",
+  title: "Natural Language Browser Automation: No Selectors",
+  description:
+    "Say what you want and the browser does it. Why plain-English automation is replacing brittle Selenium scripts, and where it still falls over.",
+  date: "2026-05-26",
+  readingTime: "14 min read",
+  category: "Guides",
+  keywords: [
+    "natural language browser automation",
+    "ai browser automation future",
+    "ai web interaction",
+    "browser agent ai",
+    "natural language web control",
+  ],
   content: `
 <p>For three decades, browser automation has required humans to speak the language of machines. CSS selectors, XPath queries, programmatic wait conditions, and brittle scripts that break every time a website updates its markup. Selenium, Puppeteer, Playwright, and their predecessors all share the same fundamental assumption: humans must describe what they want in terms of the technical structure of the page, not in terms of what they are actually trying to accomplish.</p>
 <p>Natural language browser automation inverts this relationship. Instead of translating human intent into machine instructions, AI agents understand human intent directly and figure out the machine instructions themselves. This shift is as fundamental as the transition from command-line interfaces to graphical user interfaces, and its implications extend far beyond saving time on automation scripts.</p>
@@ -1984,18 +2154,25 @@ const naturalLanguageBrowserAutomation: BlogPost = {
 <p>If you are ready to move beyond traditional scripted automation or manual repetitive tasks, start with a single workflow that you perform regularly and find tedious. Install Prophet, open the side panel, and describe the task in natural language. See how far the AI agent can go without any technical instruction from you.</p>
 <p>The results will not be perfect every time, but they will demonstrate the trajectory. Each month, the models get more capable, the tools get more reliable, and the range of tasks that natural language automation handles well expands. The transition from scripted to natural language automation is not a question of if, but of when, and the early adopters who build fluency with these tools now will have a significant advantage as the technology matures.</p>
 <p>To explore what Prophet's browser automation can do today, visit the <a href="/how-it-works">how it works page</a> for a technical walkthrough, or see the <a href="/tools">full list of available tools</a>. For a comparison of automation approaches across the AI extension landscape, read the <a href="/best-ai-chrome-extensions">best AI Chrome extensions guide</a>.</p>
-`
-}
+`,
+};
 
 const chatgptPlusVsClaudeProVsProphet: BlogPost = {
-  slug: 'chatgpt-plus-vs-claude-pro-vs-prophet-pricing',
-  title: 'ChatGPT Plus vs Claude Pro: Message Limits & Price 2026',
-  description: 'Both cost $20/mo. We compare real message limits, model access and rate caps side by side, plus a pay-per-use option that costs far less.',
-  date: '2026-04-02',
-  lastModified: '2026-05-19',
-  readingTime: '12 min read',
-  category: 'Comparisons',
-  keywords: ['chatgpt plus vs claude pro pricing', 'chatgpt plus price', 'claude pro price', 'prophet pricing', 'ai subscription comparison'],
+  slug: "chatgpt-plus-vs-claude-pro-vs-prophet-pricing",
+  title: "ChatGPT Plus vs Claude Pro: Message Limits & Price 2026",
+  description:
+    "Both cost $20/mo. We compare real message limits, model access and rate caps side by side, plus a pay-per-use option that costs far less.",
+  date: "2026-04-02",
+  lastModified: "2026-05-19",
+  readingTime: "12 min read",
+  category: "Comparisons",
+  keywords: [
+    "chatgpt plus vs claude pro pricing",
+    "chatgpt plus price",
+    "claude pro price",
+    "prophet pricing",
+    "ai subscription comparison",
+  ],
   content: `
 <p>Choosing between ChatGPT Plus, Claude Pro, and Prophet comes down to how you use AI and how much you are willing to pay for it. All three give you access to frontier-class models, but their pricing structures are fundamentally different. ChatGPT Plus and Claude Pro charge flat monthly subscriptions with usage caps. Prophet charges per token, with tiered plans whose monthly credits equal their price. This difference has enormous implications for your actual monthly spend depending on whether you are a light, moderate, or heavy user.</p>
 <p>This breakdown compares all three services across multiple usage profiles so you can calculate what each option actually costs for your workflow, not just what the marketing page says.</p>
@@ -2097,38 +2274,50 @@ const chatgptPlusVsClaudeProVsProphet: BlogPost = {
 
 <h2>The Bottom Line</h2>
 <p>ChatGPT Plus and Claude Pro are simple to understand: $20/month, access to top models, rate limits when you push hard. Prophet is more nuanced: lower base cost, transparent per-message pricing, and browser integration that the subscription services lack. For most individual users, Prophet's Pro or Premium plan delivers better value because you pay proportionally to your usage. For teams that need collaboration features and can absorb rate limits, the flat subscriptions make more sense. Calculate your typical monthly message count, multiply by the per-message costs above, and the right choice becomes clear.</p>
-`
-}
+`,
+};
 
 const claudeApiPricingExplained: BlogPost = {
-  slug: 'claude-api-pricing-explained',
-  title: 'Claude API Pricing 2026: Real Token Cost Per Message',
-  description: 'Haiku $0.10/$0.50, Sonnet $2/$10, Opus $4/$20 per million tokens. What that means per actual message, and 4 ways to cut the bill. Free calculator.',
-  date: '2026-04-04',
-  lastModified: '2026-05-19',
-  readingTime: '10 min read',
-  category: 'Guides',
-  keywords: ['claude api pricing', 'claude tokens', 'anthropic api cost', 'claude api tokens explained', 'claude cost per message'],
+  slug: "claude-api-pricing-explained",
+  title: "Claude API Pricing 2026: Real Token Cost Per Message",
+  description:
+    "Haiku $0.10/$0.50, Sonnet $2/$10, Opus $4/$20 per million tokens. What that means per actual message, and 4 ways to cut the bill. Free calculator.",
+  date: "2026-04-04",
+  lastModified: "2026-05-19",
+  readingTime: "10 min read",
+  category: "Guides",
+  keywords: [
+    "claude api pricing",
+    "claude tokens",
+    "anthropic api cost",
+    "claude api tokens explained",
+    "claude cost per message",
+  ],
   faq: [
     {
-      question: 'How much does the Claude API cost in 2026?',
-      answer: 'Anthropic\'s published rates as of May 2026: Claude Haiku 5.5 is $0.10 per million input tokens and $0.50 per million output tokens for prompts up to 100,000 tokens, and $0.50 / $2.50 above that. Claude Sonnet 5.5 is $2 / $10. Claude Opus 5.5 is $4 / $20. All three have a 1,000,000-token context window. Output tokens cost 3-5× more than input tokens because generation is sequential.',
+      question: "How much does the Claude API cost in 2026?",
+      answer:
+        "Anthropic's published rates as of May 2026: Claude Haiku 5.5 is $0.10 per million input tokens and $0.50 per million output tokens for prompts up to 100,000 tokens, and $0.50 / $2.50 above that. Claude Sonnet 5.5 is $2 / $10. Claude Opus 5.5 is $4 / $20. All three have a 1,000,000-token context window. Output tokens cost 3-5× more than input tokens because generation is sequential.",
     },
     {
-      question: 'What is a token in the Claude API?',
-      answer: 'A token is a subword unit that the model\'s tokenizer treats as a single piece. In English, one token is roughly three-quarters of a word, so 1,000 words is about 1,300 tokens. Code and JSON use more tokens per character due to special symbols and short variable names. Punctuation and whitespace also count toward your bill.',
+      question: "What is a token in the Claude API?",
+      answer:
+        "A token is a subword unit that the model's tokenizer treats as a single piece. In English, one token is roughly three-quarters of a word, so 1,000 words is about 1,300 tokens. Code and JSON use more tokens per character due to special symbols and short variable names. Punctuation and whitespace also count toward your bill.",
     },
     {
-      question: 'What does a typical Claude API message cost?',
-      answer: 'A standard Sonnet 5.5 message — 860 input tokens (your prompt plus a 500-word article) and 150 output tokens — costs about $0.0048, roughly half a cent. The same call on Haiku 5.5 costs about $0.00016. On Opus 5.5, expect about $0.008. Long-context analysis (5,000-word document) ranges from $0.002 (Haiku) to $0.15 (Opus).',
+      question: "What does a typical Claude API message cost?",
+      answer:
+        "A standard Sonnet 5.5 message — 860 input tokens (your prompt plus a 500-word article) and 150 output tokens — costs about $0.0048, roughly half a cent. The same call on Haiku 5.5 costs about $0.00016. On Opus 5.5, expect about $0.008. Long-context analysis (5,000-word document) ranges from $0.002 (Haiku) to $0.15 (Opus).",
     },
     {
-      question: 'Why does my Claude API bill grow over a conversation?',
-      answer: 'Conversation history accumulates as input on every turn. By message 10 in a chat, the API receives all 9 prior exchanges plus the system prompt as input tokens — potentially 10,000+ tokens per call even if your latest message is short. Per-message cost can grow 5-10× across a long thread. Start fresh chats for unrelated topics to control spend.',
+      question: "Why does my Claude API bill grow over a conversation?",
+      answer:
+        "Conversation history accumulates as input on every turn. By message 10 in a chat, the API receives all 9 prior exchanges plus the system prompt as input tokens — potentially 10,000+ tokens per call even if your latest message is short. Per-message cost can grow 5-10× across a long thread. Start fresh chats for unrelated topics to control spend.",
     },
     {
-      question: 'How do I reduce Claude API costs?',
-      answer: 'Four effective levers: (1) match the model to the task — Haiku for simple work cuts about 97% of cost vs Opus; (2) start new conversations for new topics so history does not pile up; (3) write specific prompts so the model produces shorter, focused output; (4) trim context before sending — extract the relevant section rather than the whole document.',
+      question: "How do I reduce Claude API costs?",
+      answer:
+        "Four effective levers: (1) match the model to the task — Haiku for simple work cuts about 97% of cost vs Opus; (2) start new conversations for new topics so history does not pile up; (3) write specific prompts so the model produces shorter, focused output; (4) trim context before sending — extract the relevant section rather than the whole document.",
     },
   ],
   content: `
@@ -2219,18 +2408,25 @@ const claudeApiPricingExplained: BlogPost = {
 <h2>Put these numbers to work</h2>
 <p>The fastest way to turn this into a monthly figure is the <a href="/tools/ai-api-cost-calculator">AI API cost calculator</a>, which prices your real message volume against current rates, or the <a href="/tools/ai-pricing-comparison">AI pricing comparison</a> if you want Claude, GPT and Gemini per-token rates side by side. Since model choice is the single biggest lever on cost, <a href="/blog/claude-haiku-vs-sonnet-vs-opus">Claude Haiku vs Sonnet vs Opus</a> is worth reading before you optimise anything else.</p>
 <p>On whether to pay per token at all, <a href="/blog/pay-per-use-ai-vs-subscription">pay-per-use AI vs subscription pricing</a> works out the break-even against a $20/month plan, and <a href="/free-claude-ai">free Claude AI</a> covers what you can do without paying anything. If you would rather not manage an API key yourself, <a href="/pricing">Prophet's credit pricing</a> turns these same API rates into pay-per-use credits, with no key handling.</p>
-`
-}
+`,
+};
 
 const whatIsAiWebAgent: BlogPost = {
-  slug: 'what-is-ai-web-agent',
-  title: 'What Is an AI Web Agent? How It Sees, Thinks and Acts',
-  description: 'An agent is a loop: read the page, pick a tool, act, repeat. What happens on each pass, and why perception decides everything downstream.',
-  date: '2026-04-06',
-  lastModified: '2026-11-04',
-  readingTime: '12 min read',
-  category: 'Guides',
-  keywords: ['ai web agent', 'browser ai agent', 'ai agent tool calling', 'ai automation agent', 'how ai agents work'],
+  slug: "what-is-ai-web-agent",
+  title: "What Is an AI Web Agent? How It Sees, Thinks and Acts",
+  description:
+    "An agent is a loop: read the page, pick a tool, act, repeat. What happens on each pass, and why perception decides everything downstream.",
+  date: "2026-04-06",
+  lastModified: "2026-11-04",
+  readingTime: "12 min read",
+  category: "Guides",
+  keywords: [
+    "ai web agent",
+    "browser ai agent",
+    "ai agent tool calling",
+    "ai automation agent",
+    "how ai agents work",
+  ],
   content: `
 <p>The term "AI agent" is used loosely across the tech industry, often as a rebranding of what would previously have been called a chatbot or an automation script. But genuine AI web agents represent something meaningfully different: software that can perceive a web page, reason about what actions to take, execute those actions, observe the results, and iterate until a goal is achieved. This article explains how AI web agents actually work, the technical approaches they use to "see" web pages, and how Prophet implements its agent loop for browser automation.</p>
 
@@ -2312,17 +2508,24 @@ const whatIsAiWebAgent: BlogPost = {
 <h2>Where AI Web Agents Are Headed</h2>
 <p>The trajectory is clear: faster models will reduce per-step latency, cheaper inference will reduce per-step cost, and better training on web interactions will improve reliability. Within the next 12-18 months, we expect agents to handle 30-step tasks reliably, complete actions in under 500ms per step, and cost less than 1 cent for routine automations.</p>
 <p>Prophet's architecture is designed to take advantage of these improvements as they arrive. Because the agent loop is model-agnostic within the Claude family, upgrading to a faster or cheaper model improves every automation without changing any code. The accessibility-tree approach scales well with model improvements because the input format is already structured and efficient. Learn more about how Prophet implements browser automation on our <a href="/how-it-works">how it works page</a>.</p>
-`
-}
+`,
+};
 
 const browserAutomationWithoutCode: BlogPost = {
-  slug: 'browser-automation-without-code',
-  title: 'Browser Automation Without Code: Just Say What You Want',
-  description: 'No Selenium, no Playwright, no selectors. Automate repetitive web work with plain English, using worked examples you can copy today.',
-  date: '2026-04-08',
-  readingTime: '10 min read',
-  category: 'Tutorials',
-  keywords: ['browser automation no code', 'automate browser without coding', 'natural language browser automation', 'no code automation', 'prophet browser automation'],
+  slug: "browser-automation-without-code",
+  title: "Browser Automation Without Code: Just Say What You Want",
+  description:
+    "No Selenium, no Playwright, no selectors. Automate repetitive web work with plain English, using worked examples you can copy today.",
+  date: "2026-04-08",
+  readingTime: "10 min read",
+  category: "Tutorials",
+  keywords: [
+    "browser automation no code",
+    "automate browser without coding",
+    "natural language browser automation",
+    "no code automation",
+    "prophet browser automation",
+  ],
   content: `
 <p>Browser automation has traditionally been the domain of developers. Tools like Selenium, Playwright, and Puppeteer require writing code, understanding HTML selectors, managing browser drivers, and debugging flaky scripts. For anyone who is not a programmer, automating repetitive browser tasks has been effectively impossible. AI web agents change this by accepting plain English instructions instead of code. This tutorial shows how Prophet turns natural language commands into reliable browser automation without requiring you to write a single line of code.</p>
 
@@ -2398,17 +2601,24 @@ const browserAutomationWithoutCode: BlogPost = {
 
 <h2>Getting Started</h2>
 <p>If you want to try natural language browser automation, Prophet's free tier includes a one-time $0.07 in credits, enough to try a simple automation task or two on Haiku. Install the extension, open the side panel, and start with a simple command like "What page am I on?" to see the agent read your current page. Then try "Find the first result for [your search term] on Google" to see a full navigation-and-extraction workflow. Visit our <a href="/pricing">pricing page</a> to see plans that fit your automation needs.</p>
-`
-}
+`,
+};
 
 const aiExtensionForMarketers: BlogPost = {
-  slug: 'ai-chrome-extension-for-marketers',
-  title: 'AI Chrome Extension for Marketers: Research In-Page',
-  description: 'Tear down a competitor page, draft the post and pull SERP data without a single tab switch. The marketing prompts worth saving.',
-  date: '2026-04-10',
-  readingTime: '10 min read',
-  category: 'Use Cases',
-  keywords: ['ai extension for marketers', 'ai chrome extension marketing', 'ai for digital marketing', 'marketing ai tools', 'seo ai extension'],
+  slug: "ai-chrome-extension-for-marketers",
+  title: "AI Chrome Extension for Marketers: Research In-Page",
+  description:
+    "Tear down a competitor page, draft the post and pull SERP data without a single tab switch. The marketing prompts worth saving.",
+  date: "2026-04-10",
+  readingTime: "10 min read",
+  category: "Use Cases",
+  keywords: [
+    "ai extension for marketers",
+    "ai chrome extension marketing",
+    "ai for digital marketing",
+    "marketing ai tools",
+    "seo ai extension",
+  ],
   content: `
 <p>Digital marketing in 2026 demands constant context switching: jumping between analytics dashboards, competitor websites, content management systems, social media platforms, and SEO tools. Each tab is a different interface with different data formats, and synthesizing information across them is where most of the actual work happens. An AI Chrome extension that lives in your browser's side panel and can read, analyze, and interact with any page you visit transforms this workflow fundamentally. Here is how marketers are using Prophet for the tasks that consume their days.</p>
 
@@ -2474,17 +2684,24 @@ const aiExtensionForMarketers: BlogPost = {
 
 <h2>Getting Started for Marketing Teams</h2>
 <p>Start with a single workflow that consumes the most time in your current process. For most marketing teams, that is either competitor analysis or content creation. Install Prophet, try the workflow with the free tier credits, and measure the time savings against your manual process. The ROI calculation for marketing teams typically shows 5-10 hours saved per week, which at professional billing rates dwarfs Prophet's monthly cost on any plan tier.</p>
-`
-}
+`,
+};
 
 const aiExtensionForStudents: BlogPost = {
-  slug: 'ai-chrome-extension-for-students',
-  title: 'AI Chrome Extension for Students: Papers, Essays, Cites',
-  description: 'Read a dense paper in five minutes, stress-test an essay argument, keep citations straight. Study workflows that do not do the work for you.',
-  date: '2026-04-12',
-  readingTime: '10 min read',
-  category: 'Use Cases',
-  keywords: ['ai extension for students', 'ai chrome extension research', 'ai study tool', 'ai for academic research', 'ai essay writing help'],
+  slug: "ai-chrome-extension-for-students",
+  title: "AI Chrome Extension for Students: Papers, Essays, Cites",
+  description:
+    "Read a dense paper in five minutes, stress-test an essay argument, keep citations straight. Study workflows that do not do the work for you.",
+  date: "2026-04-12",
+  readingTime: "10 min read",
+  category: "Use Cases",
+  keywords: [
+    "ai extension for students",
+    "ai chrome extension research",
+    "ai study tool",
+    "ai for academic research",
+    "ai essay writing help",
+  ],
   content: `
 <p>Academic work involves a particular kind of information processing that general-purpose AI tools handle poorly: reading dense technical papers, synthesizing findings across multiple sources, writing with precise academic conventions, and managing citations in specific formats. A browser-based AI assistant that can read the papers you are reading, understand the context of your research, and help you write in your discipline's conventions is transformatively useful. Here is how students and researchers use Prophet to accelerate their academic work without compromising intellectual rigor.</p>
 
@@ -2552,17 +2769,24 @@ const aiExtensionForStudents: BlogPost = {
 <h2>Academic Integrity Considerations</h2>
 <p>Using AI as a research and writing assistant is not the same as having AI write your papers. The distinction matters: using Prophet to understand a difficult concept, get feedback on your writing, or check your citations is analogous to using a tutor, a writing center, or a reference manager. Having AI generate your thesis, write your analysis, or produce content you claim as your own crosses ethical lines at most institutions.</p>
 <p>Prophet's value for students is in acceleration and comprehension, not replacement. The most effective student users treat it as an always-available tutor who can explain anything, critique their work honestly, and help them learn faster. Check our <a href="/pricing">pricing page</a> to find a plan that fits a student budget.</p>
-`
-}
+`,
+};
 
 const tenWaysToUseAi: BlogPost = {
-  slug: '10-ways-to-use-ai-while-browsing',
-  title: '10 Ways to Use AI While Browsing (With Real Prompts)',
-  description: 'Ten things worth handing to an AI side panel today, from summarising a spec to filling a form. Copy the prompt, see the result.',
-  date: '2026-04-14',
-  readingTime: '10 min read',
-  category: 'Guides',
-  keywords: ['ai browsing tips', 'ai browser extension tips', 'how to use ai in browser', 'ai productivity tips', 'ai chrome extension uses'],
+  slug: "10-ways-to-use-ai-while-browsing",
+  title: "10 Ways to Use AI While Browsing (With Real Prompts)",
+  description:
+    "Ten things worth handing to an AI side panel today, from summarising a spec to filling a form. Copy the prompt, see the result.",
+  date: "2026-04-14",
+  readingTime: "10 min read",
+  category: "Guides",
+  keywords: [
+    "ai browsing tips",
+    "ai browser extension tips",
+    "how to use ai in browser",
+    "ai productivity tips",
+    "ai chrome extension uses",
+  ],
   content: `
 <p>Most people who install an AI browser extension use it for one or two things: asking questions and maybe summarizing a page. But the real productivity gains come from integrating AI into the dozens of small tasks you do in the browser every day. Here are ten practical ways to use an AI side panel while browsing, each based on workflows that save measurable time.</p>
 
@@ -2608,18 +2832,25 @@ const tenWaysToUseAi: BlogPost = {
 <h2>Making AI a Browser Habit</h2>
 <p>The common thread across all ten uses is that the AI meets you where you already are: in the browser. You do not switch to a separate application, paste content, get a response, and switch back. The AI reads what you are reading, helps you process it, and assists with your next action in the same interface. This reduces friction to near zero, which is why browser-based AI extensions drive higher daily usage than standalone AI apps.</p>
 <p>Start with the two or three uses from this list that match your daily workflow. Once you build the habit of asking the AI for help on routine tasks, you will find new uses organically. The goal is not to use AI for everything but to use it for the tasks where it saves real time. Visit <a href="/pricing">Prophet's pricing page</a> to get started with a free tier that lets you try all of these workflows.</p>
-`
-}
+`,
+};
 
 const aiWritingAssistantChrome: BlogPost = {
-  slug: 'ai-writing-assistant-chrome',
-  title: 'AI Writing Assistant for Chrome: Edit Anywhere You Type',
-  description: 'Draft, tighten and re-pitch text in any text box on any site. Prompts for tone, length and audience, with no pasting into another tab.',
-  date: '2026-04-16',
-  lastModified: '2026-12-02',
-  readingTime: '10 min read',
-  category: 'Use Cases',
-  keywords: ['ai writing chrome extension', 'ai writing assistant browser', 'chrome ai writing tool', 'ai editor extension', 'ai rewrite chrome'],
+  slug: "ai-writing-assistant-chrome",
+  title: "AI Writing Assistant for Chrome: Edit Anywhere You Type",
+  description:
+    "Draft, tighten and re-pitch text in any text box on any site. Prompts for tone, length and audience, with no pasting into another tab.",
+  date: "2026-04-16",
+  lastModified: "2026-12-02",
+  readingTime: "10 min read",
+  category: "Use Cases",
+  keywords: [
+    "ai writing chrome extension",
+    "ai writing assistant browser",
+    "chrome ai writing tool",
+    "ai editor extension",
+    "ai rewrite chrome",
+  ],
   content: `
 <aside class="quick-answer" aria-label="Quick answer">
   <strong>Quick answer:</strong> Prophet is a Chrome side panel agent that runs Claude Haiku, Sonnet or Opus 5.5. It reads the page you have open (the text, or a snapshot of the page's elements) and can type into a text box on that page with its fill tool, so you can ask it to draft, edit or rewrite without switching tabs. It has no tracked-changes view and no grammar underlining: it answers in the chat, and you decide what goes into the document.
@@ -2691,38 +2922,50 @@ const aiWritingAssistantChrome: BlogPost = {
 <li><strong>Sensitivity check:</strong> Review for anything that could be misinterpreted, offensive, or inappropriate for the context.</li>
 </ul>
 <p>AI is a writing accelerator, not a replacement for human judgment. The best results come from using AI for the mechanical parts of writing (structure, grammar, formatting, first drafts) while applying your own expertise to the strategic parts (what to say, how to frame it, what to leave out). You can try the workflow on Prophet's <a href="/pricing">free tier</a> ($0.07 in credits, meant for trying Claude Haiku). For rewriting a whole page you are browsing, see <a href="/blog/summarize-web-page-with-ai">how to summarize a web page with AI</a>.</p>
-`
-}
+`,
+};
 
 const freeAiTools2026: BlogPost = {
-  slug: 'free-ai-tools-2026',
-  title: 'Best Free AI Assistants 2026: ChatGPT, Claude, Gemini Plans',
-  description: 'ChatGPT, Claude, Gemini, Copilot and Perplexity free plans checked against each official pricing page: models, caps, and when paying is worth it.',
-  date: '2026-04-18',
-  lastModified: '2026-11-02',
-  readingTime: '12 min read',
-  category: 'Comparisons',
-  keywords: ['best free ai assistants 2026', 'free ai plans compared', 'chatgpt gemini claude free plans', 'free ai tools 2026', 'ai free tier comparison'],
+  slug: "free-ai-tools-2026",
+  title: "Best Free AI Assistants 2026: ChatGPT, Claude, Gemini Plans",
+  description:
+    "ChatGPT, Claude, Gemini, Copilot and Perplexity free plans checked against each official pricing page: models, caps, and when paying is worth it.",
+  date: "2026-04-18",
+  lastModified: "2026-11-02",
+  readingTime: "12 min read",
+  category: "Comparisons",
+  keywords: [
+    "best free ai assistants 2026",
+    "free ai plans compared",
+    "chatgpt gemini claude free plans",
+    "free ai tools 2026",
+    "ai free tier comparison",
+  ],
   faq: [
     {
-      question: 'Which AI assistants have a free plan in 2026?',
-      answer: 'As of November 2026, ChatGPT, Claude, Google Gemini, Microsoft Copilot and Perplexity all have a free plan. Claude Free includes Sonnet and Haiku with limits that reset every 5 hours and every week (claude.com/pricing). Gemini Free runs the Flash-Lite model with Deep Research, Canvas and Gems (gemini.google/subscriptions). ChatGPT, Copilot and Perplexity change their free caps often, so check their pricing pages for the current numbers.',
+      question: "Which AI assistants have a free plan in 2026?",
+      answer:
+        "As of November 2026, ChatGPT, Claude, Google Gemini, Microsoft Copilot and Perplexity all have a free plan. Claude Free includes Sonnet and Haiku with limits that reset every 5 hours and every week (claude.com/pricing). Gemini Free runs the Flash-Lite model with Deep Research, Canvas and Gems (gemini.google/subscriptions). ChatGPT, Copilot and Perplexity change their free caps often, so check their pricing pages for the current numbers.",
     },
     {
-      question: 'Which free AI tool is best for browser automation?',
-      answer: 'Prophet\'s free tier includes browser automation alongside chat: the agent reads the page and can click, type, fill forms and navigate. The one-time $0.07 credit is enough to try it on Claude Haiku. Most free AI sidebars only read and summarize the page; they do not act on it.',
+      question: "Which free AI tool is best for browser automation?",
+      answer:
+        "Prophet's free tier includes browser automation alongside chat: the agent reads the page and can click, type, fill forms and navigate. The one-time $0.07 credit is enough to try it on Claude Haiku. Most free AI sidebars only read and summarize the page; they do not act on it.",
     },
     {
-      question: 'Is Claude or Gemini better on the free plan?',
-      answer: 'Claude Free gives you Sonnet, Anthropic\'s mid-tier model, plus Haiku; Opus is paid only. Gemini Free gives you Flash-Lite, Google\'s smallest model, but adds Deep Research, image generation and 15 GB of Google storage. For writing and reasoning on long documents, Claude Free has the stronger model; for research reports and Google Workspace, Gemini Free has more tools.',
+      question: "Is Claude or Gemini better on the free plan?",
+      answer:
+        "Claude Free gives you Sonnet, Anthropic's mid-tier model, plus Haiku; Opus is paid only. Gemini Free gives you Flash-Lite, Google's smallest model, but adds Deep Research, image generation and 15 GB of Google storage. For writing and reasoning on long documents, Claude Free has the stronger model; for research reports and Google Workspace, Gemini Free has more tools.",
     },
     {
-      question: 'Can I build a fully free AI stack in 2026?',
-      answer: 'Yes. A zero-cost stack: Claude Free or Gemini Free for chat, Perplexity Free for cited search, Grammarly Free for grammar (100 AI prompts a month), Otter Basic for 300 transcription minutes a month, GitHub Copilot Free for 2,000 code completions a month, and Prophet Free to try browser automation.',
+      question: "Can I build a fully free AI stack in 2026?",
+      answer:
+        "Yes. A zero-cost stack: Claude Free or Gemini Free for chat, Perplexity Free for cited search, Grammarly Free for grammar (100 AI prompts a month), Otter Basic for 300 transcription minutes a month, GitHub Copilot Free for 2,000 code completions a month, and Prophet Free to try browser automation.",
     },
     {
-      question: 'When is a free AI tool not actually free?',
-      answer: 'When the free plan is a trial in disguise. Notion\'s Free plan includes only a "Trial of Notion AI", and the full AI features sit in the $20 per member Business plan. Watch for plans that cap every action tightly, lock you to the smallest model, or gate the one feature you need.',
+      question: "When is a free AI tool not actually free?",
+      answer:
+        'When the free plan is a trial in disguise. Notion\'s Free plan includes only a "Trial of Notion AI", and the full AI features sit in the $20 per member Business plan. Watch for plans that cap every action tightly, lock you to the smallest model, or gate the one feature you need.',
     },
   ],
   content: `
@@ -2813,17 +3056,24 @@ const freeAiTools2026: BlogPost = {
 <h2>Going deeper on free AI</h2>
 <p>Claude is the model most often searched for with the word "free" attached, and it has the most misinformation around it. <a href="/free-claude-ai">Free Claude AI: every free tier, limit and workaround</a> covers what claude.ai actually gives away and why <a href="/free-claude-ai">"free unlimited Claude"</a> is not something any legitimate provider can offer. <a href="/blog/is-claude-ai-free">Is Claude AI free?</a> handles the claude.ai free plan in detail.</p>
 <p>For free tools that live in the browser specifically, the <a href="/best-ai-chrome-extensions">ranked list of AI Chrome extensions</a> separates permanently free tools from daily-quota trials from bring-your-own-key setups &mdash; three very different meanings of "free" that get conflated constantly. If you are avoiding subscriptions on principle, <a href="/blog/use-claude-without-subscription">using Claude without a subscription</a> and <a href="/blog/pay-per-use-ai-vs-subscription">pay-per-use vs subscription pricing</a> cover the metered alternative.</p>
-`
-}
+`,
+};
 
 const aiExtensionForSales: BlogPost = {
-  slug: 'ai-chrome-extension-for-sales',
-  title: 'AI Chrome Extension for Sales: Research a Prospect Fast',
-  description: 'Pull a prospect brief off a company site and LinkedIn, draft the outreach and log it to the CRM. Sales prompts that survive real use.',
-  date: '2026-04-20',
-  readingTime: '8 min read',
-  category: 'Use Cases',
-  keywords: ['ai extension for sales', 'ai chrome extension sales', 'ai for sales teams', 'sales ai tools', 'ai prospecting tool'],
+  slug: "ai-chrome-extension-for-sales",
+  title: "AI Chrome Extension for Sales: Research a Prospect Fast",
+  description:
+    "Pull a prospect brief off a company site and LinkedIn, draft the outreach and log it to the CRM. Sales prompts that survive real use.",
+  date: "2026-04-20",
+  readingTime: "8 min read",
+  category: "Use Cases",
+  keywords: [
+    "ai extension for sales",
+    "ai chrome extension sales",
+    "ai for sales teams",
+    "sales ai tools",
+    "ai prospecting tool",
+  ],
   content: `
 <p>Sales professionals spend a surprising amount of their day on activities that are not selling: researching prospects, writing emails, updating CRM records, and preparing for calls. Industry surveys consistently show that reps spend only 30-35% of their time in actual selling activities. An AI Chrome extension that automates the research and administrative work directly in the browser can reclaim hours every week. Here is how sales teams use Prophet for the tasks that consume their non-selling time.</p>
 
@@ -2875,38 +3125,53 @@ const aiExtensionForSales: BlogPost = {
 
 <h2>Getting Started for Sales Teams</h2>
 <p>The highest-impact starting point for sales teams is prospect research and email personalization. These two workflows consume the most non-selling time and benefit the most from AI acceleration. Install Prophet, spend your free credits on researching five prospects and drafting personalized outreach, and measure the time savings against your manual process. Most sales reps save 5-8 hours per week on research and email drafting alone, which translates directly to more selling time and more pipeline. Check our <a href="/pricing">pricing page</a> to find the right plan for your team.</p>
-`
-}
+`,
+};
 
 const accessibilityTreeVsScreenshots: BlogPost = {
-  slug: 'accessibility-tree-vs-screenshots-browser-ai',
-  title: 'Accessibility Tree vs Screenshots: 2-4x Faster AI Agents',
-  description: 'We timed both. Accessibility-tree reads take 50-200ms, screenshot vision takes 3-8s. A 15-step task costs $0.30 vs $1.20. Benchmarks inside.',
-  date: '2026-04-22',
-  lastModified: '2026-05-19',
-  readingTime: '12 min read',
-  category: 'Guides',
-  keywords: ['accessibility tree vs screenshots ai', 'browser ai perception', 'accessibility tree browser automation', 'screenshot ai agent', 'prophet vs claude computer use'],
+  slug: "accessibility-tree-vs-screenshots-browser-ai",
+  title: "Accessibility Tree vs Screenshots: 2-4x Faster AI Agents",
+  description:
+    "We timed both. Accessibility-tree reads take 50-200ms, screenshot vision takes 3-8s. A 15-step task costs $0.30 vs $1.20. Benchmarks inside.",
+  date: "2026-04-22",
+  lastModified: "2026-05-19",
+  readingTime: "12 min read",
+  category: "Guides",
+  keywords: [
+    "accessibility tree vs screenshots ai",
+    "browser ai perception",
+    "accessibility tree browser automation",
+    "screenshot ai agent",
+    "prophet vs claude computer use",
+  ],
   faq: [
     {
-      question: 'Why are accessibility-tree AI agents faster than screenshot agents?',
-      answer: 'Extracting a page\'s accessibility tree takes 50-200ms and yields 2,000-10,000 text tokens that any LLM can process at standard text rates. A screenshot must be captured (~100ms), sent through a vision API, OCR\'d, and reasoned about — totaling 3-8 seconds per perception step. Across a 15-step task that compounds to 30 seconds vs 90+ seconds.',
+      question:
+        "Why are accessibility-tree AI agents faster than screenshot agents?",
+      answer:
+        "Extracting a page's accessibility tree takes 50-200ms and yields 2,000-10,000 text tokens that any LLM can process at standard text rates. A screenshot must be captured (~100ms), sent through a vision API, OCR'd, and reasoned about — totaling 3-8 seconds per perception step. Across a 15-step task that compounds to 30 seconds vs 90+ seconds.",
     },
     {
-      question: 'Is the accessibility tree as accurate as screenshots for browser automation?',
-      answer: 'For interactive tasks, more accurate. The accessibility tree provides deterministic element roles, labels, and states straight from the DOM with no OCR error. Screenshots are probabilistic — vision models can misread small fonts, confuse similar buttons, or miss elements behind modals. Screenshots win only on visual-layout, image-content, or canvas-rendered tasks.',
+      question:
+        "Is the accessibility tree as accurate as screenshots for browser automation?",
+      answer:
+        "For interactive tasks, more accurate. The accessibility tree provides deterministic element roles, labels, and states straight from the DOM with no OCR error. Screenshots are probabilistic — vision models can misread small fonts, confuse similar buttons, or miss elements behind modals. Screenshots win only on visual-layout, image-content, or canvas-rendered tasks.",
     },
     {
-      question: 'How much does screenshot-based browser AI cost vs accessibility-tree AI?',
-      answer: 'Per perception step (May 2026): a Sonnet 5.5 text call on a 5,000-token accessibility tree costs about $0.015-0.04. The equivalent vision call with a screenshot costs $0.03-0.08 because image tokens are billed at roughly 2× text tokens and add OCR overhead. Over a 15-step task that\'s $0.30 vs $1.20 — a 4× cost difference.',
+      question:
+        "How much does screenshot-based browser AI cost vs accessibility-tree AI?",
+      answer:
+        "Per perception step (May 2026): a Sonnet 5.5 text call on a 5,000-token accessibility tree costs about $0.015-0.04. The equivalent vision call with a screenshot costs $0.03-0.08 because image tokens are billed at roughly 2× text tokens and add OCR overhead. Over a 15-step task that's $0.30 vs $1.20 — a 4× cost difference.",
     },
     {
-      question: 'What is the accessibility tree in a web browser?',
-      answer: 'A structured representation every modern browser maintains alongside its render tree, originally for screen readers. It contains element roles (button, textbox, link), accessible names and labels, states (checked, disabled, expanded), values, and parent-child hierarchy. It excludes visual data — no colors, positions, or images — making it compact, text-only, and deterministic to query.',
+      question: "What is the accessibility tree in a web browser?",
+      answer:
+        "A structured representation every modern browser maintains alongside its render tree, originally for screen readers. It contains element roles (button, textbox, link), accessible names and labels, states (checked, disabled, expanded), values, and parent-child hierarchy. It excludes visual data — no colors, positions, or images — making it compact, text-only, and deterministic to query.",
     },
     {
-      question: 'When should an AI browser agent use screenshots instead?',
-      answer: 'Screenshots are necessary when the task depends on visual layout ("the button to the right of the price"), when content is rendered on HTML canvas or WebGL (games, some data viz), when key information lives inside images or charts, or for visual QA work. For form filling, data extraction, and standard navigation, the accessibility tree wins on all of speed, cost, and accuracy.',
+      question: "When should an AI browser agent use screenshots instead?",
+      answer:
+        'Screenshots are necessary when the task depends on visual layout ("the button to the right of the price"), when content is rendered on HTML canvas or WebGL (games, some data viz), when key information lives inside images or charts, or for visual QA work. For form filling, data extraction, and standard navigation, the accessibility tree wins on all of speed, cost, and accuracy.',
     },
   ],
   content: `
@@ -3011,17 +3276,24 @@ const accessibilityTreeVsScreenshots: BlogPost = {
 <h2>See the tradeoff in real products</h2>
 <p>The clearest live example of this architectural split is <a href="/compare/prophet-vs-claude-in-chrome">Prophet vs Claude in Chrome</a>: Anthropic's own extension reads page text and can also take screenshots, while Prophet reads only the accessibility tree and never sends an image, and the comparison covers what that means for price, models and browsers. <a href="/compare/prophet-vs-harpa-ai">Prophet vs HARPA AI</a> covers a third approach again &mdash; CSS-selector macros &mdash; and why they break on site redesigns where semantic targeting survives.</p>
 <p>For the practical consequences rather than the theory, <a href="/blog/ai-agent-browser-tools-explained">AI agent browser tools explained</a> walks through what the 19 tools actually do, <a href="/blog/natural-language-browser-automation">natural language browser automation</a> shows the instruction style that works best with tree-based targeting, and <a href="/use-cases/form-filling">automated form filling</a> is the task where the difference is most visible. If you are choosing an extension on this basis, the <a href="/best-ai-chrome-extensions">ranked list of AI Chrome extensions</a> notes which perception method each one uses.</p>
-`
-}
+`,
+};
 
 const areAiExtensionsSafe: BlogPost = {
-  slug: 'are-ai-chrome-extensions-safe',
-  title: 'Are AI Chrome Extensions Safe? A 9-Point Security Check',
-  description: 'Which permissions actually matter, what your page data does after it leaves, and the nine checks to run before you install. Free checklist.',
-  date: '2026-04-24',
-  readingTime: '10 min read',
-  category: 'Guides',
-  keywords: ['ai chrome extension safe', 'ai extension security', 'chrome extension privacy', 'ai browser extension permissions', 'ai extension safety checklist'],
+  slug: "are-ai-chrome-extensions-safe",
+  title: "Are AI Chrome Extensions Safe? A 9-Point Security Check",
+  description:
+    "Which permissions actually matter, what your page data does after it leaves, and the nine checks to run before you install. Free checklist.",
+  date: "2026-04-24",
+  readingTime: "10 min read",
+  category: "Guides",
+  keywords: [
+    "ai chrome extension safe",
+    "ai extension security",
+    "chrome extension privacy",
+    "ai browser extension permissions",
+    "ai extension safety checklist",
+  ],
   content: `
 <p>AI Chrome extensions are powerful precisely because they can read and interact with the web pages you visit. This same capability that makes them useful also makes them a security consideration. An extension with permission to read page content can, in theory, see everything you see in your browser: email content, banking information, medical records, and private messages. Whether it actually captures and stores this data depends entirely on how the extension is built and what the developer's intentions are.</p>
 <p>This guide provides a practical framework for evaluating the security and privacy of any AI Chrome extension before you install it, with specific attention to the risks unique to AI-powered tools.</p>
@@ -3115,8 +3387,8 @@ const areAiExtensionsSafe: BlogPost = {
 
 <h2>The Bottom Line</h2>
 <p>AI Chrome extensions are as safe as the developers who build them and the practices they follow. No extension is perfectly safe, just as no software is perfectly secure. But by understanding permissions, data flows, and privacy policies, you can make informed decisions about which extensions to trust with your browsing data. Open-source extensions like Prophet offer the highest level of verifiable trust because their code is public and auditable. Closed-source extensions require you to trust the developer's claims, which may or may not be accurate. Use the checklist above before installing any AI extension, and prioritize tools that are transparent about their data handling practices.</p>
-`
-}
+`,
+};
 
 export const blogPosts: BlogPost[] = [
   chatgptVsClaudeExtension,
@@ -3150,16 +3422,16 @@ export const blogPosts: BlogPost[] = [
   aiExtensionForSales,
   accessibilityTreeVsScreenshots,
   areAiExtensionsSafe,
-]
+];
 
 export function getBlogPost(slug: string): BlogPost | undefined {
-  return blogPosts.find(post => post.slug === slug)
+  return blogPosts.find((post) => post.slug === slug);
 }
 
 export function getAllBlogPosts(): BlogPost[] {
-  return blogPosts
+  return blogPosts;
 }
 
 export function getBlogPostsByCategory(category: string): BlogPost[] {
-  return blogPosts.filter(post => post.category === category)
+  return blogPosts.filter((post) => post.category === category);
 }

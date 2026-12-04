@@ -5,10 +5,19 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
-import { BarChart3, CreditCard, ChevronRight, Chrome, CheckCircle2, AlertCircle, Clock, XCircle } from "lucide-react";
+import {
+  BarChart3,
+  CreditCard,
+  ChevronRight,
+  CheckCircle2,
+  AlertCircle,
+  Clock,
+  XCircle,
+} from "lucide-react";
 import { format } from "date-fns";
-import { useUser } from "@/contexts/UserContext";
-import { SubscriptionAlerts } from "@/components/account/SubscriptionAlerts";
+import { ChromeIcon } from "@/components/chrome-icon";
+import { useUser } from "@/contexts/user-context";
+import { SubscriptionAlerts } from "@/components/account/subscription-alerts";
 import { describeAccountBalance } from "@/lib/credit-balance";
 
 export default function AccountOverviewPage() {
@@ -30,7 +39,13 @@ export default function AccountOverviewPage() {
   const tierName = user.tier.charAt(0).toUpperCase() + user.tier.slice(1);
   const creditPercentage =
     user.creditsIncluded > 0
-      ? Math.max(0, Math.min(100, Math.round((balance.subscription / user.creditsIncluded) * 100)))
+      ? Math.max(
+          0,
+          Math.min(
+            100,
+            Math.round((balance.subscription / user.creditsIncluded) * 100),
+          ),
+        )
       : 0;
 
   return (
@@ -49,7 +64,9 @@ export default function AccountOverviewPage() {
         </p>
       </div>
 
-      {(user.subscriptionStatus === 'past_due' || user.subscriptionStatus === 'incomplete' || user.subscriptionStatus === 'canceled') && (
+      {(user.subscriptionStatus === "past_due" ||
+        user.subscriptionStatus === "incomplete" ||
+        user.subscriptionStatus === "canceled") && (
         <SubscriptionAlerts
           tier={user.tier}
           status={user.subscriptionStatus}
@@ -59,12 +76,16 @@ export default function AccountOverviewPage() {
 
       <Card className="border transition-colors">
         <CardContent className="pt-6">
-          <div className={`grid grid-cols-1 ${user.subscriptionStatus ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-8`}>
+          <div
+            className={`grid grid-cols-1 ${user.subscriptionStatus ? "md:grid-cols-3" : "md:grid-cols-2"} gap-8`}
+          >
             <div>
               <p className="text-sm text-muted-foreground mb-1">Balance</p>
               <p className="text-4xl font-bold">{balanceDisplay.total}</p>
               {balanceDisplay.neverExpiresNote && (
-                <p className="mt-1 text-xs text-muted-foreground">{balanceDisplay.neverExpiresNote}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {balanceDisplay.neverExpiresNote}
+                </p>
               )}
               {user.creditsIncluded > 0 && (
                 <div className="mt-3 space-y-1">
@@ -89,48 +110,65 @@ export default function AccountOverviewPage() {
             {user.subscriptionStatus && (
               <div>
                 <p className="text-sm text-muted-foreground mb-1">Status</p>
-                {user.subscriptionStatus === 'active' && (
+                {user.subscriptionStatus === "active" && (
                   <div className="flex flex-col gap-1.5">
                     {user.cancelAtPeriodEnd ? (
                       <>
-                        <Badge variant="outline" className="w-fit bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30">
+                        <Badge
+                          variant="outline"
+                          className="w-fit bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30"
+                        >
                           <Clock className="h-3.5 w-3.5 mr-1.5" />
                           Canceling
                         </Badge>
                         {user.billingPeriodEnd && (
                           <p className="text-xs text-muted-foreground">
-                            Ends {format(new Date(user.billingPeriodEnd), "MMMM d, yyyy")}
+                            Ends{" "}
+                            {format(
+                              new Date(user.billingPeriodEnd),
+                              "MMMM d, yyyy",
+                            )}
                           </p>
                         )}
                       </>
                     ) : (
                       <>
-                        <Badge variant="outline" className="w-fit bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30">
+                        <Badge
+                          variant="outline"
+                          className="w-fit bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
+                        >
                           <CheckCircle2 className="h-3.5 w-3.5 mr-1.5" />
                           Active
                         </Badge>
                         {user.billingPeriodEnd && (
                           <p className="text-xs text-muted-foreground">
-                            Renews {format(new Date(user.billingPeriodEnd), "MMMM d, yyyy")}
+                            Renews{" "}
+                            {format(
+                              new Date(user.billingPeriodEnd),
+                              "MMMM d, yyyy",
+                            )}
                           </p>
                         )}
                       </>
                     )}
                   </div>
                 )}
-                {user.subscriptionStatus === 'past_due' && (
+                {user.subscriptionStatus === "past_due" && (
                   <Badge variant="destructive" className="w-fit">
                     <AlertCircle className="h-3.5 w-3.5 mr-1.5" />
                     Past Due
                   </Badge>
                 )}
-                {user.subscriptionStatus === 'incomplete' && (
-                  <Badge variant="outline" className="w-fit bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30">
+                {user.subscriptionStatus === "incomplete" && (
+                  <Badge
+                    variant="outline"
+                    className="w-fit bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30"
+                  >
                     <Clock className="h-3.5 w-3.5 mr-1.5" />
                     Pending
                   </Badge>
                 )}
-                {user.subscriptionStatus === 'canceled' && (
+                {user.subscriptionStatus === "canceled" && (
                   <Badge variant="secondary" className="w-fit">
                     <XCircle className="h-3.5 w-3.5 mr-1.5" />
                     Canceled
@@ -189,7 +227,7 @@ export default function AccountOverviewPage() {
 
       <div className="flex items-center justify-between p-4 rounded-lg border bg-muted/30">
         <div className="flex items-center gap-3">
-          <Chrome className="h-5 w-5 text-muted-foreground" />
+          <ChromeIcon className="h-5 w-5 text-muted-foreground" />
           <p className="text-sm text-muted-foreground">
             Get the Chrome extension to use Prophet in your browser
           </p>

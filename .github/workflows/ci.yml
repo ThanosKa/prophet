@@ -1,42 +1,81 @@
 name: CI
 
+# PR into dev: the fast job (lint, format, types).
+# PR into main: the full job (also tests and build).
+# Nothing runs on a push: the pre-push hook runs `pnpm check`, and deploy.yml handles main.
 on:
-  push:
-    branches: [main, dev]
   pull_request:
     branches: [main, dev]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  lint-and-typecheck:
+  fast:
     name: Lint & Type Check
+    if: ${{ github.base_ref == 'dev' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v3
-        with:
-          version: 9
+        uses: pnpm/action-setup@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'pnpm'
+          node-version-file: .nvmrc
+          cache: "pnpm"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Lint
+        run: pnpm lint
+
+      - name: Format check
+        run: pnpm format:check
+
       - name: Type check
-        run: pnpm type-check
+        run: pnpm typecheck
+
+  full:
+    name: Full check & Build
+    if: ${{ github.base_ref == 'main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Lint
         run: pnpm lint
 
+      - name: Format check
+        run: pnpm format:check
+
+      - name: Type check
+        run: pnpm typecheck
+
       - name: Test
-        run: pnpm test:run
+        run: pnpm test
 
       - name: Build
         run: pnpm build

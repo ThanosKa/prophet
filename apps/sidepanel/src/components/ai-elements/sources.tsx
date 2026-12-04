@@ -1,26 +1,28 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { Book, ChevronDown } from "lucide-react"
+import * as React from "react";
+import { Book, ChevronDown } from "lucide-react";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/components/ui/collapsible"
-import { cn } from "@/lib/utils"
+} from "@/components/ui/collapsible";
+import { cn } from "@/lib/utils";
 
-export type SourcesProps = React.ComponentProps<typeof Collapsible>
+export type SourcesProps = React.ComponentProps<typeof Collapsible>;
 
 export const Sources = ({ className, ...props }: SourcesProps) => (
   <Collapsible
     className={cn("not-prose mb-4 text-primary text-xs", className)}
     {...props}
   />
-)
+);
 
-export type SourcesTriggerProps = React.ComponentProps<typeof CollapsibleTrigger> & {
-  count: number
-}
+export type SourcesTriggerProps = React.ComponentProps<
+  typeof CollapsibleTrigger
+> & {
+  count: number;
+};
 
 export const SourcesTrigger = ({
   className,
@@ -39,9 +41,11 @@ export const SourcesTrigger = ({
       </>
     )}
   </CollapsibleTrigger>
-)
+);
 
-export type SourcesContentProps = React.ComponentProps<typeof CollapsibleContent>
+export type SourcesContentProps = React.ComponentProps<
+  typeof CollapsibleContent
+>;
 
 export const SourcesContent = ({
   className,
@@ -51,13 +55,13 @@ export const SourcesContent = ({
     className={cn(
       "mt-3 flex w-fit flex-col gap-2",
       "data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-top-2 data-[state=open]:slide-in-from-top-2 outline-none data-[state=closed]:animate-out data-[state=open]:animate-in",
-      className
+      className,
     )}
     {...props}
   />
-)
+);
 
-export type SourceProps = React.ComponentProps<"a">
+export type SourceProps = React.ComponentProps<"a">;
 
 export const Source = ({ href, title, children, ...props }: SourceProps) => (
   <a
@@ -74,4 +78,4 @@ export const Source = ({ href, title, children, ...props }: SourceProps) => (
       </>
     )}
   </a>
-)
+);

@@ -1,55 +1,59 @@
-import { Resend } from 'resend'
-import { formatDollars } from '@prophet/shared'
-import { logger } from '@/lib/logger'
+import { Resend } from "resend";
+import { formatDollars } from "@prophet/shared/utils/balance";
+import { logger } from "@/lib/logger";
 
-let _resend: Resend | null = null
+let _resend: Resend | null = null;
 function getResend(): Resend {
   if (!_resend) {
-    _resend = new Resend(process.env.RESEND_API_KEY || 'MISSING_KEY')
+    _resend = new Resend(process.env.RESEND_API_KEY || "MISSING_KEY");
   }
-  return _resend
+  return _resend;
 }
 
-const FROM_EMAIL = 'Prophet <hello@notifications.app-whisper.com>'
+const FROM_EMAIL = "Prophet <hello@notifications.app-whisper.com>";
 
-export interface SendWelcomeEmailParams {
-  to: string
-  firstName?: string | null
-  lastName?: string | null
-}
+export type SendWelcomeEmailParams = {
+  to: string;
+  firstName?: string | null;
+  lastName?: string | null;
+};
 
-export interface SendPurchaseEmailParams {
-  to: string
-  firstName?: string | null
-  lastName?: string | null
-  planName: string
-  credits: number
-  isSubscription: boolean
-}
+export type SendPurchaseEmailParams = {
+  to: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  planName: string;
+  credits: number;
+  isSubscription: boolean;
+};
 
-/**
- * Webhooks await their email before answering (a Worker cancels work left running after
- * the response), so a slow Resend must not hold the answer past the sender's timeout.
- * https://developers.cloudflare.com/workers/runtime-apis/context/#waituntil
- */
-const SEND_TIMEOUT_MS = 5_000
+const SEND_TIMEOUT_MS = 5_000;
 
-type SendResult = Awaited<ReturnType<Resend['emails']['send']>>
+type SendResult = Awaited<ReturnType<Resend["emails"]["send"]>>;
 
-async function sendWithin(payload: Parameters<Resend['emails']['send']>[0]): Promise<SendResult> {
-  let timer: ReturnType<typeof setTimeout> | undefined
+async function sendWithin(
+  payload: Parameters<Resend["emails"]["send"]>[0],
+): Promise<SendResult> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(() => reject(new Error(`Resend timed out after ${SEND_TIMEOUT_MS} ms`)), SEND_TIMEOUT_MS)
-  })
+    timer = setTimeout(
+      () => reject(new Error(`Resend timed out after ${SEND_TIMEOUT_MS} ms`)),
+      SEND_TIMEOUT_MS,
+    );
+  });
   try {
-    return await Promise.race([getResend().emails.send(payload), timeout])
+    return await Promise.race([getResend().emails.send(payload), timeout]);
   } finally {
-    clearTimeout(timer)
+    clearTimeout(timer);
   }
 }
 
-export async function sendWelcomeEmail({ to, firstName, lastName }: SendWelcomeEmailParams): Promise<void> {
-  const html = buildWelcomeHtml({ firstName, lastName })
+export async function sendWelcomeEmail({
+  to,
+  firstName,
+  lastName,
+}: SendWelcomeEmailParams): Promise<void> {
+  const html = buildWelcomeHtml({ firstName, lastName });
 
   try {
     const { data, error } = await sendWithin({
@@ -57,21 +61,26 @@ export async function sendWelcomeEmail({ to, firstName, lastName }: SendWelcomeE
       to,
       subject: buildWelcomeSubject({ firstName }),
       html,
-    })
+    });
 
     if (error) {
-      logger.error({ error }, 'Failed to send welcome email')
-      return
+      logger.error({ error }, "Failed to send welcome email");
+      return;
     }
 
-    logger.info({ emailId: data?.id }, 'Welcome email sent')
+    logger.info({ emailId: data?.id }, "Welcome email sent");
   } catch (err) {
-    logger.error({ error: err instanceof Error ? err.message : String(err) }, 'Welcome email send threw')
+    logger.error(
+      { error: err instanceof Error ? err.message : String(err) },
+      "Welcome email send threw",
+    );
   }
 }
 
-export async function sendPurchaseEmail(params: SendPurchaseEmailParams): Promise<void> {
-  const html = buildPurchaseHtml(params)
+export async function sendPurchaseEmail(
+  params: SendPurchaseEmailParams,
+): Promise<void> {
+  const html = buildPurchaseHtml(params);
 
   try {
     const { data, error } = await sendWithin({
@@ -79,45 +88,57 @@ export async function sendPurchaseEmail(params: SendPurchaseEmailParams): Promis
       to: params.to,
       subject: `Your Prophet receipt — ${params.planName}`,
       html,
-    })
+    });
 
     if (error) {
-      logger.error({ error }, 'Failed to send purchase email')
-      return
+      logger.error({ error }, "Failed to send purchase email");
+      return;
     }
 
-    logger.info({ emailId: data?.id, plan: params.planName }, 'Purchase email sent')
+    logger.info(
+      { emailId: data?.id, plan: params.planName },
+      "Purchase email sent",
+    );
   } catch (err) {
-    logger.error({ error: err instanceof Error ? err.message : String(err) }, 'Purchase email send threw')
+    logger.error(
+      { error: err instanceof Error ? err.message : String(err) },
+      "Purchase email send threw",
+    );
   }
 }
 
-function buildWelcomeSubject({ firstName }: { firstName?: string | null }): string {
-  return firstName ? `Welcome to Prophet, ${firstName}!` : 'Welcome to Prophet!'
+function buildWelcomeSubject({
+  firstName,
+}: {
+  firstName?: string | null;
+}): string {
+  return firstName
+    ? `Welcome to Prophet, ${firstName}!`
+    : "Welcome to Prophet!";
 }
 
 function formatName({
   firstName,
   lastName,
 }: {
-  firstName?: string | null
-  lastName?: string | null
+  firstName?: string | null;
+  lastName?: string | null;
 }): string | null {
-  const parts = [firstName, lastName].filter(Boolean)
-  return parts.length > 0 ? parts.join(' ') : null
+  const parts = [firstName, lastName].filter(Boolean);
+  return parts.length > 0 ? parts.join(" ") : null;
 }
 
-const GOLD_PRIMARY = '#D4960A'
-const GOLD_GRADIENT_START = '#FFD700'
-const GOLD_GRADIENT_END = '#9E7C0C'
-const DARK_BG = '#1C1917'
-const CARD_BG = '#FFFFFF'
-const TEXT_PRIMARY = '#1C1917'
-const TEXT_SECONDARY = '#78716C'
-const TEXT_MUTED = '#A8A29E'
-const BORDER_COLOR = '#E7E5E4'
-const LOGO_URL = 'https://prophetchrome.com/logo.png'
-const APP_URL = 'https://prophetchrome.com'
+const GOLD_PRIMARY = "#D4960A";
+const GOLD_GRADIENT_START = "#FFD700";
+const GOLD_GRADIENT_END = "#9E7C0C";
+const DARK_BG = "#1C1917";
+const CARD_BG = "#FFFFFF";
+const TEXT_PRIMARY = "#1C1917";
+const TEXT_SECONDARY = "#78716C";
+const TEXT_MUTED = "#A8A29E";
+const BORDER_COLOR = "#E7E5E4";
+const LOGO_URL = "https://prophetchrome.com/logo.png";
+const APP_URL = "https://prophetchrome.com";
 
 function emailWrapper(content: string): string {
   return `<!DOCTYPE html>
@@ -170,12 +191,20 @@ You're receiving this because you signed up for Prophet.
 </td></tr>
 </table>
 </body>
-</html>`
+</html>`;
 }
 
-export function buildWelcomeHtml({ firstName, lastName }: { firstName?: string | null; lastName?: string | null }): string {
-  const fullName = formatName({ firstName, lastName })
-  const greeting = fullName ? `Welcome to Prophet, ${fullName}!` : 'Welcome to Prophet!'
+export function buildWelcomeHtml({
+  firstName,
+  lastName,
+}: {
+  firstName?: string | null;
+  lastName?: string | null;
+}): string {
+  const fullName = formatName({ firstName, lastName });
+  const greeting = fullName
+    ? `Welcome to Prophet, ${fullName}!`
+    : "Welcome to Prophet!";
 
   const content = `
 <h1 style="margin:0 0 16px 0;font-size:26px;font-weight:700;color:${TEXT_PRIMARY};line-height:1.3;">
@@ -245,17 +274,19 @@ Install Prophet Extension
 </td>
 </tr>
 </table>
-`
+`;
 
-  return emailWrapper(content)
+  return emailWrapper(content);
 }
 
 export function buildPurchaseHtml(params: SendPurchaseEmailParams): string {
-  const { firstName, lastName, planName, credits, isSubscription } = params
-  const fullName = formatName({ firstName, lastName })
-  const greeting = fullName ? `Thank you, ${fullName}!` : 'Thank you for your purchase!'
-  const creditsFormatted = formatDollars(credits)
-  const typeLabel = isSubscription ? 'Subscription' : 'One-time purchase'
+  const { firstName, lastName, planName, credits, isSubscription } = params;
+  const fullName = formatName({ firstName, lastName });
+  const greeting = fullName
+    ? `Thank you, ${fullName}!`
+    : "Thank you for your purchase!";
+  const creditsFormatted = formatDollars(credits);
+  const typeLabel = isSubscription ? "Subscription" : "One-time purchase";
 
   const content = `
 <h1 style="margin:0 0 16px 0;font-size:26px;font-weight:700;color:${TEXT_PRIMARY};line-height:1.3;">
@@ -330,7 +361,7 @@ View Your Account
 </td>
 </tr>
 </table>
-`
+`;
 
-  return emailWrapper(content)
+  return emailWrapper(content);
 }

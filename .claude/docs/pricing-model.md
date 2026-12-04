@@ -11,13 +11,13 @@ Internal economics. Terms (Turn, Credit, Margin, Minimum charge, Free grant, Sub
 - Plans give no Bonus: a plan's Subscription credits equal its price.
 - Every plan stays profitable after Stripe fees even when the subscriber spends every Credit.
 
-| Tier | Price | Credits | Kind |
-|------|------:|--------:|------|
-| Free | $0 | 7 | Free grant, one-time on sign-up |
-| Pro | $9.99/mo | 1000 | Subscription credits, reset at each renewal |
-| Premium | $29.99/mo | 3000 | Subscription credits |
-| Ultra | $59.99/mo | 6000 | Subscription credits |
-| Extra credits | $10 one-time | 1000 | Purchased credits, never expire |
+| Tier          |        Price | Credits | Kind                                        |
+| ------------- | -----------: | ------: | ------------------------------------------- |
+| Free          |           $0 |       7 | Free grant, one-time on sign-up             |
+| Pro           |     $9.99/mo |    1000 | Subscription credits, reset at each renewal |
+| Premium       |    $29.99/mo |    3000 | Subscription credits                        |
+| Ultra         |    $59.99/mo |    6000 | Subscription credits                        |
+| Extra credits | $10 one-time |    1000 | Purchased credits, never expire             |
 
 ## How a Turn is charged
 
@@ -52,12 +52,12 @@ The worst case is a buyer who spends every Credit. Anthropic's cost is then at m
 
 Stripe fee: 2.9% + $0.30 per charge.
 
-| Charge | Price | Stripe fee | Max Anthropic cost | Worst-case profit |
-|--------|------:|-----------:|-------------------:|------------------:|
-| Pro | $9.99 | $0.59 | $8.00 | $1.40 (14%) |
-| Premium | $29.99 | $1.17 | $24.00 | $4.82 (16%) |
-| Ultra | $59.99 | $2.04 | $48.00 | $9.95 (17%) |
-| Extra credits | $10.00 | $0.59 | $8.00 | $1.41 (14%) |
+| Charge        |  Price | Stripe fee | Max Anthropic cost | Worst-case profit |
+| ------------- | -----: | ---------: | -----------------: | ----------------: |
+| Pro           |  $9.99 |      $0.59 |              $8.00 |       $1.40 (14%) |
+| Premium       | $29.99 |      $1.17 |             $24.00 |       $4.82 (16%) |
+| Ultra         | $59.99 |      $2.04 |             $48.00 |       $9.95 (17%) |
+| Extra credits | $10.00 |      $0.59 |              $8.00 |       $1.41 (14%) |
 
 Unspent Subscription credits are extra profit; unspent Purchased credits stay owed to the user forever.
 

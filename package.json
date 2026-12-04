@@ -19,37 +19,34 @@
     "build": "pnpm -r build",
     "build:sidepanel": "pnpm -F @prophet/sidepanel build",
     "build:web": "pnpm -F @prophet/marketing build",
-    "lint": "pnpm -r lint",
+    "lint": "oxlint",
     "typecheck": "pnpm -r typecheck",
-    "type-check": "pnpm -r typecheck",
-    "test": "pnpm -r test",
-    "test:run": "pnpm -r test:run",
+    "test": "pnpm -r test:run",
     "test:coverage": "pnpm -r test:coverage",
     "test:agent": "./scripts/test-agent.sh",
     "db:generate": "pnpm -F @prophet/marketing db:generate",
     "db:migrate": "pnpm -F @prophet/marketing db:migrate",
     "db:studio": "pnpm -F @prophet/marketing db:studio",
-    "clean": "pnpm -r clean && rm -rf node_modules"
+    "clean": "pnpm -r clean && rm -rf node_modules",
+    "lint:fix": "oxlint --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "test:watch": "pnpm -r test",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
-    "eslint": "^9.0.0",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
+    "oxlint-tsgolint": "7.0.2009",
     "typescript": "^5.7.0"
   },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "workerd"
-    ],
-    "overrides": {
-      "@types/react": "19.2.7",
-      "@types/react-dom": "19.2.3"
-    }
-  },
   "engines": {
-    "node": ">=20.0.0",
-    "pnpm": ">=9.0.0"
+    "node": ">=26",
+    "pnpm": ">=12"
   },
-  "packageManager": "pnpm@10.27.0"
+  "packageManager": "pnpm@12.25.1"
 }

@@ -2,9 +2,9 @@
 
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
-import { memo, useMemo } from "react";
 
 declare module "react" {
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- augments react's CSSProperties
   interface CSSProperties {
     "--spread"?: string;
   }
@@ -18,7 +18,7 @@ export type TextShimmerProps = {
   spread?: number;
 };
 
-const ShimmerComponent = ({
+export const Shimmer = ({
   children,
   as: Component = "p",
   className,
@@ -27,10 +27,7 @@ const ShimmerComponent = ({
 }: TextShimmerProps) => {
   const MotionComponent = motion[Component];
 
-  const dynamicSpread = useMemo(
-    () => (children?.length ?? 0) * spread,
-    [children, spread]
-  );
+  const dynamicSpread = (children?.length ?? 0) * spread;
 
   return (
     <MotionComponent
@@ -38,7 +35,7 @@ const ShimmerComponent = ({
       className={cn(
         "relative inline-block bg-[length:250%_100%,auto] bg-clip-text text-transparent",
         "[--bg:linear-gradient(90deg,#0000_calc(50%-var(--spread)),var(--color-background),#0000_calc(50%+var(--spread)))] [background-repeat:no-repeat,padding-box]",
-        className
+        className,
       )}
       initial={{ backgroundPosition: "100% center" }}
       style={{
@@ -56,5 +53,3 @@ const ShimmerComponent = ({
     </MotionComponent>
   );
 };
-
-export const Shimmer = memo(ShimmerComponent);

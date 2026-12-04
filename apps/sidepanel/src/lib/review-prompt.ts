@@ -1,51 +1,61 @@
-export const EXTENSION_STORE_ID = 'febgdmgcdimmjfkfblbpjmkjfepmfkif'
-export const CWS_REVIEWS_URL = `https://chromewebstore.google.com/detail/prophet/${EXTENSION_STORE_ID}/reviews`
+export const EXTENSION_STORE_ID = "febgdmgcdimmjfkfblbpjmkjfepmfkif";
+export const CWS_REVIEWS_URL = `https://chromewebstore.google.com/detail/prophet/${EXTENSION_STORE_ID}/reviews`;
 
-export const FIRST_PROMPT_AFTER_RUNS = 5
-export const SNOOZE_RUNS = 10
-export const REVIEW_PROMPT_STORAGE_KEY = 'prophet-review-prompt'
+export const FIRST_PROMPT_AFTER_RUNS = 5;
+export const SNOOZE_RUNS = 10;
+export const REVIEW_PROMPT_STORAGE_KEY = "prophet-review-prompt";
 
-export interface ReviewPromptState {
-  successfulRuns: number
-  nextPromptAtRun: number
-  optedOut: boolean
-}
+export type ReviewPromptState = {
+  successfulRuns: number;
+  nextPromptAtRun: number;
+  optedOut: boolean;
+};
 
 export const INITIAL_REVIEW_PROMPT_STATE: ReviewPromptState = {
   successfulRuns: 0,
   nextPromptAtRun: FIRST_PROMPT_AFTER_RUNS,
   optedOut: false,
-}
+};
 
-export function recordSuccessfulRun(state: ReviewPromptState): ReviewPromptState {
-  return { ...state, successfulRuns: state.successfulRuns + 1 }
+export function recordSuccessfulRun(
+  state: ReviewPromptState,
+): ReviewPromptState {
+  return { ...state, successfulRuns: state.successfulRuns + 1 };
 }
 
 export function shouldShowReviewPrompt(state: ReviewPromptState): boolean {
-  return !state.optedOut && state.successfulRuns >= state.nextPromptAtRun
+  return !state.optedOut && state.successfulRuns >= state.nextPromptAtRun;
 }
 
-export function snoozeReviewPrompt(state: ReviewPromptState): ReviewPromptState {
-  return { ...state, nextPromptAtRun: state.successfulRuns + SNOOZE_RUNS }
+export function snoozeReviewPrompt(
+  state: ReviewPromptState,
+): ReviewPromptState {
+  return { ...state, nextPromptAtRun: state.successfulRuns + SNOOZE_RUNS };
 }
 
-export function optOutOfReviewPrompt(state: ReviewPromptState): ReviewPromptState {
-  return { ...state, optedOut: true }
+export function optOutOfReviewPrompt(
+  state: ReviewPromptState,
+): ReviewPromptState {
+  return { ...state, optedOut: true };
 }
 
 function isCount(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value) && value >= 0
+  return typeof value === "number" && Number.isInteger(value) && value >= 0;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
+  return typeof value === "object" && value !== null;
 }
 
 export function parseReviewPromptState(value: unknown): ReviewPromptState {
-  if (!isRecord(value)) return INITIAL_REVIEW_PROMPT_STATE
-  const { successfulRuns, nextPromptAtRun, optedOut } = value
-  if (!isCount(successfulRuns) || !isCount(nextPromptAtRun) || typeof optedOut !== 'boolean') {
-    return INITIAL_REVIEW_PROMPT_STATE
+  if (!isRecord(value)) return INITIAL_REVIEW_PROMPT_STATE;
+  const { successfulRuns, nextPromptAtRun, optedOut } = value;
+  if (
+    !isCount(successfulRuns) ||
+    !isCount(nextPromptAtRun) ||
+    typeof optedOut !== "boolean"
+  ) {
+    return INITIAL_REVIEW_PROMPT_STATE;
   }
-  return { successfulRuns, nextPromptAtRun, optedOut }
+  return { successfulRuns, nextPromptAtRun, optedOut };
 }

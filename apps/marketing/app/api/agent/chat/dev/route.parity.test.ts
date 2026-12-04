@@ -13,7 +13,7 @@ import {
   textBlockEvents,
   toolUse,
   toolUseBlockEvents,
-} from "../route-test-harness";
+} from "@/app/api/agent/chat/route-test-harness";
 import { usageRecords } from "@/lib/db/schema";
 
 const { POST: devPost } = await import("./route");
@@ -36,7 +36,11 @@ type Turn = () => ReturnType<typeof anthropicTurn>;
 
 async function freshChat() {
   await resetAs(USER_ID);
-  await seedUserWithChat({ userId: USER_ID, chatId: CHAT_ID, credits: CREDITS });
+  await seedUserWithChat({
+    userId: USER_ID,
+    chatId: CHAT_ID,
+    credits: CREDITS,
+  });
 }
 
 async function productionFrames(turn: Turn) {
@@ -76,19 +80,33 @@ const twoToolCalls: Turn = () =>
         name: "navigate",
         partialJson: '{"url":"https://a.com"}',
       }),
-      ...toolUseBlockEvents({ index: 2, id: "toolu_2", name: "take_snapshot", partialJson: "" }),
+      ...toolUseBlockEvents({
+        index: 2,
+        id: "toolu_2",
+        name: "take_snapshot",
+        partialJson: "",
+      }),
     ],
     stopReason: "tool_use",
     content: [
       text("Opening both tabs."),
-      toolUse({ id: "toolu_1", name: "navigate", input: { url: "https://a.com" } }),
+      toolUse({
+        id: "toolu_1",
+        name: "navigate",
+        input: { url: "https://a.com" },
+      }),
       toolUse({ id: "toolu_2", name: "take_snapshot", input: {} }),
     ],
   });
 
 const webSearch: Turn = () => {
   const query = { query: "prophet chrome" };
-  const search = { type: "server_tool_use", id: "srvtoolu_1", name: "web_search", input: query };
+  const search = {
+    type: "server_tool_use",
+    id: "srvtoolu_1",
+    name: "web_search",
+    input: query,
+  };
   const result = {
     type: "web_search_tool_result",
     tool_use_id: "srvtoolu_1",
@@ -117,11 +135,18 @@ const webSearch: Turn = () => {
   };
   return anthropicTurn({
     events: [
-      { type: "content_block_start", index: 0, content_block: { ...search, input: {} } },
+      {
+        type: "content_block_start",
+        index: 0,
+        content_block: { ...search, input: {} },
+      },
       {
         type: "content_block_delta",
         index: 0,
-        delta: { type: "input_json_delta", partial_json: JSON.stringify(query) },
+        delta: {
+          type: "input_json_delta",
+          partial_json: JSON.stringify(query),
+        },
       },
       { type: "content_block_stop", index: 0 },
       { type: "content_block_start", index: 1, content_block: result },
@@ -169,7 +194,9 @@ describe("the dev route sends production's frames", () => {
   it("releases tool calls only at the end of a clean tool_use Turn", async () => {
     const types = (await devFrames(twoToolCalls)).map((frame) => frame.type);
 
-    expect(types.indexOf("tool_use")).toBeGreaterThan(types.indexOf("metrics_update"));
+    expect(types.indexOf("tool_use")).toBeGreaterThan(
+      types.indexOf("metrics_update"),
+    );
   });
 });
 

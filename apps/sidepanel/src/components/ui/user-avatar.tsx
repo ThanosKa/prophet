@@ -6,16 +6,28 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/hooks/use-auth";
 import { config } from "@/lib/config";
-import { describeBalance } from "@prophet/shared";
+import { describeBalance } from "@prophet/shared/utils/balance";
+
+function userInitials({
+  firstName,
+  lastName,
+}: {
+  firstName: string | null;
+  lastName: string | null;
+}) {
+  return `${firstName?.[0] || ""}${lastName?.[0] || ""}`.toUpperCase() || "U";
+}
 
 export function UserAvatar() {
   const { clerkUser, user } = useAuth();
 
   const initials = clerkUser
-    ? `${clerkUser.firstName?.[0] || ""}${clerkUser.lastName?.[0] || ""
-      }`.toUpperCase() || "U"
+    ? userInitials({
+        firstName: clerkUser.firstName,
+        lastName: clerkUser.lastName,
+      })
     : "U";
 
   const imageUrl = clerkUser?.imageUrl;
@@ -25,13 +37,13 @@ export function UserAvatar() {
   });
 
   const handleSettingsClick = () => {
-    const optionsUrl = chrome.runtime.getURL('options.html')
-    chrome.tabs.create({ url: optionsUrl })
+    const optionsUrl = chrome.runtime.getURL("options.html");
+    void chrome.tabs.create({ url: optionsUrl });
   };
 
   const handleAccountClick = () => {
     const accountUrl = `${config.apiUrl}/account`;
-    chrome.tabs.create({ url: accountUrl });
+    void chrome.tabs.create({ url: accountUrl });
   };
 
   return (
@@ -57,7 +69,9 @@ export function UserAvatar() {
         <DropdownMenuItem className="pointer-events-none flex-col items-start gap-0.5">
           <span>Balance: {balance.total}</span>
           {balance.neverExpiresNote && (
-            <span className="text-xs text-muted-foreground">{balance.neverExpiresNote}</span>
+            <span className="text-xs text-muted-foreground">
+              {balance.neverExpiresNote}
+            </span>
           )}
         </DropdownMenuItem>
         <DropdownMenuSeparator />

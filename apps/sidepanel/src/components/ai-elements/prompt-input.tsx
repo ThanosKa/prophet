@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
+import { logger } from "@/lib/logger";
 import { cn } from "@/lib/utils";
 
 export type PromptInputMessage = {
@@ -39,7 +40,7 @@ type PromptInputContextValue = {
 };
 
 const PromptInputContext = React.createContext<PromptInputContextValue | null>(
-  null
+  null,
 );
 
 function usePromptInputContext() {
@@ -47,6 +48,26 @@ function usePromptInputContext() {
   if (!ctx)
     throw new Error("PromptInput components must be used within <PromptInput>");
   return ctx;
+}
+
+type SubmitOutcome = "accepted" | "refused" | "failed";
+
+async function submitMessage({
+  onSubmit,
+  message,
+}: {
+  onSubmit: (
+    message: PromptInputMessage,
+  ) => void | boolean | Promise<void | boolean>;
+  message: PromptInputMessage;
+}): Promise<SubmitOutcome> {
+  try {
+    const accepted = await onSubmit(message);
+    return accepted === false ? "refused" : "accepted";
+  } catch (error) {
+    logger.error("PromptInput", "Failed to submit:", error);
+    return "failed";
+  }
 }
 
 export function PromptInput({
@@ -61,7 +82,9 @@ export function PromptInput({
   className,
 }: {
   children: React.ReactNode;
-  onSubmit: (message: PromptInputMessage) => void | boolean | Promise<void | boolean>;
+  onSubmit: (
+    message: PromptInputMessage,
+  ) => void | boolean | Promise<void | boolean>;
   disabled?: boolean;
   inputDisabled?: boolean;
   submitDisabled?: boolean;
@@ -76,76 +99,70 @@ export function PromptInput({
   const isSubmittingRef = React.useRef(false);
   const inputRef = React.useRef<HTMLInputElement>(null);
 
-  const openFilePicker = React.useCallback(() => {
+  const openFilePicker = () => {
     inputRef.current?.click();
-  }, []);
+  };
 
-  const addFiles = React.useCallback(
-    (files: FileList | File[]) => {
-      const accepted: File[] = [];
-      let refusal: string | null = null;
-      for (const file of Array.from(files)) {
-        const check: FileCheck = validateFile?.(file) ?? { ok: true };
-        if (check.ok) accepted.push(file);
-        else refusal ??= check.message;
-      }
-      setFileError(refusal);
-      if (accepted.length === 0) return;
+  const addFiles = (files: FileList | File[]) => {
+    const accepted: File[] = [];
+    let refusal: string | null = null;
+    for (const file of Array.from(files)) {
+      const check: FileCheck = validateFile?.(file) ?? { ok: true };
+      if (check.ok) accepted.push(file);
+      else if (refusal === null) refusal = check.message;
+    }
+    setFileError(refusal);
+    if (accepted.length === 0) return;
 
-      const next = accepted.map((file) => ({
-        id: crypto.randomUUID(),
-        file,
-        url: URL.createObjectURL(file),
-      }));
-      setAttachments((prev) =>
-        multiple ? [...prev, ...next] : next.slice(0, 1)
-      );
-    },
-    [multiple, validateFile]
-  );
+    const next = accepted.map((file) => ({
+      id: crypto.randomUUID(),
+      file,
+      url: URL.createObjectURL(file),
+    }));
+    setAttachments((prev) =>
+      multiple ? [...prev, ...next] : next.slice(0, 1),
+    );
+  };
 
-  const removeAttachment = React.useCallback((id: string) => {
+  const removeAttachment = (id: string) => {
     setAttachments((prev) => {
       const removed = prev.find((a) => a.id === id);
       if (removed) URL.revokeObjectURL(removed.url);
       return prev.filter((a) => a.id !== id);
     });
-  }, []);
+  };
 
-  const clear = React.useCallback(() => {
+  const clear = () => {
     setText("");
     setFileError(null);
     setAttachments((prev) => {
       prev.forEach((a) => URL.revokeObjectURL(a.url));
       return [];
     });
-  }, []);
+  };
 
   const resolvedInputDisabled = disabled ?? inputDisabled;
   const resolvedSubmitDisabled = disabled ?? submitDisabled;
 
-  const handleSubmit = React.useCallback(
-    async (e: React.FormEvent) => {
-      e.preventDefault();
-      if (resolvedSubmitDisabled || isSubmittingRef.current) return;
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (resolvedSubmitDisabled || isSubmittingRef.current) return;
 
-      const hasText = Boolean(text.trim());
-      const hasAttachments = attachments.length > 0;
-      if (!hasText && !hasAttachments) return;
+    const hasText = Boolean(text.trim());
+    const hasAttachments = attachments.length > 0;
+    if (!hasText && !hasAttachments) return;
 
-      isSubmittingRef.current = true;
-      try {
-        const accepted = await onSubmit({
-          text: text.trim() || undefined,
-          files: attachments.map((a) => a.file),
-        });
-        if (accepted !== false) clear();
-      } finally {
-        isSubmittingRef.current = false;
-      }
-    },
-    [attachments, clear, onSubmit, resolvedSubmitDisabled, text]
-  );
+    isSubmittingRef.current = true;
+    const outcome = await submitMessage({
+      onSubmit,
+      message: {
+        text: text.trim() || undefined,
+        files: attachments.map((a) => a.file),
+      },
+    });
+    if (outcome === "accepted") clear();
+    isSubmittingRef.current = false;
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -154,40 +171,28 @@ export function PromptInput({
     e.target.value = "";
   };
 
-  const ctx: PromptInputContextValue = React.useMemo(
-    () => ({
-      text,
-      setText,
-      disabled: resolvedInputDisabled,
-      submitDisabled: resolvedSubmitDisabled,
-      attachments,
-      addFiles,
-      removeAttachment,
-      clear,
-      openFilePicker,
-    }),
-    [
-      addFiles,
-      attachments,
-      clear,
-      openFilePicker,
-      removeAttachment,
-      resolvedInputDisabled,
-      resolvedSubmitDisabled,
-      text,
-    ]
-  );
+  const ctx: PromptInputContextValue = {
+    text,
+    setText,
+    disabled: resolvedInputDisabled,
+    submitDisabled: resolvedSubmitDisabled,
+    attachments,
+    addFiles,
+    removeAttachment,
+    clear,
+    openFilePicker,
+  };
 
   return (
     <PromptInputContext.Provider value={ctx}>
       <form
-        onSubmit={handleSubmit}
+        onSubmit={(e) => void handleSubmit(e)}
         className={cn(
           "relative flex flex-col",
           "bg-[var(--chatbot-muted)] rounded-lg border-2 border-border/60",
           "focus-within:border-border focus-within:ring-[1px] focus-within:ring-ring/20",
           "transition-all duration-200",
-          className
+          className,
         )}
         data-global-drop={globalDrop ? "true" : "false"}
       >
@@ -272,15 +277,6 @@ export function PromptInputTextarea({
   const { text, setText, disabled } = usePromptInputContext();
   const ref = React.useRef<HTMLTextAreaElement>(null);
 
-  React.useEffect(() => {
-    if (!ref.current) return;
-    ref.current.style.height = "auto";
-    ref.current.style.height = `${Math.min(
-      ref.current.scrollHeight,
-      maxHeight
-    )}px`;
-  }, [maxHeight, text]);
-
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
@@ -290,7 +286,12 @@ export function PromptInputTextarea({
 
   return (
     <Textarea
-      ref={ref}
+      ref={(node) => {
+        ref.current = node;
+        if (!node) return;
+        node.style.height = "auto";
+        node.style.height = `${Math.min(node.scrollHeight, maxHeight)}px`;
+      }}
       value={text}
       onChange={(e) => setText(e.target.value)}
       onKeyDown={handleKeyDown}
@@ -302,7 +303,7 @@ export function PromptInputTextarea({
         "bg-transparent border-0 shadow-none focus-visible:ring-0",
         "px-4 pt-3 pb-1",
         "placeholder:text-muted-foreground/60",
-        className
+        className,
       )}
     />
   );
@@ -448,7 +449,7 @@ export function PromptInputSubmit({
       variant="ghost"
       className={cn(
         "flex items-center justify-center h-8 w-8 rounded-full bg-black text-white hover:bg-black/80 hover:text-white dark:bg-white dark:hover:bg-white/90 dark:text-black transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
-        className
+        className,
       )}
       disabled={shouldBeDisabled}
     >

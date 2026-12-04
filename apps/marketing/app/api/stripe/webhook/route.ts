@@ -1,115 +1,144 @@
-import { NextResponse } from 'next/server'
-import { headers } from 'next/headers'
-import Stripe from 'stripe'
-import { stripe } from '@/lib/stripe'
-import { db } from '@/lib/db'
-import { creditPurchases, subscriptionStatusEnum, users } from '@/lib/db/schema'
-import { eq, sql } from 'drizzle-orm'
-import { logger } from '@/lib/logger'
-import { TIER_CONFIG } from '@/lib/pricing'
-import { invalidateUserTierCache } from '@/lib/cache'
-import { sendPurchaseEmail } from '@/lib/email'
+import { NextResponse } from "next/server";
+import { headers } from "next/headers";
+import Stripe from "stripe";
+import { stripe } from "@/lib/stripe";
+import { db } from "@/lib/db";
+import {
+  creditPurchases,
+  subscriptionStatusEnum,
+  users,
+} from "@/lib/db/schema";
+import { eq, sql } from "drizzle-orm";
+import { logger } from "@/lib/logger";
+import { TIER_CONFIG } from "@/lib/pricing";
+import { invalidateUserTierCache } from "@/lib/cache";
+import { sendPurchaseEmail } from "@/lib/email";
 
-type SubscriptionStatus = (typeof subscriptionStatusEnum.enumValues)[number]
+type SubscriptionStatus = (typeof subscriptionStatusEnum.enumValues)[number];
 
 function isSubscriptionStatus(value: string): value is SubscriptionStatus {
-  return subscriptionStatusEnum.enumValues.some((status) => status === value)
+  return subscriptionStatusEnum.enumValues.some((status) => status === value);
 }
 
 function stripeId(value: string | { id: string } | null): string | null {
-  if (value === null) return null
-  return typeof value === 'string' ? value : value.id
+  if (value === null) return null;
+  return typeof value === "string" ? value : value.id;
 }
 
 function hasSubscription(invoice: Stripe.Invoice): boolean {
-  return 'subscription' in invoice && Boolean(invoice.subscription)
+  return "subscription" in invoice && Boolean(invoice.subscription);
 }
 
 export async function POST(request: Request) {
-  const body = await request.text()
-  const headersList = await headers()
-  const signature = headersList.get('stripe-signature')
+  const body = await request.text();
+  const headersList = await headers();
+  const signature = headersList.get("stripe-signature");
 
   if (!signature) {
-    return NextResponse.json({ error: 'No signature' }, { status: 400 })
+    return NextResponse.json({ error: "No signature" }, { status: 400 });
   }
 
-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
   if (!webhookSecret) {
-    logger.error('STRIPE_WEBHOOK_SECRET not set')
-    return NextResponse.json({ error: 'Webhook secret not configured' }, { status: 500 })
+    logger.error("STRIPE_WEBHOOK_SECRET not set");
+    return NextResponse.json(
+      { error: "Webhook secret not configured" },
+      { status: 500 },
+    );
   }
 
-  let event: Stripe.Event
+  let event: Stripe.Event;
 
   try {
+    // oxlint-disable-next-line local/no-comments -- Stripe sync verifier needs sync crypto, Workers WebCrypto is async
     // The sync version throws on Workers, whose WebCrypto is async, so every event would get a 400. https://github.com/stripe/stripe-node#webhook-signing
-    event = await stripe.webhooks.constructEventAsync(body, signature, webhookSecret)
+    event = await stripe.webhooks.constructEventAsync(
+      body,
+      signature,
+      webhookSecret,
+    );
   } catch (error) {
-    logger.error({ error }, 'Webhook signature verification failed')
-    return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
+    logger.error({ error }, "Webhook signature verification failed");
+    return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
 
   try {
     if (
-      event.type === 'checkout.session.completed' ||
-      event.type === 'checkout.session.async_payment_succeeded'
+      event.type === "checkout.session.completed" ||
+      event.type === "checkout.session.async_payment_succeeded"
     ) {
-      await handleCheckoutCompleted(event.data.object)
-    } else if (event.type === 'checkout.session.async_payment_failed') {
-      const session = event.data.object
-      logger.warn({ userId: session.metadata?.userId, sessionId: session.id }, 'Checkout delayed payment failed')
+      await handleCheckoutCompleted(event.data.object);
+    } else if (event.type === "checkout.session.async_payment_failed") {
+      const session = event.data.object;
+      logger.warn(
+        { userId: session.metadata?.userId, sessionId: session.id },
+        "Checkout delayed payment failed",
+      );
     } else if (
-      event.type === 'customer.subscription.created' ||
-      event.type === 'customer.subscription.updated'
+      event.type === "customer.subscription.created" ||
+      event.type === "customer.subscription.updated"
     ) {
-      await handleSubscriptionChange(event.data.object)
-    } else if (event.type === 'customer.subscription.deleted') {
-      await handleSubscriptionDeleted(event.data.object)
-    } else if (event.type === 'invoice.payment_succeeded') {
-      await handlePaymentSucceeded(event.data.object)
-    } else if (event.type === 'invoice.payment_failed') {
-      await handlePaymentFailed(event.data.object)
+      await handleSubscriptionChange(event.data.object);
+    } else if (event.type === "customer.subscription.deleted") {
+      await handleSubscriptionDeleted(event.data.object);
+    } else if (event.type === "invoice.payment_succeeded") {
+      await handlePaymentSucceeded(event.data.object);
+    } else if (event.type === "invoice.payment_failed") {
+      await handlePaymentFailed(event.data.object);
     } else {
-      logger.info({ type: event.type }, 'Unhandled webhook event')
+      logger.info({ type: event.type }, "Unhandled webhook event");
     }
 
-    return NextResponse.json({ received: true })
+    return NextResponse.json({ received: true });
   } catch (error) {
-    logger.error({ error, eventType: event.type }, 'Webhook handler failed')
-    return NextResponse.json({ error: 'Webhook handler failed' }, { status: 500 })
+    logger.error({ error, eventType: event.type }, "Webhook handler failed");
+    return NextResponse.json(
+      { error: "Webhook handler failed" },
+      { status: 500 },
+    );
   }
 }
 
 async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
-  const userId = session.metadata?.userId
-  const customerId = stripeId(session.customer)
+  const userId = session.metadata?.userId;
+  const customerId = stripeId(session.customer);
 
   if (!userId) {
-    logger.error({ sessionId: session.id }, 'Missing userId in checkout session')
-    return
+    logger.error(
+      { sessionId: session.id },
+      "Missing userId in checkout session",
+    );
+    return;
   }
 
-  if (session.mode === 'payment') {
-    const type = session.metadata?.type
-    const creditsToAdd = parseInt(session.metadata?.credits || '0', 10)
+  if (session.mode === "payment") {
+    const type = session.metadata?.type;
+    const creditsToAdd = parseInt(session.metadata?.credits || "0", 10);
 
-    if (type === 'extra_credits' && creditsToAdd > 0) {
-      if (session.payment_status !== 'paid') {
+    if (type === "extra_credits" && creditsToAdd > 0) {
+      if (session.payment_status !== "paid") {
         logger.info(
-          { userId, sessionId: session.id, paymentStatus: session.payment_status },
-          'Extra credits not added: checkout session is not paid'
-        )
-        return
+          {
+            userId,
+            sessionId: session.id,
+            paymentStatus: session.payment_status,
+          },
+          "Extra credits not added: checkout session is not paid",
+        );
+        return;
       }
 
       const isFirstDelivery = await db.transaction(async (tx) => {
         const recorded = await tx
           .insert(creditPurchases)
-          .values({ stripeCheckoutSessionId: session.id, userId, credits: creditsToAdd })
+          .values({
+            stripeCheckoutSessionId: session.id,
+            userId,
+            credits: creditsToAdd,
+          })
           .onConflictDoNothing()
-          .returning({ id: creditPurchases.stripeCheckoutSessionId })
-        if (recorded.length === 0) return false
+          .returning({ id: creditPurchases.stripeCheckoutSessionId });
+        if (recorded.length === 0) return false;
 
         await tx
           .update(users)
@@ -118,40 +147,48 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
             purchasedCredits: sql`${users.purchasedCredits} + ${creditsToAdd}`,
             updatedAt: new Date(),
           })
-          .where(eq(users.id, userId))
-        return true
-      })
+          .where(eq(users.id, userId));
+        return true;
+      });
 
       if (!isFirstDelivery) {
-        logger.info({ userId, sessionId: session.id }, 'Extra credits already added for this checkout session')
-        return
+        logger.info(
+          { userId, sessionId: session.id },
+          "Extra credits already added for this checkout session",
+        );
+        return;
       }
 
       const user = await db.query.users.findFirst({
         where: eq(users.id, userId),
-      })
+      });
       if (user) {
-        // Awaited, with a timeout inside: a Worker may cancel work left running after the response. https://developers.cloudflare.com/workers/runtime-apis/context/#waituntil
         await sendPurchaseEmail({
           to: user.email,
           firstName: user.firstName,
           lastName: user.lastName,
-          planName: 'Extra Credits',
+          planName: "Extra Credits",
           credits: creditsToAdd,
           isSubscription: false,
-        }).catch(() => {})
+        }).catch(() => {});
       }
 
-      logger.info({ userId, creditsAdded: creditsToAdd, customerId }, 'Extra credits purchased')
-      return
+      logger.info(
+        { userId, creditsAdded: creditsToAdd, customerId },
+        "Extra credits purchased",
+      );
+      return;
     }
   }
 
-  const tier = session.metadata?.tier
+  const tier = session.metadata?.tier;
 
   if (!tier) {
-    logger.error({ sessionId: session.id }, 'Missing tier in subscription checkout session')
-    return
+    logger.error(
+      { sessionId: session.id },
+      "Missing tier in subscription checkout session",
+    );
+    return;
   }
 
   await db
@@ -160,63 +197,71 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
       stripeCustomerId: customerId,
       updatedAt: new Date(),
     })
-    .where(eq(users.id, userId))
+    .where(eq(users.id, userId));
 
-  logger.info({ userId, tier, customerId }, 'Subscription checkout completed')
+  logger.info({ userId, tier, customerId }, "Subscription checkout completed");
 }
 
 async function handleSubscriptionChange(subscription: Stripe.Subscription) {
-  const customerId = stripeId(subscription.customer)
+  const customerId = stripeId(subscription.customer);
   const user = customerId
     ? await db.query.users.findFirst({
         where: eq(users.stripeCustomerId, customerId),
       })
-    : undefined
+    : undefined;
 
   if (!user) {
-    logger.error({ customerId }, 'User not found for subscription')
-    return
+    logger.error({ customerId }, "User not found for subscription");
+    return;
   }
 
-  const subscriptionItem = subscription.items.data[0]
+  const subscriptionItem = subscription.items.data[0];
   if (!subscriptionItem) {
-    logger.error({ subscriptionId: subscription.id }, 'No subscription item found')
-    return
+    logger.error(
+      { subscriptionId: subscription.id },
+      "No subscription item found",
+    );
+    return;
   }
 
-  const priceId = subscriptionItem.price.id
-  const status = subscription.status
+  const priceId = subscriptionItem.price.id;
+  const status = subscription.status;
 
-  const tier = determineTierFromPrice(priceId)
+  const tier = determineTierFromPrice(priceId);
   if (!tier) {
-    logger.error({ priceId }, 'Could not determine tier from price')
-    return
+    logger.error({ priceId }, "Could not determine tier from price");
+    return;
   }
 
   if (!isSubscriptionStatus(status)) {
-    throw new Error(`Unsupported subscription status: ${status}`)
+    throw new Error(`Unsupported subscription status: ${status}`);
   }
 
-  const tierConfig = TIER_CONFIG[tier]
-  const stripeBillingStart = new Date(subscriptionItem.current_period_start * 1000)
-  const stripeBillingEnd = new Date(subscriptionItem.current_period_end * 1000)
+  const tierConfig = TIER_CONFIG[tier];
+  const stripeBillingStart = new Date(
+    subscriptionItem.current_period_start * 1000,
+  );
+  const stripeBillingEnd = new Date(subscriptionItem.current_period_end * 1000);
 
-  const isFirstSubscription = !user.stripeSubscriptionId
-  const now = new Date()
+  const isFirstSubscription = !user.stripeSubscriptionId;
+  const now = new Date();
 
-  const isNewSubscription = status === 'active' &&
-    (user.stripeSubscriptionId !== subscription.id || user.subscriptionStatus === 'incomplete')
+  const isNewSubscription =
+    status === "active" &&
+    (user.stripeSubscriptionId !== subscription.id ||
+      user.subscriptionStatus === "incomplete");
 
-  const shouldPreserveBillingPeriod = !isFirstSubscription &&
+  const shouldPreserveBillingPeriod =
+    !isFirstSubscription &&
     user.billingPeriodEnd &&
-    user.billingPeriodEnd > now
+    user.billingPeriodEnd > now;
 
   const billingPeriodStart = shouldPreserveBillingPeriod
     ? user.billingPeriodStart
-    : stripeBillingStart
+    : stripeBillingStart;
   const billingPeriodEnd = shouldPreserveBillingPeriod
     ? user.billingPeriodEnd
-    : stripeBillingEnd
+    : stripeBillingEnd;
 
   await db
     .update(users)
@@ -232,13 +277,12 @@ async function handleSubscriptionChange(subscription: Stripe.Subscription) {
       billingPeriodEnd,
       updatedAt: new Date(),
     })
-    .where(eq(users.id, user.id))
+    .where(eq(users.id, user.id));
 
-  await invalidateUserTierCache({ userId: user.id })
+  await invalidateUserTierCache({ userId: user.id });
 
   if (isNewSubscription) {
-    const tierLabel = tier.charAt(0).toUpperCase() + tier.slice(1)
-    // Awaited, with a timeout inside: a Worker may cancel work left running after the response. https://developers.cloudflare.com/workers/runtime-apis/context/#waituntil
+    const tierLabel = tier.charAt(0).toUpperCase() + tier.slice(1);
     await sendPurchaseEmail({
       to: user.email,
       firstName: user.firstName,
@@ -246,35 +290,38 @@ async function handleSubscriptionChange(subscription: Stripe.Subscription) {
       planName: `${tierLabel} Plan`,
       credits: tierConfig.credits,
       isSubscription: true,
-    }).catch(() => {})
+    }).catch(() => {});
   }
 
-  logger.info({
-    userId: user.id,
-    tier,
-    status,
-    creditsGranted: isNewSubscription ? tierConfig.credits : 0,
-    cancelAtPeriodEnd: subscription.cancel_at_period_end,
-  }, 'Subscription updated')
+  logger.info(
+    {
+      userId: user.id,
+      tier,
+      status,
+      creditsGranted: isNewSubscription ? tierConfig.credits : 0,
+      cancelAtPeriodEnd: subscription.cancel_at_period_end,
+    },
+    "Subscription updated",
+  );
 }
 
 async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
-  const customerId = stripeId(subscription.customer)
+  const customerId = stripeId(subscription.customer);
   const user = customerId
     ? await db.query.users.findFirst({
         where: eq(users.stripeCustomerId, customerId),
       })
-    : undefined
+    : undefined;
 
   if (!user) {
-    logger.error({ customerId }, 'User not found for deleted subscription')
-    return
+    logger.error({ customerId }, "User not found for deleted subscription");
+    return;
   }
 
   await db
     .update(users)
     .set({
-      tier: 'free',
+      tier: "free",
       stripeSubscriptionId: null,
       stripePriceId: null,
       subscriptionStatus: null,
@@ -284,44 +331,47 @@ async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
       billingPeriodEnd: null,
       updatedAt: new Date(),
     })
-    .where(eq(users.id, user.id))
+    .where(eq(users.id, user.id));
 
-  await invalidateUserTierCache({ userId: user.id })
+  await invalidateUserTierCache({ userId: user.id });
 
-  logger.info({ userId: user.id }, 'Subscription canceled, downgraded to free')
+  logger.info({ userId: user.id }, "Subscription canceled, downgraded to free");
 }
 
 async function handlePaymentSucceeded(invoice: Stripe.Invoice) {
   if (!hasSubscription(invoice)) {
-    return
+    return;
   }
 
-  if (invoice.billing_reason !== 'subscription_cycle') {
-    return
+  if (invoice.billing_reason !== "subscription_cycle") {
+    return;
   }
 
-  const customerId = stripeId(invoice.customer)
+  const customerId = stripeId(invoice.customer);
   const user = customerId
     ? await db.query.users.findFirst({
         where: eq(users.stripeCustomerId, customerId),
       })
-    : undefined
+    : undefined;
 
   if (!user) {
-    logger.error({ customerId }, 'User not found for payment')
-    return
+    logger.error({ customerId }, "User not found for payment");
+    return;
   }
 
-  const invoicePeriodEnd = new Date(invoice.period_end * 1000)
-  const userPeriodEnd = user.billingPeriodEnd
+  const invoicePeriodEnd = new Date(invoice.period_end * 1000);
+  const userPeriodEnd = user.billingPeriodEnd;
 
   if (userPeriodEnd && userPeriodEnd.getTime() === invoicePeriodEnd.getTime()) {
-    logger.info({ userId: user.id, periodEnd: invoicePeriodEnd }, 'Credits already reset for this billing period')
-    return
+    logger.info(
+      { userId: user.id, periodEnd: invoicePeriodEnd },
+      "Credits already reset for this billing period",
+    );
+    return;
   }
 
-  const tierConfig = TIER_CONFIG[user.tier]
-  const billingPeriodStart = new Date(invoice.period_start * 1000)
+  const tierConfig = TIER_CONFIG[user.tier];
+  const billingPeriodStart = new Date(invoice.period_start * 1000);
 
   await db
     .update(users)
@@ -331,38 +381,52 @@ async function handlePaymentSucceeded(invoice: Stripe.Invoice) {
       billingPeriodEnd: invoicePeriodEnd,
       updatedAt: new Date(),
     })
-    .where(eq(users.id, user.id))
+    .where(eq(users.id, user.id));
 
-  logger.info({ userId: user.id, tier: user.tier, creditsReset: tierConfig.credits, periodStart: billingPeriodStart, periodEnd: invoicePeriodEnd }, 'Monthly credits reset')
+  logger.info(
+    {
+      userId: user.id,
+      tier: user.tier,
+      creditsReset: tierConfig.credits,
+      periodStart: billingPeriodStart,
+      periodEnd: invoicePeriodEnd,
+    },
+    "Monthly credits reset",
+  );
 }
 
 async function handlePaymentFailed(invoice: Stripe.Invoice) {
-  const customerId = stripeId(invoice.customer)
+  const customerId = stripeId(invoice.customer);
   const user = customerId
     ? await db.query.users.findFirst({
         where: eq(users.stripeCustomerId, customerId),
       })
-    : undefined
+    : undefined;
 
   if (!user) {
-    logger.error({ customerId }, 'User not found for failed payment')
-    return
+    logger.error({ customerId }, "User not found for failed payment");
+    return;
   }
 
   await db
     .update(users)
     .set({
-      subscriptionStatus: 'past_due',
+      subscriptionStatus: "past_due",
       updatedAt: new Date(),
     })
-    .where(eq(users.id, user.id))
+    .where(eq(users.id, user.id));
 
-  logger.warn({ userId: user.id }, 'Payment failed, subscription past due')
+  logger.warn({ userId: user.id }, "Payment failed, subscription past due");
 }
 
-export function determineTierFromPrice(priceId: string): 'pro' | 'premium' | 'ultra' | null {
-  if (TIER_CONFIG.pro.priceId && priceId === TIER_CONFIG.pro.priceId) return 'pro'
-  if (TIER_CONFIG.premium.priceId && priceId === TIER_CONFIG.premium.priceId) return 'premium'
-  if (TIER_CONFIG.ultra.priceId && priceId === TIER_CONFIG.ultra.priceId) return 'ultra'
-  return null
+export function determineTierFromPrice(
+  priceId: string,
+): "pro" | "premium" | "ultra" | null {
+  if (TIER_CONFIG.pro.priceId && priceId === TIER_CONFIG.pro.priceId)
+    return "pro";
+  if (TIER_CONFIG.premium.priceId && priceId === TIER_CONFIG.premium.priceId)
+    return "premium";
+  if (TIER_CONFIG.ultra.priceId && priceId === TIER_CONFIG.ultra.priceId)
+    return "ultra";
+  return null;
 }

@@ -8,6 +8,7 @@
     "isolatedModules": true,
     "esModuleInterop": true,
     "strict": true,
+    "noUncheckedIndexedAccess": true,
     "strictNullChecks": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
@@ -16,10 +17,8 @@
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
-    "baseUrl": ".",
     "paths": {
-      "@prophet/shared": ["apps/shared/index.ts"],
-      "@prophet/shared/*": ["apps/shared/*"]
+      "@prophet/shared/*": ["./apps/shared/*"]
     }
   }
 }

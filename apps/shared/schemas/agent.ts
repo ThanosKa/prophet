@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { keepChars } from "../utils/text";
+import { keepChars } from "@prophet/shared/utils/text";
 
 export const MAX_AGENT_TURNS = 20;
 export const LEGACY_MAX_AGENT_TURNS = 10;
@@ -14,7 +14,8 @@ export const AGENT_ERROR_CODES = {
   requestTooLarge: "REQUEST_TOO_LARGE",
 } as const;
 
-export const RUN_SUPERSEDED_MESSAGE = "This chat continued in another panel, so this task stopped here.";
+export const RUN_SUPERSEDED_MESSAGE =
+  "This chat continued in another panel, so this task stopped here.";
 
 export const AGENT_SIZE_LIMITS = {
   snapshotChars: 20_000,
@@ -55,11 +56,6 @@ export const toolNameSchema = z.enum([
   "get_page_info",
 ]);
 
-/**
- * Cuts a tool result to the server cap and says so. Pure: the same result is cut the same
- * way on every Turn of a Run, so the resent prompt keeps its cached prefix, and an older
- * build's huge snapshot can't end a Run with a 400.
- */
 export function shortenToolResult(content: string): string {
   const cap = AGENT_SIZE_LIMITS.toolResultChars;
   if (content.length <= cap) return content;
@@ -72,8 +68,9 @@ const textSchema = z.string().max(AGENT_SIZE_LIMITS.textChars);
 const toolInputSchema = z
   .record(z.unknown())
   .refine(
-    (input) => JSON.stringify(input).length <= AGENT_SIZE_LIMITS.toolInputJsonChars,
-    `Tool input is over ${AGENT_SIZE_LIMITS.toolInputJsonChars} characters of JSON`
+    (input) =>
+      JSON.stringify(input).length <= AGENT_SIZE_LIMITS.toolInputJsonChars,
+    `Tool input is over ${AGENT_SIZE_LIMITS.toolInputJsonChars} characters of JSON`,
   );
 
 export const toolResultSchema = z.object({
@@ -108,25 +105,25 @@ export const DEFAULT_AGENT_MODEL = CLAUDE_MODELS.HAIKU;
 export const MODEL_CONFIG = [
   {
     id: CLAUDE_MODELS.HAIKU,
-    label: 'Haiku 5.5',
-    description: 'Fast & efficient',
+    label: "Haiku 5.5",
+    description: "Fast & efficient",
     contextWindowTokens: 1_000_000,
   },
   {
     id: CLAUDE_MODELS.SONNET,
-    label: 'Sonnet 5.5',
-    description: 'Balanced',
+    label: "Sonnet 5.5",
+    description: "Balanced",
     contextWindowTokens: 1_000_000,
   },
   {
     id: CLAUDE_MODELS.OPUS,
-    label: 'Opus 5.5',
-    description: 'Most capable',
+    label: "Opus 5.5",
+    description: "Most capable",
     contextWindowTokens: 1_000_000,
   },
 ] as const;
 
-export type ModelConfig = typeof MODEL_CONFIG[number];
+export type ModelConfig = (typeof MODEL_CONFIG)[number];
 
 export function getModelContextWindow(model: CurrentAgentModel): number {
   const config = MODEL_CONFIG.find((entry) => entry.id === model);
@@ -134,15 +131,6 @@ export function getModelContextWindow(model: CurrentAgentModel): number {
   return config.contextWindowTokens;
 }
 
-/**
- * Model IDs baked into Chrome extension builds shipped before each model
- * upgrade. Vite inlines MODEL_CONFIG at build time, so every already-installed
- * extension keeps sending these strings. They must stay valid in the request
- * schema — dropping them would 400 every request from the live user base on a
- * server-only deploy — and the API remaps them to the current model.
- *
- * Retire an entry only once telemetry shows no installs still sending it.
- */
 export const LEGACY_MODEL_ALIASES = {
   "claude-haiku-4-5": CLAUDE_MODELS.HAIKU,
   "claude-sonnet-5": CLAUDE_MODELS.SONNET,
@@ -171,19 +159,17 @@ export const agentModelSchema = z.enum([
 export type CurrentAgentModel = z.infer<typeof currentAgentModelSchema>;
 
 function isLegacyModelId(
-  model: z.infer<typeof agentModelSchema>
+  model: z.infer<typeof agentModelSchema>,
 ): model is keyof typeof LEGACY_MODEL_ALIASES {
   return Object.hasOwn(LEGACY_MODEL_ALIASES, model);
 }
 
-export const LEGACY_MODEL_IDS = agentModelSchema.options.filter(isLegacyModelId);
+export const LEGACY_MODEL_IDS =
+  agentModelSchema.options.filter(isLegacyModelId);
 
-/**
- * Maps a client-supplied model ID to the model the API will actually call.
- * Everything downstream — pricing, credit deduction, usage rows — must use the
- * return value, never the raw request field, or billing drifts from real cost.
- */
-export function resolveAgentModel(model: z.infer<typeof agentModelSchema>): CurrentAgentModel {
+export function resolveAgentModel(
+  model: z.infer<typeof agentModelSchema>,
+): CurrentAgentModel {
   if (isLegacyModelId(model)) return LEGACY_MODEL_ALIASES[model];
   return model;
 }
@@ -208,7 +194,10 @@ export const hoverElementInputSchema = z.object({
 });
 
 function opensAsUrl(url: string): boolean {
-  const opened = url.startsWith("http://") || url.startsWith("https://") ? url : `https://${url}`;
+  const opened =
+    url.startsWith("http://") || url.startsWith("https://")
+      ? url
+      : `https://${url}`;
   try {
     new URL(opened);
     return true;
@@ -217,7 +206,10 @@ function opensAsUrl(url: string): boolean {
   }
 }
 
-const toolUrlSchema = z.string().min(1, "URL is required").refine(opensAsUrl, "Invalid URL");
+const toolUrlSchema = z
+  .string()
+  .min(1, "URL is required")
+  .refine(opensAsUrl, "Invalid URL");
 
 export const navigateInputSchema = z.object({
   url: toolUrlSchema,
@@ -262,7 +254,10 @@ export const openNewTabInputSchema = z.object({
 });
 
 export const toolInputSchemas: Partial<
-  Record<z.infer<typeof toolNameSchema>, z.ZodType<Record<string, unknown>, z.ZodTypeDef, unknown>>
+  Record<
+    z.infer<typeof toolNameSchema>,
+    z.ZodType<Record<string, unknown>, z.ZodTypeDef, unknown>
+  >
 > = {
   click_element_by_uid: clickElementInputSchema,
   fill_element_by_uid: fillElementInputSchema,
@@ -288,13 +283,6 @@ export const toolUseSchema = z.object({
   caller: toolCallerSchema.optional(),
 });
 
-/*
- * Anthropic-executed web search. These blocks arrive inside the assistant turn and
- * must be echoed back byte-for-byte on continuation turns — the API decrypts
- * `encrypted_content` / `encrypted_index` to restore results into Claude's context,
- * and rejects the request if either is missing or altered.
- * https://docs.claude.com/en/docs/agents-and-tools/tool-use/web-search-tool
- */
 export const WEB_SEARCH_TOOL_NAME = "web_search" as const;
 
 export const webSearchResultSchema = z.object({
@@ -350,12 +338,17 @@ export const contentBlockSchema = z.union([
 
 export const agentTurnSchema = z
   .object({
-    content: z.array(contentBlockSchema).min(1).max(AGENT_SIZE_LIMITS.blocksPerTurn),
-    toolResults: z.array(toolResultSchema).max(AGENT_SIZE_LIMITS.toolResultsPerTurn),
+    content: z
+      .array(contentBlockSchema)
+      .min(1)
+      .max(AGENT_SIZE_LIMITS.blocksPerTurn),
+    toolResults: z
+      .array(toolResultSchema)
+      .max(AGENT_SIZE_LIMITS.toolResultsPerTurn),
   })
   .superRefine(({ content, toolResults }, ctx) => {
     const toolUseIds = new Set(
-      content.flatMap((block) => (block.type === "tool_use" ? [block.id] : []))
+      content.flatMap((block) => (block.type === "tool_use" ? [block.id] : [])),
     );
     toolResults.forEach((result, index) => {
       if (!toolUseIds.has(result.tool_use_id)) {
@@ -373,9 +366,19 @@ export const agentChatRequestSchema = z.object({
   model: agentModelSchema.default(DEFAULT_AGENT_MODEL),
   userMessage: z.string().min(1).max(50000).optional(),
   runId: z.string().uuid().optional(),
-  previousTurns: z.array(agentTurnSchema).min(1).max(MAX_AGENT_TURNS).optional(),
-  toolResults: z.array(toolResultSchema).max(AGENT_SIZE_LIMITS.toolResultsPerTurn).optional(),
-  previousContent: z.array(contentBlockSchema).max(AGENT_SIZE_LIMITS.blocksPerTurn).optional(),
+  previousTurns: z
+    .array(agentTurnSchema)
+    .min(1)
+    .max(MAX_AGENT_TURNS)
+    .optional(),
+  toolResults: z
+    .array(toolResultSchema)
+    .max(AGENT_SIZE_LIMITS.toolResultsPerTurn)
+    .optional(),
+  previousContent: z
+    .array(contentBlockSchema)
+    .max(AGENT_SIZE_LIMITS.blocksPerTurn)
+    .optional(),
   image: imageDataSchema.optional(),
   enableThinking: z.boolean().optional().default(false),
   enableWebSearch: z.boolean().optional().default(false),
