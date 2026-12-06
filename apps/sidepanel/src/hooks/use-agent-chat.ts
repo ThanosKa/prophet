@@ -13,7 +13,7 @@ import {
   startRunView,
   type RunView,
 } from "@/lib/agent/run-view";
-import { sendToTab } from "@/lib/extension-messages";
+import { showTabOverlay, type TabOverlay } from "@/lib/tab-overlay";
 import { describeThrownError, type ErrorInfo } from "@/lib/user-facing-errors";
 import type { ImageData } from "@prophet/shared/schemas/agent";
 import type { ToolCallView } from "@/components/chat/tool-call-collapsible";
@@ -80,11 +80,7 @@ export function useAgentChat() {
     null,
   );
   const activeRunRef = useRef<AbortController | null>(null);
-  const overlayTabIdRef = useRef<number | null>(null);
-  const overlayListenersRef = useRef<{
-    onUpdated: (tabId: number, changeInfo: chrome.tabs.OnUpdatedInfo) => void;
-    onActivated: (activeInfo: chrome.tabs.OnActivatedInfo) => void;
-  } | null>(null);
+  const overlayRef = useRef<TabOverlay | null>(null);
 
   const setError = (error: string | null) =>
     setBanner((b) => ({ ...b, error }));
@@ -97,24 +93,6 @@ export function useAgentChat() {
       if (state.activeChatId !== prev.activeChatId) setBanner(NO_BANNER);
     }),
   );
-
-  const cleanupOverlayListeners = () => {
-    const listeners = overlayListenersRef.current;
-    if (listeners) {
-      chrome.tabs.onUpdated.removeListener(listeners.onUpdated);
-      chrome.tabs.onActivated.removeListener(listeners.onActivated);
-      overlayListenersRef.current = null;
-    }
-    overlayTabIdRef.current = null;
-  };
-
-  const sendAgentActiveToTab = (tabId: number) => {
-    sendToTab({ tabId, message: { type: "AGENT_ACTIVE" } }).catch(() => {
-      setTimeout(() => {
-        sendToTab({ tabId, message: { type: "AGENT_ACTIVE" } }).catch(() => {});
-      }, 250);
-    });
-  };
 
   const showRunView = ({
     chatId,
@@ -157,44 +135,8 @@ export function useAgentChat() {
         setStreaming(true);
         setCurrentToolCall(null);
 
-        cleanupOverlayListeners();
-
-        void chrome.tabs
-          .query({ active: true, currentWindow: true })
-          .then(([tab]) => {
-            if (!tab?.id) return;
-
-            overlayTabIdRef.current = tab.id;
-            sendAgentActiveToTab(tab.id);
-
-            const onUpdated = (
-              updatedTabId: number,
-              changeInfo: chrome.tabs.OnUpdatedInfo,
-            ) => {
-              if (updatedTabId !== overlayTabIdRef.current) return;
-              if (changeInfo.status === "complete") {
-                sendAgentActiveToTab(updatedTabId);
-              }
-            };
-
-            const onActivated = (activeInfo: chrome.tabs.OnActivatedInfo) => {
-              const prevTabId = overlayTabIdRef.current;
-              overlayTabIdRef.current = activeInfo.tabId;
-
-              if (prevTabId && prevTabId !== activeInfo.tabId) {
-                sendToTab({
-                  tabId: prevTabId,
-                  message: { type: "AGENT_INACTIVE" },
-                }).catch(() => {});
-              }
-
-              sendAgentActiveToTab(activeInfo.tabId);
-            };
-
-            chrome.tabs.onUpdated.addListener(onUpdated);
-            chrome.tabs.onActivated.addListener(onActivated);
-            overlayListenersRef.current = { onUpdated, onActivated };
-          });
+        overlayRef.current?.release();
+        overlayRef.current = showTabOverlay();
 
         let view = startRunView({
           chatId,
@@ -245,25 +187,8 @@ export function useAgentChat() {
         setStreaming(false);
         setCurrentToolCall(null);
         setActive(false);
-        const lastOverlayTabId = overlayTabIdRef.current;
-        cleanupOverlayListeners();
-        if (lastOverlayTabId) {
-          sendToTab({
-            tabId: lastOverlayTabId,
-            message: { type: "AGENT_INACTIVE" },
-          }).catch(() => {});
-        } else {
-          void chrome.tabs
-            .query({ active: true, currentWindow: true })
-            .then(([tab]) => {
-              if (tab?.id) {
-                sendToTab({
-                  tabId: tab.id,
-                  message: { type: "AGENT_INACTIVE" },
-                }).catch(() => {});
-              }
-            });
-        }
+        overlayRef.current?.end();
+        overlayRef.current = null;
       },
     });
   };
