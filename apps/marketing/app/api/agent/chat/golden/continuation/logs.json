@@ -1,0 +1,72 @@
+[
+  {
+    "level": "debug",
+    "calls": [
+      {
+        "message": "Starting agent stream",
+        "fields": {
+          "userId": "user_golden",
+          "chatId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+          "model": "claude-haiku-5-5",
+          "requestedModel": "claude-haiku-5-5",
+          "modelAliased": false,
+          "webSearchEnabled": false,
+          "messageCount": 5,
+          "runTurns": 1,
+          "runEnd": null,
+          "kind": "run"
+        }
+      }
+    ]
+  },
+  {
+    "level": "info",
+    "calls": [
+      {
+        "message": "Credit hold taken",
+        "fields": {
+          "userId": "user_golden",
+          "chatId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+          "holdId": "<generated-id-1>",
+          "reserveCents": 2,
+          "subscriptionCents": 1,
+          "purchasedCents": 1
+        }
+      },
+      {
+        "message": "Credit hold settled",
+        "fields": {
+          "userId": "user_golden",
+          "chatId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+          "holdId": "<generated-id-1>",
+          "actualCents": 1
+        }
+      },
+      {
+        "message": "Agent stream completed",
+        "fields": {
+          "userId": "user_golden",
+          "chatId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+          "model": "claude-haiku-5-5",
+          "reserveCents": 2,
+          "costCents": 1,
+          "inputTokens": 1000,
+          "outputTokens": 50,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0,
+          "webSearchRequests": 0,
+          "webSearchCostCents": 0,
+          "stopReason": "end_turn"
+        }
+      }
+    ]
+  },
+  {
+    "level": "warn",
+    "calls": []
+  },
+  {
+    "level": "error",
+    "calls": []
+  }
+]

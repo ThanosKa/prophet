@@ -1,0 +1,18 @@
+HTTP 200 text/event-stream
+
+data: {"type":"session_created","sessionId":"0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f","runId":"<generated-id-1>"}
+
+data: {"type":"web_search_start","toolUseId":"srvtoolu_1","query":"prophet chrome"}
+
+data: {"type":"web_search_results","toolUseId":"srvtoolu_1","sources":[{"url":"https://a.com","title":"A","pageAge":"1 day"}]}
+
+data: {"type":"content_delta","delta":"Prophet is a side panel agent."}
+
+data: {"type":"metrics_update","metrics":{"inputTokens":5000,"cacheCreationInputTokens":0,"cacheReadInputTokens":4000,"outputTokens":50,"costCents":2}}
+
+data: {"type":"citations","citations":[{"url":"https://a.com","title":"A","citedText":"a side panel agent"}]}
+
+data: {"type":"execution_complete","stopReason":"end_turn","finalOutput":"Prophet is a side panel agent.","metrics":{"inputTokens":5000,"cacheCreationInputTokens":0,"cacheReadInputTokens":4000,"outputTokens":50,"costCents":1,"webSearchRequests":0,"webSearchCostCents":0}}
+
+data: {"type":"done","stopReason":"end_turn","usage":{"inputTokens":5000,"cacheCreationInputTokens":0,"cacheReadInputTokens":4000,"outputTokens":50,"costCents":1,"webSearchRequests":0,"webSearchCostCents":0},"citations":[{"url":"https://a.com","title":"A","citedText":"a side panel agent"}],"contentBlocks":[{"type":"server_tool_use","id":"srvtoolu_1","name":"web_search","input":{"query":"prophet chrome"}},{"type":"web_search_tool_result","tool_use_id":"srvtoolu_1","content":[{"type":"web_search_result","url":"https://a.com","title":"A","page_age":"1 day","encrypted_content":"enc-a"}]},{"type":"text","text":"Prophet is a side panel agent.","citations":[{"type":"web_search_result_location","url":"https://a.com","title":"A","cited_text":"a side panel agent","encrypted_index":"idx"}]}],"maxTokensReducedForBalance":false}
+

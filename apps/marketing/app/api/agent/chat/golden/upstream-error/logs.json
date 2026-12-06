@@ -1,0 +1,64 @@
+[
+  {
+    "level": "debug",
+    "calls": [
+      {
+        "message": "Starting agent stream",
+        "fields": {
+          "userId": "user_golden",
+          "chatId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+          "model": "claude-haiku-5-5",
+          "requestedModel": "claude-haiku-5-5",
+          "modelAliased": false,
+          "webSearchEnabled": false,
+          "messageCount": 3,
+          "runTurns": 0,
+          "runEnd": null,
+          "kind": "first"
+        }
+      }
+    ]
+  },
+  {
+    "level": "info",
+    "calls": [
+      {
+        "message": "Credit hold taken",
+        "fields": {
+          "userId": "user_golden",
+          "chatId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+          "holdId": "<generated-id-3>",
+          "reserveCents": 2,
+          "subscriptionCents": 1,
+          "purchasedCents": 1
+        }
+      },
+      {
+        "message": "Credit hold settled",
+        "fields": {
+          "userId": "user_golden",
+          "chatId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+          "holdId": "<generated-id-3>",
+          "actualCents": 1
+        }
+      }
+    ]
+  },
+  {
+    "level": "warn",
+    "calls": []
+  },
+  {
+    "level": "error",
+    "calls": [
+      {
+        "message": "Agent streaming error",
+        "fields": {
+          "error": "529 overloaded_error",
+          "userId": "user_golden",
+          "chatId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f"
+        }
+      }
+    ]
+  }
+]
