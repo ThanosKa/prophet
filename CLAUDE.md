@@ -29,7 +29,7 @@ Chrome side panel AI agent sold on prepaid credits. pnpm monorepo: a Vite/React 
 
 ## Deploy
 
-- Production is the `prophet-marketing` Cloudflare Worker, serving `prophetchrome.com`. Merging to `main` deploys it (`.github/workflows/deploy.yml`, no checks re-run); the deploy stops if migration files changed, and a schema change has an ordering rule in `.claude/docs/database-schema.md`.
+- Production is the `prophet-marketing` Cloudflare Worker, serving `prophetchrome.com`. Merging to `main` deploys it (`.github/workflows/deploy.yml`, no checks re-run): a `migrate` job waits for an Approve on the `production` Environment, backs up, rehearses and applies pending migrations, then the code deploys. Migrations are expand/contract (`.claude/docs/database-schema.md`, Migrations).
 - By hand: from `apps/marketing`, `pnpm build:vinext` then `npx cf deploy --prebuilt`, on Node 26 (README, Deployment). `www` → root is a 301 that Cloudflare sends before the Worker; there is no Vercel project.
 - Logs: `npx wrangler tail prophet-marketing --format pretty` streams live requests (start it before the request). The last 3 days are in Better Stack Logs, source "Prophet (Cloudflare Worker)".
 - Errors: Better Stack Errors (Sentry SDK, `apps/marketing/lib/error-tracking.ts`) gets server errors, `logger.error` lines and browser errors; a build without `NEXT_PUBLIC_ERROR_TRACKING_ENV` sends nothing.
