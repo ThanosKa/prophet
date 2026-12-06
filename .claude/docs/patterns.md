@@ -8,14 +8,21 @@ The agent route and rate limiting. Auth, ownership, validation and transaction r
 
 ```typescript
 // Never pass the raw client value: installed extensions send legacy model IDs.
-const model = resolveAgentModel(requestedModel)
+const model = resolveAgentModel(requestedModel);
 
 // Price the prompt and hand the estimate to the billing adapter. holdBilling shrinks
 // max_tokens to what the balance covers (402 INSUFFICIENT_BALANCE if it can't cover the
 // minimum), then takes the Hold (null: 409 BALANCE_HELD); freeBilling always opens.
-const billed = await billing({ model, enableThinking, webSearchEnabled, cachedPrefixTokens, restTokens, isContinuation })
-if (billed.type === 'refused') return billed.response
-const { hold: turnHold, maxTokens } = billed
+const billed = await billing({
+  model,
+  enableThinking,
+  webSearchEnabled,
+  cachedPrefixTokens,
+  restTokens,
+  isContinuation,
+});
+if (billed.type === "refused") return billed.response;
+const { hold: turnHold, maxTokens } = billed;
 
 // The call to Anthropic stays in the Turn module, inside `open`. readTurnStream
 // (lib/agent/turn-stream.ts) sends session_created once the stream is open and the
@@ -23,25 +30,43 @@ const { hold: turnHold, maxTokens } = billed
 // finalMessage() and never throws: Stop or an error comes back as `cut_short` with the
 // PartialTurn measured so far, which the Turn module words with describeTurnError.
 const turn = await readTurnStream({
-  open: async () => anthropic.messages.stream({
-    model,
-    max_tokens: maxTokens,
-    // Automatic caching: the breakpoint follows the newest block on every request.
-    cache_control: { type: 'ephemeral' },
-    // Explicit breakpoint on the static prefix (tools + system), shared by every chat.
-    system: [{ type: 'text', text: AGENT_SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }],
-    tools: buildAgentTools({ clientTools: AGENT_TOOLS, enableWebSearch: webSearchEnabled }),
-    // DB history + the run's opening message + every earlier turn of the run, append-only
-    messages: buildAgentMessages({ history, userMessage, image, runTurns }),
-  }, { signal: upstream.signal }),
-  sessionFrame, model, send,
-})
+  open: async () =>
+    anthropic.messages.stream(
+      {
+        model,
+        max_tokens: maxTokens,
+        // Automatic caching: the breakpoint follows the newest block on every request.
+        cache_control: { type: "ephemeral" },
+        // Explicit breakpoint on the static prefix (tools + system), shared by every chat.
+        system: [
+          {
+            type: "text",
+            text: AGENT_SYSTEM_PROMPT,
+            cache_control: { type: "ephemeral" },
+          },
+        ],
+        tools: buildAgentTools({
+          clientTools: AGENT_TOOLS,
+          enableWebSearch: webSearchEnabled,
+        }),
+        // DB history + the run's opening message + every earlier turn of the run, append-only
+        messages: buildAgentMessages({ history, userMessage, image, runTurns }),
+      },
+      { signal: upstream.signal },
+    ),
+  sessionFrame,
+  model,
+  send,
+});
 
 // `turn.final.usage` comes from finalMessage().usage. `input_tokens` is only the uncached
 // remainder; cache writes and reads are billed separately (writes 1.25x input, reads
 // 0.1x, 0.05x on Opus 5.5 and Sonnet 5.5). Haiku 5.5 bills the whole request at a
 // higher rate card once the prompt passes 100K tokens.
-const costCents = calculateUsageCostInCredits({ model, usage: turn.final.usage })
+const costCents = calculateUsageCostInCredits({
+  model,
+  usage: turn.final.usage,
+});
 // = inputTokens, cacheCreationInputTokens, cacheReadInputTokens, outputTokens and
 //   webSearchRequests (usage.server_tool_use.web_search_requests)
 
@@ -51,7 +76,13 @@ const costCents = calculateUsageCostInCredits({ model, usage: turn.final.usage }
 // the stream's `finally` closes the Hold as unfinished from `turn.partial` (the final
 // usage with the web searches that started, never above the Hold); closing a settled
 // Hold does nothing.
-await turnHold.close({ type: 'finished', request: runRequest, usage: turn.final.usage, ending, isFinalTurn })
+await turnHold.close({
+  type: "finished",
+  request: runRequest,
+  usage: turn.final.usage,
+  ending,
+  isFinalTurn,
+});
 ```
 
 The Turn module's own `ReadableStream` sends these as SSE events (`text/event-stream`); `ARCHITECTURE.md` lists them.
