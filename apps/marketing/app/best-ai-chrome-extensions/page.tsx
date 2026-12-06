@@ -119,7 +119,8 @@ const extensions = [
     bestFor:
       "Users who want one-click AI actions on highlighted text without opening a chat panel.",
     url: "https://www.maxai.me",
-    pricing: "Free tier (limited), Pro $9.99/mo, Elite $19.99/mo",
+    pricing:
+      "Free tier (limited), Pro $20/mo (monthly only), Elite $19/mo billed yearly",
     description:
       "MaxAI focuses on one-click AI actions. Select text on any webpage and get instant options: summarize, explain, translate, rewrite, or generate a reply. It integrates with GPT-4o, Claude, Gemini, and Llama models. MaxAI also offers a built-in search enhancement that adds AI summaries to Google search results. The highlight-and-action workflow is fast and intuitive, making it a good choice for users who want quick AI assistance without opening a full chat panel.",
     pros: [
@@ -302,7 +303,7 @@ const faqItems = [
   {
     question: "How much do AI Chrome extensions cost per month?",
     answer:
-      "Most sit between $9 and $15 per month for an entry paid tier: Sider from $8.99, Monica from $9.90, MaxAI and Compose AI from $9.99, Merlin from $14.25, Harpa from $12. Anthropic's Claude in Chrome is the outlier at $20/month because it requires a Claude Pro subscription, and OpenAI's ChatGPT extension names no price on its listing (ChatGPT has individual Free, Go, Plus and Pro plans). Prophet is the only pay-per-use option, billing credits for the tokens you use, which means a light month costs cents rather than a flat fee.",
+      "Most sit between $9 and $15 per month for an entry paid tier: Sider from $8.99, Monica from $9.90, Compose AI from $9.99, MaxAI from $19 billed yearly, Merlin from $14.25, Harpa from $12. Anthropic's Claude in Chrome is the outlier at $20/month because it requires a Claude Pro subscription, and OpenAI's ChatGPT extension names no price on its listing (ChatGPT has individual Free, Go, Plus and Pro plans). Prophet is the only pay-per-use option, billing credits for the tokens you use, which means a light month costs cents rather than a flat fee.",
   },
   {
     question: "Does Anthropic have an official Chrome extension for Claude?",
@@ -750,7 +751,7 @@ export default function BestAIChromeExtensionsPage() {
                     <td className="py-3 px-3">GPT-4o, Claude, Gemini, Llama</td>
                     <td className="py-3 px-3">No</td>
                     <td className="py-3 px-3">Yes</td>
-                    <td className="py-3 px-3">$9.99/mo</td>
+                    <td className="py-3 px-3">$19/mo (yearly)</td>
                   </tr>
                   <tr className="border-b">
                     <td className="py-3 px-3 font-medium text-foreground">

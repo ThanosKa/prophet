@@ -64,8 +64,8 @@ export function Features() {
             Why Professionals Choose Prophet
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            The only Chrome extension that gives you a personal AI agent capable
-            of reading, clicking, and navigating any webpage.
+            Claude Haiku, Sonnet and Opus in your side panel, with 19 browser
+            tools that click, fill forms and navigate. Pay per use, open source.
           </p>
         </motion.div>
 

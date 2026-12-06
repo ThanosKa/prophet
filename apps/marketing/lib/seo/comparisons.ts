@@ -16,6 +16,8 @@ export type ComparisonEntry = {
   competitorAdvantages: string[];
   verdict: string;
   pricingReality: { heading: string; body: string };
+  howYouPay?: { competitorPlans: string };
+  lastModified?: string;
   switchingNotes: string;
   chooseCompetitorIf: string;
   faq: { question: string; answer: string }[];
@@ -137,21 +139,17 @@ export const comparisons: ComparisonEntry[] = [
   {
     slug: "prophet-vs-sider",
     competitor: "Sider",
-    h1: "Prophet vs Sider: AI Sidebar Extensions Compared",
-    title: "Prophet vs Sider: AI Sidebar Comparison (2026)",
+    h1: "Sider Alternative: Prophet vs Sider Compared",
+    title: "Sider Alternative: Prophet vs Sider (2026)",
     description:
-      "Sider gives you many models to chat with. Prophet gives you three Claude models that can click, type and fill forms. Full feature table inside.",
-    keyword: "prophet vs sider",
+      "A Sider alternative that runs Claude Haiku, Sonnet and Opus on pay-per-use credits: 1 credit is 1 cent and credits you buy never expire.",
+    keyword: "sider alternative",
+    lastModified: "2026-12-06",
     featureMatrix: [
       {
         feature: "Page Understanding",
         prophet: "Accessibility tree snapshots",
         competitor: "Page text extraction",
-      },
-      {
-        feature: "Speed",
-        prophet: "Fast - structured data, no vision model",
-        competitor: "Fast for chat; limited automation speed",
       },
       {
         feature: "Pricing Model",
@@ -161,17 +159,20 @@ export const comparisons: ComparisonEntry[] = [
       {
         feature: "Starting Price",
         prophet: "Free ($0.07 credits included)",
-        competitor: "Free tier with daily limits, Pro from $10/month",
+        competitor:
+          "Free tier; paid prices not verified (sider.ai/pricing refused our request on December 6, 2026)",
       },
       {
-        feature: "Browser Automation",
+        feature: "Acting on Pages",
         prophet: "19 tools (click, fill, navigate, tab management)",
-        competitor: "Limited - mainly text selection and summarization",
+        competitor:
+          'Store listing title includes "Browser Agent" (Chrome Web Store, December 6, 2026)',
       },
       {
         feature: "Models Available",
         prophet: "Claude Haiku 5.5, Sonnet 5.5, Opus 5.5",
-        competitor: "GPT-4, Claude, Gemini, and others",
+        competitor:
+          "GPT-5, Claude, Gemini, DeepSeek, Grok (Chrome Web Store listing)",
       },
       {
         feature: "Data Privacy",
@@ -186,61 +187,66 @@ export const comparisons: ComparisonEntry[] = [
       },
     ],
     prophetAdvantages: [
-      "Full browser automation with 19 tools that can click, type, navigate, and manage tabs - not just read page text",
-      "Pay-per-use pricing so light users save significantly compared to a flat monthly fee",
+      "19 browser tools that click, type, navigate and manage tabs, with Haiku, Sonnet and Opus on every plan including the free credits",
+      "Pay per use: 1 credit is 1 cent, charged by the tokens each Turn uses, and credits you buy once never expire",
       "Open source codebase allows inspection of exactly what data is sent and where",
       "Accessibility tree approach provides deterministic element targeting for reliable automation",
     ],
     competitorAdvantages: [
-      "Supports GPT-4, Gemini, and Claude in a single extension, giving users model flexibility",
+      "Supports GPT, Gemini, Claude, DeepSeek and Grok in a single extension, giving users model flexibility",
       "Mature product with a large user base, polished UI, and features like AI reading lists and group chat with multiple models",
     ],
     verdict:
-      'Sider and Prophet are both side panels, and that is roughly where the similarity ends. Sider is a reading and writing companion: it is excellent at taking the page in front of you and doing something textual with it — summarise, rewrite, translate, explain, draft a reply. Its standout feature, group chat, fires one prompt at GPT, Claude and Gemini simultaneously and shows the answers side by side, which is genuinely useful when you do not yet know which model handles a task best. What Sider does not do is act. It can tell you what the form says; it cannot fill it in. Prophet inverts the priorities: one model family, three tiers of it, and 19 tools that click, type, navigate, scroll and manage tabs through the Chrome DevTools Protocol. The practical test is simple. If your sentence ends in "...and summarise it", Sider is the better and cheaper tool. If it ends in "...and then submit it", Sider cannot complete the sentence at all.',
+      'Sider and Prophet are both side panels, and as of December 2026 both describe themselves as agents: Sider\'s Chrome Web Store title reads "AI Sidebar with Chat & Browser Agent" (December 6, 2026). The real differences are models and money. Sider is a multi-model reading and writing companion: summarise, rewrite, translate, explain, and its group chat fires one prompt at several models and shows the answers side by side. Prophet is one model family in three tiers, Haiku, Sonnet and Opus, with 19 tools that click, type, navigate, scroll and manage tabs through the Chrome DevTools Protocol, billed per use instead of per month. If you want many models in one panel, Sider fits better. If you want Claude, and want to pay only for the Turns you actually run, Prophet is the alternative.',
     pricingReality: {
-      heading: "Four tiers versus no tier",
-      body: 'Sider prices in the normal SaaS way: a capped free tier, then Basic at $8.99/month, Pro at $12.99/month, and Unlimited at $24.99/month, with the better models and higher quotas gated to the upper tiers. The friction point users report most often is that "Unlimited" still meters advanced-model queries, so the top tier does not remove the thing you were paying to remove. Prophet has no tiers in that sense — credits are credits, every model is available at every level including free, and 1 credit is 1 cent, charged by the tokens each Turn actually uses. The comparison that matters: Sider Pro costs $155.88 a year whether you use it or not. Prophet at 20-30 Sonnet messages a day runs roughly $12-18 a month, light use runs a couple of dollars, and a month where you forget the extension exists costs exactly nothing. Sider wins on price only if you are a heavy multi-model user who would otherwise be buying two subscriptions.',
+      heading: "A plan versus a credit balance",
+      body: "Sider sells monthly plans with a free tier, and its higher-priced plans unlock more models and more usage. We tried to read the current prices on sider.ai/pricing on December 6, 2026 and the page refused the request, so this page quotes no Sider price: check it there before you compare. Prophet has no usage tiers in that sense. Every model is available on every plan, including the free credits, and the only limit is your credit balance, which the dashboard shows with daily usage per model. If you leave Sider because you could not tell what a plan would allow, the Prophet rules below are the whole system.",
+    },
+    howYouPay: {
+      competitorPlans:
+        "Sider: monthly plans with a free tier. Prices not verified: sider.ai/pricing refused our request on December 6, 2026, so check them there.",
     },
     switchingNotes:
-      "Sider stores conversations and reading lists in its own account and offers no export, so history does not come with you — most people treat the switch as a clean start rather than a migration. Both extensions can be installed simultaneously, and because Sider is popup-and-sidebar while Prophet is a true Chrome side panel, they do not fight over screen space. The habit that takes longest to unlearn is Sider's selection-first workflow: you highlight text, then choose an action. Prophet is instruction-first — you describe the outcome and Claude decides which of the 19 tools to use. Users switching over typically spend their first week still highlighting things before realising they can just ask.",
+      "Your Sider conversations and reading lists stay in your Sider account; Prophet cannot import them, so most people treat the switch as a clean start rather than a migration. Both extensions can be installed at the same time without conflict. The habit that takes longest to unlearn is Sider's selection-first workflow: you highlight text, then choose an action. Prophet is instruction-first: you describe the outcome and Claude decides which of the 19 tools to use. Users switching over typically spend their first week still highlighting things before realising they can just ask.",
     chooseCompetitorIf:
-      "You want GPT, Claude and Gemini in one panel, you actively use group chat to compare model outputs, your work is overwhelmingly reading and writing rather than acting on pages, or you want a mature product with a large user base and years of polish. Sider is a better reading companion than Prophet and we would not pretend otherwise — Prophet has no equivalent of its context-adaptive reading tools or its AI reading list.",
+      "You want GPT, Claude and Gemini in one panel, you actively use group chat to compare model outputs, your work is mostly reading and writing, or you want a mature product with a large user base and years of polish. Sider is a better reading companion than Prophet and we would not pretend otherwise: Prophet has no equivalent of its context-adaptive reading tools or its AI reading list.",
     faq: [
       {
         question: "Is Prophet a good Sider alternative?",
         answer:
-          "If you want browser automation, yes — Prophet is the only one of the two that can click buttons, fill forms and navigate pages. If you want multi-model chat and reading tools, Sider remains the stronger product and Prophet is not a like-for-like replacement. Prophet is Claude-only by design.",
+          "If you want Claude and pay-per-use billing, yes: Prophet runs Haiku, Sonnet and Opus with 19 browser tools, and you pay for the tokens each Turn uses instead of a monthly plan. If you want multi-model chat and reading tools, Sider remains the stronger product and Prophet is not a like-for-like replacement. Prophet is Claude-only by design.",
       },
       {
-        question: "Does Sider have browser automation?",
+        question: "How does Prophet charge, compared with Sider?",
         answer:
-          "No. Sider reads page text and acts on selections — summarising, rewriting, translating and drafting. It cannot click elements, fill form fields, navigate between pages or manage tabs. Prophet does all four through 19 Chrome DevTools Protocol tools.",
+          "Sider sells monthly plans; its current prices are on sider.ai/pricing, which refused our request on December 6, 2026, so we quote none here. Prophet charges by the tokens each Turn uses: 1 credit is 1 cent, and every Turn costs at least 1 credit. You can start with the free $0.07, buy $10 of credits once with no plan, or take Pro at $9.99 for $10 of credits a month. Plan credits do not roll over; credits you buy once never expire. All sales are final.",
       },
       {
-        question: "Is Prophet cheaper than Sider?",
+        question: "Does Sider have a browser agent?",
         answer:
-          "For light and moderate users, substantially. Sider Basic is $8.99/month and Pro is $12.99/month regardless of usage. Prophet bills pay-per-use credits for the tokens you use, so typical sidebar usage of 20-30 Sonnet messages a day lands around $12-18/month, light use costs a couple of dollars, and an unused month costs nothing. Heavy daily multi-model users may find Sider Unlimited better value.",
+          'Its Chrome Web Store listing is titled "Sider: AI Sidebar with Chat & Browser Agent - ChatGPT, Claude, Gemini" (December 6, 2026). We have not run the two side by side, so this page compares models and billing rather than agent quality. Prophet\'s agent uses 19 tools through the Chrome DevTools Protocol and runs up to 20 Turns per task before it asks you to continue.',
       },
       {
         question: "Can I use both Sider and Prophet at the same time?",
         answer:
-          "Yes. They are separate Chrome extensions with no conflict, and the pairing is fairly common: Sider for multi-model reading and comparison, Prophet for anything that requires the AI to actually act on the page. Prophet's free tier makes running both cost nothing extra to trial.",
+          "Yes. They are separate Chrome extensions with no conflict: Sider for multi-model reading and comparison, Prophet for Claude and pay-per-use tasks on the page. Prophet's free credits make trying both cost nothing extra.",
       },
       {
         question: "Which models does each support?",
         answer:
-          "Sider covers GPT-5, Claude, Gemini, DeepSeek and Grok (its Chrome Web Store listing, November 2026), with model access tied to your subscription tier. Prophet is Claude-exclusive but offers all three current tiers — Haiku 5.5, Sonnet 5.5 and Opus 5.5 — on every plan including the free one, which is unusual; most extensions reserve frontier models for paid tiers.",
+          "Sider covers GPT-5, Claude, Gemini, DeepSeek and Grok (its Chrome Web Store listing, November 2026), with model access tied to your subscription tier. Prophet is Claude-exclusive but offers all three current tiers, Haiku 5.5, Sonnet 5.5 and Opus 5.5, on every plan including the free one.",
       },
     ],
   },
   {
     slug: "prophet-vs-monica-ai",
     competitor: "Monica AI",
-    h1: "Prophet vs Monica AI: Browser AI Assistants Compared",
-    title: "Prophet vs Monica AI: Which Sidebar Does More?",
+    h1: "Monica AI Alternative: Prophet vs Monica Compared",
+    title: "Monica AI Alternative: Prophet vs Monica (2026)",
     description:
-      "Monica is a polished multi-model chat sidebar. Prophet is Claude-only but acts on the page. Price, models and automation compared.",
-    keyword: "prophet vs monica ai",
+      "A Monica AI alternative with no daily quota: Claude Haiku, Sonnet and Opus on pay-per-use credits, and credits you buy never expire.",
+    keyword: "monica ai alternative",
+    lastModified: "2026-12-06",
     featureMatrix: [
       {
         feature: "Page Understanding",
@@ -248,25 +254,21 @@ export const comparisons: ComparisonEntry[] = [
         competitor: "Page text extraction and summarization",
       },
       {
-        feature: "Speed",
-        prophet: "Fast - direct element targeting",
-        competitor: "Fast for chat, slower for complex page tasks",
-      },
-      {
         feature: "Pricing Model",
         prophet: "Pay-per-use credits",
-        competitor: "Daily free queries + subscription plans",
+        competitor: "Free tier + subscription plans",
       },
       {
         feature: "Starting Price",
         prophet: "Free ($0.07 credits included)",
-        competitor: "Free with daily limits, Pro from $9.90/month",
+        competitor:
+          "Free tier; paid prices not verified (monica.im/pricing showed no prices to our request on December 6, 2026)",
       },
       {
-        feature: "Browser Automation",
+        feature: "Acting on Pages",
         prophet: "19 tools via Chrome DevTools Protocol",
         competitor:
-          "Page summarization, writing, translation; no deep automation",
+          'Store listing title includes "Smartest AI Agent" (Chrome Web Store, December 6, 2026)',
       },
       {
         feature: "Models Available",
@@ -286,56 +288,61 @@ export const comparisons: ComparisonEntry[] = [
       },
     ],
     prophetAdvantages: [
-      "True browser automation with 19 tools that interact with page elements, not just read and summarize text",
-      "Pay only for what you use - no wasted subscription fees during low-usage months",
+      "19 browser tools that click, type, fill forms, navigate and manage tabs, with every Claude model on every plan",
+      "No daily reset: your credit balance is the only limit, and credits you buy once never expire",
       "Open source transparency lets you verify exactly what data is collected and transmitted",
       "Focused on Claude models with deep integration rather than spreading thin across many providers",
     ],
     competitorAdvantages: [
-      "Broader AI model selection including GPT-4, Gemini, and open-source models in one interface",
-      "Built-in writing, translation, and image generation tools that go beyond browser automation",
+      "Broader AI model selection including GPT, Gemini, and open-source models in one interface",
+      "Built-in writing, translation, and image generation tools that Prophet does not have",
     ],
     verdict:
-      "Monica is the most popular extension in this category and it earned that position honestly: it is the most polished general-purpose AI sidebar available, and it covers more surface area than anything else on the market. Chat across GPT-4o, Claude and Gemini, translation, rewriting, image generation, a prompt library, PDF handling — Monica does a lot of things competently. Prophet does one thing, and does it in a way Monica structurally cannot. Monica reads pages; it does not operate them. That is not a gap Monica could close with a feature release, because it would require the DevTools Protocol permissions and the deterministic element targeting that a general multi-model assistant has no architecture for. The decision therefore comes down to breadth against depth. If your AI needs are varied and shallow — a translation here, a rewrite there, an image for a deck — Monica is the better purchase and it is not close. If you have one recurring workflow that involves the AI actually doing something on a page, Monica will frustrate you every time and Prophet will not.",
+      'Monica is a polished general-purpose AI sidebar that covers a lot of surface area: chat across several model providers, translation, rewriting, image generation, a prompt library and PDF handling. Its Chrome Web Store title, "Monica: All-In-One AI Assist & Smartest AI Agent" (December 6, 2026), now leads with agents too, so the choice is less about whether the sidebar can act and more about breadth, models and billing. Prophet does one thing: Claude Haiku, Sonnet and Opus in the side panel with 19 tools that click, type, navigate and manage tabs, billed per use. If your AI needs are varied, a translation here, a rewrite there, an image for a deck, Monica is the better purchase. If you want Claude and a bill that follows what you actually run, Prophet is the alternative.',
     pricingReality: {
-      heading: "Daily caps versus a credit balance",
-      body: "Monica free gives you a daily quota that resets, which sounds generous until you hit it mid-task and lose the thread. Pro is $9.90/month and Unlimited is $19.90/month, and the well-known catch is that Unlimited still applies daily limits to advanced models — you are buying a bigger allowance, not the removal of the allowance. Prophet has no daily reset and no per-model gate: your credit balance is the only constraint, and every model is available on every tier including free. At $9.90/month Monica costs $118.80 a year. Prophet at a comparable 20-30 messages a day on Sonnet runs roughly $12-18 a month, and a couple of dollars at light use. Monica becomes the better deal specifically when you are using the image generation and translation features heavily, because buying those separately would cost more than the subscription.",
+      heading: "Plans versus a credit balance",
+      body: "Monica has a free tier and paid subscription plans. We tried to read its current prices on monica.im/pricing on December 6, 2026 and the page showed none to our request, so this page quotes no Monica price: check it there before you compare. Prophet has no daily reset and no per-model gate: every model is available on every plan, including the free credits, and your balance is the only limit. The dashboard shows that balance with daily usage per model, so you can see what each model costs you before the month ends. Monica is the better deal if you use its image generation and translation heavily, because buying those separately would cost more.",
+    },
+    howYouPay: {
+      competitorPlans:
+        "Monica: a free tier and paid plans. Prices not verified: monica.im/pricing showed no prices to our request on December 6, 2026, so check them there.",
     },
     switchingNotes:
-      "Monica conversations live in Monica's account with no export path, so treat this as a fresh start. The bigger adjustment is conceptual rather than technical: Monica trains you to pick a tool first (Summarise, Translate, Rewrite) and then supply content. Prophet has no tool menu — you describe the outcome in a sentence and Claude selects from its 19 tools itself. Users moving from Monica often spend a few days looking for buttons that do not exist before the instruction-first model clicks. If you rely on Monica for image generation, note that Prophet has no equivalent at all and you will want to keep Monica installed for that alone.",
+      "Your Monica conversations stay in your Monica account; Prophet cannot import them, so treat this as a fresh start. The bigger adjustment is conceptual rather than technical: Monica trains you to pick a tool first (Summarise, Translate, Rewrite) and then supply content. Prophet has no tool menu: you describe the outcome in a sentence and Claude selects from its 19 tools itself. Users moving from Monica often spend a few days looking for buttons that do not exist before the instruction-first model clicks. If you rely on Monica for image generation, note that Prophet has no equivalent at all and you will want to keep Monica installed for that alone.",
     chooseCompetitorIf:
-      "You want one extension covering many small jobs, you use image generation or translation regularly, you prefer GPT-4o or Gemini over Claude for your work, or you value a large user base and a long track record. Monica is a better generalist than Prophet by a clear margin, and Prophet has no answer to its image generation or its prompt library.",
+      "You want one extension covering many small jobs, you use image generation or translation regularly, you prefer GPT or Gemini over Claude for your work, or you value a large user base and a long track record. Monica is a better generalist than Prophet by a clear margin, and Prophet has no answer to its image generation or its prompt library.",
     faq: [
       {
-        question: "Is Prophet better than Monica AI?",
+        question: "Is Prophet a good Monica AI alternative?",
         answer:
-          "For browser automation, unambiguously — Monica has none. For everything else, Monica is broader: more models, image generation, translation, a prompt library. They are built for different jobs. Monica is a generalist assistant; Prophet is a Claude-powered automation tool that happens to also chat.",
+          "If you want Claude and pay-per-use billing, yes: Prophet runs Haiku, Sonnet and Opus with 19 browser tools, with no daily quota and no monthly plan required. If you want many models, image generation, translation and a prompt library, Monica is broader. Monica is a generalist assistant; Prophet is a Claude agent for the page you are on.",
       },
       {
-        question: "Does Monica AI have daily limits?",
+        question: "How does Prophet charge, compared with Monica?",
         answer:
-          "Yes, on every tier including Unlimited, where advanced models remain metered daily. This is the most common complaint about Monica in reviews. Prophet has no daily reset — your credit balance is the only limit, and credits are pay-per-use, charged by the tokens each Turn uses.",
+          "Monica has a free tier and paid plans; its current prices are on monica.im/pricing, which showed none to our request on December 6, 2026, so we quote none here. Prophet has no daily reset: it charges by the tokens each Turn uses, 1 credit is 1 cent, and every Turn costs at least 1 credit. Start with the free $0.07, buy $10 of credits once with no plan, or take Pro at $9.99 for $10 of credits a month. Plan credits do not roll over; credits you buy once never expire. All sales are final.",
       },
       {
-        question: "Can Monica fill out forms for me?",
+        question: "Can Prophet fill out forms for me?",
         answer:
-          "No. Monica can draft the text you would put in a form, but it cannot enter it, click buttons or submit anything. Prophet fills form fields directly through the Chrome DevTools Protocol, targeting inputs via the accessibility tree.",
+          "Yes. Prophet fills form fields directly through the Chrome DevTools Protocol, targeting inputs via the accessibility tree, and it clicks, navigates and switches tabs the same way. It stops after 20 Turns per task and asks you to continue, and the stop button cancels a task at any point.",
       },
       {
         question: "Which has better privacy?",
         answer:
-          "Prophet sends data to one destination — the Anthropic API, through its own proxy — and the entire codebase is public on GitHub so the data path is independently verifiable. Monica routes through multiple third-party model providers and is closed source, so you are relying on the privacy policy rather than being able to check.",
+          "Prophet sends data to one destination, the Anthropic API, through its own proxy, and the entire codebase is public on GitHub so the data path is independently verifiable. Monica routes through multiple third-party model providers and is closed source, so you are relying on the privacy policy rather than being able to check.",
       },
     ],
   },
   {
     slug: "prophet-vs-maxai",
     competitor: "MaxAI",
-    h1: "Prophet vs MaxAI: Which Chrome AI Extension Delivers More Value?",
-    title: "Prophet vs MaxAI: Price and Features Compared",
+    h1: "MaxAI Alternative: Prophet vs MaxAI Compared",
+    title: "MaxAI Alternative: Prophet vs MaxAI (2026)",
     description:
-      "MaxAI is built for one-click actions on highlighted text. Prophet runs multi-step browser tasks. Where each one is worth the money.",
-    keyword: "prophet vs maxai",
+      "A MaxAI alternative with no monthly plan required: Claude Haiku, Sonnet and Opus on pay-per-use credits. MaxAI's prices as of December 2026.",
+    keyword: "maxai alternative",
+    lastModified: "2026-12-06",
     featureMatrix: [
       {
         feature: "Page Understanding",
@@ -343,30 +350,26 @@ export const comparisons: ComparisonEntry[] = [
         competitor: "Page text extraction with context menu",
       },
       {
-        feature: "Speed",
-        prophet: "Fast - structured snapshots, no vision overhead",
-        competitor: "Fast for text tasks; no deep page interaction",
-      },
-      {
         feature: "Pricing Model",
         prophet: "Pay-per-use credits",
-        competitor: "Free tier + subscription plans",
+        competitor: "Free tier + subscription plans that count AI responses",
       },
       {
         feature: "Starting Price",
         prophet: "Free ($0.07 credits included)",
-        competitor: "Free with limits, Pro from $9.99/month",
+        competitor:
+          "Free; Pro $20/month (monthly only); Elite $19/month billed yearly (maxai.me/pricing, December 6, 2026)",
       },
       {
-        feature: "Browser Automation",
+        feature: "Acting on Pages",
         prophet: "19 tools (click, fill, navigate, scroll, tab management)",
         competitor:
-          "Context-menu actions: summarize, explain, translate; no form automation",
+          "Context-menu actions on selected text: summarize, explain, translate",
       },
       {
         feature: "Models Available",
         prophet: "Claude Haiku 5.5, Sonnet 5.5, Opus 5.5",
-        competitor: "GPT-4, Claude, Gemini, Llama",
+        competitor: "GPT, Claude, Gemini, Llama",
       },
       {
         feature: "Data Privacy",
@@ -381,40 +384,49 @@ export const comparisons: ComparisonEntry[] = [
       },
     ],
     prophetAdvantages: [
-      "Full browser automation that can fill forms, click buttons, and navigate pages - not limited to text selection actions",
-      "Pay-per-use means no subscription lock-in and no paying for features you do not use",
+      "19 browser tools that fill forms, click buttons, navigate pages and manage tabs, on every plan",
+      "Pay per use with no plan required: a $10 credit purchase never expires",
       "Open source and auditable - you can verify what data leaves your browser",
       "Accessibility tree approach enables reliable, repeatable automation workflows",
     ],
     competitorAdvantages: [
-      "Supports multiple AI providers (GPT-4, Gemini, Llama) in addition to Claude, offering model variety",
+      "Supports multiple AI providers (GPT, Gemini, Llama) in addition to Claude, offering model variety",
       "Quick context-menu integration for instant text actions without opening a side panel",
     ],
     verdict:
-      'MaxAI made a deliberate interaction-design choice that is genuinely smart: no panel, no chat window, no context switch. You highlight text, a small menu appears, you pick Summarise or Explain or Rewrite, and you are done in under two seconds. For the specific job of "I am reading something and want help with this paragraph", MaxAI has the lowest friction of any tool in this category, and Prophet is slower for that task because opening a side panel and typing an instruction is simply more steps than highlighting and clicking. The trade is that MaxAI\'s model has no memory of the page as a whole and no ability to do anything beyond returning text about your selection. It is a very good verb applied to a very small noun. Prophet operates on the page rather than the selection, holds multi-turn context, and can chain actions across steps. Neither replaces the other cleanly — MaxAI is a reading accelerator, Prophet is an execution tool.',
+      'MaxAI made a deliberate interaction-design choice that is genuinely smart: no panel, no chat window, no context switch. You highlight text, a small menu appears, you pick Summarise or Explain or Rewrite, and you are done in seconds. For the job of "I am reading something and want help with this paragraph", MaxAI has the lowest friction in this category, and Prophet is slower for that task because opening a side panel and typing an instruction takes more steps than highlighting and clicking. Prophet works on the page rather than the selection, holds multi-turn context, and chains actions across steps with its 19 tools. The billing differs too: MaxAI sells plans that count AI responses, Prophet charges per use with no plan required. Neither replaces the other cleanly: MaxAI is a reading accelerator, Prophet is an execution tool.',
     pricingReality: {
-      heading: "Paying for speed versus paying for capability",
-      body: "MaxAI runs a heavily restricted free tier, Pro at $9.99/month and Elite at $19.99/month. What you are buying at $9.99 is quota for text actions — the capability set does not meaningfully change between tiers, only how often you can use it. That is reasonable value if you read a lot and use the highlight menu dozens of times a day. It is poor value if you use it twice a week, because the fee is identical. Prophet's free $0.07 to try it and pay-per-use billing mean sporadic use costs sporadic money. The comparison is slightly unfair in one direction and worth stating plainly: for pure highlight-and-summarise volume, MaxAI at $9.99 flat will be cheaper than Prophet's per-message credits once you pass roughly 60-80 actions a day, because Prophet charges for every one and MaxAI does not.",
+      heading: "Response allowances versus a credit balance",
+      body: 'MaxAI\'s pricing page (maxai.me/pricing, December 6, 2026) lists Free at $0, Pro at $20/month as a monthly plan only, and Elite at $19/month billed yearly, with allowances for "fast" and "smart" AI responses that differ by plan. That suits someone who uses the highlight menu many times a day, every day. It suits someone who uses it twice a week much less, because the fee is the same either way. Prophet has no allowance to track: every Turn is charged by the tokens it uses, 1 credit is 1 cent, every model is available on every plan, and a $10 credit purchase with no plan never expires. For pure highlight-and-summarise volume, a flat MaxAI plan can come out cheaper than paying per use.',
+    },
+    howYouPay: {
+      competitorPlans:
+        'MaxAI (maxai.me/pricing, December 6, 2026): Free $0; Pro $20/month, monthly plan only; Elite $19/month billed yearly. Its plans count "fast" and "smart" AI responses, with allowances that differ by plan.',
     },
     switchingNotes:
-      "There is no data to migrate — MaxAI keeps almost no persistent state beyond settings and any saved prompts. The honest recommendation is that this is not a switch most people should make as a replacement. MaxAI and Prophet occupy different moments: MaxAI while reading, Prophet while working. Running both costs nothing extra given Prophet's free tier, and the two do not conflict since MaxAI is a context menu and Prophet is a side panel. If you do move entirely, expect the first week to feel slower, because instruction-first prompting genuinely takes longer than a two-click menu for trivial tasks.",
+      "There is little to migrate: MaxAI keeps little persistent state beyond settings and any saved prompts. The honest recommendation is that this is not a switch most people should make as a replacement. MaxAI and Prophet occupy different moments: MaxAI while reading, Prophet while working. Running both costs nothing extra given Prophet's free credits, and the two do not conflict since MaxAI is a context menu and Prophet is a side panel. If you do move entirely, expect the first week to feel slower, because instruction-first prompting takes longer than a two-click menu for trivial tasks.",
     chooseCompetitorIf:
-      'Your dominant use is reading — articles, papers, documentation — and you want the fastest possible path from "I do not understand this paragraph" to an explanation. MaxAI is better at that than Prophet and better at it than most of the category. Also choose MaxAI if you want GPT, Gemini or Llama rather than Claude, or if you actively dislike side panels taking up screen width.',
+      'Your dominant use is reading, articles, papers, documentation, and you want the fastest path from "I do not understand this paragraph" to an explanation. MaxAI is better at that than Prophet. Also choose MaxAI if you want GPT, Gemini or Llama rather than Claude, or if you dislike side panels taking up screen width.',
     faq: [
+      {
+        question: "Is Prophet a good MaxAI alternative?",
+        answer:
+          "If you want Claude to act on the page and you would rather pay per use than per month, yes. Prophet runs Haiku, Sonnet and Opus with 19 browser tools, and a $10 credit purchase with no plan never expires. If your main use is quick actions on highlighted text, MaxAI is faster for that and Prophet is not a like-for-like replacement.",
+      },
+      {
+        question: "How much does MaxAI cost compared with Prophet?",
+        answer:
+          "On December 6, 2026, maxai.me/pricing listed Free at $0, Pro at $20/month (monthly plan only) and Elite at $19/month billed yearly, with allowances of fast and smart AI responses that differ by plan. Prophet charges by the tokens each Turn uses: 1 credit is 1 cent and every Turn costs at least 1 credit. Start with the free $0.07, buy $10 of credits once with no plan, or take Pro at $9.99 for $10 of credits a month. Plan credits do not roll over; credits you buy once never expire. All sales are final.",
+      },
       {
         question: "Is MaxAI or Prophet better for summarising articles?",
         answer:
           "MaxAI, for speed. Highlight and click beats opening a panel and typing an instruction when the task is that small. Prophet is better when you want to summarise the whole page, ask follow-up questions with context retained, or do something with the summary afterwards.",
       },
       {
-        question: "Can MaxAI automate browser tasks?",
-        answer:
-          "No. MaxAI operates on selected text and returns text. It cannot click, fill fields, navigate or manage tabs. Prophet has 19 tools for exactly those actions.",
-      },
-      {
         question: "Do MaxAI and Prophet conflict if both are installed?",
         answer:
-          "No. MaxAI is a context menu triggered by text selection; Prophet is a Chrome side panel. They use different surfaces and running both is a common setup — MaxAI for reading, Prophet for acting.",
+          "No. MaxAI is a context menu triggered by text selection; Prophet is a Chrome side panel. They use different surfaces and running both is a common setup: MaxAI for reading, Prophet for acting.",
       },
     ],
   },
@@ -605,11 +617,12 @@ export const comparisons: ComparisonEntry[] = [
   {
     slug: "prophet-vs-harpa-ai",
     competitor: "HARPA AI",
-    h1: "Prophet vs HARPA AI: Browser Automation Extensions Compared",
-    title: "Prophet vs HARPA AI: Browser Automation Compared",
+    h1: "HARPA AI Alternative: Prophet vs HARPA Compared",
+    title: "HARPA AI Alternative: Prophet vs HARPA (2026)",
     description:
-      "HARPA does scheduled monitoring and macros with your own API key. Prophet does AI-driven automation on credits. Which fits your work.",
-    keyword: "prophet vs harpa ai",
+      "HARPA runs on your own AI login or its cloud credits. Prophet runs Claude on pay-per-use credits with no login to bring. Plans as of December 2026.",
+    keyword: "harpa ai alternative",
+    lastModified: "2026-12-06",
     featureMatrix: [
       {
         feature: "Page Understanding",
@@ -617,36 +630,34 @@ export const comparisons: ComparisonEntry[] = [
         competitor: "Page text extraction + CSS selectors",
       },
       {
-        feature: "Speed",
-        prophet: "Fast - structured semantic data",
-        competitor: "Fast for macros; slower for AI-driven tasks",
-      },
-      {
         feature: "Pricing Model",
         prophet: "Pay-per-use credits",
-        competitor: "Free with BYOK, Pro subscription for premium features",
+        competitor:
+          "Free on your own AI login; paid plans with cloud credits; a lifetime plan",
       },
       {
         feature: "Starting Price",
         prophet: "Free ($0.07 credits included)",
-        competitor: "Free (bring your own API key), Pro from $15/month",
+        competitor:
+          "Free on your ChatGPT, Claude or Gemini login; S1 EUR 12.50/month billed yearly (harpa.ai/pricing, December 6, 2026, prices shown in EUR)",
       },
       {
-        feature: "Browser Automation",
+        feature: "Acting on Pages",
         prophet: "19 AI-driven tools via Chrome DevTools Protocol",
-        competitor: "Macro recorder, page monitoring, web scraping",
+        competitor: "Commands, automations, page monitoring",
       },
       {
         feature: "Models Available",
         prophet: "Claude Haiku 5.5, Sonnet 5.5, Opus 5.5",
-        competitor: "GPT-4, Claude, Gemini (via own API keys)",
+        competitor:
+          "Your ChatGPT, Claude or Gemini login, HARPA's cloud models, or your own API keys",
       },
       {
         feature: "Data Privacy",
         prophet:
           "Page content sent through our API to Claude; not stored in our database",
         competitor:
-          "BYOK option keeps data between you and the provider directly",
+          "Own-login and own-key chats go between you and that provider",
       },
       {
         feature: "Open Source",
@@ -655,30 +666,39 @@ export const comparisons: ComparisonEntry[] = [
       },
     ],
     prophetAdvantages: [
-      "AI-driven automation where Claude reasons about what to do, versus manually building macros step by step",
-      "No need to manage your own API keys - Prophet handles authentication and billing",
+      "AI-driven automation where Claude reasons about what to do, versus building commands and automations step by step",
+      "One account and one credit balance for Haiku, Sonnet and Opus: no Claude subscription to log in with and no API key to manage",
       "Accessibility tree approach is more resilient to page layout changes than CSS selectors",
       "Open source project you can fork, modify, and self-host",
     ],
     competitorAdvantages: [
-      "BYOK (bring your own key) option means no markup on API costs for power users who want maximum savings",
+      "A free plan that runs on the ChatGPT, Claude or Gemini login you already have, plus your own API keys if you prefer",
       "Built-in page monitoring and change detection features for tracking competitor prices, stock alerts, and content updates",
     ],
     verdict:
-      "HARPA is the closest thing to a genuine competitor Prophet has, because it is the only other extension in this comparison set that actually automates rather than merely reads. The difference is in who does the thinking. HARPA is macro-first: you define the steps, usually anchored to CSS selectors, and the automation replays them reliably and cheaply forever. Prophet is agent-first: you describe the outcome, and Claude decides which of its 19 tools to invoke and in what order, re-reading the accessibility tree between steps. Each approach has a failure mode that the other does not. HARPA breaks silently when a site ships a redesign and its selectors stop matching — and it breaks on every run until you rebuild it. Prophet costs tokens on every run and is non-deterministic, so the same instruction can take a slightly different path twice. The rule of thumb: recurring identical tasks on stable sites favour HARPA's macros; varied or one-off tasks, and anything on a site that changes often, favour Prophet's agent. HARPA's page monitoring and change detection have no Prophet equivalent at all.",
+      'HARPA is the closest competitor to Prophet in this set: its Chrome Web Store title reads "HARPA AI: Web Automation with ChatGPT, Claude, Gemini, Grok" (December 6, 2026). The difference is in who does the thinking and who pays the model. HARPA is command-first: you define the steps, often anchored to CSS selectors, and the automation replays them; its free plan runs on the AI login you already have. Prophet is agent-first: you describe the outcome, and Claude decides which of its 19 tools to invoke and in what order, re-reading the accessibility tree between steps, billed per use from one credit balance. Each approach has a failure mode the other does not. A selector-bound step breaks when a site ships a redesign and its selectors stop matching. Prophet costs tokens on every run and is non-deterministic, so the same instruction can take a slightly different path twice. Recurring identical tasks on stable sites favour HARPA; varied or one-off tasks, and sites that change often, favour Prophet. HARPA\'s page monitoring and change detection have no Prophet equivalent at all.',
     pricingReality: {
-      heading: "BYOK versus managed billing",
-      body: "HARPA's bring-your-own-key model is, on raw token cost, unbeatable: you pay Anthropic or OpenAI directly at list price with zero markup, and HARPA's free tier costs nothing on top. Prophet cannot beat that on arithmetic, and it would be dishonest to claim otherwise — Prophet bills credits at API cost plus a margin, so it cannot match BYOK on raw price, and HARPA Pro at $12/month buys features rather than tokens. What BYOK actually costs you is operational: obtaining an Anthropic API key, funding it, rotating it, monitoring spend across providers, and handling the fact that a leaked key in a browser extension is your liability. Prophet handles authentication, billing and rate limiting centrally, and never exposes a key to the client. So the honest framing is that HARPA is cheaper for people who want to run their own key infrastructure, and Prophet is cheaper in total effort for people who do not.",
+      heading: "Your own AI login versus one credit balance",
+      body: "HARPA's pricing page (harpa.ai/pricing, December 6, 2026, prices shown in EUR) lists Free on your own ChatGPT, Claude or Gemini login, S1 at EUR 12.50 a month billed yearly (EUR 150 a year), Teams from EUR 12.50 per seat a month, and X at EUR 200 once for life. Chats on your own login or your own API keys never use HARPA credits; its credits pay only for HARPA's cloud models, counted in page-aware requests of about 33,000 tokens, and its top-ups never expire. If you already pay for ChatGPT, Claude or Gemini, that free plan is hard to beat. Prophet is for the other case: you do not want a Claude subscription at all. You pay for the tokens each Turn uses from one balance, with Haiku, Sonnet and Opus on every plan, and the $10 credits you buy once never expire either.",
+    },
+    howYouPay: {
+      competitorPlans:
+        "HARPA AI (harpa.ai/pricing, December 6, 2026, prices shown in EUR): Free on your own ChatGPT, Claude or Gemini login; S1 EUR 12.50/month billed yearly (EUR 150 a year); Teams from EUR 12.50 per seat a month; X EUR 200 once. Chats on your own login or API keys use no HARPA credits; cloud credits are counted in page-aware requests of about 33,000 tokens; top-ups never expire.",
     },
     switchingNotes:
       "HARPA macros do not translate — there is nothing to import them into, because Prophet has no macro concept. The upside is that most macros become a single sentence: a twelve-step HARPA workflow for extracting a table and pasting it into a form is usually one Prophet instruction. The genuine losses are HARPA's scheduled monitoring and change detection, which Prophet does not replicate; if you use HARPA to watch prices or track page changes on a schedule, keep it installed for that. Users switching should also expect to give up determinism: a HARPA macro does exactly the same thing every run, whereas Prophet reasons afresh each time, which is more adaptable and less predictable.",
     chooseCompetitorIf:
-      "You want zero markup on API costs and are comfortable managing your own keys, you need scheduled page monitoring or change detection, your automations are identical repeating tasks on stable sites where a macro is strictly more efficient than an agent, or you want local model support. HARPA is the better tool for monitoring and for high-frequency deterministic workflows, and Prophet has no answer to its scheduling.",
+      "You already pay for ChatGPT, Claude or Gemini and want a browser agent on that login, you need scheduled page monitoring or change detection, your automations are identical repeating tasks on stable sites, or you want a one-time lifetime plan. HARPA is the better tool for monitoring and for repeatable command-based workflows, and Prophet has no answer to its scheduling.",
     faq: [
+      {
+        question: "Is Prophet a good HARPA AI alternative?",
+        answer:
+          "If you do not have, or do not want, a ChatGPT, Claude or Gemini subscription to run HARPA on, yes: Prophet runs Haiku, Sonnet and Opus from one pay-per-use credit balance, and Claude decides the steps instead of you building them. If you already pay for one of those models, or you need scheduled monitoring, HARPA fits better.",
+      },
       {
         question: "Is HARPA AI cheaper than Prophet?",
         answer:
-          "On raw token cost, yes — BYOK means you pay the model provider directly with no markup. Prophet bills at API cost plus a margin, so BYOK is genuinely cheaper per token. The trade is that BYOK requires you to obtain, fund, rotate and monitor your own API keys, while Prophet handles all of that centrally.",
+          "If you already pay for ChatGPT, Claude or Gemini, often yes: HARPA's free plan runs on that login, and chats there use no HARPA credits (harpa.ai/pricing, December 6, 2026). Its paid S1 plan was EUR 12.50 a month billed yearly that day. Prophet needs no other subscription: it charges by the tokens each Turn uses, 1 credit is 1 cent, every Turn costs at least 1 credit, and a $10 credit purchase with no plan never expires. Plan credits do not roll over. All sales are final.",
       },
       {
         question:
@@ -774,12 +794,12 @@ export const comparisons: ComparisonEntry[] = [
       {
         question: "Can Microsoft Copilot automate browser tasks?",
         answer:
-          "No. Copilot in the browser is a chat assistant with Bing search grounding. It can discuss and summarise a page but cannot click elements, fill form fields, navigate or manage tabs. Prophet does all of these through 19 Chrome DevTools Protocol tools.",
+          "Copilot's browser features are built into Microsoft Edge and change often, so check Microsoft's own Edge pages for what it can do on a page today. Prophet runs in Chrome and clicks elements, fills form fields, navigates and manages tabs through 19 Chrome DevTools Protocol tools.",
       },
       {
         question: "Should I use Prophet instead of Copilot?",
         answer:
-          "Instead of, rarely; alongside, often. Copilot is stronger for anything involving Microsoft 365 documents and organisational data. Prophet is the only one of the two that can act on web pages. If your organisation already provides Copilot, adding Prophet's free tier for browser automation costs nothing.",
+          "Instead of, rarely; alongside, often. Copilot is stronger for anything involving Microsoft 365 documents and organisational data. Prophet brings Claude Haiku, Sonnet and Opus to Chrome with 19 tools that act on the page, billed per use. If your organisation already provides Copilot, trying Prophet's free credits alongside it costs nothing.",
       },
       {
         question: "Does Prophet work in enterprise environments?",
@@ -797,10 +817,10 @@ export const alternatives: AlternativeEntry[] = [
     h1: "Looking for a Sider Alternative? Try Prophet",
     title: "Sider Alternative: Prophet Compared (2026)",
     description:
-      "Sider caps its free tier and has no automation. Prophet gives all three Claude models plus 19 browser tools on pay-per-use credits.",
+      "Want Claude without a monthly plan? Prophet gives all three Claude models plus 19 browser tools on pay-per-use credits.",
     painPoints: [
       "Sider's subscription costs add up quickly even during months when you barely use AI assistance",
-      "Limited browser automation - Sider reads page text but cannot click buttons, fill forms, or navigate for you",
+      "Model access and usage are tied to a subscription tier, so trying a better model means changing plans",
       "Closed-source extension means you cannot verify what browsing data is collected or shared with third parties",
     ],
     solutions: [
@@ -818,7 +838,7 @@ export const alternatives: AlternativeEntry[] = [
       "Want Monica without the flat subscription? Prophet bills pay-per-use credits and adds real browser automation. Compared here.",
     painPoints: [
       "Monica's daily query limits on the free tier force you into a subscription before you can properly evaluate the tool",
-      "No real browser automation - Monica summarizes and rewrites text but cannot interact with page elements",
+      "Model access and usage are tied to a subscription plan, so the bill does not follow what you actually use",
       "Data passes through multiple third-party AI providers with limited visibility into how it is processed",
     ],
     solutions: [
@@ -853,7 +873,7 @@ export const alternatives: AlternativeEntry[] = [
     description:
       "MaxAI stops at one-click prompts. Prophet runs multi-step tasks with Claude and charges only for the tokens you use. Side by side.",
     painPoints: [
-      "MaxAI is limited to context-menu text actions like summarize and explain - it cannot automate multi-step browser tasks",
+      "MaxAI is built around context-menu text actions like summarize and explain on the text you select",
       "Subscription pricing means paying a flat monthly fee even when your usage is minimal",
       "Closed-source with limited transparency about how selected text and page content are processed by various AI providers",
     ],
@@ -872,7 +892,7 @@ export const alternatives: AlternativeEntry[] = [
       "Merlin's free tier runs out fast. Prophet gives you Haiku, Sonnet and Opus on pay-per-use credits, plus browser automation. Compared.",
     painPoints: [
       "Merlin's daily query limits on the free tier and per-query caps on paid plans restrict heavy usage days",
-      "Browser interaction is limited to text summarization and reply generation - no ability to automate clicks or form fills",
+      "Merlin is built around chat, web search and reply drafting rather than acting on the page for you",
       "Data flows through five or more third-party AI providers making it difficult to track what is shared where",
     ],
     solutions: [
@@ -887,15 +907,15 @@ export const alternatives: AlternativeEntry[] = [
     h1: "Looking for a HARPA AI Alternative? Try Prophet",
     title: "HARPA AI Alternative: Prophet Compared (2026)",
     description:
-      "HARPA needs your own API key and setup. Prophet works out of the box with all three Claude models and $0.07 free credits. Compared here.",
+      "HARPA runs on your own AI login or its cloud credits. Prophet works out of the box with all three Claude models and $0.07 free credits.",
     painPoints: [
       "HARPA's macro-based automation requires manual setup of each workflow step, which is time-consuming for new tasks",
-      "Bring-your-own-key model means managing API keys, monitoring usage across providers, and handling billing separately",
+      "The free plan runs on your own ChatGPT, Claude or Gemini login, so you need one of those accounts first",
       "CSS-selector-based automation breaks when websites update their layouts or class names",
     ],
     solutions: [
       "Prophet uses AI-driven automation where you describe what you want in natural language and Claude figures out the steps",
-      "Prophet handles all API access and billing through a single account - no API keys to manage or rotate",
+      "Prophet handles model access and billing through a single account - no other AI subscription or API key needed",
       "Prophet targets elements via the accessibility tree and UIDs which are resilient to CSS and layout changes",
     ],
   },
