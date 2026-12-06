@@ -128,6 +128,29 @@ describe("Subscription credits", () => {
     });
   });
 
+  it("end only when the deleted subscription is the user's current one", async () => {
+    await insertUser({
+      ...proSubscriber,
+      tier: "ultra",
+      creditsRemaining: 5000,
+      stripeSubscriptionId: "sub_2",
+      stripePriceId: TIER_CONFIG.ultra.priceId,
+    });
+
+    await deliverStripe(
+      subscription({
+        type: "customer.subscription.deleted",
+        subscriptionId: "sub_1",
+        status: "canceled",
+      }),
+    );
+
+    expect(await balances()).toEqual({
+      subscriptionCredits: 5000,
+      purchasedCredits: 1000,
+    });
+  });
+
   it("lapse to the Free grant at a cancel, and Purchased credits stay", async () => {
     await insertUser(proSubscriber);
 
@@ -367,8 +390,6 @@ const knownBroken: Record<string, string> = {
     "the renewal invoice is ignored, so Subscription credits never refill",
   "cancel at period end / subscription deleted → cancel scheduled":
     "a cancel-scheduled subscription.updated that arrives after the deletion counts as a new subscription: Pro comes back with fresh Subscription credits",
-  "subscribe again after a cancel / new subscription created → old subscription deleted":
-    "deleting the old subscription after the new one was created ends the new plan: the user drops to Free and loses its Subscription credits",
 };
 
 describe("Stripe events replayed or out of order leave the balances of one in-order delivery", () => {

@@ -322,8 +322,13 @@ async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
     return;
   }
 
-  await db.transaction(async (tx) => {
-    await endSubscriptionCredits({ store: tx, userId: user.id });
+  const ended = await db.transaction(async (tx) => {
+    const isCurrent = await endSubscriptionCredits({
+      store: tx,
+      userId: user.id,
+      subscriptionId: subscription.id,
+    });
+    if (!isCurrent) return false;
     await tx
       .update(users)
       .set({
@@ -337,7 +342,16 @@ async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
         updatedAt: new Date(),
       })
       .where(eq(users.id, user.id));
+    return true;
   });
+
+  if (!ended) {
+    logger.info(
+      { userId: user.id, subscriptionId: subscription.id },
+      "Deleted subscription is not the user's current one; nothing ended",
+    );
+    return;
+  }
 
   await invalidateUserTierCache({ userId: user.id });
 

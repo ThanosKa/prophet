@@ -1006,7 +1006,7 @@
         "stripePriceId": null,
         "subscriptionStatus": null,
         "cancelAtPeriodEnd": false,
-        "updatedAt": "<now>"
+        "updatedAt": "<seed>"
       }
     ],
     "creditPurchases": []
@@ -1032,7 +1032,7 @@
         "stripePriceId": null,
         "subscriptionStatus": null,
         "cancelAtPeriodEnd": false,
-        "updatedAt": "<now>"
+        "updatedAt": "<seed>"
       }
     ],
     "creditPurchases": []
@@ -1631,18 +1631,18 @@
         "firstName": null,
         "lastName": null,
         "profileImageUrl": null,
-        "tier": "free",
-        "creditsRemaining": 7,
+        "tier": "pro",
+        "creditsRemaining": 300,
         "purchasedCredits": 1000,
-        "creditsIncluded": 7,
-        "billingPeriodStart": null,
-        "billingPeriodEnd": null,
+        "creditsIncluded": 1000,
+        "billingPeriodStart": "2026-06-15T11:00:00.000Z",
+        "billingPeriodEnd": "2026-07-15T11:00:00.000Z",
         "stripeCustomerId": "cus_credit_events",
-        "stripeSubscriptionId": null,
-        "stripePriceId": null,
-        "subscriptionStatus": null,
+        "stripeSubscriptionId": "sub_1",
+        "stripePriceId": "price_1SoTslK3NgGLoo5cqr6CQDJ9",
+        "subscriptionStatus": "active",
         "cancelAtPeriodEnd": false,
-        "updatedAt": "<now>"
+        "updatedAt": "<seed>"
       }
     ],
     "creditPurchases": []
@@ -2241,18 +2241,18 @@
         "firstName": null,
         "lastName": null,
         "profileImageUrl": null,
-        "tier": "free",
-        "creditsRemaining": 7,
+        "tier": "pro",
+        "creditsRemaining": 300,
         "purchasedCredits": 1000,
-        "creditsIncluded": 7,
-        "billingPeriodStart": null,
-        "billingPeriodEnd": null,
+        "creditsIncluded": 1000,
+        "billingPeriodStart": "2026-05-15T11:00:00.000Z",
+        "billingPeriodEnd": "2026-06-15T11:00:00.000Z",
         "stripeCustomerId": "cus_credit_events",
-        "stripeSubscriptionId": null,
-        "stripePriceId": null,
-        "subscriptionStatus": null,
+        "stripeSubscriptionId": "sub_1",
+        "stripePriceId": "price_1SoTslK3NgGLoo5cqr6CQDJ9",
+        "subscriptionStatus": "active",
         "cancelAtPeriodEnd": false,
-        "updatedAt": "<now>"
+        "updatedAt": "<seed>"
       }
     ],
     "creditPurchases": []
@@ -2851,18 +2851,18 @@
         "firstName": null,
         "lastName": null,
         "profileImageUrl": null,
-        "tier": "free",
+        "tier": "pro",
         "creditsRemaining": 7,
         "purchasedCredits": 1000,
-        "creditsIncluded": 7,
-        "billingPeriodStart": null,
-        "billingPeriodEnd": null,
+        "creditsIncluded": 1000,
+        "billingPeriodStart": "2026-06-15T11:00:00.000Z",
+        "billingPeriodEnd": "2026-07-15T11:00:00.000Z",
         "stripeCustomerId": "cus_credit_events",
-        "stripeSubscriptionId": null,
-        "stripePriceId": null,
-        "subscriptionStatus": null,
+        "stripeSubscriptionId": "sub_1",
+        "stripePriceId": "price_1SoTslK3NgGLoo5cqr6CQDJ9",
+        "subscriptionStatus": "incomplete",
         "cancelAtPeriodEnd": false,
-        "updatedAt": "<now>"
+        "updatedAt": "<seed>"
       }
     ],
     "creditPurchases": []
@@ -3461,18 +3461,18 @@
         "firstName": null,
         "lastName": null,
         "profileImageUrl": null,
-        "tier": "free",
+        "tier": "pro",
         "creditsRemaining": 0,
         "purchasedCredits": 1000,
-        "creditsIncluded": 7,
-        "billingPeriodStart": null,
-        "billingPeriodEnd": null,
+        "creditsIncluded": 1000,
+        "billingPeriodStart": "2026-06-15T11:00:00.000Z",
+        "billingPeriodEnd": "2026-07-15T11:00:00.000Z",
         "stripeCustomerId": "cus_credit_events",
-        "stripeSubscriptionId": null,
-        "stripePriceId": null,
-        "subscriptionStatus": null,
+        "stripeSubscriptionId": "sub_1",
+        "stripePriceId": "price_1SoTslK3NgGLoo5cqr6CQDJ9",
+        "subscriptionStatus": "past_due",
         "cancelAtPeriodEnd": false,
-        "updatedAt": "<now>"
+        "updatedAt": "<seed>"
       }
     ],
     "creditPurchases": []
@@ -4071,18 +4071,18 @@
         "firstName": null,
         "lastName": null,
         "profileImageUrl": null,
-        "tier": "free",
+        "tier": "pro",
         "creditsRemaining": -50,
         "purchasedCredits": 1000,
-        "creditsIncluded": 7,
-        "billingPeriodStart": null,
-        "billingPeriodEnd": null,
+        "creditsIncluded": 1000,
+        "billingPeriodStart": "2026-06-15T11:00:00.000Z",
+        "billingPeriodEnd": "2026-07-15T11:00:00.000Z",
         "stripeCustomerId": "cus_credit_events",
-        "stripeSubscriptionId": null,
-        "stripePriceId": null,
-        "subscriptionStatus": null,
+        "stripeSubscriptionId": "sub_1",
+        "stripePriceId": "price_1SoTslK3NgGLoo5cqr6CQDJ9",
+        "subscriptionStatus": "active",
         "cancelAtPeriodEnd": false,
-        "updatedAt": "<now>"
+        "updatedAt": "<seed>"
       }
     ],
     "creditPurchases": []
@@ -4666,7 +4666,7 @@
         "stripePriceId": null,
         "subscriptionStatus": null,
         "cancelAtPeriodEnd": false,
-        "updatedAt": "<now>"
+        "updatedAt": "<seed>"
       }
     ],
     "creditPurchases": []
@@ -4692,7 +4692,7 @@
         "stripePriceId": null,
         "subscriptionStatus": null,
         "cancelAtPeriodEnd": false,
-        "updatedAt": "<now>"
+        "updatedAt": "<seed>"
       }
     ],
     "creditPurchases": []

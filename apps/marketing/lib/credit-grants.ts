@@ -134,15 +134,21 @@ export async function addPurchasedCredits({
 export async function endSubscriptionCredits({
   store,
   userId,
+  subscriptionId,
 }: {
   store: GrantStore;
   userId: string;
-}): Promise<void> {
-  await store
+  subscriptionId: string;
+}): Promise<boolean> {
+  const ended = await store
     .update(users)
     .set({
       creditsRemaining: sql`least(${users.creditsRemaining}, ${FREE_GRANT})`,
       updatedAt: new Date(),
     })
-    .where(eq(users.id, userId));
+    .where(
+      and(eq(users.id, userId), eq(users.stripeSubscriptionId, subscriptionId)),
+    )
+    .returning({ id: users.id });
+  return ended.length > 0;
 }

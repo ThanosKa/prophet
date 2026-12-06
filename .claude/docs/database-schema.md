@@ -46,7 +46,8 @@ plan's Credits when a subscription starts (only if the row holds another subscri
 incomplete one) and at a renewal (only if the invoice's period end differs from the stored
 one). `addPurchasedCredits` adds a purchase to `purchasedCredits` once per checkout session
 (via `credit_purchases`). `endSubscriptionCredits` lapses `creditsRemaining` to
-`least(creditsRemaining, Free grant)` at cancellation. Plan changes leave both balances alone.
+`least(creditsRemaining, Free grant)` when the user's current subscription is deleted (a
+deletion of any other subscription changes nothing). Plan changes leave both balances alone.
 `lib/credit-rules.test.ts` states these rules as tests.
 
 ## Credit Purchases
