@@ -144,4 +144,44 @@ describe("useAgentChat tab overlay messages", () => {
       { type: "AGENT_INACTIVE" },
     ]);
   });
+
+  it("a Run that ends before Chrome names the active tab leaves the overlay behind (bug, fixed by the Run view refactor)", async () => {
+    let answerTabQuery = () => {};
+    fake.chrome.tabs.query.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answerTabQuery = () => resolve([{ id: 7, windowId: 1 }]);
+        }),
+    );
+    vi.mocked(runAgentLoop).mockImplementationOnce(async function* () {
+      yield { type: "done" };
+    });
+    const first = fake.listen({ as: { tabId: 7 } });
+    const second = fake.listen({ as: { tabId: 9 } });
+
+    await startRun();
+    await act(async () => {
+      answerTabQuery();
+      await settle();
+    });
+    const onActivated = fake.chrome.tabs.onActivated.addListener.mock
+      .calls[0]?.[0] as
+      | ((activeInfo: chrome.tabs.OnActivatedInfo) => void)
+      | undefined;
+    await act(async () => {
+      fake.run({
+        as: "panel",
+        fn: () => onActivated?.({ tabId: 9, windowId: 1 }),
+      });
+      await settle();
+    });
+
+    expect(useAgentStore.getState().isActive).toBe(false);
+    expect(first).toEqual([
+      { type: "AGENT_INACTIVE" },
+      { type: "AGENT_ACTIVE" },
+      { type: "AGENT_INACTIVE" },
+    ]);
+    expect(second).toEqual([{ type: "AGENT_ACTIVE" }]);
+  });
 });

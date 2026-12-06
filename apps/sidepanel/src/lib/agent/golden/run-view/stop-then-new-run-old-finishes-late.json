@@ -1,0 +1,276 @@
+{
+  "end": {
+    "contextUsage": {
+      "contextCachedInputTokens": 0,
+      "contextInputTokens": 0,
+      "contextOutputTokens": 0,
+      "contextReasoningTokens": 0,
+      "contextTokens": 0
+    },
+    "currentToolCall": null,
+    "error": null,
+    "errorInfo": null,
+    "isActive": false,
+    "isStreaming": false,
+    "messages": [
+      {
+        "chatId": "chat-1",
+        "content": "first",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "role": "user"
+      },
+      {
+        "chatId": "chat-1",
+        "content": "",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "parts": [
+          {
+            "input": {},
+            "state": "executing",
+            "toolCallId": "t1",
+            "toolName": "click_element_by_uid",
+            "type": "tool"
+          }
+        ],
+        "role": "assistant"
+      },
+      {
+        "chatId": "chat-1",
+        "content": "second",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000003",
+        "role": "user"
+      },
+      {
+        "chatId": "chat-1",
+        "content": "fresh",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000004",
+        "parts": [
+          {
+            "text": "fresh",
+            "type": "text"
+          }
+        ],
+        "role": "assistant"
+      }
+    ],
+    "notice": null,
+    "remaining": null,
+    "retryAfter": null
+  },
+  "first-mid": {
+    "contextUsage": {
+      "contextCachedInputTokens": 0,
+      "contextInputTokens": 0,
+      "contextOutputTokens": 0,
+      "contextReasoningTokens": 0,
+      "contextTokens": 0
+    },
+    "currentToolCall": {
+      "id": "t1",
+      "input": {},
+      "name": "click_element_by_uid"
+    },
+    "error": null,
+    "errorInfo": null,
+    "isActive": true,
+    "isStreaming": true,
+    "messages": [
+      {
+        "chatId": "chat-1",
+        "content": "first",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "role": "user"
+      },
+      {
+        "chatId": "chat-1",
+        "content": "",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "parts": [
+          {
+            "input": {},
+            "state": "executing",
+            "toolCallId": "t1",
+            "toolName": "click_element_by_uid",
+            "type": "tool"
+          }
+        ],
+        "role": "assistant"
+      }
+    ],
+    "notice": null,
+    "remaining": null,
+    "retryAfter": null
+  },
+  "old-finished": {
+    "contextUsage": {
+      "contextCachedInputTokens": 0,
+      "contextInputTokens": 0,
+      "contextOutputTokens": 0,
+      "contextReasoningTokens": 0,
+      "contextTokens": 0
+    },
+    "currentToolCall": null,
+    "error": null,
+    "errorInfo": null,
+    "isActive": true,
+    "isStreaming": true,
+    "messages": [
+      {
+        "chatId": "chat-1",
+        "content": "first",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "role": "user"
+      },
+      {
+        "chatId": "chat-1",
+        "content": "",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "parts": [
+          {
+            "input": {},
+            "state": "executing",
+            "toolCallId": "t1",
+            "toolName": "click_element_by_uid",
+            "type": "tool"
+          }
+        ],
+        "role": "assistant"
+      },
+      {
+        "chatId": "chat-1",
+        "content": "second",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000003",
+        "role": "user"
+      },
+      {
+        "chatId": "chat-1",
+        "content": "fresh",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000004",
+        "parts": [
+          {
+            "text": "fresh",
+            "type": "text"
+          }
+        ],
+        "role": "assistant"
+      }
+    ],
+    "notice": null,
+    "remaining": null,
+    "retryAfter": null
+  },
+  "second-mid": {
+    "contextUsage": {
+      "contextCachedInputTokens": 0,
+      "contextInputTokens": 0,
+      "contextOutputTokens": 0,
+      "contextReasoningTokens": 0,
+      "contextTokens": 0
+    },
+    "currentToolCall": null,
+    "error": null,
+    "errorInfo": null,
+    "isActive": true,
+    "isStreaming": true,
+    "messages": [
+      {
+        "chatId": "chat-1",
+        "content": "first",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "role": "user"
+      },
+      {
+        "chatId": "chat-1",
+        "content": "",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "parts": [
+          {
+            "input": {},
+            "state": "executing",
+            "toolCallId": "t1",
+            "toolName": "click_element_by_uid",
+            "type": "tool"
+          }
+        ],
+        "role": "assistant"
+      },
+      {
+        "chatId": "chat-1",
+        "content": "second",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000003",
+        "role": "user"
+      },
+      {
+        "chatId": "chat-1",
+        "content": "fresh",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000004",
+        "parts": [
+          {
+            "text": "fresh",
+            "type": "text"
+          }
+        ],
+        "role": "assistant"
+      }
+    ],
+    "notice": null,
+    "remaining": null,
+    "retryAfter": null
+  },
+  "stopped": {
+    "contextUsage": {
+      "contextCachedInputTokens": 0,
+      "contextInputTokens": 0,
+      "contextOutputTokens": 0,
+      "contextReasoningTokens": 0,
+      "contextTokens": 0
+    },
+    "currentToolCall": null,
+    "error": null,
+    "errorInfo": null,
+    "isActive": false,
+    "isStreaming": false,
+    "messages": [
+      {
+        "chatId": "chat-1",
+        "content": "first",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "role": "user"
+      },
+      {
+        "chatId": "chat-1",
+        "content": "",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "parts": [
+          {
+            "input": {},
+            "state": "executing",
+            "toolCallId": "t1",
+            "toolName": "click_element_by_uid",
+            "type": "tool"
+          }
+        ],
+        "role": "assistant"
+      }
+    ],
+    "notice": null,
+    "remaining": null,
+    "retryAfter": null
+  }
+}
