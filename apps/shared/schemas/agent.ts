@@ -160,100 +160,6 @@ export const imageDataSchema = z.object({
   mediaType: z.enum(["image/jpeg", "image/png", "image/gif", "image/webp"]),
 });
 
-export const clickElementInputSchema = z.object({
-  uid: z.string().min(1, "UID is required"),
-  doubleClick: z.boolean().optional().default(false),
-});
-
-export const fillElementInputSchema = z.object({
-  uid: z.string().min(1, "UID is required"),
-  value: z.string(),
-});
-
-export const hoverElementInputSchema = z.object({
-  uid: z.string().min(1, "UID is required"),
-});
-
-function opensAsUrl(url: string): boolean {
-  const opened =
-    url.startsWith("http://") || url.startsWith("https://")
-      ? url
-      : `https://${url}`;
-  try {
-    new URL(opened);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-const toolUrlSchema = z
-  .string()
-  .min(1, "URL is required")
-  .refine(opensAsUrl, "Invalid URL");
-
-export const navigateInputSchema = z.object({
-  url: toolUrlSchema,
-});
-
-export const scrollPageInputSchema = z.object({
-  direction: z.enum(["up", "down", "left", "right", "top", "bottom"]),
-  pixels: z.number().optional().default(500),
-});
-
-export const searchSnapshotInputSchema = z.object({
-  query: z.string().min(1, "Query is required"),
-});
-
-const waitMsSchema = z.number().min(0);
-
-export const waitForSelectorInputSchema = z.object({
-  selector: z.string().min(1, "Selector is required"),
-  timeout: waitMsSchema.optional().default(10000),
-  visible: z.boolean().optional().default(false),
-});
-
-export const waitForNavigationInputSchema = z.object({
-  timeout: waitMsSchema.optional().default(30000),
-});
-
-export const waitForTimeoutInputSchema = z.object({
-  ms: waitMsSchema,
-});
-
-export const switchTabInputSchema = z.object({
-  tabId: z.number().int(),
-});
-
-export const closeTabInputSchema = z.object({
-  tabId: z.number().int(),
-});
-
-export const openNewTabInputSchema = z.object({
-  url: toolUrlSchema,
-  active: z.boolean().optional().default(true),
-});
-
-export const toolInputSchemas: Partial<
-  Record<
-    z.infer<typeof toolNameSchema>,
-    z.ZodType<Record<string, unknown>, z.ZodTypeDef, unknown>
-  >
-> = {
-  click_element_by_uid: clickElementInputSchema,
-  fill_element_by_uid: fillElementInputSchema,
-  hover_element_by_uid: hoverElementInputSchema,
-  navigate: navigateInputSchema,
-  scroll_page: scrollPageInputSchema,
-  search_snapshot: searchSnapshotInputSchema,
-  wait_for_selector: waitForSelectorInputSchema,
-  wait_for_navigation: waitForNavigationInputSchema,
-  wait_for_timeout: waitForTimeoutInputSchema,
-  switch_tab: switchTabInputSchema,
-  close_tab: closeTabInputSchema,
-  open_new_tab: openNewTabInputSchema,
-};
-
 export const toolCallerSchema = z.object({ type: z.string() }).passthrough();
 
 export const toolUseSchema = z.object({
@@ -394,10 +300,4 @@ export type WebSearchToolResult = z.infer<typeof webSearchToolResultSchema>;
 export type AgentModel = z.infer<typeof agentModelSchema>;
 export type AgentChatRequest = z.infer<typeof agentChatRequestSchema>;
 export type AgentTurn = z.infer<typeof agentTurnSchema>;
-export type ClickElementInput = z.infer<typeof clickElementInputSchema>;
-export type FillElementInput = z.infer<typeof fillElementInputSchema>;
-export type HoverElementInput = z.infer<typeof hoverElementInputSchema>;
-export type NavigateInput = z.infer<typeof navigateInputSchema>;
-export type ScrollPageInput = z.infer<typeof scrollPageInputSchema>;
-export type SearchSnapshotInput = z.infer<typeof searchSnapshotInputSchema>;
 export type ImageData = z.infer<typeof imageDataSchema>;

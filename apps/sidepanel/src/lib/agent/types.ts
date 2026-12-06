@@ -36,14 +36,6 @@ export type BoundingBox = {
   height: number;
 };
 
-export type ScrollDirection =
-  | "up"
-  | "down"
-  | "left"
-  | "right"
-  | "top"
-  | "bottom";
-
 export type PageContent = {
   url: string;
   title: string;

@@ -1,3 +1,4 @@
+import { toolInput } from "@/tests/tool-input";
 import {
   describe,
   it,
@@ -70,7 +71,12 @@ afterEach(() => {
 
 describe("openNewTab", () => {
   it("opens the URL in an active tab and reports its id and title", async () => {
-    const promise = openNewTab({ url: "https://example.com" });
+    const promise = openNewTab(
+      toolInput({
+        name: "open_new_tab",
+        input: { url: "https://example.com" },
+      }),
+    );
     await vi.advanceTimersByTimeAsync(0);
     emit(NEW_TAB_ID, "complete");
 
@@ -86,7 +92,12 @@ describe("openNewTab", () => {
   });
 
   it("passes active: false through", async () => {
-    const promise = openNewTab({ url: "https://example.com", active: false });
+    const promise = openNewTab(
+      toolInput({
+        name: "open_new_tab",
+        input: { url: "https://example.com", active: false },
+      }),
+    );
     await vi.advanceTimersByTimeAsync(0);
     emit(NEW_TAB_ID, "complete");
     await promise;
@@ -98,11 +109,15 @@ describe("openNewTab", () => {
   });
 
   it("adds https:// to a URL with no scheme and keeps http://", async () => {
-    const bare = openNewTab({ url: "example.com" });
+    const bare = openNewTab(
+      toolInput({ name: "open_new_tab", input: { url: "example.com" } }),
+    );
     await vi.advanceTimersByTimeAsync(0);
     emit(NEW_TAB_ID, "complete");
     await bare;
-    const plain = openNewTab({ url: "http://example.com" });
+    const plain = openNewTab(
+      toolInput({ name: "open_new_tab", input: { url: "http://example.com" } }),
+    );
     await vi.advanceTimersByTimeAsync(0);
     emit(NEW_TAB_ID, "complete");
     await plain;
@@ -119,7 +134,9 @@ describe("openNewTab", () => {
 
   it("falls back to the URL when the tab has no title", async () => {
     chromeStub.tabs.get.mockResolvedValue({ id: NEW_TAB_ID, title: "" });
-    const promise = openNewTab({ url: "example.com" });
+    const promise = openNewTab(
+      toolInput({ name: "open_new_tab", input: { url: "example.com" } }),
+    );
     await vi.advanceTimersByTimeAsync(0);
     emit(NEW_TAB_ID, "complete");
 
@@ -131,7 +148,9 @@ describe("openNewTab", () => {
   it('fails with "Failed to create new tab" when the new tab has no id', async () => {
     chromeStub.tabs.create.mockResolvedValue({});
 
-    const result = await openNewTab({ url: "example.com" });
+    const result = await openNewTab(
+      toolInput({ name: "open_new_tab", input: { url: "example.com" } }),
+    );
 
     expect(result).toEqual({
       success: false,
@@ -144,7 +163,9 @@ describe("openNewTab", () => {
   it("returns an Error message as the error", async () => {
     chromeStub.tabs.create.mockRejectedValue(new Error("window closed"));
 
-    const result = await openNewTab({ url: "example.com" });
+    const result = await openNewTab(
+      toolInput({ name: "open_new_tab", input: { url: "example.com" } }),
+    );
 
     expect(result.success).toBe(false);
     expect(result.error).toBe("window closed");
@@ -154,14 +175,18 @@ describe("openNewTab", () => {
   it('uses "Failed to open new tab" for a non-Error throw', async () => {
     chromeStub.tabs.create.mockRejectedValue("boom");
 
-    const result = await openNewTab({ url: "example.com" });
+    const result = await openNewTab(
+      toolInput({ name: "open_new_tab", input: { url: "example.com" } }),
+    );
 
     expect(result.success).toBe(false);
     expect(result.error).toBe("Failed to open new tab");
   });
 
   it("resolves early on a load-complete event for the new tab and removes its listener", async () => {
-    const promise = openNewTab({ url: "example.com" });
+    const promise = openNewTab(
+      toolInput({ name: "open_new_tab", input: { url: "example.com" } }),
+    );
     const state = track(promise);
     await vi.advanceTimersByTimeAsync(0);
 
@@ -179,7 +204,9 @@ describe("openNewTab", () => {
   });
 
   it("waits 30 seconds, then carries on and removes its listener", async () => {
-    const promise = openNewTab({ url: "example.com" });
+    const promise = openNewTab(
+      toolInput({ name: "open_new_tab", input: { url: "example.com" } }),
+    );
     const state = track(promise);
     await vi.advanceTimersByTimeAsync(29_999);
     expect(state.done).toBe(false);
@@ -201,7 +228,9 @@ describe("openNewTab when the new tab finishes loading while it is being created
       return { id: NEW_TAB_ID };
     });
 
-    const promise = openNewTab({ url: "example.com" });
+    const promise = openNewTab(
+      toolInput({ name: "open_new_tab", input: { url: "example.com" } }),
+    );
     const state = track(promise);
     await vi.advanceTimersByTimeAsync(0);
 
@@ -216,7 +245,9 @@ describe("openNewTab when the new tab finishes loading while it is being created
       return { id: NEW_TAB_ID };
     });
 
-    const promise = openNewTab({ url: "example.com" });
+    const promise = openNewTab(
+      toolInput({ name: "open_new_tab", input: { url: "example.com" } }),
+    );
     const state = track(promise);
     await vi.advanceTimersByTimeAsync(29_999);
     expect(state.done).toBe(false);
@@ -229,7 +260,11 @@ describe("openNewTab when the new tab finishes loading while it is being created
   it("removes its listener when creating the tab fails", async () => {
     chromeStub.tabs.create.mockRejectedValue(new Error("window closed"));
 
-    expect(await openNewTab({ url: "example.com" })).toMatchObject({
+    expect(
+      await openNewTab(
+        toolInput({ name: "open_new_tab", input: { url: "example.com" } }),
+      ),
+    ).toMatchObject({
       success: false,
       error: "window closed",
     });

@@ -11,10 +11,13 @@ import {
   DEFAULT_AGENT_MODEL,
   MAX_AGENT_TURNS,
   runEndSchema,
-  toolInputSchemas,
   toolNameSchema,
   type RunEnd,
 } from "@prophet/shared/schemas/agent";
+import {
+  isToolName,
+  parseToolInput,
+} from "@prophet/shared/schemas/tool-catalogue";
 import {
   USER_FACING_TEXT,
   describeHttpFailure,
@@ -228,31 +231,18 @@ function parseStreamEvent(payload: string): TurnEvent | null {
   }
 }
 
-type ToolInputCheck =
-  | { ok: true; input: Record<string, unknown> }
-  | { ok: false; error: string };
-
 function checkToolInput({
   name,
   input,
 }: {
   name: string;
   input: Record<string, unknown>;
-}): ToolInputCheck {
-  const knownName = toolNameSchema.safeParse(name);
-  const schema = knownName.success
-    ? toolInputSchemas[knownName.data]
-    : undefined;
-  if (!schema) return { ok: true, input };
-  const parsed = schema.safeParse(input);
-  if (parsed.success) return { ok: true, input: parsed.data };
-  const fields = parsed.error.issues.map(
-    (issue) => `${issue.path.join(".") || "input"}: ${issue.message}`,
-  );
-  return {
-    ok: false,
-    error: `Invalid input for ${name}, so it did not run. ${fields.join("; ")}`,
-  };
+}):
+  | { ok: true; input: Record<string, unknown> }
+  | { ok: false; error: string } {
+  return isToolName(name)
+    ? parseToolInput({ name, input })
+    : { ok: true, input };
 }
 
 async function* streamAgentChat({

@@ -1,16 +1,13 @@
 import { cdpCommander } from "@/lib/agent/cdp-commander";
 import { evaluateResultSchema } from "@/lib/agent/cdp-results";
 import { type ToolExecutionResult } from "@/lib/agent/types";
+import type { ToolInput } from "@prophet/shared/schemas/tool-catalogue";
 import { activeTabTool, waitForLoadUnlessComplete } from "./tab-tool";
 
 const MAX_TIMEOUT_MS = 30000;
 const DEFAULT_TIMEOUT_MS = 10000;
 
-export const waitForSelector = activeTabTool<{
-  selector: string;
-  timeout?: number;
-  visible?: boolean;
-}>({
+export const waitForSelector = activeTabTool<ToolInput<"wait_for_selector">>({
   failure: "Failed to wait for selector",
   run: async ({ input, tab }) => {
     const timeout = Math.min(
@@ -20,7 +17,7 @@ export const waitForSelector = activeTabTool<{
     const escapedSelector = input.selector
       .replace(/\\/g, "\\\\")
       .replace(/'/g, "\\'");
-    const checkVisible = input.visible ?? false;
+    const checkVisible = input.visible;
 
     const result = evaluateResultSchema.parse(
       await cdpCommander.sendCommand(
@@ -90,7 +87,9 @@ export const waitForSelector = activeTabTool<{
   },
 });
 
-export const waitForNavigation = activeTabTool<{ timeout?: number }>({
+export const waitForNavigation = activeTabTool<
+  ToolInput<"wait_for_navigation">
+>({
   failure: "Failed to wait for navigation",
   run: async ({ input, tab }) => {
     const timeout = Math.min(input.timeout || MAX_TIMEOUT_MS, MAX_TIMEOUT_MS);
@@ -109,11 +108,11 @@ export const waitForNavigation = activeTabTool<{ timeout?: number }>({
   },
 });
 
-export async function waitForTimeout(input: {
-  ms: number;
-}): Promise<ToolExecutionResult> {
+export async function waitForTimeout(
+  input: ToolInput<"wait_for_timeout">,
+): Promise<ToolExecutionResult> {
   const startTime = Date.now();
-  const timeout = Math.min(Math.max(input.ms, 0), MAX_TIMEOUT_MS);
+  const timeout = Math.min(input.ms, MAX_TIMEOUT_MS);
 
   await new Promise((resolve) => setTimeout(resolve, timeout));
 
