@@ -22,6 +22,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { comparisons, getComparisonBySlug } from "@/lib/seo/comparisons";
+import { PURCHASED_CREDITS, TIER_CONFIG } from "@/lib/pricing";
+import { formatDollars } from "@prophet/shared/utils/balance";
+
+const PROPHET_CREDIT_RULES = [
+  "1 credit is 1 cent. Every Turn (one call to Claude) is charged by the tokens it uses, and costs at least 1 credit.",
+  `New accounts get a one-time ${formatDollars(TIER_CONFIG.free.credits)} to try Haiku. No card needed.`,
+  `${formatDollars(PURCHASED_CREDITS.credits)} of credits can be bought once, with no plan. Credits you buy once never expire.`,
+  `Plans: Pro ${formatDollars(TIER_CONFIG.pro.price)}, Premium ${formatDollars(TIER_CONFIG.premium.price)} and Ultra ${formatDollars(TIER_CONFIG.ultra.price)} a month, each giving credits equal to its price. Plan credits renew monthly, do not roll over, and are spent first.`,
+  "Haiku, Sonnet and Opus are available on every plan, including the free credits. All sales are final.",
+];
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -81,9 +91,16 @@ export default async function ComparisonPage({ params }: Props) {
             <p className="text-muted-foreground max-w-2xl mx-auto">
               {data.description}
             </p>
-            <p className="text-xs text-muted-foreground mt-2">
-              Last updated: March 2026
-            </p>
+            {data.lastModified && (
+              <p className="text-xs text-muted-foreground mt-2">
+                Last updated:{" "}
+                {new Date(data.lastModified).toLocaleDateString("en-US", {
+                  month: "long",
+                  year: "numeric",
+                  timeZone: "UTC",
+                })}
+              </p>
+            )}
           </div>
 
           <Card className="mb-12 border-primary/30">
@@ -176,11 +193,10 @@ export default async function ComparisonPage({ params }: Props) {
                 <strong className="text-foreground">Choose Prophet if</strong>{" "}
                 you need an AI that can actually interact with web pages --
                 clicking buttons, filling forms, navigating between pages, and
-                managing tabs. Prophet&apos;s 19 automation tools go far beyond
-                reading and summarizing text. Its pay-per-use pricing also makes
-                it the better choice for users whose AI usage varies month to
-                month. If you value open source transparency and want to verify
-                exactly what data your browser extension collects,
+                managing tabs with its 19 browser tools. Its pay-per-use pricing
+                also makes it the better choice for users whose AI usage varies
+                month to month. If you value open source transparency and want
+                to verify exactly what data your browser extension collects,
                 Prophet&apos;s public GitHub repository gives you that
                 assurance.
               </p>
@@ -192,8 +208,7 @@ export default async function ComparisonPage({ params }: Props) {
                   .map((a) => a.charAt(0).toLowerCase() + a.slice(1))
                   .join(", and ")}
                 . If those specific capabilities are central to your workflow,{" "}
-                {data.competitor} may be the better fit despite Prophet&apos;s
-                automation advantages.
+                {data.competitor} may be the better fit.
               </p>
               <p>
                 Both tools can be installed side by side in Chrome, so you can
@@ -203,6 +218,27 @@ export default async function ComparisonPage({ params }: Props) {
               </p>
             </div>
           </section>
+
+          {data.howYouPay && (
+            <section className="mb-12">
+              <h2 className="text-2xl font-bold mb-4">
+                How you pay: Prophet vs {data.competitor}
+              </h2>
+              <h3 className="font-semibold mb-2">Prophet</h3>
+              <ul className="space-y-2 text-muted-foreground mb-4">
+                {PROPHET_CREDIT_RULES.map((rule) => (
+                  <li key={rule} className="flex items-start gap-3">
+                    <div className="h-1.5 w-1.5 rounded-full bg-primary mt-2 shrink-0" />
+                    <span>{rule}</span>
+                  </li>
+                ))}
+              </ul>
+              <h3 className="font-semibold mb-2">{data.competitor}</h3>
+              <p className="text-muted-foreground leading-relaxed">
+                {data.howYouPay.competitorPlans}
+              </p>
+            </section>
+          )}
 
           <section className="mb-12">
             <h2 className="text-2xl font-bold mb-4">
