@@ -5,7 +5,7 @@ import { generateDrizzleJson, generateMigration } from "drizzle-kit/api";
 import { eq, sql } from "drizzle-orm";
 import * as schema from "@/lib/db/schema";
 import { openRun } from "@/lib/agent/run-record";
-import { takeHold } from "./turn-hold";
+import { takeHold } from "./turn-billing";
 
 const logger = vi.hoisted(() => ({
   debug: vi.fn(),
@@ -69,13 +69,13 @@ function faultyDb() {
   };
 }
 
-function take(reserveCents: number, database: typeof db = db) {
+function take(holdCents: number, database: typeof db = db) {
   return takeHold({
     db: database,
     userId: USER_ID,
     chatId: CHAT_ID,
     model: MODEL,
-    reserveCents,
+    holdCents,
   });
 }
 
@@ -147,7 +147,7 @@ describe("takeHold", () => {
   it("sets the Hold aside from the balance", async () => {
     const hold = await take(100);
 
-    expect(hold?.reserveCents).toBe(100);
+    expect(hold?.holdCents).toBe(100);
     expect(await balance()).toBe(900);
   });
 
@@ -304,12 +304,12 @@ describe("close(unfinished)", () => {
   });
 
   it.each([
-    { reserveCents: 100, chargedCents: 38 },
-    { reserveCents: 30, chargedCents: 30 },
+    { holdCents: 100, chargedCents: 38 },
+    { holdCents: 30, chargedCents: 30 },
   ])(
-    "after message_start charges the lesser of a $reserveCents-Credit Hold and the estimate",
-    async ({ reserveCents, chargedCents }) => {
-      const hold = await take(reserveCents);
+    "after message_start charges the lesser of a $holdCents-Credit Hold and the estimate",
+    async ({ holdCents, chargedCents }) => {
+      const hold = await take(holdCents);
       const partial = {
         usageReported: true,
         usage: { ...USAGE_38, outputTokens: 1 },

@@ -31,7 +31,7 @@ vi.mock("@/lib/logger", () => ({
 }));
 
 const { db } = await import("@/lib/db");
-const { TIER_CONFIG, EXTRA_CREDITS } = await import("@/lib/pricing");
+const { TIER_CONFIG, PURCHASED_CREDITS } = await import("@/lib/pricing");
 
 const USER_ID = "user_checkout";
 const FOREIGN_PRICE_ID = "price_cheap_one_time";
@@ -107,7 +107,7 @@ describe("POST /api/stripe/checkout prices every session on the server", () => {
     const session = createdSession();
     expect(session.mode).toBe("payment");
     expect(session.line_items).toEqual([
-      { price: EXTRA_CREDITS.priceId, quantity: 1 },
+      { price: PURCHASED_CREDITS.priceId, quantity: 1 },
     ]);
     expect(session.allow_promotion_codes).toBe(false);
     expect(session.metadata).toEqual({
@@ -131,7 +131,7 @@ describe("POST /api/stripe/checkout prices every session on the server", () => {
 
     expect(status).toBe(200);
     expect(createdSession().line_items).toEqual([
-      { price: EXTRA_CREDITS.priceId, quantity: 1 },
+      { price: PURCHASED_CREDITS.priceId, quantity: 1 },
     ]);
   });
 

@@ -14,9 +14,9 @@ import {
   buildThinkingConfig,
   shouldUseWebSearch,
 } from "@/lib/agent/web-search";
-import { estimateInputTokens } from "@/lib/credit-reservation";
+import { estimateInputTokens } from "@/lib/credit-hold";
 import { parseJsonBody, readBodyWithinLimit } from "@/lib/request-body";
-import type { PartialTurn, TurnBilling } from "@/lib/turn-hold";
+import type { PartialTurn, TurnBilling } from "@/lib/turn-billing";
 import {
   AGENT_ERROR_CODES,
   AGENT_SIZE_LIMITS,
@@ -217,7 +217,7 @@ export async function runTurn({
   });
   if (billed.type === "refused") return billed.response;
   const { hold: turnHold, maxTokens } = billed;
-  const { reserveCents } = turnHold;
+  const { holdCents } = turnHold;
   const maxTokensReducedForBalance = maxTokens < AGENT_TURN_MAX_TOKENS;
 
   let history: HistoryRow[] = runHistory;
@@ -421,7 +421,7 @@ export async function runTurn({
             userId,
             chatId,
             model,
-            reserveCents,
+            reserveCents: holdCents,
             costCents,
             inputTokens,
             outputTokens,

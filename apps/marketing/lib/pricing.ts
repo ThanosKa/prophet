@@ -54,7 +54,7 @@ const STRIPE_PRICE_IDS = {
   pro: process.env.STRIPE_PRICE_PRO || "price_1SoTslK3NgGLoo5cqr6CQDJ9",
   premium: process.env.STRIPE_PRICE_PREMIUM || "price_1SoTsnK3NgGLoo5cgIrONmV2",
   ultra: process.env.STRIPE_PRICE_ULTRA || "price_1SoTsqK3NgGLoo5cZQM8Z1lH",
-  extraCredits:
+  purchasedCredits:
     process.env.STRIPE_PRICE_EXTRA_CREDITS || "price_1SoTsuK3NgGLoo5cZSh04y1U",
 };
 export const TIER_CONFIG = {
@@ -80,10 +80,10 @@ export const TIER_CONFIG = {
   },
 } as const;
 
-export const EXTRA_CREDITS = {
+export const PURCHASED_CREDITS = {
   price: 1000,
   credits: 1000,
-  priceId: STRIPE_PRICE_IDS.extraCredits,
+  priceId: STRIPE_PRICE_IDS.purchasedCredits,
 } as const;
 
 export type ModelName = keyof typeof MODEL_PRICING;

@@ -1,8 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  estimateInputTokens,
-  planCreditReservation,
-} from "./credit-reservation";
+import { estimateInputTokens, planHold } from "./credit-hold";
 
 describe("estimateInputTokens", () => {
   it("charges 1 token per 2 UTF-8 bytes of the serialized request plus a fixed overhead", () => {
@@ -116,9 +113,9 @@ describe("estimateInputTokens", () => {
   });
 });
 
-describe("planCreditReservation", () => {
+describe("planHold", () => {
   it("prices the cached prefix at the cache-read rate and the rest at the cache-write rate", () => {
-    const plan = planCreditReservation({
+    const plan = planHold({
       model: "claude-sonnet-5-5",
       balanceCents: 1000,
       cachedPrefixTokens: 40_000,
@@ -128,11 +125,11 @@ describe("planCreditReservation", () => {
       webSearchMaxUses: 0,
     });
 
-    expect(plan).toEqual({ ok: true, reserveCents: 7, maxTokens: 4096 });
+    expect(plan).toEqual({ ok: true, holdCents: 7, maxTokens: 4096 });
   });
 
   it("prices a first Turn, which has no cached prefix, at the cache-write rate", () => {
-    const plan = planCreditReservation({
+    const plan = planHold({
       model: "claude-sonnet-5-5",
       balanceCents: 1000,
       cachedPrefixTokens: 0,
@@ -142,11 +139,11 @@ describe("planCreditReservation", () => {
       webSearchMaxUses: 0,
     });
 
-    expect(plan).toEqual({ ok: true, reserveCents: 9, maxTokens: 4096 });
+    expect(plan).toEqual({ ok: true, holdCents: 9, maxTokens: 4096 });
   });
 
   it("moves a Haiku prompt onto the long-prompt card when prefix and rest together pass 100K", () => {
-    const plan = planCreditReservation({
+    const plan = planHold({
       model: "claude-haiku-5-5",
       balanceCents: 1000,
       cachedPrefixTokens: 90_000,
@@ -156,11 +153,11 @@ describe("planCreditReservation", () => {
       webSearchMaxUses: 0,
     });
 
-    expect(plan).toEqual({ ok: true, reserveCents: 4, maxTokens: 4096 });
+    expect(plan).toEqual({ ok: true, holdCents: 4, maxTokens: 4096 });
   });
 
   it("reserves the full worst case for a small Haiku turn and keeps max_tokens", () => {
-    const plan = planCreditReservation({
+    const plan = planHold({
       model: "claude-haiku-5-5",
       balanceCents: 1000,
       cachedPrefixTokens: 0,
@@ -170,11 +167,11 @@ describe("planCreditReservation", () => {
       webSearchMaxUses: 0,
     });
 
-    expect(plan).toEqual({ ok: true, reserveCents: 1, maxTokens: 4096 });
+    expect(plan).toEqual({ ok: true, holdCents: 1, maxTokens: 4096 });
   });
 
   it("reserves a Haiku turn whose estimated prompt passes 100K at the long-prompt rates", () => {
-    const plan = planCreditReservation({
+    const plan = planHold({
       model: "claude-haiku-5-5",
       balanceCents: 1000,
       cachedPrefixTokens: 0,
@@ -184,11 +181,11 @@ describe("planCreditReservation", () => {
       webSearchMaxUses: 0,
     });
 
-    expect(plan).toEqual({ ok: true, reserveCents: 17, maxTokens: 16_000 });
+    expect(plan).toEqual({ ok: true, holdCents: 17, maxTokens: 16_000 });
   });
 
   it("refuses a free account on Opus 5.5 with a 30K first-Turn prompt: even the floor costs 29 credits", () => {
-    const plan = planCreditReservation({
+    const plan = planHold({
       model: "claude-opus-5-5",
       balanceCents: 20,
       cachedPrefixTokens: 0,
@@ -206,7 +203,7 @@ describe("planCreditReservation", () => {
   });
 
   it("shrinks max_tokens on Opus 5.5 to what a 20-credit balance affords", () => {
-    const plan = planCreditReservation({
+    const plan = planHold({
       model: "claude-opus-5-5",
       balanceCents: 20,
       cachedPrefixTokens: 0,
@@ -216,7 +213,7 @@ describe("planCreditReservation", () => {
       webSearchMaxUses: 0,
     });
 
-    expect(plan).toEqual({ ok: true, reserveCents: 20, maxTokens: 6750 });
+    expect(plan).toEqual({ ok: true, holdCents: 20, maxTokens: 6750 });
   });
 
   describe("at the max_tokens floor (Sonnet 5.5, 2000-token first Turn, floor 4096)", () => {
@@ -230,28 +227,24 @@ describe("planCreditReservation", () => {
     } as const;
 
     it("accepts a balance of exactly the floor cost and grants the most it buys", () => {
-      expect(planCreditReservation({ ...sonnetTurn, balanceCents: 6 })).toEqual(
-        {
-          ok: true,
-          reserveCents: 6,
-          maxTokens: 4300,
-        },
-      );
+      expect(planHold({ ...sonnetTurn, balanceCents: 6 })).toEqual({
+        ok: true,
+        holdCents: 6,
+        maxTokens: 4300,
+      });
     });
 
     it("refuses one credit below the floor cost", () => {
-      expect(planCreditReservation({ ...sonnetTurn, balanceCents: 5 })).toEqual(
-        {
-          ok: false,
-          reason: "INSUFFICIENT_BALANCE",
-          requiredCents: 6,
-        },
-      );
+      expect(planHold({ ...sonnetTurn, balanceCents: 5 })).toEqual({
+        ok: false,
+        reason: "INSUFFICIENT_BALANCE",
+        requiredCents: 6,
+      });
     });
   });
 
   it("refuses an account that is already negative", () => {
-    const plan = planCreditReservation({
+    const plan = planHold({
       model: "claude-haiku-5-5",
       balanceCents: -31,
       cachedPrefixTokens: 0,
@@ -265,7 +258,7 @@ describe("planCreditReservation", () => {
   });
 
   it("reserves every allowed web search on top of tokens", () => {
-    const plan = planCreditReservation({
+    const plan = planHold({
       model: "claude-haiku-5-5",
       balanceCents: 1000,
       cachedPrefixTokens: 0,
@@ -275,6 +268,6 @@ describe("planCreditReservation", () => {
       webSearchMaxUses: 5,
     });
 
-    expect(plan).toEqual({ ok: true, reserveCents: 7, maxTokens: 4096 });
+    expect(plan).toEqual({ ok: true, holdCents: 7, maxTokens: 4096 });
   });
 });

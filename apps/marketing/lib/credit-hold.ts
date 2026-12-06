@@ -12,7 +12,7 @@ import { users } from "@/lib/db/schema";
 import { calculateUsageCostInCredits, type ModelName } from "@/lib/pricing";
 
 type CreditStore = Pick<PgDatabase<PgQueryResultHKT>, "update">;
-type CreditReserveStore = Pick<
+type HoldStore = Pick<
   PgDatabase<PgQueryResultHKT>,
   "$with" | "with" | "select"
 >;
@@ -70,11 +70,11 @@ export function estimateInputTokens({
   );
 }
 
-export type CreditReservationPlan =
-  | { ok: true; reserveCents: number; maxTokens: number }
+export type HoldPlan =
+  | { ok: true; holdCents: number; maxTokens: number }
   | { ok: false; reason: "INSUFFICIENT_BALANCE"; requiredCents: number };
 
-export function planCreditReservation({
+export function planHold({
   model,
   balanceCents,
   cachedPrefixTokens,
@@ -90,7 +90,7 @@ export function planCreditReservation({
   maxTokens: number;
   minTokens: number;
   webSearchMaxUses: number;
-}): CreditReservationPlan {
+}): HoldPlan {
   const costWith = (outputTokens: number) =>
     calculateUsageCostInCredits({
       model,
@@ -114,7 +114,7 @@ export function planCreditReservation({
 
   const fullCents = costWith(maxTokens);
   if (fullCents <= balanceCents) {
-    return { ok: true, reserveCents: fullCents, maxTokens };
+    return { ok: true, holdCents: fullCents, maxTokens };
   }
 
   let affordable = minTokens;
@@ -127,21 +127,21 @@ export function planCreditReservation({
 
   return {
     ok: true,
-    reserveCents: costWith(affordable),
+    holdCents: costWith(affordable),
     maxTokens: affordable,
   };
 }
 
 export type CreditHold = { subscriptionCents: number; purchasedCents: number };
 
-export async function reserveCredits({
+export async function holdCredits({
   db,
   userId,
-  reserveCents,
+  holdCents,
 }: {
-  db: CreditReserveStore;
+  db: HoldStore;
   userId: string;
-  reserveCents: number;
+  holdCents: number;
 }): Promise<CreditHold | null> {
   const before = db
     .$with("balance_before_hold")
@@ -153,14 +153,14 @@ export async function reserveCredits({
         .for("update"),
     );
   const fromSubscription = (subscription: AnyPgColumn) =>
-    sql`LEAST(GREATEST(${subscription}, 0), ${reserveCents}::integer)`;
+    sql`LEAST(GREATEST(${subscription}, 0), ${holdCents}::integer)`;
 
   const [row] = await db
     .with(before)
     .update(users)
     .set({
       creditsRemaining: sql`${users.creditsRemaining} - ${fromSubscription(users.creditsRemaining)}`,
-      purchasedCredits: sql`${users.purchasedCredits} - (${reserveCents}::integer - ${fromSubscription(users.creditsRemaining)})`,
+      purchasedCredits: sql`${users.purchasedCredits} - (${holdCents}::integer - ${fromSubscription(users.creditsRemaining)})`,
       updatedAt: new Date(),
     })
     .from(before)
@@ -169,11 +169,11 @@ export async function reserveCredits({
         eq(users.id, userId),
         gte(
           sql`${users.creditsRemaining} + ${users.purchasedCredits}`,
-          reserveCents,
+          holdCents,
         ),
         gte(
           users.purchasedCredits,
-          sql`${reserveCents}::integer - ${fromSubscription(users.creditsRemaining)}`,
+          sql`${holdCents}::integer - ${fromSubscription(users.creditsRemaining)}`,
         ),
       ),
     )
@@ -184,7 +184,7 @@ export async function reserveCredits({
   if (!row) return null;
   return {
     subscriptionCents: row.subscriptionCents,
-    purchasedCents: reserveCents - row.subscriptionCents,
+    purchasedCents: holdCents - row.subscriptionCents,
   };
 }
 
@@ -201,11 +201,11 @@ export async function settleCredits({
 }): Promise<void> {
   const unusedCents =
     hold.subscriptionCents + hold.purchasedCents - actualCents;
-  const refundToPurchased = Math.min(
+  const returnToPurchased = Math.min(
     Math.max(unusedCents, 0),
     hold.purchasedCents,
   );
-  const refundToSubscription = Math.max(unusedCents, 0) - refundToPurchased;
+  const returnToSubscription = Math.max(unusedCents, 0) - returnToPurchased;
   const overageCents = Math.max(-unusedCents, 0);
 
   const overageFromSubscription = sql`LEAST(GREATEST(${users.creditsRemaining}, 0), ${overageCents}::integer)`;
@@ -214,8 +214,8 @@ export async function settleCredits({
   await db
     .update(users)
     .set({
-      creditsRemaining: sql`${users.creditsRemaining} + ${refundToSubscription}::integer - (${overageCents}::integer - ${overageFromPurchased})`,
-      purchasedCredits: sql`${users.purchasedCredits} + ${refundToPurchased}::integer - ${overageFromPurchased}`,
+      creditsRemaining: sql`${users.creditsRemaining} + ${returnToSubscription}::integer - (${overageCents}::integer - ${overageFromPurchased})`,
+      purchasedCredits: sql`${users.purchasedCredits} + ${returnToPurchased}::integer - ${overageFromPurchased}`,
       updatedAt: new Date(),
     })
     .where(eq(users.id, userId));

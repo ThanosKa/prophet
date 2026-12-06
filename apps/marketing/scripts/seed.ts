@@ -33,8 +33,8 @@ if (databaseHost !== "localhost" && databaseHost !== "127.0.0.1") {
 const { db } = await import("@/lib/db/index.js");
 const { chats, creditPurchases, messages, usageRecords, users } =
   await import("@/lib/db/schema.js");
-const { reserveCredits } = await import("@/lib/credit-reservation.js");
-const { TIER_CONFIG, EXTRA_CREDITS } = await import("@/lib/pricing.js");
+const { holdCredits } = await import("@/lib/credit-hold.js");
+const { TIER_CONFIG, PURCHASED_CREDITS } = await import("@/lib/pricing.js");
 const { eq, inArray } = await import("drizzle-orm");
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -68,7 +68,7 @@ const fixtureUsers = {
     tier: "free",
     creditsRemaining: TIER_CONFIG.free.credits,
     creditsIncluded: TIER_CONFIG.free.credits,
-    purchasedCredits: EXTRA_CREDITS.credits,
+    purchasedCredits: PURCHASED_CREDITS.credits,
   },
 } satisfies Record<string, typeof users.$inferInsert>;
 
@@ -82,7 +82,7 @@ async function seedFixtures() {
   await db.insert(creditPurchases).values({
     stripeCheckoutSessionId: "cs_seed_purchased",
     userId: fixtureUsers.purchased.id,
-    credits: EXTRA_CREDITS.credits,
+    credits: PURCHASED_CREDITS.credits,
   });
 
   const [chat] = await db
@@ -136,10 +136,10 @@ async function seedFixtures() {
     model: runModel,
   });
 
-  const hold = await reserveCredits({
+  const hold = await holdCredits({
     db,
     userId: fixtureUsers.subscription.id,
-    reserveCents: HOLD_CENTS,
+    holdCents: HOLD_CENTS,
   });
   if (!hold) throw new Error("Seed Hold was refused");
 

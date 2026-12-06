@@ -5,7 +5,7 @@ import { drizzle as drizzlePostgres } from "drizzle-orm/postgres-js";
 import { eq, sql } from "drizzle-orm";
 import postgres from "postgres";
 import { users } from "@/lib/db/schema";
-import { reserveCredits, settleCredits } from "./credit-reservation";
+import { holdCredits, settleCredits } from "./credit-hold";
 
 const LOCAL_PG_URL = process.env.CREDIT_TEST_PG_URL;
 const isLoopback = (url: string) =>
@@ -112,7 +112,7 @@ describe.each(backends)("credit reservation SQL on $name", ({ connect }) => {
 
     const results = await Promise.all(
       Array.from({ length: 20 }, () =>
-        reserveCredits({ db: connection.db, userId: USER_ID, reserveCents: 3 }),
+        holdCredits({ db: connection.db, userId: USER_ID, holdCents: 3 }),
       ),
     );
 
@@ -125,7 +125,7 @@ describe.each(backends)("credit reservation SQL on $name", ({ connect }) => {
 
     const results = await Promise.all(
       Array.from({ length: 60 }, () =>
-        reserveCredits({ db: connection.db, userId: USER_ID, reserveCents: 1 }),
+        holdCredits({ db: connection.db, userId: USER_ID, holdCents: 1 }),
       ),
     );
 
@@ -137,10 +137,10 @@ describe.each(backends)("credit reservation SQL on $name", ({ connect }) => {
     await seedBalance(20);
 
     expect(
-      await reserveCredits({
+      await holdCredits({
         db: connection.db,
         userId: USER_ID,
-        reserveCents: 21,
+        holdCents: 21,
       }),
     ).toBeNull();
     expect(await balance()).toBe(20);
@@ -148,20 +148,20 @@ describe.each(backends)("credit reservation SQL on $name", ({ connect }) => {
 
   it("refuses a reserve for a user that does not exist", async () => {
     expect(
-      await reserveCredits({
+      await holdCredits({
         db: connection.db,
         userId: "nobody",
-        reserveCents: 1,
+        holdCents: 1,
       }),
     ).toBeNull();
   });
 
   it("settling hands back the unused part of the hold", async () => {
     await seedBalance(20);
-    const hold = await reserveCredits({
+    const hold = await holdCredits({
       db: connection.db,
       userId: USER_ID,
-      reserveCents: 15,
+      holdCents: 15,
     });
     if (!hold) throw new Error("expected the hold to be taken");
 
@@ -177,10 +177,10 @@ describe.each(backends)("credit reservation SQL on $name", ({ connect }) => {
 
   it("settling a turn that cost more than its hold charges the difference", async () => {
     await seedBalance(20);
-    const hold = await reserveCredits({
+    const hold = await holdCredits({
       db: connection.db,
       userId: USER_ID,
-      reserveCents: 3,
+      holdCents: 3,
     });
     if (!hold) throw new Error("expected the hold to be taken");
 
@@ -199,10 +199,10 @@ describe.each(backends)("credit reservation SQL on $name", ({ connect }) => {
 
     const served = await Promise.all(
       Array.from({ length: 10 }, async () => {
-        const hold = await reserveCredits({
+        const hold = await holdCredits({
           db: connection.db,
           userId: USER_ID,
-          reserveCents: 4,
+          holdCents: 4,
         });
         if (hold) {
           await settleCredits({
@@ -225,10 +225,10 @@ describe.each(backends)("credit reservation SQL on $name", ({ connect }) => {
     it("takes the hold from Subscription credits first, then Purchased credits", async () => {
       await seedBalances({ subscription: 3, purchased: 10 });
 
-      const hold = await reserveCredits({
+      const hold = await holdCredits({
         db: connection.db,
         userId: USER_ID,
-        reserveCents: 5,
+        holdCents: 5,
       });
 
       expect(hold).toEqual({ subscriptionCents: 3, purchasedCents: 2 });
@@ -237,10 +237,10 @@ describe.each(backends)("credit reservation SQL on $name", ({ connect }) => {
 
     it("returns the unused part of a split hold to Purchased credits first", async () => {
       await seedBalances({ subscription: 3, purchased: 10 });
-      const hold = await reserveCredits({
+      const hold = await holdCredits({
         db: connection.db,
         userId: USER_ID,
-        reserveCents: 5,
+        holdCents: 5,
       });
       if (!hold) throw new Error("expected the hold to be taken");
 
@@ -256,10 +256,10 @@ describe.each(backends)("credit reservation SQL on $name", ({ connect }) => {
 
     it("charges the overage of a Turn to Subscription credits while they have room", async () => {
       await seedBalances({ subscription: 20, purchased: 10 });
-      const hold = await reserveCredits({
+      const hold = await holdCredits({
         db: connection.db,
         userId: USER_ID,
-        reserveCents: 5,
+        holdCents: 5,
       });
       if (!hold) throw new Error("expected the hold to be taken");
 
@@ -275,10 +275,10 @@ describe.each(backends)("credit reservation SQL on $name", ({ connect }) => {
 
     it("charges the overage to Purchased credits once Subscription credits are used up", async () => {
       await seedBalances({ subscription: 3, purchased: 10 });
-      const hold = await reserveCredits({
+      const hold = await holdCredits({
         db: connection.db,
         userId: USER_ID,
-        reserveCents: 5,
+        holdCents: 5,
       });
       if (!hold) throw new Error("expected the hold to be taken");
 
@@ -294,10 +294,10 @@ describe.each(backends)("credit reservation SQL on $name", ({ connect }) => {
 
     it("splits an overage across the Subscription credits left, then Purchased credits", async () => {
       await seedBalances({ subscription: 7, purchased: 10 });
-      const hold = await reserveCredits({
+      const hold = await holdCredits({
         db: connection.db,
         userId: USER_ID,
-        reserveCents: 5,
+        holdCents: 5,
       });
       if (!hold) throw new Error("expected the hold to be taken");
 
@@ -313,10 +313,10 @@ describe.each(backends)("credit reservation SQL on $name", ({ connect }) => {
 
     it("pushes Subscription credits negative only for the overage both balances cannot cover", async () => {
       await seedBalances({ subscription: 3, purchased: 2 });
-      const hold = await reserveCredits({
+      const hold = await holdCredits({
         db: connection.db,
         userId: USER_ID,
-        reserveCents: 5,
+        holdCents: 5,
       });
       if (!hold) throw new Error("expected the hold to be taken");
 
@@ -334,10 +334,10 @@ describe.each(backends)("credit reservation SQL on $name", ({ connect }) => {
       await seedBalances({ subscription: 3, purchased: 1 });
 
       expect(
-        await reserveCredits({
+        await holdCredits({
           db: connection.db,
           userId: USER_ID,
-          reserveCents: 5,
+          holdCents: 5,
         }),
       ).toBeNull();
       expect(await balances()).toEqual({ subscription: 3, purchased: 1 });
@@ -347,17 +347,17 @@ describe.each(backends)("credit reservation SQL on $name", ({ connect }) => {
       await seedBalances({ subscription: -2, purchased: 10 });
 
       expect(
-        await reserveCredits({
+        await holdCredits({
           db: connection.db,
           userId: USER_ID,
-          reserveCents: 9,
+          holdCents: 9,
         }),
       ).toBeNull();
       expect(
-        await reserveCredits({
+        await holdCredits({
           db: connection.db,
           userId: USER_ID,
-          reserveCents: 8,
+          holdCents: 8,
         }),
       ).toEqual({
         subscriptionCents: 0,
@@ -371,10 +371,10 @@ describe.each(backends)("credit reservation SQL on $name", ({ connect }) => {
 
       const holds = await Promise.all(
         Array.from({ length: 20 }, () =>
-          reserveCredits({
+          holdCredits({
             db: connection.db,
             userId: USER_ID,
-            reserveCents: 3,
+            holdCents: 3,
           }),
         ),
       );
