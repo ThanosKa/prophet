@@ -2,8 +2,13 @@ import { z } from "zod";
 import { AGENT_SIZE_LIMITS } from "@prophet/shared/schemas/agent";
 import { cdpCommander } from "@/lib/agent/cdp-commander";
 import { evaluateResultSchema } from "@/lib/agent/cdp-results";
-import { activeTabTool, navigateAndWaitForLoad } from "./tab-tool";
-import { type ScrollDirection, type PageContent } from "@/lib/agent/types";
+import type { ToolInput } from "@prophet/shared/schemas/tool-catalogue";
+import {
+  activeTabTool,
+  navigateAndWaitForLoad,
+  type NoInput,
+} from "./tab-tool";
+import { type PageContent } from "@/lib/agent/types";
 
 const pageInfoSchema = z.object({
   readyState: z.string(),
@@ -17,7 +22,7 @@ const pageInfoSchema = z.object({
   }),
 });
 
-export const navigate = activeTabTool<{ url: string }>({
+export const navigate = activeTabTool<ToolInput<"navigate">>({
   failure: "Failed to navigate",
   run: async ({ input, tab }) => {
     let url = input.url;
@@ -35,13 +40,10 @@ export const navigate = activeTabTool<{ url: string }>({
   },
 });
 
-export const scrollPage = activeTabTool<{
-  direction: ScrollDirection;
-  pixels?: number;
-}>({
+export const scrollPage = activeTabTool<ToolInput<"scroll_page">>({
   failure: "Failed to scroll",
   run: async ({ input, tab }) => {
-    const pixels = input.pixels ?? 500;
+    const { pixels } = input;
     let scrollExpression: string;
 
     switch (input.direction) {
@@ -63,10 +65,10 @@ export const scrollPage = activeTabTool<{
       case "bottom":
         scrollExpression = `window.scrollTo(0, document.body.scrollHeight)`;
         break;
-      default:
-        return {
-          error: `Invalid scroll direction: ${String(input.direction)}`,
-        };
+      default: {
+        const _exhaustive: never = input.direction;
+        return _exhaustive;
+      }
     }
 
     await cdpCommander.sendCommand(tab.id, "Runtime.evaluate", {
@@ -82,7 +84,7 @@ export const scrollPage = activeTabTool<{
   },
 });
 
-export const getPageContent = activeTabTool<void>({
+export const getPageContent = activeTabTool<NoInput>({
   failure: "Failed to get page content",
   run: async ({ tab }) => {
     const result = evaluateResultSchema.parse(
@@ -141,7 +143,7 @@ export const getPageContent = activeTabTool<void>({
   },
 });
 
-export const goBack = activeTabTool<void>({
+export const goBack = activeTabTool<NoInput>({
   failure: "Failed to go back",
   run: async ({ tab }) => {
     await navigateAndWaitForLoad({
@@ -156,7 +158,7 @@ export const goBack = activeTabTool<void>({
   },
 });
 
-export const goForward = activeTabTool<void>({
+export const goForward = activeTabTool<NoInput>({
   failure: "Failed to go forward",
   run: async ({ tab }) => {
     await navigateAndWaitForLoad({
@@ -173,7 +175,7 @@ export const goForward = activeTabTool<void>({
   },
 });
 
-export const reloadPage = activeTabTool<void>({
+export const reloadPage = activeTabTool<NoInput>({
   failure: "Failed to reload page",
   run: async ({ tab }) => {
     await navigateAndWaitForLoad({
@@ -186,7 +188,7 @@ export const reloadPage = activeTabTool<void>({
   },
 });
 
-export const getPageInfo = activeTabTool<void>({
+export const getPageInfo = activeTabTool<NoInput>({
   failure: "Failed to get page info",
   run: async ({ tab }) => {
     const result = evaluateResultSchema.parse(

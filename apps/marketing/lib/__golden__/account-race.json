@@ -1,0 +1,52 @@
+{
+  "webhook started first": {
+    "welcomeEmails": 1,
+    "users": [
+      {
+        "id": "user_credit_events",
+        "email": "user_credit_events@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "profileImageUrl": "https://example.com/user_credit_events.png",
+        "tier": "free",
+        "creditsRemaining": 7,
+        "purchasedCredits": 0,
+        "creditsIncluded": 7,
+        "billingPeriodStart": null,
+        "billingPeriodEnd": null,
+        "stripeCustomerId": null,
+        "stripeSubscriptionId": null,
+        "stripePriceId": null,
+        "subscriptionStatus": null,
+        "cancelAtPeriodEnd": false,
+        "updatedAt": "<now>"
+      }
+    ],
+    "creditPurchases": []
+  },
+  "sign-in sync started first": {
+    "welcomeEmails": 1,
+    "users": [
+      {
+        "id": "user_credit_events",
+        "email": "user_credit_events@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "profileImageUrl": "https://example.com/user_credit_events.png",
+        "tier": "free",
+        "creditsRemaining": 7,
+        "purchasedCredits": 0,
+        "creditsIncluded": 7,
+        "billingPeriodStart": null,
+        "billingPeriodEnd": null,
+        "stripeCustomerId": null,
+        "stripeSubscriptionId": null,
+        "stripePriceId": null,
+        "subscriptionStatus": null,
+        "cancelAtPeriodEnd": false,
+        "updatedAt": "<now>"
+      }
+    ],
+    "creditPurchases": []
+  }
+}

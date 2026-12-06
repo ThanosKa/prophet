@@ -1,0 +1,410 @@
+{
+  "no user + Clerk user.created": {
+    "statuses": "200",
+    "welcomeEmails": 1,
+    "users": [
+      {
+        "id": "user_credit_events",
+        "email": "user_credit_events@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "profileImageUrl": null,
+        "tier": "free",
+        "creditsRemaining": 7,
+        "purchasedCredits": 0,
+        "creditsIncluded": 7,
+        "billingPeriodStart": null,
+        "billingPeriodEnd": null,
+        "stripeCustomerId": null,
+        "stripeSubscriptionId": null,
+        "stripePriceId": null,
+        "subscriptionStatus": null,
+        "cancelAtPeriodEnd": false,
+        "updatedAt": "<now>"
+      }
+    ],
+    "creditPurchases": []
+  },
+  "no user + Clerk user.created, Clerk user.created": {
+    "statuses": "200 200",
+    "welcomeEmails": 1,
+    "users": [
+      {
+        "id": "user_credit_events",
+        "email": "user_credit_events@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "profileImageUrl": null,
+        "tier": "free",
+        "creditsRemaining": 7,
+        "purchasedCredits": 0,
+        "creditsIncluded": 7,
+        "billingPeriodStart": null,
+        "billingPeriodEnd": null,
+        "stripeCustomerId": null,
+        "stripeSubscriptionId": null,
+        "stripePriceId": null,
+        "subscriptionStatus": null,
+        "cancelAtPeriodEnd": false,
+        "updatedAt": "<now>"
+      }
+    ],
+    "creditPurchases": []
+  },
+  "no user + sign-in sync": {
+    "statuses": "200",
+    "welcomeEmails": 0,
+    "users": [
+      {
+        "id": "user_credit_events",
+        "email": "user_credit_events@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "profileImageUrl": "https://example.com/user_credit_events.png",
+        "tier": "free",
+        "creditsRemaining": 7,
+        "purchasedCredits": 0,
+        "creditsIncluded": 7,
+        "billingPeriodStart": null,
+        "billingPeriodEnd": null,
+        "stripeCustomerId": null,
+        "stripeSubscriptionId": null,
+        "stripePriceId": null,
+        "subscriptionStatus": null,
+        "cancelAtPeriodEnd": false,
+        "updatedAt": "<now>"
+      }
+    ],
+    "creditPurchases": []
+  },
+  "no user + sign-in sync, sign-in sync": {
+    "statuses": "200 200",
+    "welcomeEmails": 0,
+    "users": [
+      {
+        "id": "user_credit_events",
+        "email": "user_credit_events@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "profileImageUrl": "https://example.com/user_credit_events.png",
+        "tier": "free",
+        "creditsRemaining": 7,
+        "purchasedCredits": 0,
+        "creditsIncluded": 7,
+        "billingPeriodStart": null,
+        "billingPeriodEnd": null,
+        "stripeCustomerId": null,
+        "stripeSubscriptionId": null,
+        "stripePriceId": null,
+        "subscriptionStatus": null,
+        "cancelAtPeriodEnd": false,
+        "updatedAt": "<now>"
+      }
+    ],
+    "creditPurchases": []
+  },
+  "no user + Clerk user.created, sign-in sync": {
+    "statuses": "200 200",
+    "welcomeEmails": 1,
+    "users": [
+      {
+        "id": "user_credit_events",
+        "email": "user_credit_events@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "profileImageUrl": null,
+        "tier": "free",
+        "creditsRemaining": 7,
+        "purchasedCredits": 0,
+        "creditsIncluded": 7,
+        "billingPeriodStart": null,
+        "billingPeriodEnd": null,
+        "stripeCustomerId": null,
+        "stripeSubscriptionId": null,
+        "stripePriceId": null,
+        "subscriptionStatus": null,
+        "cancelAtPeriodEnd": false,
+        "updatedAt": "<now>"
+      }
+    ],
+    "creditPurchases": []
+  },
+  "no user + sign-in sync, Clerk user.created": {
+    "statuses": "200 200",
+    "welcomeEmails": 0,
+    "users": [
+      {
+        "id": "user_credit_events",
+        "email": "user_credit_events@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "profileImageUrl": "https://example.com/user_credit_events.png",
+        "tier": "free",
+        "creditsRemaining": 7,
+        "purchasedCredits": 0,
+        "creditsIncluded": 7,
+        "billingPeriodStart": null,
+        "billingPeriodEnd": null,
+        "stripeCustomerId": null,
+        "stripeSubscriptionId": null,
+        "stripePriceId": null,
+        "subscriptionStatus": null,
+        "cancelAtPeriodEnd": false,
+        "updatedAt": "<now>"
+      }
+    ],
+    "creditPurchases": []
+  },
+  "no user + Clerk user.updated": {
+    "statuses": "200",
+    "welcomeEmails": 0,
+    "users": [],
+    "creditPurchases": []
+  },
+  "no user + Clerk user.created, Clerk user.updated": {
+    "statuses": "200 200",
+    "welcomeEmails": 1,
+    "users": [
+      {
+        "id": "user_credit_events",
+        "email": "user_credit_events@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "profileImageUrl": null,
+        "tier": "free",
+        "creditsRemaining": 7,
+        "purchasedCredits": 0,
+        "creditsIncluded": 7,
+        "billingPeriodStart": null,
+        "billingPeriodEnd": null,
+        "stripeCustomerId": null,
+        "stripeSubscriptionId": null,
+        "stripePriceId": null,
+        "subscriptionStatus": null,
+        "cancelAtPeriodEnd": false,
+        "updatedAt": "<now>"
+      }
+    ],
+    "creditPurchases": []
+  },
+  "no user + Clerk user.created, Clerk user.deleted": {
+    "statuses": "200 200",
+    "welcomeEmails": 1,
+    "users": [],
+    "creditPurchases": []
+  },
+  "Pro, mid-period + Clerk user.created": {
+    "statuses": "200",
+    "welcomeEmails": 0,
+    "users": [
+      {
+        "id": "user_credit_events",
+        "email": "user_credit_events@example.com",
+        "firstName": null,
+        "lastName": null,
+        "profileImageUrl": null,
+        "tier": "pro",
+        "creditsRemaining": 300,
+        "purchasedCredits": 1000,
+        "creditsIncluded": 1000,
+        "billingPeriodStart": "2026-06-15T11:00:00.000Z",
+        "billingPeriodEnd": "2026-07-15T11:00:00.000Z",
+        "stripeCustomerId": "cus_credit_events",
+        "stripeSubscriptionId": "sub_1",
+        "stripePriceId": "price_1SoTslK3NgGLoo5cqr6CQDJ9",
+        "subscriptionStatus": "active",
+        "cancelAtPeriodEnd": false,
+        "updatedAt": "<seed>"
+      }
+    ],
+    "creditPurchases": []
+  },
+  "Pro, mid-period + Clerk user.created, Clerk user.created": {
+    "statuses": "200 200",
+    "welcomeEmails": 0,
+    "users": [
+      {
+        "id": "user_credit_events",
+        "email": "user_credit_events@example.com",
+        "firstName": null,
+        "lastName": null,
+        "profileImageUrl": null,
+        "tier": "pro",
+        "creditsRemaining": 300,
+        "purchasedCredits": 1000,
+        "creditsIncluded": 1000,
+        "billingPeriodStart": "2026-06-15T11:00:00.000Z",
+        "billingPeriodEnd": "2026-07-15T11:00:00.000Z",
+        "stripeCustomerId": "cus_credit_events",
+        "stripeSubscriptionId": "sub_1",
+        "stripePriceId": "price_1SoTslK3NgGLoo5cqr6CQDJ9",
+        "subscriptionStatus": "active",
+        "cancelAtPeriodEnd": false,
+        "updatedAt": "<seed>"
+      }
+    ],
+    "creditPurchases": []
+  },
+  "Pro, mid-period + sign-in sync": {
+    "statuses": "200",
+    "welcomeEmails": 0,
+    "users": [
+      {
+        "id": "user_credit_events",
+        "email": "user_credit_events@example.com",
+        "firstName": null,
+        "lastName": null,
+        "profileImageUrl": null,
+        "tier": "pro",
+        "creditsRemaining": 300,
+        "purchasedCredits": 1000,
+        "creditsIncluded": 1000,
+        "billingPeriodStart": "2026-06-15T11:00:00.000Z",
+        "billingPeriodEnd": "2026-07-15T11:00:00.000Z",
+        "stripeCustomerId": "cus_credit_events",
+        "stripeSubscriptionId": "sub_1",
+        "stripePriceId": "price_1SoTslK3NgGLoo5cqr6CQDJ9",
+        "subscriptionStatus": "active",
+        "cancelAtPeriodEnd": false,
+        "updatedAt": "<seed>"
+      }
+    ],
+    "creditPurchases": []
+  },
+  "Pro, mid-period + sign-in sync, sign-in sync": {
+    "statuses": "200 200",
+    "welcomeEmails": 0,
+    "users": [
+      {
+        "id": "user_credit_events",
+        "email": "user_credit_events@example.com",
+        "firstName": null,
+        "lastName": null,
+        "profileImageUrl": null,
+        "tier": "pro",
+        "creditsRemaining": 300,
+        "purchasedCredits": 1000,
+        "creditsIncluded": 1000,
+        "billingPeriodStart": "2026-06-15T11:00:00.000Z",
+        "billingPeriodEnd": "2026-07-15T11:00:00.000Z",
+        "stripeCustomerId": "cus_credit_events",
+        "stripeSubscriptionId": "sub_1",
+        "stripePriceId": "price_1SoTslK3NgGLoo5cqr6CQDJ9",
+        "subscriptionStatus": "active",
+        "cancelAtPeriodEnd": false,
+        "updatedAt": "<seed>"
+      }
+    ],
+    "creditPurchases": []
+  },
+  "Pro, mid-period + Clerk user.created, sign-in sync": {
+    "statuses": "200 200",
+    "welcomeEmails": 0,
+    "users": [
+      {
+        "id": "user_credit_events",
+        "email": "user_credit_events@example.com",
+        "firstName": null,
+        "lastName": null,
+        "profileImageUrl": null,
+        "tier": "pro",
+        "creditsRemaining": 300,
+        "purchasedCredits": 1000,
+        "creditsIncluded": 1000,
+        "billingPeriodStart": "2026-06-15T11:00:00.000Z",
+        "billingPeriodEnd": "2026-07-15T11:00:00.000Z",
+        "stripeCustomerId": "cus_credit_events",
+        "stripeSubscriptionId": "sub_1",
+        "stripePriceId": "price_1SoTslK3NgGLoo5cqr6CQDJ9",
+        "subscriptionStatus": "active",
+        "cancelAtPeriodEnd": false,
+        "updatedAt": "<seed>"
+      }
+    ],
+    "creditPurchases": []
+  },
+  "Pro, mid-period + sign-in sync, Clerk user.created": {
+    "statuses": "200 200",
+    "welcomeEmails": 0,
+    "users": [
+      {
+        "id": "user_credit_events",
+        "email": "user_credit_events@example.com",
+        "firstName": null,
+        "lastName": null,
+        "profileImageUrl": null,
+        "tier": "pro",
+        "creditsRemaining": 300,
+        "purchasedCredits": 1000,
+        "creditsIncluded": 1000,
+        "billingPeriodStart": "2026-06-15T11:00:00.000Z",
+        "billingPeriodEnd": "2026-07-15T11:00:00.000Z",
+        "stripeCustomerId": "cus_credit_events",
+        "stripeSubscriptionId": "sub_1",
+        "stripePriceId": "price_1SoTslK3NgGLoo5cqr6CQDJ9",
+        "subscriptionStatus": "active",
+        "cancelAtPeriodEnd": false,
+        "updatedAt": "<seed>"
+      }
+    ],
+    "creditPurchases": []
+  },
+  "Pro, mid-period + Clerk user.updated": {
+    "statuses": "200",
+    "welcomeEmails": 0,
+    "users": [
+      {
+        "id": "user_credit_events",
+        "email": "user_credit_events@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "profileImageUrl": null,
+        "tier": "pro",
+        "creditsRemaining": 300,
+        "purchasedCredits": 1000,
+        "creditsIncluded": 1000,
+        "billingPeriodStart": "2026-06-15T11:00:00.000Z",
+        "billingPeriodEnd": "2026-07-15T11:00:00.000Z",
+        "stripeCustomerId": "cus_credit_events",
+        "stripeSubscriptionId": "sub_1",
+        "stripePriceId": "price_1SoTslK3NgGLoo5cqr6CQDJ9",
+        "subscriptionStatus": "active",
+        "cancelAtPeriodEnd": false,
+        "updatedAt": "<now>"
+      }
+    ],
+    "creditPurchases": []
+  },
+  "Pro, mid-period + Clerk user.created, Clerk user.updated": {
+    "statuses": "200 200",
+    "welcomeEmails": 0,
+    "users": [
+      {
+        "id": "user_credit_events",
+        "email": "user_credit_events@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "profileImageUrl": null,
+        "tier": "pro",
+        "creditsRemaining": 300,
+        "purchasedCredits": 1000,
+        "creditsIncluded": 1000,
+        "billingPeriodStart": "2026-06-15T11:00:00.000Z",
+        "billingPeriodEnd": "2026-07-15T11:00:00.000Z",
+        "stripeCustomerId": "cus_credit_events",
+        "stripeSubscriptionId": "sub_1",
+        "stripePriceId": "price_1SoTslK3NgGLoo5cqr6CQDJ9",
+        "subscriptionStatus": "active",
+        "cancelAtPeriodEnd": false,
+        "updatedAt": "<now>"
+      }
+    ],
+    "creditPurchases": []
+  },
+  "Pro, mid-period + Clerk user.created, Clerk user.deleted": {
+    "statuses": "200 200",
+    "welcomeEmails": 0,
+    "users": [],
+    "creditPurchases": []
+  }
+}

@@ -6,7 +6,7 @@ import {
 } from "@prophet/shared/schemas/agent";
 import { z } from "zod";
 import * as schema from "@/lib/db/schema";
-import { estimateInputTokens } from "@/lib/credit-reservation";
+import { estimateInputTokens } from "@/lib/credit-hold";
 import { AGENT_SYSTEM_PROMPT } from "@/lib/agent/system-prompt";
 import {
   anthropicTurn,

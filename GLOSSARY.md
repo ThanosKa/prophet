@@ -36,6 +36,10 @@ _Avoid_: Stale run, old run
 A request for the next Turn of a Run, carrying the earlier Turns and their tool results.
 _Avoid_: Follow-up, tool response
 
+**Frame**:
+One event the server streams to the extension during a Turn, such as a piece of text, a released tool call or the Turn's end.
+_Avoid_: Chunk, SSE event, packet
+
 ## Billing
 
 **Credit**:

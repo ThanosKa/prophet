@@ -1,0 +1,35 @@
+{
+  "end": {
+    "contextUsage": {
+      "contextCachedInputTokens": 0,
+      "contextInputTokens": 0,
+      "contextOutputTokens": 0,
+      "contextReasoningTokens": 0,
+      "contextTokens": 0
+    },
+    "currentToolCall": null,
+    "error": null,
+    "errorInfo": null,
+    "isActive": false,
+    "isStreaming": false,
+    "messages": [
+      {
+        "chatId": "chat-1",
+        "content": "what is this\n[Image attached]",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "role": "user"
+      },
+      {
+        "chatId": "chat-1",
+        "content": "",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "role": "assistant"
+      }
+    ],
+    "notice": null,
+    "remaining": null,
+    "retryAfter": null
+  }
+}

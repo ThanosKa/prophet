@@ -1,0 +1,136 @@
+{
+  "end": {
+    "contextUsage": {
+      "contextCachedInputTokens": 0,
+      "contextInputTokens": 3000,
+      "contextOutputTokens": 40,
+      "contextReasoningTokens": 0,
+      "contextTokens": 3040
+    },
+    "currentToolCall": null,
+    "error": null,
+    "errorInfo": null,
+    "isActive": false,
+    "isStreaming": false,
+    "messages": [
+      {
+        "chatId": "chat-1",
+        "content": "open it",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "role": "user"
+      },
+      {
+        "chatId": "chat-1",
+        "content": "Opening the page.\nDone!",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "inputTokens": 5000,
+        "outputTokens": 140,
+        "parts": [
+          {
+            "text": "Opening the page.",
+            "type": "text"
+          },
+          {
+            "input": {
+              "url": "https://example.com"
+            },
+            "output": "Navigated",
+            "state": "completed",
+            "toolCallId": "t1",
+            "toolName": "navigate_page",
+            "type": "tool"
+          },
+          {
+            "state": "completed",
+            "toolCallId": "t2",
+            "toolName": "take_snapshot",
+            "type": "tool"
+          },
+          {
+            "text": "\nDone!",
+            "type": "text"
+          }
+        ],
+        "role": "assistant",
+        "thinkingContent": "Let me think.",
+        "toolCalls": [
+          {
+            "id": "t1",
+            "input": {
+              "url": "https://example.com"
+            },
+            "isError": false,
+            "name": "navigate_page",
+            "result": "Navigated"
+          },
+          {
+            "id": "t2",
+            "input": {},
+            "isError": false,
+            "name": "take_snapshot"
+          }
+        ]
+      }
+    ],
+    "notice": null,
+    "remaining": null,
+    "retryAfter": null
+  },
+  "mid": {
+    "contextUsage": {
+      "contextCachedInputTokens": 0,
+      "contextInputTokens": 0,
+      "contextOutputTokens": 0,
+      "contextReasoningTokens": 0,
+      "contextTokens": 0
+    },
+    "currentToolCall": {
+      "id": "t1",
+      "input": {
+        "url": "https://example.com"
+      },
+      "name": "navigate_page"
+    },
+    "error": null,
+    "errorInfo": null,
+    "isActive": true,
+    "isStreaming": true,
+    "messages": [
+      {
+        "chatId": "chat-1",
+        "content": "open it",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "role": "user"
+      },
+      {
+        "chatId": "chat-1",
+        "content": "Opening the page.",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "parts": [
+          {
+            "text": "Opening the page.",
+            "type": "text"
+          },
+          {
+            "input": {
+              "url": "https://example.com"
+            },
+            "state": "executing",
+            "toolCallId": "t1",
+            "toolName": "navigate_page",
+            "type": "tool"
+          }
+        ],
+        "role": "assistant",
+        "thinkingContent": "Let me think."
+      }
+    ],
+    "notice": null,
+    "remaining": null,
+    "retryAfter": null
+  }
+}

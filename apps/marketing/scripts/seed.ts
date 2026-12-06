@@ -19,9 +19,135 @@ if (process.env.NODE_ENV === "production") {
   process.exit(1);
 }
 
+const databaseHost = new URL(process.env.DATABASE_URL).hostname;
+if (databaseHost !== "localhost" && databaseHost !== "127.0.0.1") {
+  console.error(
+    `❌ Refusing to seed ${databaseHost}: seed only a local database.`,
+  );
+  console.error(
+    "   Start one with `docker compose up -d --wait db` (see .claude/docs/setup.md).",
+  );
+  process.exit(1);
+}
+
 const { db } = await import("@/lib/db/index.js");
-const { chats, messages, users } = await import("@/lib/db/schema.js");
-const { eq, asc } = await import("drizzle-orm");
+const { chats, creditPurchases, messages, usageRecords, users } =
+  await import("@/lib/db/schema.js");
+const { holdCredits } = await import("@/lib/credit-hold.js");
+const { TIER_CONFIG, PURCHASED_CREDITS } = await import("@/lib/pricing.js");
+const { eq, inArray } = await import("drizzle-orm");
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const fixtureUsers = {
+  free: {
+    id: "seed_free",
+    email: "free@seed.local",
+    tier: "free",
+    creditsRemaining: TIER_CONFIG.free.credits,
+    creditsIncluded: TIER_CONFIG.free.credits,
+    purchasedCredits: 0,
+  },
+  subscription: {
+    id: "seed_subscription",
+    email: "subscription@seed.local",
+    tier: "pro",
+    creditsRemaining: TIER_CONFIG.pro.credits,
+    creditsIncluded: TIER_CONFIG.pro.credits,
+    purchasedCredits: 0,
+    stripeCustomerId: "cus_seed_subscription",
+    stripeSubscriptionId: "sub_seed_subscription",
+    stripePriceId: TIER_CONFIG.pro.priceId,
+    subscriptionStatus: "active",
+    billingPeriodStart: new Date(Date.now() - 10 * DAY_MS),
+    billingPeriodEnd: new Date(Date.now() + 20 * DAY_MS),
+  },
+  purchased: {
+    id: "seed_purchased",
+    email: "purchased@seed.local",
+    tier: "free",
+    creditsRemaining: TIER_CONFIG.free.credits,
+    creditsIncluded: TIER_CONFIG.free.credits,
+    purchasedCredits: PURCHASED_CREDITS.credits,
+  },
+} satisfies Record<string, typeof users.$inferInsert>;
+
+const fixtureUserIds = Object.values(fixtureUsers).map((user) => user.id);
+const HOLD_CENTS = 50;
+
+async function seedFixtures() {
+  await db.delete(users).where(inArray(users.id, fixtureUserIds));
+  await db.insert(users).values(Object.values(fixtureUsers));
+
+  await db.insert(creditPurchases).values({
+    stripeCheckoutSessionId: "cs_seed_purchased",
+    userId: fixtureUsers.purchased.id,
+    credits: PURCHASED_CREDITS.credits,
+  });
+
+  const [chat] = await db
+    .insert(chats)
+    .values({
+      userId: fixtureUsers.subscription.id,
+      title: "Seed: a Run with tool calls",
+    })
+    .returning();
+  if (!chat) throw new Error("Chat insert returned no row");
+
+  const runModel = "claude-sonnet-5-5";
+  await db.insert(messages).values([
+    {
+      chatId: chat.id,
+      role: "user",
+      content: "Find the pricing page and tell me the cheapest plan.",
+      model: runModel,
+      createdAt: new Date(Date.now() - 60_000),
+    },
+    {
+      chatId: chat.id,
+      role: "assistant",
+      content: "The cheapest paid plan is Pro.",
+      model: runModel,
+      inputTokens: 4200,
+      outputTokens: 310,
+      costCents: 3,
+      toolCalls: JSON.stringify([
+        {
+          type: "tool_use",
+          id: "toolu_seed_1",
+          name: "take_snapshot",
+          input: {},
+        },
+        {
+          type: "tool_use",
+          id: "toolu_seed_2",
+          name: "navigate",
+          input: { url: "https://example.com/pricing" },
+        },
+      ]),
+      createdAt: new Date(Date.now() - 30_000),
+    },
+  ]);
+  await db.insert(usageRecords).values({
+    userId: fixtureUsers.subscription.id,
+    inputTokens: 4200,
+    outputTokens: 310,
+    costCents: 3,
+    model: runModel,
+  });
+
+  const hold = await holdCredits({
+    db,
+    userId: fixtureUsers.subscription.id,
+    holdCents: HOLD_CENTS,
+  });
+  if (!hold) throw new Error("Seed Hold was refused");
+
+  console.log("✅ Fixture users: Free, Subscription and Purchased credits");
+  console.log(
+    `✅ ${fixtureUsers.subscription.id}: a chat with a Run record, and an open Hold of ${HOLD_CENTS} Credits`,
+  );
+}
 
 async function getUserId(): Promise<{ id: string; email: string }> {
   if (process.env.SEED_USER_ID && !process.env.SEED_USER_ID.includes("xxx")) {
@@ -32,27 +158,10 @@ async function getUserId(): Promise<{ id: string; email: string }> {
       return { id: user.id, email: user.email };
     }
     console.warn(
-      `⚠️ SEED_USER_ID ${process.env.SEED_USER_ID} not found, auto-detecting...`,
+      `⚠️ SEED_USER_ID ${process.env.SEED_USER_ID} not found, using ${fixtureUsers.free.id}`,
     );
   }
-
-  const firstUser = await db.query.users.findFirst({
-    orderBy: [asc(users.createdAt)],
-  });
-
-  if (!firstUser) {
-    console.error("❌ No users found in database.");
-    console.error("   Sign in to the app first to create your user account.");
-    console.error("");
-    console.error("   Steps:");
-    console.error("   1. Run: pnpm dev:web");
-    console.error("   2. Go to http://localhost:3000");
-    console.error("   3. Sign in with Clerk");
-    console.error("   4. Run this script again");
-    process.exit(1);
-  }
-
-  return { id: firstUser.id, email: firstUser.email };
+  return { id: fixtureUsers.free.id, email: fixtureUsers.free.email };
 }
 
 const qaTemplates = [
@@ -153,6 +262,7 @@ const mockConversations = [
 ];
 
 async function seed() {
+  await seedFixtures();
   const { id: seedUserId, email } = await getUserId();
 
   console.log("🌱 Starting seed...");
@@ -251,6 +361,7 @@ async function reset() {
   console.log("");
 
   await db.delete(chats).where(eq(chats.userId, seedUserId));
+  await db.delete(users).where(inArray(users.id, fixtureUserIds));
 
   console.log("✅ Seed data removed");
   console.log("   (Messages were cascade deleted)");

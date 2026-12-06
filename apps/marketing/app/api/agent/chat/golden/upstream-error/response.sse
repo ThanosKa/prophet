@@ -1,0 +1,8 @@
+HTTP 200 text/event-stream
+
+data: {"type":"session_created","sessionId":"0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f","runId":"<generated-id-1>"}
+
+data: {"type":"content_delta","delta":"Looking at a.com now"}
+
+data: {"type":"error","error":"AI service is experiencing high demand. Please try again in a few minutes.","code":"ANTHROPIC_OVERLOADED"}
+

@@ -1,8 +1,9 @@
 name: Deploy
 
-# Puts main on the Cloudflare Worker on every push to main. It runs no checks:
-# the full CI job ran on the PR into main.
-# "Run workflow" in the Actions tab deploys main by hand and skips the database check.
+# On every push to main: migrate the database, then put main on the Cloudflare Worker.
+# It runs no checks: the full CI job ran on the PR into main.
+# The migrate job waits for a reviewer's Approve on the production Environment.
+# "Run workflow" in the Actions tab does the same by hand.
 on:
   push:
     branches: [main]
@@ -14,11 +15,101 @@ concurrency:
 
 permissions:
   contents: read
-  actions: read
 
 jobs:
+  # Backs up the database, rehearses the pending migrations on a copy, then applies them.
+  # Steps live in apps/marketing/scripts/deploy-migrate.sh, which also runs against a local database.
+  migrate:
+    name: Migrate the database
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    services:
+      rehearsal:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: rehearsal
+          POSTGRES_PASSWORD: rehearsal
+          POSTGRES_DB: rehearsal
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rehearsal -d rehearsal"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      REHEARSAL_DATABASE_URL: postgresql://rehearsal:rehearsal@localhost:5432/rehearsal
+      MIGRATE: apps/marketing/scripts/deploy-migrate.sh
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # pg_dump must be at least the server's major version (production runs 17).
+      - name: Install the PostgreSQL 17 client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+
+      - name: List pending migrations
+        id: pending
+        run: |
+          pending=$("$MIGRATE" pending)
+          {
+            echo "### Pending migrations"
+            if [ -z "$pending" ]; then echo "None: backup, check and apply are skipped."; else printf '%s\n' "$pending" | sed 's/^/- /'; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$pending" ]; then echo "any=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Install pnpm
+        if: ${{ steps.pending.outputs.any == 'true' }}
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        if: ${{ steps.pending.outputs.any == 'true' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: "pnpm"
+
+      - name: Install dependencies
+        if: ${{ steps.pending.outputs.any == 'true' }}
+        run: pnpm install --frozen-lockfile --filter @prophet/marketing...
+
+      # Encrypted with BACKUP_PASSPHRASE: this is a public repo, so the dump never goes up in the clear.
+      - name: Back up the database
+        if: ${{ steps.pending.outputs.any == 'true' }}
+        run: '"$MIGRATE" backup "$RUNNER_TEMP/database.dump.gpg"'
+
+      - name: Upload the encrypted backup
+        if: ${{ steps.pending.outputs.any == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: database-backup-${{ github.run_id }}
+          path: ${{ runner.temp }}/database.dump.gpg
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Check the migration
+        if: ${{ steps.pending.outputs.any == 'true' }}
+        run: |
+          (cd apps/marketing && pnpm exec drizzle-kit check)
+          "$MIGRATE" rehearse "$RUNNER_TEMP/database.dump.gpg"
+
+      - name: Apply the migration
+        if: ${{ steps.pending.outputs.any == 'true' }}
+        run: |
+          "$MIGRATE" apply
+          echo "Applied. Backup: artifact database-backup-${{ github.run_id }} (7 days)." >> "$GITHUB_STEP_SUMMARY"
+
   deploy:
     name: Deploy to Cloudflare Workers
+    needs: migrate
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -39,23 +130,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      # Migrations are applied by hand and must land before the code that needs them.
-      # Compares with the last successful deploy, so it keeps stopping until a manual run.
-      - name: Stop if a database migration is waiting
-        if: ${{ github.event_name == 'push' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          last=$(gh run list -R "$GITHUB_REPOSITORY" --workflow deploy.yml --status success --limit 1 --json headSha --jq '.[0].headSha // empty')
-          if [ -z "$last" ] || ! git cat-file -e "$last^{commit}" 2>/dev/null; then last=HEAD~1; fi
-          changed=$(git diff --name-only "$last" HEAD -- 'apps/marketing/lib/db/migrations/')
-          if [ -n "$changed" ]; then
-            echo "::error::Database files changed: $changed. Apply the migration, then press Run workflow to deploy."
-            exit 1
-          fi
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4

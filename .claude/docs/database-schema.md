@@ -31,16 +31,24 @@ users {
 
 A user's balance is `creditsRemaining + purchasedCredits`; APIs return that total as
 `creditsRemaining` plus `purchasedCredits` on its own (`totalCredits()` in
-`apps/marketing/lib/credit-balance.ts`). `reserveCredits` checks a Turn's hold against
+`apps/marketing/lib/credit-balance.ts`). `holdCredits` checks a Turn's hold against
 the total and takes it Subscription credits first, then Purchased credits, returning the
 split as a `CreditHold`. `settleCredits` returns the unused hold Purchased-first and
 takes any overage from `creditsRemaining` down to 0, then `purchasedCredits` down to 0;
 only the remainder pushes `creditsRemaining` negative. Both are single SQL-expression
 `UPDATE`s that compute the split in SQL.
 
-Stripe webhooks never touch `purchasedCredits` except to add a purchase: renewal and a new
-subscription set `creditsRemaining` to the plan's Credits, plan changes leave it alone, and
-cancellation lapses it to `least(creditsRemaining, Free grant)`.
+Outside a Turn, both balances change only through `apps/marketing/lib/credit-grants.ts`;
+the Clerk webhook, `ensureDbUser` and the Stripe webhook each translate an event into one of
+its four actions. `grantFreeCredits` inserts the user with the Free grant, once (the insert
+does nothing when the row exists). `setSubscriptionCredits` sets `creditsRemaining` to the
+plan's Credits when a subscription starts (only if the row holds another subscription or an
+incomplete one) and at a renewal (only if the invoice's period end differs from the stored
+one). `addPurchasedCredits` adds a purchase to `purchasedCredits` once per checkout session
+(via `credit_purchases`). `endSubscriptionCredits` lapses `creditsRemaining` to
+`least(creditsRemaining, Free grant)` when the user's current subscription is deleted (a
+deletion of any other subscription changes nothing). Plan changes leave both balances alone.
+`lib/credit-rules.test.ts` states these rules as tests.
 
 ## Credit Purchases
 
@@ -126,7 +134,9 @@ usageRecords {
 
 ## Migrations
 
-- The production migration journal (`drizzle.__drizzle_migrations`) is complete: it records every migration in `lib/db/migrations/meta/_journal.json` (0000-0007, fixed on 2026-10-08; 0008 repairs Free users created without included Credits and is run on production before it merges).
-- A schema change goes through `db:generate`, then `db:migrate` against production, before the code is deployed. Production is the Cloudflare Worker and merging to `main` deploys it, so code that needs a column must never reach `main` before its migration. The deploy workflow stops when migration files changed; after migrating, press Run workflow. A hand `cf deploy` can ship any checkout: migrate first.
+- The production migration journal (`drizzle.__drizzle_migrations`) is complete: it records every migration in `lib/db/migrations/meta/_journal.json` (0000-0007, fixed on 2026-10-08; 0008 was applied on production before the deploy workflow migrated).
+- A schema change goes through `db:generate` and `db:migrate` against the local database (`.claude/docs/setup.md`). On production the deploy workflow applies it: on every push to `main` (and on Run workflow) its `migrate` job waits for an Approve on the `production` Environment, lists the pending files, backs the database up (encrypted artifact, 7 days), rehearses the migrations on a restored copy, applies them, and only then the `deploy` job ships the code. `apps/marketing/scripts/deploy-migrate.sh` holds those steps and runs the same against any `DATABASE_URL`.
+- Write every migration expand/contract: add the new shape first, and drop the old one only in a later migration, once no deployed code reads it. The previous Worker keeps serving while the migration applies, so it must still work against the new schema. A hand `cf deploy` skips the migrate job: run it first.
+- The backup passphrase is the `BACKUP_PASSPHRASE` secret of the `production` Environment. To restore: download the artifact, `gpg --decrypt` it with that passphrase, then `pg_restore --clean --if-exists --no-owner --no-privileges` (schemas `public` and `drizzle`).
 - Nobody runs `db:push` against production. It changes the schema without recording a journal row, which is how the journal drifted.
 - SQL files that were never in the journal live in `docs/db/legacy-sql/` for reference only.

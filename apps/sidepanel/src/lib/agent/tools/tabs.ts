@@ -1,3 +1,4 @@
+import type { ToolInput } from "@prophet/shared/schemas/tool-catalogue";
 import { openTabAndWaitForLoad } from "./tab-tool";
 import { snapshotManager } from "@/lib/agent/snapshot-manager";
 import { debuggerManager } from "@/lib/agent/debugger-manager";
@@ -67,9 +68,9 @@ export async function listTabs(): Promise<ToolExecutionResult> {
   }
 }
 
-export async function switchTab(input: {
-  tabId: number;
-}): Promise<ToolExecutionResult> {
+export async function switchTab(
+  input: ToolInput<"switch_tab">,
+): Promise<ToolExecutionResult> {
   const startTime = Date.now();
 
   try {
@@ -102,9 +103,9 @@ export async function switchTab(input: {
   }
 }
 
-export async function closeTab(input: {
-  tabId: number;
-}): Promise<ToolExecutionResult> {
+export async function closeTab(
+  input: ToolInput<"close_tab">,
+): Promise<ToolExecutionResult> {
   const startTime = Date.now();
 
   try {
@@ -141,10 +142,9 @@ export async function closeTab(input: {
   }
 }
 
-export async function openNewTab(input: {
-  url: string;
-  active?: boolean;
-}): Promise<ToolExecutionResult> {
+export async function openNewTab(
+  input: ToolInput<"open_new_tab">,
+): Promise<ToolExecutionResult> {
   const startTime = Date.now();
 
   try {
@@ -153,7 +153,7 @@ export async function openNewTab(input: {
       url = `https://${url}`;
     }
 
-    const active = input.active ?? true;
+    const { active } = input;
 
     const newTab = await openTabAndWaitForLoad({
       timeoutMs: 30000,

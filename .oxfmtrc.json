@@ -5,6 +5,7 @@
   "ignorePatterns": [
     ".agents/skills/**",
     ".claude/skills/**",
+    "apps/marketing/app/api/agent/chat/golden/**",
     "apps/marketing/lib/db/migrations/**",
     "apps/marketing/public/**",
     "apps/sidepanel/public/**"

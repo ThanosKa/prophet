@@ -15,7 +15,7 @@ import {
 import { parseStoredToolCalls } from "@prophet/shared/schemas/stored-tool-call";
 import { keepChars } from "@prophet/shared/utils/text";
 import type { HistoryRow } from "@/lib/agent/run-record";
-import { estimateTextTokens } from "@/lib/credit-reservation";
+import { estimateTextTokens } from "@/lib/credit-hold";
 
 function capText(text: string): string {
   const max = AGENT_SIZE_LIMITS.recordTextChars;

@@ -7,7 +7,6 @@ import { useMessages } from "@/hooks/use-messages";
 import { useAgentChat } from "@/hooks/use-agent-chat";
 import { useChatStore } from "@/store/chat-store";
 import { useUIStore, type Theme } from "@/store/ui-store";
-import { useAgentStore } from "@/store/agent-store";
 import { AppShell } from "@/components/layout/app-shell";
 import { WelcomeScreen } from "@/components/chat/welcome-screen";
 import { ChatView } from "@/components/chat/chat-view";
@@ -18,6 +17,7 @@ import { apiClient } from "@/lib/api";
 import { describeThrownError } from "@/lib/user-facing-errors";
 import { shouldReloadForSessionCookie } from "@/lib/clerk-session-cookie";
 import { config } from "@/lib/config";
+import { parseExtensionMessage } from "@/lib/extension-messages";
 import type { ImageData } from "@prophet/shared/schemas/agent";
 
 async function requestAutoTitle(chatId: string) {
@@ -44,8 +44,8 @@ function SessionReloadListeners({
   isSignedIn: boolean | undefined;
 }) {
   useMountEffect(() => {
-    const handleSignOutMessage = (message: { type?: string }) => {
-      if (message?.type === "SIGN_OUT" && isSignedIn) {
+    const handleSignOutMessage = (raw: unknown) => {
+      if (parseExtensionMessage(raw)?.type === "SIGN_OUT" && isSignedIn) {
         window.location.reload();
       }
     };
@@ -139,18 +139,8 @@ function AppContent() {
   } = useAgentChat();
 
   useMountEffect(() => {
-    const handleStatusUpdate = (message: { type: string; status: string }) => {
-      if (message.type === "AGENT_STATUS_UPDATE") {
-        useAgentStore.getState().addAction(message.status);
-      }
-    };
-    chrome.runtime.onMessage.addListener(handleStatusUpdate);
-    return () => chrome.runtime.onMessage.removeListener(handleStatusUpdate);
-  });
-
-  useMountEffect(() => {
-    const handleAbortFromPage = (message: { type?: string }) => {
-      if (message?.type === "AGENT_ABORT") {
+    const handleAbortFromPage = (raw: unknown) => {
+      if (parseExtensionMessage(raw)?.type === "AGENT_ABORT") {
         abort();
       }
     };

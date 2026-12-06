@@ -1,0 +1,12 @@
+HTTP 200 text/event-stream
+
+data: {"type":"session_created","sessionId":"0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f","runId":"<generated-id-1>"}
+
+data: {"type":"content_delta","delta":"Opening a.com."}
+
+data: {"type":"metrics_update","metrics":{"inputTokens":1000,"cacheCreationInputTokens":0,"cacheReadInputTokens":0,"outputTokens":50,"costCents":1}}
+
+data: {"type":"execution_complete","stopReason":"max_tokens","finalOutput":"Opening a.com.","metrics":{"inputTokens":1000,"cacheCreationInputTokens":0,"cacheReadInputTokens":0,"outputTokens":50,"costCents":1,"webSearchRequests":0,"webSearchCostCents":0}}
+
+data: {"type":"done","stopReason":"max_tokens","usage":{"inputTokens":1000,"cacheCreationInputTokens":0,"cacheReadInputTokens":0,"outputTokens":50,"costCents":1,"webSearchRequests":0,"webSearchCostCents":0},"citations":[],"contentBlocks":[{"type":"text","text":"Opening a.com."}],"maxTokensReducedForBalance":false}
+

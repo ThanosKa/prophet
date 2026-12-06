@@ -9,6 +9,13 @@ import type {
 } from "@anthropic-ai/sdk/resources/messages";
 import { type RunEnd } from "@prophet/shared/schemas/agent";
 import { type StoredToolCall } from "@prophet/shared/schemas/stored-tool-call";
+import {
+  type Citation,
+  type ClosingUsage,
+  type FrameOf,
+  type ReportedUsage,
+  type TurnFrame,
+} from "@prophet/shared/schemas/turn-frames";
 import { errorMessage } from "@prophet/shared/utils/text";
 import { isToolInput } from "@/lib/agent/run-record";
 import { toEchoableContent } from "@/lib/agent/web-search";
@@ -19,7 +26,7 @@ import {
   type ModelName,
   type TokenUsage,
 } from "@/lib/pricing";
-import type { PartialTurn } from "@/lib/turn-hold";
+import type { PartialTurn } from "@/lib/turn-billing";
 
 function searchQueryOf(input: unknown): string {
   return isToolInput(input) && typeof input.query === "string"
@@ -30,34 +37,6 @@ function searchQueryOf(input: unknown): string {
 export type TurnEventStream = AsyncIterable<MessageStreamEvent> & {
   finalMessage(): Promise<Message>;
 };
-
-export type SessionCreatedFrame = {
-  type: "session_created";
-  sessionId: string;
-  runId?: string;
-};
-
-export type ReportedUsage = {
-  inputTokens: number;
-  cacheCreationInputTokens: number;
-  cacheReadInputTokens: number;
-  outputTokens: number;
-  costCents: number;
-};
-
-export type LiveFrame =
-  | { type: "content_delta"; delta: string }
-  | { type: "thinking_delta"; delta: string }
-  | { type: "web_search_start"; toolUseId: string; query: string }
-  | {
-      type: "web_search_results";
-      toolUseId: string;
-      sources: Array<{ url: string; title: string; pageAge: string | null }>;
-    }
-  | { type: "web_search_error"; toolUseId: string; errorCode: string }
-  | { type: "metrics_update"; metrics: ReportedUsage };
-
-export type Citation = { url: string; title: string; citedText: string };
 
 export type FinishedTurn = {
   stopReason: StopReason | null;
@@ -73,13 +52,6 @@ export type FinishedTurn = {
 export type TurnStreamResult =
   | { ended: "finished"; final: FinishedTurn; partial: PartialTurn }
   | { ended: "cut_short"; error: unknown; partial: PartialTurn };
-
-export type ErrorFrame = {
-  type: "error";
-  error: string;
-  code?: string;
-  details?: Record<string, unknown>;
-};
 
 function describeInvalidRequest(
   err: unknown,
@@ -116,7 +88,7 @@ function describeInvalidRequest(
   };
 }
 
-export function describeTurnError(err: unknown): ErrorFrame {
+export function describeTurnError(err: unknown): FrameOf<"error"> {
   let userFriendlyError = "Something went wrong. Please try again.";
   let errorCode: string | undefined;
   let errorDetails: Record<string, unknown> | undefined;
@@ -214,9 +186,9 @@ export async function readTurnStream({
   send,
 }: {
   open: () => Promise<TurnEventStream>;
-  sessionFrame: SessionCreatedFrame;
+  sessionFrame: FrameOf<"session_created">;
   model: ModelName;
-  send: (frame: LiveFrame | SessionCreatedFrame) => void;
+  send: (frame: TurnFrame) => void;
 }): Promise<TurnStreamResult> {
   let fullTextResponse = "";
   let streamedOutput = "";
@@ -389,31 +361,6 @@ export async function readTurnStream({
   }
 }
 
-type ClosingUsage = ReportedUsage & {
-  webSearchRequests: number;
-  webSearchCostCents: number;
-};
-
-export type ClosingFrame =
-  | { type: "error"; error: string; code: string }
-  | { type: "tool_use"; toolUse: StoredToolCall }
-  | { type: "citations"; citations: Citation[] }
-  | {
-      type: "execution_complete";
-      stopReason: StopReason | null;
-      finalOutput: string;
-      metrics: ClosingUsage;
-    }
-  | {
-      type: "done";
-      stopReason: StopReason | null;
-      usage: ClosingUsage;
-      citations: Citation[];
-      contentBlocks: ContentBlockParam[];
-      maxTokensReducedForBalance: boolean;
-      runEnd?: RunEnd;
-    };
-
 export function releasedToolCalls({
   final,
   runEnd,
@@ -436,7 +383,7 @@ export function closingFrames({
   costCents: number;
   runEnd: RunEnd | null;
   maxTokensReducedForBalance: boolean;
-}): ClosingFrame[] {
+}): TurnFrame[] {
   const { stopReason, citations } = final;
 
   if (stopReason === "refusal") {
@@ -463,7 +410,7 @@ export function closingFrames({
       : final.echoableContent;
 
   return [
-    ...releasedToolCalls({ final, runEnd }).map((toolUse): ClosingFrame => ({
+    ...releasedToolCalls({ final, runEnd }).map((toolUse): TurnFrame => ({
       type: "tool_use",
       toolUse,
     })),

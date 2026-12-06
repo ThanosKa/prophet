@@ -27,10 +27,10 @@ Prophet is a Chrome extension that enables AI-powered browser automation. Unlike
 │  └───────────────────────┬─────────────────────────────────────┘│
 │                          │                                      │
 │  ┌───────────────────────▼─────────────────────────────────────┐│
-│  │  background-bridge.ts                                       ││
-│  │  • Communicates with Chrome background script               ││
-│  │  • Executes CDP commands (click, type, navigate)            ││
-│  │  • Captures accessibility tree snapshots                    ││
+│  │  extension-messages.ts                                      ││
+│  │  • Every message between panel, background and content      ││
+│  │  • executeToolViaBackground: the background script runs     ││
+│  │    the tool over CDP (click, type, navigate, snapshots)     ││
 │  └─────────────────────────────────────────────────────────────┘│
 └──────────────────────────┬──────────────────────────────────────┘
                            │
@@ -109,6 +109,14 @@ events (`web_search_*`) still stream as they happen.
 first Turn and on every continuation that sends it. A continuation sends `runId`
 back; once another panel has started a newer Run in the chat, the server answers
 409 `RUN_SUPERSEDED` before taking a Hold.
+
+Every frame is described once, as `TurnFrame` in
+`apps/shared/schemas/turn-frames.ts`: the server builds its frames as that type,
+and the side panel reads the stream through `readFrames` from the same file. The
+reader is tolerant (ADR-0002): it skips a frame type it does not act on, ignores
+fields it does not know, and drops a field of the wrong type rather than the
+frame. A new field the panel reads changes `TurnFrame` and that frame's reader
+entry, both in that file.
 
 ### 3. Tool Execution (Client-Side)
 
@@ -305,10 +313,15 @@ This is why Prophet implements a **custom agent loop** instead of using Claude A
 apps/
 ├── sidepanel/                    # Chrome Extension
 │   └── src/
+│       ├── background.ts             # Service worker: runs tools, hands out the auth token
+│       ├── content.ts                # Tab overlay with the Stop button
+│       ├── hooks/use-agent-chat.ts   # Starts and stops a Run; writes its view into the stores
 │       └── lib/
+│           ├── extension-messages.ts # Every message between panel, background and content
+│           ├── tab-overlay.ts        # Shows the overlay on the active tab while a Run lasts
 │           └── agent/
 │               ├── agent-loop.ts       # Multi-turn orchestration
-│               ├── background-bridge.ts # CDP communication
+│               ├── run-view.ts         # Pure reducer: Run events → the panel's view of the Run
 │               ├── snapshot-manager.ts  # Accessibility tree
 │               └── tools/              # Tool executors
 │
@@ -320,16 +333,27 @@ apps/
 │   │               └── route.ts  # Streaming API endpoint
 │   └── lib/
 │       └── agent/
-│           ├── tools.ts          # Tool definitions
+│           ├── turn.ts           # Runs one Turn for both chat routes; billing is an adapter
+│           ├── tools.ts          # Anthropic tool list, built from the tool catalogue
 │           ├── turn-stream.ts    # Reads Claude's stream for one Turn; builds its closing frames
 │           └── system-prompt.ts  # Agent instructions
 │
 └── shared/                       # Shared Types
     ├── types/agent.ts            # TypeScript types
-    └── schemas/agent.ts          # Zod validation
+    ├── schemas/agent.ts          # Zod validation
+    ├── schemas/turn-frames.ts    # Every SSE frame of a Turn once, and the panel's tolerant reader
+    └── schemas/tool-catalogue.ts # Each browser tool once: name, description, input schema
 ```
 
 ## Available Tools (19)
+
+Each tool is described once, in `TOOL_CATALOGUE` (`apps/shared/schemas/tool-catalogue.ts`): its name,
+the description Claude reads and its input schema (`zod/v4`). The server builds `AGENT_TOOLS` from it,
+and `agent-loop.ts` checks each tool call's input with `parseToolInput` before it runs: a call that
+fails gets an "Invalid input for …, so it did not run." tool result, and one that passes goes on with
+the defaults filled in. The background parses the message again with the same function, so each
+executor gets typed input. A new tool is a catalogue entry, an executor in `tools/`, a line in the
+executor table (`tools/index.ts`) and an icon and label in `tool-call-collapsible.tsx`.
 
 | Category        | Tools                                                                   |
 | --------------- | ----------------------------------------------------------------------- |
