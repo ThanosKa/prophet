@@ -1,0 +1,110 @@
+{
+  "asServed": {
+    "events": [
+      {
+        "type": "session_created",
+        "sessionId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f"
+      },
+      {
+        "type": "content_delta",
+        "delta": "Prophet is a side panel agent."
+      },
+      {
+        "type": "metrics_update",
+        "metrics": {
+          "inputTokens": 5000,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 4000,
+          "outputTokens": 50,
+          "costCents": 2
+        }
+      },
+      {
+        "type": "execution_complete",
+        "finalOutput": "Prophet is a side panel agent.",
+        "metrics": {
+          "inputTokens": 5000,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 4000,
+          "outputTokens": 50,
+          "costCents": 1,
+          "webSearchRequests": 0,
+          "webSearchCostCents": 0
+        }
+      },
+      {
+        "type": "done",
+        "usage": {
+          "inputTokens": 5000,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 4000,
+          "outputTokens": 50,
+          "costCents": 1,
+          "webSearchRequests": 0,
+          "webSearchCostCents": 0
+        }
+      }
+    ],
+    "bodies": [
+      {
+        "chatId": "chat-1",
+        "model": "claude-haiku-5-5",
+        "userMessage": "What is a.com?"
+      }
+    ]
+  },
+  "oldServer": {
+    "events": [
+      {
+        "type": "session_created",
+        "sessionId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f"
+      },
+      {
+        "type": "content_delta",
+        "delta": "Prophet is a side panel agent."
+      },
+      {
+        "type": "metrics_update",
+        "metrics": {
+          "inputTokens": 5000,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 4000,
+          "outputTokens": 50,
+          "costCents": 2
+        }
+      },
+      {
+        "type": "execution_complete",
+        "finalOutput": "Prophet is a side panel agent.",
+        "metrics": {
+          "inputTokens": 5000,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 4000,
+          "outputTokens": 50,
+          "costCents": 1,
+          "webSearchRequests": 0,
+          "webSearchCostCents": 0
+        }
+      },
+      {
+        "type": "done",
+        "usage": {
+          "inputTokens": 5000,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 4000,
+          "outputTokens": 50,
+          "costCents": 1,
+          "webSearchRequests": 0,
+          "webSearchCostCents": 0
+        }
+      }
+    ],
+    "bodies": [
+      {
+        "chatId": "chat-1",
+        "model": "claude-haiku-5-5",
+        "userMessage": "What is a.com?"
+      }
+    ]
+  }
+}

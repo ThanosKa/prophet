@@ -1,0 +1,50 @@
+{
+  "asServed": {
+    "events": [
+      {
+        "type": "session_created",
+        "sessionId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f"
+      },
+      {
+        "type": "content_delta",
+        "delta": "Looking at a.com now"
+      },
+      {
+        "type": "error",
+        "error": "AI service is experiencing high demand. Please try again in a few minutes.",
+        "code": "ANTHROPIC_OVERLOADED"
+      }
+    ],
+    "bodies": [
+      {
+        "chatId": "chat-1",
+        "model": "claude-haiku-5-5",
+        "userMessage": "What is a.com?"
+      }
+    ]
+  },
+  "oldServer": {
+    "events": [
+      {
+        "type": "session_created",
+        "sessionId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f"
+      },
+      {
+        "type": "content_delta",
+        "delta": "Looking at a.com now"
+      },
+      {
+        "type": "error",
+        "error": "AI service is experiencing high demand. Please try again in a few minutes.",
+        "code": "ANTHROPIC_OVERLOADED"
+      }
+    ],
+    "bodies": [
+      {
+        "chatId": "chat-1",
+        "model": "claude-haiku-5-5",
+        "userMessage": "What is a.com?"
+      }
+    ]
+  }
+}

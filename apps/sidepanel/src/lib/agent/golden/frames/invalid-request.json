@@ -1,0 +1,34 @@
+{
+  "asServed": {
+    "events": [
+      {
+        "type": "error",
+        "error": "Claude couldn't process this request. Start a new chat and try again.",
+        "code": "ANTHROPIC_INVALID_REQUEST"
+      }
+    ],
+    "bodies": [
+      {
+        "chatId": "chat-1",
+        "model": "claude-haiku-5-5",
+        "userMessage": "What is a.com?"
+      }
+    ]
+  },
+  "oldServer": {
+    "events": [
+      {
+        "type": "error",
+        "error": "Claude couldn't process this request. Start a new chat and try again.",
+        "code": "ANTHROPIC_INVALID_REQUEST"
+      }
+    ],
+    "bodies": [
+      {
+        "chatId": "chat-1",
+        "model": "claude-haiku-5-5",
+        "userMessage": "What is a.com?"
+      }
+    ]
+  }
+}
