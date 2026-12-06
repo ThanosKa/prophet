@@ -335,7 +335,7 @@ Only the marketing app (backend API) needs deployment. The Chrome extension runs
 
 `apps/marketing` runs on Cloudflare Workers through vinext, as the Worker `prophet-marketing` (`apps/marketing/cloudflare.config.ts`). It has served `prophetchrome.com` since 2026-11-08. `www.prophetchrome.com` never reaches the Worker: Cloudflare answers it with a 301 to the same path on `prophetchrome.com`. The Next.js scripts (`dev`, `build`) keep working beside it.
 
-**How a change reaches production:** merging to `main` updates the Worker: `.github/workflows/deploy.yml` deploys on the push to `main` without re-running checks, after its `migrate` job (Approve on the `production` Environment, then backup, rehearsal and apply of pending migrations). To deploy by hand, follow the steps below with Node 26 and `CLOUDFLARE_ACCOUNT_ID` set.
+**How a change reaches production:** merging to `main` updates the Worker: `.github/workflows/deploy.yml` deploys on the push to `main` without re-running checks, after its `migrate` job (no Approve step, the `production` Environment only limits it to `main`; then backup, rehearsal and apply of pending migrations). To deploy by hand, follow the steps below with Node 26 and `CLOUDFLARE_ACCOUNT_ID` set.
 
 1. Put the six `NEXT_PUBLIC_*` values in `apps/marketing/.env.production.local`. They are inlined at build time, and the build stops if one is missing or the Clerk key is not `pk_live_` (set `ALLOW_CLERK_TEST_KEY=1` only for a local preview on placeholder values).
 2. Set the server values as Worker secrets: every name declared with `bindings.secret()` in `cloudflare.config.ts`. `cf deploy --secrets-file <file.json>` uploads them; later deploys keep them. There is no `DATABASE_URL` on the Worker.
