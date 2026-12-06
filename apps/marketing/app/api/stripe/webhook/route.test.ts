@@ -457,6 +457,42 @@ describe("POST /api/stripe/webhook", () => {
       );
     });
 
+    it("refills Subscription credits when the invoice names its subscription under parent, as Stripe's 2025-12-15.clover API sends it", async () => {
+      await insertProSubscriber({
+        creditsRemaining: 40,
+        purchasedCredits: 1000,
+        billingPeriodEnd: new Date(PERIOD_END * 1000),
+      });
+      const event = renewalInvoiceEvent();
+      const { id, customer, billing_reason, period_start, period_end } =
+        event.data.object;
+
+      await postWebhook({
+        ...event,
+        data: {
+          object: {
+            id,
+            customer,
+            billing_reason,
+            period_start,
+            period_end,
+            parent: {
+              type: "subscription_details",
+              subscription_details: { subscription: "sub_123" },
+            },
+          },
+        },
+      });
+
+      expect(await balances()).toEqual({
+        subscriptionCredits: TIER_CONFIG.pro.credits,
+        purchasedCredits: 1000,
+      });
+      expect((await readUser()).billingPeriodEnd).toEqual(
+        new Date(NEXT_PERIOD_END * 1000),
+      );
+    });
+
     it("resets a negative Subscription balance and keeps Purchased credits", async () => {
       await insertProSubscriber({
         creditsRemaining: -25,

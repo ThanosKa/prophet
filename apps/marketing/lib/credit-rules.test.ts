@@ -114,7 +114,7 @@ describe("Subscription credits", () => {
     });
   });
 
-  it.fails("are replaced at a renewal whose invoice names its subscription under parent, as Stripe API 2025-03-31.basil and later send it [pre-existing: the renewal invoice is ignored, so a subscriber's Subscription credits never refill]", async () => {
+  it("are replaced at a renewal whose invoice names its subscription under parent, as Stripe API 2025-03-31.basil and later send it", async () => {
     await insertUser({ ...proRenewalDue, creditsRemaining: 40 });
 
     await deliverStripe(
@@ -380,14 +380,8 @@ const knownBroken: Record<string, string> = {
     "a new subscriber whose subscription.created arrives before checkout.session.completed is not found by Stripe customer id, so they pay and stay on the Free grant",
   "renewal, invoice with top-level subscription / renewal invoice paid → subscription updated to the new period":
     "when the renewal invoice arrives before subscription.updated, its period end equals the stored one, so the renewal is taken as already done and Subscription credits do not refill",
-  "renewal, invoice with subscription under parent / subscription updated to the new period → renewal invoice paid":
-    "the renewal invoice is ignored, so Subscription credits never refill",
   "renewal, invoice with subscription under parent / renewal invoice paid → subscription updated to the new period":
-    "the renewal invoice is ignored, so Subscription credits never refill",
-  "renewal, invoice with subscription under parent / each twice: subscription updated to the new period ×2 → renewal invoice paid ×2":
-    "the renewal invoice is ignored, so Subscription credits never refill",
-  "renewal, invoice with subscription under parent / all, then all again: subscription updated to the new period → renewal invoice paid → subscription updated to the new period → renewal invoice paid":
-    "the renewal invoice is ignored, so Subscription credits never refill",
+    "when the renewal invoice arrives before subscription.updated, its period end equals the stored one, so the renewal is taken as already done and Subscription credits do not refill",
   "cancel at period end / subscription deleted → cancel scheduled":
     "a cancel-scheduled subscription.updated that arrives after the deletion counts as a new subscription: Pro comes back with fresh Subscription credits",
 };
