@@ -445,3 +445,87 @@ export function holdBilling({
     return { type: "open", hold, maxTokens: plan.maxTokens };
   };
 }
+
+async function recordFreeTurn({
+  db,
+  chatId,
+  model,
+  outcome,
+}: {
+  db: HoldDatabase;
+  chatId: string;
+  model: ModelName;
+  outcome: HoldOutcome;
+}): Promise<void> {
+  switch (outcome.type) {
+    case "not_started":
+      return;
+    case "finished": {
+      const { request, ending, usage, isFinalTurn } = outcome;
+      const { inputTokens, outputTokens } = usage;
+      const costCents = calculateUsageCostInCredits({ model, usage });
+      await db.transaction(async (tx) => {
+        await writeRunRecord({
+          tx,
+          chatId,
+          request,
+          ending,
+          model,
+          usage: { inputTokens, outputTokens, costCents },
+        });
+        if (isFinalTurn) await writeChatContext({ tx, chatId, model, usage });
+      });
+      return;
+    }
+    case "unfinished": {
+      const { request, partial } = outcome;
+      const { usage, costCents } = unfinishedTurnUsage({ model, partial });
+      await db.transaction((tx) =>
+        writeRunRecord({
+          tx,
+          chatId,
+          request,
+          ending: { type: "reply", text: partial.text, releasedToolCalls: [] },
+          model,
+          usage: {
+            inputTokens: usage.inputTokens,
+            outputTokens: usage.outputTokens,
+            costCents,
+          },
+        }),
+      );
+      return;
+    }
+  }
+}
+
+export function freeBilling({
+  db,
+  chatId,
+}: {
+  db: HoldDatabase;
+  chatId: string;
+}): TurnBilling {
+  return async ({ model }) => {
+    let closed = false;
+    const hold: TurnHold = {
+      reserveCents: 0,
+      async close(outcome) {
+        if (closed) return null;
+        try {
+          await recordFreeTurn({ db, chatId, model, outcome });
+        } catch (recordError) {
+          if (outcome.type === "finished") throw recordError;
+          logger.error(
+            { chatId, error: errorMessage(recordError) },
+            "Failed to write the Run record of a free Turn",
+          );
+          return null;
+        }
+        closed = true;
+        return { chargedCents: 0 };
+      },
+    };
+    return { type: "open", hold, maxTokens: AGENT_TURN_MAX_TOKENS };
+  };
+}
