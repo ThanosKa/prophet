@@ -326,16 +326,25 @@ apps/
 │   └── lib/
 │       └── agent/
 │           ├── turn.ts           # Runs one Turn for both chat routes; billing is an adapter
-│           ├── tools.ts          # Tool definitions
+│           ├── tools.ts          # Anthropic tool list, built from the tool catalogue
 │           ├── turn-stream.ts    # Reads Claude's stream for one Turn; builds its closing frames
 │           └── system-prompt.ts  # Agent instructions
 │
 └── shared/                       # Shared Types
     ├── types/agent.ts            # TypeScript types
-    └── schemas/agent.ts          # Zod validation
+    ├── schemas/agent.ts          # Zod validation
+    └── schemas/tool-catalogue.ts # Each browser tool once: name, description, input schema
 ```
 
 ## Available Tools (19)
+
+Each tool is described once, in `TOOL_CATALOGUE` (`apps/shared/schemas/tool-catalogue.ts`): its name,
+the description Claude reads and its input schema (`zod/v4`). The server builds `AGENT_TOOLS` from it,
+and `agent-loop.ts` checks each tool call's input with `parseToolInput` before it runs: a call that
+fails gets an "Invalid input for …, so it did not run." tool result, and one that passes goes on with
+the defaults filled in. The background parses the message again with the same function, so each
+executor gets typed input. A new tool is a catalogue entry, an executor in `tools/`, a line in the
+executor table (`tools/index.ts`) and an icon and label in `tool-call-collapsible.tsx`.
 
 | Category        | Tools                                                                   |
 | --------------- | ----------------------------------------------------------------------- |
