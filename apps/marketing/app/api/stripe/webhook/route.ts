@@ -27,6 +27,7 @@ function stripeId(value: string | { id: string } | null): string | null {
 }
 
 function hasSubscription(invoice: Stripe.Invoice): boolean {
+  if (invoice.parent?.subscription_details?.subscription) return true;
   return "subscription" in invoice && Boolean(invoice.subscription);
 }
 
