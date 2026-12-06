@@ -17,13 +17,8 @@ import {
   type ErrorInfo,
 } from "@/lib/user-facing-errors";
 import type { ImageData } from "@prophet/shared/schemas/agent";
-import type { Message } from "@prophet/shared/types";
 import type { AgentStatus } from "@prophet/shared/types/agent";
 import type { ToolCallView } from "@/components/chat/tool-call-collapsible";
-
-export type AgentMessage = {
-  streamingContent?: string;
-} & Message;
 
 async function runGuarded({
   run,
@@ -69,7 +64,6 @@ export function useAgentChat() {
     createAbortController,
     abort: abortAgentStore,
     setActive,
-    clearActions,
   } = useAgentStore();
   const [error, setError] = useState<string | null>(null);
   const [errorInfo, setErrorInfo] = useState<ErrorInfo | null>(null);
@@ -144,7 +138,6 @@ export function useAgentChat() {
         setStatus("submitted");
         setStreaming(true);
         setCurrentToolCall(null);
-        clearActions();
 
         cleanupOverlayListeners();
 

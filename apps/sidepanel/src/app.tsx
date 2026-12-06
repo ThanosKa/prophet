@@ -7,7 +7,6 @@ import { useMessages } from "@/hooks/use-messages";
 import { useAgentChat } from "@/hooks/use-agent-chat";
 import { useChatStore } from "@/store/chat-store";
 import { useUIStore, type Theme } from "@/store/ui-store";
-import { useAgentStore } from "@/store/agent-store";
 import { AppShell } from "@/components/layout/app-shell";
 import { WelcomeScreen } from "@/components/chat/welcome-screen";
 import { ChatView } from "@/components/chat/chat-view";
@@ -137,16 +136,6 @@ function AppContent() {
     notice,
     setNotice,
   } = useAgentChat();
-
-  useMountEffect(() => {
-    const handleStatusUpdate = (message: { type: string; status: string }) => {
-      if (message.type === "AGENT_STATUS_UPDATE") {
-        useAgentStore.getState().addAction(message.status);
-      }
-    };
-    chrome.runtime.onMessage.addListener(handleStatusUpdate);
-    return () => chrome.runtime.onMessage.removeListener(handleStatusUpdate);
-  });
 
   useMountEffect(() => {
     const handleAbortFromPage = (message: { type?: string }) => {

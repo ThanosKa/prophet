@@ -139,16 +139,6 @@ chrome.runtime.onMessage.addListener(
   (message: unknown, _sender, sendResponse) => {
     try {
       switch (getMessageType(message)) {
-        case "ANALYZE_PAGE": {
-          const pageInfo = {
-            title: document.title,
-            url: window.location.href,
-            content: document.body.innerText.substring(0, 5000),
-          };
-          sendResponse(pageInfo);
-          break;
-        }
-
         case "AGENT_ACTIVE": {
           showAgentOverlay();
           sendResponse({ success: true });
