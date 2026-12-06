@@ -26,7 +26,7 @@ import {
   type ModelName,
   type TokenUsage,
 } from "@/lib/pricing";
-import type { PartialTurn } from "@/lib/turn-hold";
+import type { PartialTurn } from "@/lib/turn-billing";
 
 function searchQueryOf(input: unknown): string {
   return isToolInput(input) && typeof input.query === "string"

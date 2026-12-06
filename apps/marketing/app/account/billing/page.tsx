@@ -28,7 +28,7 @@ import { useUser } from "@/contexts/user-context";
 import { SubscriptionAlerts } from "@/components/account/subscription-alerts";
 import { formatDollars } from "@prophet/shared/utils/balance";
 import { describeAccountBalance } from "@/lib/credit-balance";
-import { EXTRA_CREDITS } from "@/lib/pricing";
+import { PURCHASED_CREDITS } from "@/lib/pricing";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -249,11 +249,12 @@ export default function BillingPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-2xl font-bold">
-                    {formatDollars(EXTRA_CREDITS.price)}
+                    {formatDollars(PURCHASED_CREDITS.price)}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    {EXTRA_CREDITS.credits.toLocaleString("en-US")} Credits for{" "}
-                    {formatDollars(EXTRA_CREDITS.price)} that never expire
+                    {PURCHASED_CREDITS.credits.toLocaleString("en-US")} Credits
+                    for {formatDollars(PURCHASED_CREDITS.price)} that never
+                    expire
                   </p>
                 </div>
                 <Button

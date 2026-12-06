@@ -9,7 +9,7 @@ import { eq } from "drizzle-orm";
 import { logger } from "@/lib/logger";
 import { checkRateLimit } from "@/lib/ratelimit";
 import { error as errorBody } from "@/types";
-import { EXTRA_CREDITS, TIER_CONFIG, hasLivePlan } from "@/lib/pricing";
+import { PURCHASED_CREDITS, TIER_CONFIG, hasLivePlan } from "@/lib/pricing";
 import { getAppUrl } from "@/lib/constants";
 
 const subscriptionCheckoutSchema = z.object({
@@ -94,7 +94,7 @@ export async function POST(request: Request) {
 
     const priceId =
       data.mode === "payment"
-        ? EXTRA_CREDITS.priceId
+        ? PURCHASED_CREDITS.priceId
         : TIER_CONFIG[data.tier].priceId;
 
     if (!priceId) {
@@ -111,7 +111,7 @@ export async function POST(request: Request) {
       ? {
           userId,
           type: "extra_credits",
-          credits: String(EXTRA_CREDITS.credits),
+          credits: String(PURCHASED_CREDITS.credits),
         }
       : { userId, tier: data.tier };
 

@@ -8,7 +8,7 @@ import { eq } from "drizzle-orm";
 import { logger } from "@/lib/logger";
 import { checkRateLimit } from "@/lib/ratelimit";
 import { error as errorBody } from "@/types";
-import { EXTRA_CREDITS } from "@/lib/pricing";
+import { PURCHASED_CREDITS } from "@/lib/pricing";
 import { getAppUrl } from "@/lib/constants";
 
 export async function POST() {
@@ -46,7 +46,7 @@ export async function POST() {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    if (!EXTRA_CREDITS.priceId) {
+    if (!PURCHASED_CREDITS.priceId) {
       logger.error("STRIPE_PRICE_EXTRA_CREDITS not configured");
       return NextResponse.json(
         { error: "Extra credits not configured" },
@@ -58,14 +58,14 @@ export async function POST() {
 
     const sessionParams: Stripe.Checkout.SessionCreateParams = {
       mode: "payment",
-      line_items: [{ price: EXTRA_CREDITS.priceId, quantity: 1 }],
+      line_items: [{ price: PURCHASED_CREDITS.priceId, quantity: 1 }],
       success_url: `${appUrl}/account/billing`,
       cancel_url: `${appUrl}/account/billing`,
       allow_promotion_codes: false,
       metadata: {
         userId,
         type: "extra_credits",
-        credits: String(EXTRA_CREDITS.credits),
+        credits: String(PURCHASED_CREDITS.credits),
       },
       ...(user.stripeCustomerId
         ? { customer: user.stripeCustomerId }

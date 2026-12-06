@@ -130,7 +130,7 @@ async function expectAnswerToWaitForEmail(event: unknown) {
   expect((await answer).status).toBe(200);
 }
 
-function extraCreditsCheckoutEvent({
+function purchasedCreditsCheckoutEvent({
   sessionId = "cs_extra_1",
   credits = "1000",
   type = "checkout.session.completed",
@@ -237,7 +237,7 @@ describe("POST /api/stripe/webhook", () => {
         purchasedCredits: 1000,
       });
 
-      const response = await postWebhook(extraCreditsCheckoutEvent());
+      const response = await postWebhook(purchasedCreditsCheckoutEvent());
 
       expect(response.status).toBe(200);
       expect(await balances()).toEqual({
@@ -253,7 +253,7 @@ describe("POST /api/stripe/webhook", () => {
         purchasedCredits: 1000,
       });
 
-      await expectAnswerToWaitForEmail(extraCreditsCheckoutEvent());
+      await expectAnswerToWaitForEmail(purchasedCreditsCheckoutEvent());
     });
 
     it("keeps the Credits and answers 200 when the receipt email fails", async () => {
@@ -265,7 +265,7 @@ describe("POST /api/stripe/webhook", () => {
         Promise.reject(new Error("email down")),
       );
 
-      const response = await postWebhook(extraCreditsCheckoutEvent());
+      const response = await postWebhook(purchasedCreditsCheckoutEvent());
 
       expect(response.status).toBe(200);
       expect(await balances()).toEqual({
@@ -280,9 +280,11 @@ describe("POST /api/stripe/webhook", () => {
         purchasedCredits: 1000,
       });
 
-      await postWebhook(extraCreditsCheckoutEvent({ sessionId: "cs_extra_1" }));
+      await postWebhook(
+        purchasedCreditsCheckoutEvent({ sessionId: "cs_extra_1" }),
+      );
       const redelivery = await postWebhook(
-        extraCreditsCheckoutEvent({ sessionId: "cs_extra_1" }),
+        purchasedCreditsCheckoutEvent({ sessionId: "cs_extra_1" }),
       );
 
       expect(redelivery.status).toBe(200);
@@ -299,8 +301,12 @@ describe("POST /api/stripe/webhook", () => {
         purchasedCredits: 1000,
       });
 
-      await postWebhook(extraCreditsCheckoutEvent({ sessionId: "cs_extra_1" }));
-      await postWebhook(extraCreditsCheckoutEvent({ sessionId: "cs_extra_2" }));
+      await postWebhook(
+        purchasedCreditsCheckoutEvent({ sessionId: "cs_extra_1" }),
+      );
+      await postWebhook(
+        purchasedCreditsCheckoutEvent({ sessionId: "cs_extra_2" }),
+      );
 
       expect(await balances()).toEqual({
         subscriptionCredits: 300,
@@ -311,7 +317,7 @@ describe("POST /api/stripe/webhook", () => {
     it("gives a Free user Purchased credits and keeps the Free grant", async () => {
       await insertUser({ creditsRemaining: TIER_CONFIG.free.credits });
 
-      await postWebhook(extraCreditsCheckoutEvent());
+      await postWebhook(purchasedCreditsCheckoutEvent());
 
       expect(await balances()).toEqual({
         subscriptionCredits: TIER_CONFIG.free.credits,
@@ -326,7 +332,7 @@ describe("POST /api/stripe/webhook", () => {
       await insertUser({ creditsRemaining: TIER_CONFIG.free.credits });
 
       const response = await postWebhook(
-        extraCreditsCheckoutEvent({ paymentStatus: "paid" }),
+        purchasedCreditsCheckoutEvent({ paymentStatus: "paid" }),
       );
 
       expect(response.status).toBe(200);
@@ -343,7 +349,7 @@ describe("POST /api/stripe/webhook", () => {
         await insertUser({ creditsRemaining: TIER_CONFIG.free.credits });
 
         const response = await postWebhook(
-          extraCreditsCheckoutEvent({ paymentStatus }),
+          purchasedCreditsCheckoutEvent({ paymentStatus }),
         );
 
         expect(response.status).toBe(200);
@@ -363,12 +369,12 @@ describe("POST /api/stripe/webhook", () => {
       await insertUser({ creditsRemaining: TIER_CONFIG.free.credits });
 
       await postWebhook(
-        extraCreditsCheckoutEvent({
+        purchasedCreditsCheckoutEvent({
           type: "checkout.session.async_payment_succeeded",
         }),
       );
       await postWebhook(
-        extraCreditsCheckoutEvent({
+        purchasedCreditsCheckoutEvent({
           type: "checkout.session.async_payment_succeeded",
         }),
       );
@@ -383,14 +389,16 @@ describe("POST /api/stripe/webhook", () => {
     it("grants once in total for an unpaid completion followed by the delayed success", async () => {
       await insertUser({ creditsRemaining: TIER_CONFIG.free.credits });
 
-      await postWebhook(extraCreditsCheckoutEvent({ paymentStatus: "unpaid" }));
+      await postWebhook(
+        purchasedCreditsCheckoutEvent({ paymentStatus: "unpaid" }),
+      );
       expect(await balances()).toEqual({
         subscriptionCredits: TIER_CONFIG.free.credits,
         purchasedCredits: 0,
       });
 
       await postWebhook(
-        extraCreditsCheckoutEvent({
+        purchasedCreditsCheckoutEvent({
           type: "checkout.session.async_payment_succeeded",
         }),
       );
@@ -405,9 +413,9 @@ describe("POST /api/stripe/webhook", () => {
     it("grants once in total when both the completion and the delayed success report paid", async () => {
       await insertUser({ creditsRemaining: TIER_CONFIG.free.credits });
 
-      await postWebhook(extraCreditsCheckoutEvent());
+      await postWebhook(purchasedCreditsCheckoutEvent());
       await postWebhook(
-        extraCreditsCheckoutEvent({
+        purchasedCreditsCheckoutEvent({
           type: "checkout.session.async_payment_succeeded",
         }),
       );
@@ -423,7 +431,7 @@ describe("POST /api/stripe/webhook", () => {
       await insertUser({ creditsRemaining: TIER_CONFIG.free.credits });
 
       const response = await postWebhook(
-        extraCreditsCheckoutEvent({
+        purchasedCreditsCheckoutEvent({
           type: "checkout.session.async_payment_failed",
           paymentStatus: "unpaid",
         }),

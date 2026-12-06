@@ -6,11 +6,11 @@ import { errorMessage } from "@prophet/shared/utils/text";
 import { chats, usageRecords, users } from "@/lib/db/schema";
 import {
   estimateTextTokens,
-  planCreditReservation,
-  reserveCredits,
+  planHold,
+  holdCredits,
   settleCredits,
   type CreditHold,
-} from "@/lib/credit-reservation";
+} from "@/lib/credit-hold";
 import { totalCredits } from "@/lib/credit-balance";
 import { describeInsufficientBalance } from "@/lib/agent/insufficient-balance";
 import {
@@ -46,7 +46,7 @@ type HoldContext = {
   model: ModelName;
   holdId: string;
   hold: CreditHold;
-  reserveCents: number;
+  holdCents: number;
 };
 
 export type PartialTurn = {
@@ -56,7 +56,7 @@ export type PartialTurn = {
   text: string;
 };
 
-export type HoldOutcome =
+export type TurnOutcome =
   | { type: "not_started" }
   | {
       type: "finished";
@@ -68,8 +68,8 @@ export type HoldOutcome =
   | { type: "unfinished"; request: RunRequest; partial: PartialTurn };
 
 export type TurnHold = {
-  readonly reserveCents: number;
-  close(outcome: HoldOutcome): Promise<{ chargedCents: number } | null>;
+  readonly holdCents: number;
+  close(outcome: TurnOutcome): Promise<{ chargedCents: number } | null>;
 };
 
 export type TurnEstimate = {
@@ -145,7 +145,7 @@ async function writeChatContext({
 }
 
 async function settleUnfinishedTurn({
-  context: { db, userId, chatId, model, holdId, hold, reserveCents },
+  context: { db, userId, chatId, model, holdId, hold, holdCents },
   request,
   partial,
 }: {
@@ -160,7 +160,7 @@ async function settleUnfinishedTurn({
     cacheReadInputTokens,
     outputTokens,
   } = usage;
-  const actualCents = Math.min(reserveCents, costCents);
+  const actualCents = Math.min(holdCents, costCents);
   try {
     await db.transaction(async (tx) => {
       await writeRunRecord({
@@ -191,7 +191,7 @@ async function settleUnfinishedTurn({
         userId,
         chatId,
         holdId,
-        reserveCents,
+        reserveCents: holdCents,
         actualCents,
         error: errorMessage(settleError),
       },
@@ -249,7 +249,7 @@ async function settleFinishedTurn({
 }
 
 async function returnUnstartedHold({
-  context: { db, userId, chatId, holdId, hold, reserveCents },
+  context: { db, userId, chatId, holdId, hold, holdCents },
 }: {
   context: HoldContext;
 }): Promise<number | null> {
@@ -261,7 +261,7 @@ async function returnUnstartedHold({
           userId,
           chatId,
           holdId,
-          reserveCents,
+          reserveCents: holdCents,
           error: errorMessage(settleError),
         },
         "Failed to return the hold of a Turn that never started; hold kept",
@@ -276,7 +276,7 @@ function settle({
   outcome,
 }: {
   context: HoldContext;
-  outcome: HoldOutcome;
+  outcome: TurnOutcome;
 }): Promise<number | null> {
   switch (outcome.type) {
     case "not_started":
@@ -293,19 +293,19 @@ export async function takeHold({
   userId,
   chatId,
   model,
-  reserveCents,
+  holdCents,
 }: {
   db: HoldDatabase;
   userId: string;
   chatId: string;
   model: ModelName;
-  reserveCents: number;
+  holdCents: number;
 }): Promise<TurnHold | null> {
-  const hold = await reserveCredits({ db, userId, reserveCents });
+  const hold = await holdCredits({ db, userId, holdCents });
   if (!hold) return null;
   const holdId = crypto.randomUUID();
   logger.info(
-    { userId, chatId, holdId, reserveCents, ...hold },
+    { userId, chatId, holdId, reserveCents: holdCents, ...hold },
     "Credit hold taken",
   );
   const context: HoldContext = {
@@ -315,12 +315,12 @@ export async function takeHold({
     model,
     holdId,
     hold,
-    reserveCents,
+    holdCents,
   };
 
   let closed = false;
   return {
-    reserveCents,
+    holdCents,
     async close(outcome) {
       if (closed) return null;
       const actualCents = await settle({ context, outcome });
@@ -330,13 +330,13 @@ export async function takeHold({
         { userId, chatId, holdId, actualCents },
         "Credit hold settled",
       );
-      if (outcome.type === "finished" && actualCents > reserveCents) {
+      if (outcome.type === "finished" && actualCents > holdCents) {
         logger.warn(
           {
             userId,
             chatId,
             model,
-            reserveCents,
+            reserveCents: holdCents,
             costCents: actualCents,
             inputTokens: outcome.usage.inputTokens,
           },
@@ -375,7 +375,7 @@ export function holdBilling({
   }) => {
     const balanceCents = totalCredits(user);
     const planFor = (option: { model: ModelName; enableThinking: boolean }) =>
-      planCreditReservation({
+      planHold({
         model: option.model,
         balanceCents,
         cachedPrefixTokens,
@@ -417,11 +417,11 @@ export function holdBilling({
       userId,
       chatId,
       model,
-      reserveCents: plan.reserveCents,
+      holdCents: plan.holdCents,
     });
     if (!hold) {
       logger.warn(
-        { userId, model, balanceCents, requiredCents: plan.reserveCents },
+        { userId, model, balanceCents, requiredCents: plan.holdCents },
         "Credit reservation lost a race for the balance",
       );
       return {
@@ -455,7 +455,7 @@ async function recordFreeTurn({
   db: HoldDatabase;
   chatId: string;
   model: ModelName;
-  outcome: HoldOutcome;
+  outcome: TurnOutcome;
 }): Promise<void> {
   switch (outcome.type) {
     case "not_started":
@@ -509,7 +509,7 @@ export function freeBilling({
   return async ({ model }) => {
     let closed = false;
     const hold: TurnHold = {
-      reserveCents: 0,
+      holdCents: 0,
       async close(outcome) {
         if (closed) return null;
         try {

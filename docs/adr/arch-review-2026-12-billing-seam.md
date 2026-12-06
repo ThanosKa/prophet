@@ -4,7 +4,7 @@ Date: 2026-12-06
 
 ## Decision
 
-`POST /api/agent/chat` and `POST /api/agent/chat/dev` run the same Turn module, `runTurn` in `apps/marketing/lib/agent/turn.ts`. The only thing that differs is a billing adapter passed in: `holdBilling` takes and settles a Hold, `freeBilling` writes the same Run record and charges nothing. Both live in `lib/turn-hold.ts` and talk to the database directly, as ADR-0003 says. There is no database port, and tests stay on PGlite.
+`POST /api/agent/chat` and `POST /api/agent/chat/dev` run the same Turn module, `runTurn` in `apps/marketing/lib/agent/turn.ts`. The only thing that differs is a billing adapter passed in: `holdBilling` takes and settles a Hold, `freeBilling` writes the same Run record and charges nothing. Both live in `lib/turn-billing.ts` and talk to the database directly, as ADR-0003 says. There is no database port, and tests stay on PGlite.
 
 ## Why
 

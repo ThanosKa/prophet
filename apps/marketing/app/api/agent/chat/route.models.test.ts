@@ -51,17 +51,14 @@ vi.mock("@/lib/agent/run-record", async (importOriginal) => {
   };
 });
 
-vi.mock("@/lib/credit-reservation", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("@/lib/credit-reservation")>();
+vi.mock("@/lib/credit-hold", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/credit-hold")>();
   return {
     ...actual,
-    reserveCredits: vi.fn(
-      async ({ reserveCents }: { reserveCents: number }) => ({
-        subscriptionCents: reserveCents,
-        purchasedCents: 0,
-      }),
-    ),
+    holdCredits: vi.fn(async ({ holdCents }: { holdCents: number }) => ({
+      subscriptionCents: holdCents,
+      purchasedCents: 0,
+    })),
     settleCredits: vi.fn(async () => {}),
   };
 });
@@ -76,7 +73,7 @@ vi.mock("@/lib/logger", () => ({
 
 const { auth } = await import("@clerk/nextjs/server");
 const { checkRateLimit } = await import("@/lib/ratelimit");
-const { settleCredits } = await import("@/lib/credit-reservation");
+const { settleCredits } = await import("@/lib/credit-hold");
 const { writeRunRecord } = await import("@/lib/agent/run-record");
 
 const CHAT_ID = "550e8400-e29b-41d4-a716-446655440000";

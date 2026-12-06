@@ -31,7 +31,7 @@ users {
 
 A user's balance is `creditsRemaining + purchasedCredits`; APIs return that total as
 `creditsRemaining` plus `purchasedCredits` on its own (`totalCredits()` in
-`apps/marketing/lib/credit-balance.ts`). `reserveCredits` checks a Turn's hold against
+`apps/marketing/lib/credit-balance.ts`). `holdCredits` checks a Turn's hold against
 the total and takes it Subscription credits first, then Purchased credits, returning the
 split as a `CreditHold`. `settleCredits` returns the unused hold Purchased-first and
 takes any overage from `creditsRemaining` down to 0, then `purchasedCredits` down to 0;

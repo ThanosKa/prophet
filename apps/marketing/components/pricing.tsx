@@ -9,7 +9,7 @@ import { Check, Zap } from "lucide-react";
 import { UpgradeButton } from "./upgrade-button";
 import { BuyCreditsButton } from "./buy-credits-button";
 import {
-  EXTRA_CREDITS,
+  PURCHASED_CREDITS,
   TIER_CONFIG,
   hasLivePlan,
   type TierName,
@@ -209,7 +209,7 @@ export function Pricing({ showHeader = true }: PricingProps) {
           <p className="text-muted-foreground mb-4">
             Buy{" "}
             <span className="font-semibold text-foreground">
-              {formatDollars(EXTRA_CREDITS.credits)} in credits
+              {formatDollars(PURCHASED_CREDITS.credits)} in credits
             </span>{" "}
             anytime without a subscription. They never expire, so they suit
             occasional use or topping up before your next billing cycle.
@@ -221,13 +221,13 @@ export function Pricing({ showHeader = true }: PricingProps) {
               signUpForceRedirectUrl="/account/billing"
             >
               <Button variant="outline" size="lg">
-                Buy Extra Credits - {formatDollars(EXTRA_CREDITS.price)}
+                Buy Extra Credits - {formatDollars(PURCHASED_CREDITS.price)}
               </Button>
             </SignInButton>
           </SignedOut>
           <SignedIn>
             <BuyCreditsButton>
-              Buy Extra Credits - {formatDollars(EXTRA_CREDITS.price)}
+              Buy Extra Credits - {formatDollars(PURCHASED_CREDITS.price)}
             </BuyCreditsButton>
           </SignedIn>
         </motion.div>

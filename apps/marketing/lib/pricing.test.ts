@@ -7,7 +7,7 @@ import {
   MODEL_PRICING,
   MARGIN,
   MINIMUM_CHARGE_CREDITS,
-  EXTRA_CREDITS,
+  PURCHASED_CREDITS,
   calculateWorstCaseProfit,
   ALL_MODELS,
   WEB_SEARCH_PRICE_PER_1K_USD,
@@ -118,8 +118,8 @@ describe("Plans, extra credits and the Free grant", () => {
   });
 
   it("sells extra credits at 1000 Credits for $10", () => {
-    expect(EXTRA_CREDITS).toMatchObject({ price: 1000, credits: 1000 });
-    expect(EXTRA_CREDITS).not.toHaveProperty("bonus");
+    expect(PURCHASED_CREDITS).toMatchObject({ price: 1000, credits: 1000 });
+    expect(PURCHASED_CREDITS).not.toHaveProperty("bonus");
   });
 });
 
@@ -128,7 +128,7 @@ describe("Worst-case profit after Stripe fees", () => {
     { name: "Pro", plan: TIER_CONFIG.pro, expectedCents: 140 },
     { name: "Premium", plan: TIER_CONFIG.premium, expectedCents: 482 },
     { name: "Ultra", plan: TIER_CONFIG.ultra, expectedCents: 995 },
-    { name: "extra credits", plan: EXTRA_CREDITS, expectedCents: 141 },
+    { name: "extra credits", plan: PURCHASED_CREDITS, expectedCents: 141 },
   ])(
     "$name keeps a profit of about $expectedCents cents",
     ({ plan, expectedCents }) => {

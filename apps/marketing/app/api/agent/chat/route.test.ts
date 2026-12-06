@@ -50,17 +50,14 @@ vi.mock("@/lib/db", () => ({
   },
 }));
 
-vi.mock("@/lib/credit-reservation", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("@/lib/credit-reservation")>();
+vi.mock("@/lib/credit-hold", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/credit-hold")>();
   return {
     ...actual,
-    reserveCredits: vi.fn(
-      async ({ reserveCents }: { reserveCents: number }) => ({
-        subscriptionCents: reserveCents,
-        purchasedCents: 0,
-      }),
-    ),
+    holdCredits: vi.fn(async ({ holdCents }: { holdCents: number }) => ({
+      subscriptionCents: holdCents,
+      purchasedCents: 0,
+    })),
     settleCredits: vi.fn(async () => {}),
   };
 });
@@ -101,7 +98,7 @@ vi.mock("@/lib/logger", () => ({
 
 const { auth } = await import("@clerk/nextjs/server");
 const { checkRateLimit } = await import("@/lib/ratelimit");
-const { reserveCredits } = await import("@/lib/credit-reservation");
+const { holdCredits } = await import("@/lib/credit-hold");
 
 describe("POST /api/agent/chat", () => {
   beforeEach(() => {
@@ -411,7 +408,7 @@ describe("POST /api/agent/chat", () => {
         purchasedCredits: 0,
       } as any);
       mocks.messagesFindMany.mockResolvedValue([]);
-      vi.mocked(reserveCredits).mockResolvedValueOnce(null);
+      vi.mocked(holdCredits).mockResolvedValueOnce(null);
 
       const request = new Request("http://localhost:3000/api/agent/chat", {
         method: "POST",

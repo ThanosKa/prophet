@@ -31,7 +31,7 @@ vi.mock("@/lib/logger", () => ({
 }));
 
 const { db } = await import("@/lib/db");
-const { EXTRA_CREDITS } = await import("@/lib/pricing");
+const { PURCHASED_CREDITS } = await import("@/lib/pricing");
 
 const USER_ID = "user_credits_checkout";
 
@@ -68,7 +68,7 @@ describe("POST /api/stripe/checkout/credits", () => {
     if (!session) throw new Error("no checkout session was created");
     expect(session.mode).toBe("payment");
     expect(session.line_items).toEqual([
-      { price: EXTRA_CREDITS.priceId, quantity: 1 },
+      { price: PURCHASED_CREDITS.priceId, quantity: 1 },
     ]);
     expect(session.allow_promotion_codes).toBe(false);
   });

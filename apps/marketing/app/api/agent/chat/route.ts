@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { users, chats } from "@/lib/db/schema";
 import { and, eq } from "drizzle-orm";
 import { checkRateLimit } from "@/lib/ratelimit";
-import { holdBilling } from "@/lib/turn-hold";
+import { holdBilling } from "@/lib/turn-billing";
 import { parseTurnRequest, runTurn } from "@/lib/agent/turn";
 import { errorMessage } from "@prophet/shared/utils/text";
 import { readRequestKind } from "@/lib/agent/request-kind";

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { chats } from "@/lib/db/schema";
-import { freeBilling } from "@/lib/turn-hold";
+import { freeBilling } from "@/lib/turn-billing";
 import { parseTurnRequest, runTurn } from "@/lib/agent/turn";
 import { readRequestKind } from "@/lib/agent/request-kind";
 import { errorMessage } from "@prophet/shared/utils/text";
