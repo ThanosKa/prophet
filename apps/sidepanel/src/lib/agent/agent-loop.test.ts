@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
 import { z } from "zod";
 import type { AgentRunEvent } from "./agent-loop";
 
-vi.mock("./background-bridge", () => ({
+vi.mock("@/lib/extension-messages", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/extension-messages")>()),
   executeToolViaBackground: vi.fn(),
 }));
 
@@ -12,7 +13,7 @@ global.chrome = {
   },
 } as any;
 
-const { executeToolViaBackground } = await import("./background-bridge");
+const { executeToolViaBackground } = await import("@/lib/extension-messages");
 const { runAgentLoop } = await import("./agent-loop");
 
 const API = "http://localhost:3000";

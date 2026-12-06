@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { logger } from "@/lib/logger";
 import { isRecord } from "@/lib/utils";
-import { authTokenFrom } from "./messages";
-import { executeToolViaBackground } from "./background-bridge";
+import {
+  executeToolViaBackground,
+  requestAuthToken,
+} from "@/lib/extension-messages";
 import {
   AGENT_ERROR_CODES,
   AGENT_SIZE_LIMITS,
@@ -262,10 +264,7 @@ async function* streamAgentChat({
   body: string;
   signal?: AbortSignal;
 }): AsyncGenerator<TurnEvent> {
-  const tokenResponse: unknown = await chrome.runtime.sendMessage({
-    type: "GET_AUTH_TOKEN",
-  });
-  const token = authTokenFrom(tokenResponse);
+  const token = await requestAuthToken();
 
   const url = baseUrl.includes("/api/")
     ? new URL(baseUrl)

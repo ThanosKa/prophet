@@ -6,6 +6,7 @@ import { useAgentStore } from "@/store/agent-store";
 import { useReviewPromptStore } from "@/store/review-prompt-store";
 import { runAgentLoop } from "@/lib/agent/agent-loop";
 import { config } from "@/lib/config";
+import { sendToTab } from "@/lib/extension-messages";
 import { logger } from "@/lib/logger";
 import { isRecord } from "@/lib/utils";
 import { chatAdapter } from "@/lib/agent/chat-adapter";
@@ -111,11 +112,9 @@ export function useAgentChat() {
   };
 
   const sendAgentActiveToTab = (tabId: number) => {
-    chrome.tabs.sendMessage(tabId, { type: "AGENT_ACTIVE" }).catch(() => {
+    sendToTab({ tabId, message: { type: "AGENT_ACTIVE" } }).catch(() => {
       setTimeout(() => {
-        chrome.tabs
-          .sendMessage(tabId, { type: "AGENT_ACTIVE" })
-          .catch(() => {});
+        sendToTab({ tabId, message: { type: "AGENT_ACTIVE" } }).catch(() => {});
       }, 250);
     });
   };
@@ -164,9 +163,10 @@ export function useAgentChat() {
               overlayTabIdRef.current = activeInfo.tabId;
 
               if (prevTabId && prevTabId !== activeInfo.tabId) {
-                chrome.tabs
-                  .sendMessage(prevTabId, { type: "AGENT_INACTIVE" })
-                  .catch(() => {});
+                sendToTab({
+                  tabId: prevTabId,
+                  message: { type: "AGENT_INACTIVE" },
+                }).catch(() => {});
               }
 
               sendAgentActiveToTab(activeInfo.tabId);
@@ -343,17 +343,19 @@ export function useAgentChat() {
           const lastOverlayTabId = overlayTabIdRef.current;
           cleanupOverlayListeners();
           if (lastOverlayTabId) {
-            chrome.tabs
-              .sendMessage(lastOverlayTabId, { type: "AGENT_INACTIVE" })
-              .catch(() => {});
+            sendToTab({
+              tabId: lastOverlayTabId,
+              message: { type: "AGENT_INACTIVE" },
+            }).catch(() => {});
           } else {
             void chrome.tabs
               .query({ active: true, currentWindow: true })
               .then(([tab]) => {
                 if (tab?.id) {
-                  chrome.tabs
-                    .sendMessage(tab.id, { type: "AGENT_INACTIVE" })
-                    .catch(() => {});
+                  sendToTab({
+                    tabId: tab.id,
+                    message: { type: "AGENT_INACTIVE" },
+                  }).catch(() => {});
                 }
               });
           }

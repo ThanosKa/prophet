@@ -4,11 +4,12 @@ import { debuggerManager } from "./lib/agent/debugger-manager";
 import { snapshotManager } from "./lib/agent/snapshot-manager";
 import { logger } from "./lib/logger";
 import {
-  type ExecuteToolRequest,
-  type ToolExecutionResponse,
-  isExecuteToolRequest,
-  getMessageType,
-} from "./lib/agent/messages";
+  type ExtensionMessage,
+  type Reply,
+  type ResponseTo,
+  parseExtensionMessage,
+  sendToTab,
+} from "./lib/extension-messages";
 
 const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
@@ -22,32 +23,16 @@ chrome.sidePanel
     logger.error("Background", "Failed to set sidepanel behavior:", error),
   );
 
-chrome.runtime.onMessage.addListener(
-  (message: unknown, sender, sendResponse) => {
-    const messageType = getMessageType(message);
+chrome.runtime.onMessage.addListener((raw: unknown, sender, sendResponse) => {
+  const message = parseExtensionMessage(raw);
 
-    if (messageType === "GET_AUTH_TOKEN") {
-      createClerkClient({ publishableKey })
-        .then((clerk) => {
-          if (!clerk.session) {
-            logger.log("Background", "No active session");
-            sendResponse({ token: null });
-            return;
-          }
-          return clerk.session.getToken();
-        })
-        .then((token) => {
-          if (token !== undefined) {
-            sendResponse({ token });
-          }
-        })
-        .catch(() => {
-          sendResponse({ token: null });
-        });
+  switch (message?.type) {
+    case "GET_AUTH_TOKEN":
+      replyWithAuthToken(sendResponse);
       return true;
-    }
 
-    if (messageType === "OPEN_SIDE_PANEL") {
+    case "OPEN_SIDE_PANEL": {
+      const reply: Reply<"OPEN_SIDE_PANEL"> = sendResponse;
       if (sender.tab?.id) {
         chrome.sidePanel
           .open({ tabId: sender.tab.id, windowId: sender.tab.windowId })
@@ -55,42 +40,72 @@ chrome.runtime.onMessage.addListener(
             logger.error("Background", "Failed to open side panel:", err),
           );
       }
-      sendResponse({ success: true });
+      reply({ success: true });
       return true;
     }
 
-    if (isExecuteToolRequest(message)) {
+    case "EXECUTE_TOOL":
       void handleToolExecution({ request: message, sendResponse });
       return true;
-    }
 
-    if (messageType === "AGENT_ABORT") {
+    case "AGENT_ABORT": {
+      const reply: Reply<"AGENT_ABORT"> = sendResponse;
       logger.log("Background", "Agent abort requested");
 
       void chrome.tabs
         .query({ active: true, currentWindow: true })
         .then(([tab]) => {
           if (tab?.id) {
-            chrome.tabs
-              .sendMessage(tab.id, { type: "AGENT_INACTIVE" })
-              .catch(() => {});
+            sendToTab({
+              tabId: tab.id,
+              message: { type: "AGENT_INACTIVE" },
+            }).catch(() => {});
           }
         });
 
-      sendResponse({ success: true });
+      reply({ success: true });
       return true;
     }
 
-    return false;
-  },
-);
+    case "AGENT_ACTIVE":
+    case "AGENT_INACTIVE":
+    case "SIGN_OUT":
+    case undefined:
+      return false;
+
+    default: {
+      const _exhaustive: never = message;
+      return _exhaustive;
+    }
+  }
+});
+
+function replyWithAuthToken(reply: Reply<"GET_AUTH_TOKEN">): void {
+  createClerkClient({ publishableKey })
+    .then((clerk) => {
+      if (!clerk.session) {
+        logger.log("Background", "No active session");
+        reply({ token: null });
+        return;
+      }
+      return clerk.session.getToken();
+    })
+    .then((token) => {
+      if (token !== undefined) {
+        reply({ token });
+      }
+    })
+    .catch(() => {
+      reply({ token: null });
+    });
+}
 
 async function handleToolExecution({
   request,
   sendResponse,
 }: {
-  request: ExecuteToolRequest;
-  sendResponse: (response: ToolExecutionResponse) => void;
+  request: Extract<ExtensionMessage, { type: "EXECUTE_TOOL" }>;
+  sendResponse: Reply<"EXECUTE_TOOL">;
 }): Promise<void> {
   const { toolName, toolInput, requestId } = request;
   const startTime = Date.now();
@@ -99,7 +114,7 @@ async function handleToolExecution({
 
   const executor = toolExecutors[toolName];
   if (!executor) {
-    const response: ToolExecutionResponse = {
+    const response: ResponseTo["EXECUTE_TOOL"] = {
       type: "TOOL_RESULT",
       requestId,
       success: false,
@@ -119,7 +134,7 @@ async function handleToolExecution({
       result.success,
     );
 
-    const response: ToolExecutionResponse = {
+    const response: ResponseTo["EXECUTE_TOOL"] = {
       type: "TOOL_RESULT",
       requestId,
       success: true,
@@ -134,7 +149,7 @@ async function handleToolExecution({
     const durationMs = Date.now() - startTime;
     logger.error("Background", `Tool ${toolName} failed:`, error);
 
-    const response: ToolExecutionResponse = {
+    const response: ResponseTo["EXECUTE_TOOL"] = {
       type: "TOOL_RESULT",
       requestId,
       success: false,

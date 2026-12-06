@@ -17,6 +17,7 @@ import { apiClient } from "@/lib/api";
 import { describeThrownError } from "@/lib/user-facing-errors";
 import { shouldReloadForSessionCookie } from "@/lib/clerk-session-cookie";
 import { config } from "@/lib/config";
+import { parseExtensionMessage } from "@/lib/extension-messages";
 import type { ImageData } from "@prophet/shared/schemas/agent";
 
 async function requestAutoTitle(chatId: string) {
@@ -43,8 +44,8 @@ function SessionReloadListeners({
   isSignedIn: boolean | undefined;
 }) {
   useMountEffect(() => {
-    const handleSignOutMessage = (message: { type?: string }) => {
-      if (message?.type === "SIGN_OUT" && isSignedIn) {
+    const handleSignOutMessage = (raw: unknown) => {
+      if (parseExtensionMessage(raw)?.type === "SIGN_OUT" && isSignedIn) {
         window.location.reload();
       }
     };
@@ -138,8 +139,8 @@ function AppContent() {
   } = useAgentChat();
 
   useMountEffect(() => {
-    const handleAbortFromPage = (message: { type?: string }) => {
-      if (message?.type === "AGENT_ABORT") {
+    const handleAbortFromPage = (raw: unknown) => {
+      if (parseExtensionMessage(raw)?.type === "AGENT_ABORT") {
         abort();
       }
     };
