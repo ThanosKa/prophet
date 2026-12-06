@@ -9,7 +9,7 @@ import {
   syncResultSchema,
 } from "./api-schemas";
 import { userSchema } from "@prophet/shared/schemas";
-import { authTokenFrom } from "./agent/messages";
+import { requestAuthToken } from "./extension-messages";
 import { logger } from "./logger";
 import {
   USER_FACING_TEXT,
@@ -41,10 +41,7 @@ class ApiClient {
     options?: RequestInit,
   ): Promise<ApiResponse<T>> {
     try {
-      const tokenResponse: unknown = await chrome.runtime.sendMessage({
-        type: "GET_AUTH_TOKEN",
-      });
-      const token = authTokenFrom(tokenResponse);
+      const token = await requestAuthToken();
 
       const url = new URL(endpoint, this._baseUrl);
       const headers: Record<string, string> = {

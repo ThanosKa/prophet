@@ -1,0 +1,4 @@
+HTTP 200 text/event-stream
+
+data: {"type":"error","error":"Claude couldn't process this request. Start a new chat and try again.","code":"ANTHROPIC_INVALID_REQUEST"}
+

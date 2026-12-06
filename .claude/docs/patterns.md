@@ -4,42 +4,69 @@ The agent route and rate limiting. Auth, ownership, validation and transaction r
 
 ## Streaming AI Response
 
-`apps/marketing/app/api/agent/chat/route.ts` handles one Turn per request, in this order:
+`apps/marketing/app/api/agent/chat/route.ts` authenticates, rate-limits, parses the body (`parseTurnRequest`), finds the chat and reads the request kind, then hands one Turn to `runTurn` (`apps/marketing/lib/agent/turn.ts`) with the Hold adapter, `holdBilling` (`lib/turn-hold.ts`). The dev route hands the same `runTurn` the free adapter, `freeBilling`: billing is the only seam between the two (`docs/adr/arch-review-2026-12-billing-seam.md`). `runTurn` runs, in this order:
 
 ```typescript
 // Never pass the raw client value: installed extensions send legacy model IDs.
-const model = resolveAgentModel(requestedModel)
+const model = resolveAgentModel(requestedModel);
 
-// Price the prompt, shrink max_tokens to what the balance covers (402 INSUFFICIENT_BALANCE
-// if it can't cover the minimum), then take the Hold (null: 409 BALANCE_HELD).
-const plan = planCreditReservation({ model, balanceCents, cachedPrefixTokens, restTokens, maxTokens: AGENT_TURN_MAX_TOKENS, ... })
-const turnHold = await takeHold({ db, userId, chatId, model, reserveCents: plan.reserveCents })
+// Price the prompt and hand the estimate to the billing adapter. holdBilling shrinks
+// max_tokens to what the balance covers (402 INSUFFICIENT_BALANCE if it can't cover the
+// minimum), then takes the Hold (null: 409 BALANCE_HELD); freeBilling always opens.
+const billed = await billing({
+  model,
+  enableThinking,
+  webSearchEnabled,
+  cachedPrefixTokens,
+  restTokens,
+  isContinuation,
+});
+if (billed.type === "refused") return billed.response;
+const { hold: turnHold, maxTokens } = billed;
 
-// The call to Anthropic stays in the route, inside `open`. readTurnStream
+// The call to Anthropic stays in the Turn module, inside `open`. readTurnStream
 // (lib/agent/turn-stream.ts) sends session_created once the stream is open and the
-// live frames through the route's `send`, holds client tool calls back, awaits
+// live frames through the Turn module's `send`, holds client tool calls back, awaits
 // finalMessage() and never throws: Stop or an error comes back as `cut_short` with the
-// PartialTurn measured so far, which the route words with describeTurnError.
+// PartialTurn measured so far, which the Turn module words with describeTurnError.
 const turn = await readTurnStream({
-  open: async () => anthropic.messages.stream({
-    model,
-    max_tokens: maxTokens,
-    // Automatic caching: the breakpoint follows the newest block on every request.
-    cache_control: { type: 'ephemeral' },
-    // Explicit breakpoint on the static prefix (tools + system), shared by every chat.
-    system: [{ type: 'text', text: AGENT_SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }],
-    tools: buildAgentTools({ clientTools: AGENT_TOOLS, enableWebSearch: webSearchEnabled }),
-    // DB history + the run's opening message + every earlier turn of the run, append-only
-    messages: buildAgentMessages({ history, userMessage, image, runTurns }),
-  }, { signal: upstream.signal }),
-  sessionFrame, model, send,
-})
+  open: async () =>
+    anthropic.messages.stream(
+      {
+        model,
+        max_tokens: maxTokens,
+        // Automatic caching: the breakpoint follows the newest block on every request.
+        cache_control: { type: "ephemeral" },
+        // Explicit breakpoint on the static prefix (tools + system), shared by every chat.
+        system: [
+          {
+            type: "text",
+            text: AGENT_SYSTEM_PROMPT,
+            cache_control: { type: "ephemeral" },
+          },
+        ],
+        tools: buildAgentTools({
+          clientTools: AGENT_TOOLS,
+          enableWebSearch: webSearchEnabled,
+        }),
+        // DB history + the run's opening message + every earlier turn of the run, append-only
+        messages: buildAgentMessages({ history, userMessage, image, runTurns }),
+      },
+      { signal: upstream.signal },
+    ),
+  sessionFrame,
+  model,
+  send,
+});
 
 // `turn.final.usage` comes from finalMessage().usage. `input_tokens` is only the uncached
 // remainder; cache writes and reads are billed separately (writes 1.25x input, reads
 // 0.1x, 0.05x on Opus 5.5 and Sonnet 5.5). Haiku 5.5 bills the whole request at a
 // higher rate card once the prompt passes 100K tokens.
-const costCents = calculateUsageCostInCredits({ model, usage: turn.final.usage })
+const costCents = calculateUsageCostInCredits({
+  model,
+  usage: turn.final.usage,
+});
 // = inputTokens, cacheCreationInputTokens, cacheReadInputTokens, outputTokens and
 //   webSearchRequests (usage.server_tool_use.web_search_requests)
 
@@ -49,10 +76,16 @@ const costCents = calculateUsageCostInCredits({ model, usage: turn.final.usage }
 // the stream's `finally` closes the Hold as unfinished from `turn.partial` (the final
 // usage with the web searches that started, never above the Hold); closing a settled
 // Hold does nothing.
-await turnHold.close({ type: 'finished', request: runRequest, usage: turn.final.usage, ending, isFinalTurn })
+await turnHold.close({
+  type: "finished",
+  request: runRequest,
+  usage: turn.final.usage,
+  ending,
+  isFinalTurn,
+});
 ```
 
-The route's own `ReadableStream` sends these as SSE events (`text/event-stream`); `ARCHITECTURE.md` lists them.
+The Turn module's own `ReadableStream` sends these as SSE events (`text/event-stream`); `ARCHITECTURE.md` lists them.
 
 ### Key Points
 
@@ -65,8 +98,8 @@ The route's own `ReadableStream` sends these as SSE events (`text/event-stream`)
 - A Run's prompt carries only the history window (`windowHistory` in `lib/agent/conversation.ts`): the newest rows before the opening message whose rendered size fits `HISTORY_BUDGET_TOKENS`, always including the newest one. Turn 1 and every continuation pass it the same rows, so the bytes before the opening message never change
 - Resolve legacy model IDs before the call and bill from the model actually invoked
 - Bill all three input buckets with `calculateUsageCostInCredits`; the prompt's size is `input_tokens + cache_creation_input_tokens + cache_read_input_tokens`, which is what context displays must show
-- Take the Hold with `takeHold` (`lib/turn-hold.ts`) before the call, and settle it only through its `close(outcome)`: `not_started` (nothing sent to Anthropic, the whole Hold back), `finished` or `unfinished` (Stop, disconnect or error). The Hold module settles with `settleCredits` in the same transaction as `writeRunRecord` and the `usageRecords` row, logs "Credit hold taken" and "Credit hold settled" under one hold id, and closes at most once. A new way for a Turn to end is a new outcome, not a new settlement path in the route
-- Take every size limit from `AGENT_SIZE_LIMITS` in `@prophet/shared` (next to `MAX_AGENT_TURNS`), never a local number. The route answers a body over `requestBytes` with 413 `REQUEST_TOO_LARGE`; the request schema caps each field and shortens an over-cap tool result the same way every time, so the cached prefix holds
+- Take the Hold through the billing adapter (`holdBilling`, which calls `takeHold` in `lib/turn-hold.ts`) before the call, and settle it only through its `close(outcome)`: `not_started` (nothing sent to Anthropic, the whole Hold back), `finished` or `unfinished` (Stop, disconnect or error). The Hold module settles with `settleCredits` in the same transaction as `writeRunRecord` and the `usageRecords` row, logs "Credit hold taken" and "Credit hold settled" under one hold id, and closes at most once. A new way for a Turn to end is a new outcome, not a new settlement path in the Turn module. The free adapter's `close(outcome)` writes the same Run record and chat context in its own transaction, and charges nothing
+- Take every size limit from `AGENT_SIZE_LIMITS` in `@prophet/shared` (next to `MAX_AGENT_TURNS`), never a local number. `parseTurnRequest` answers a body over `requestBytes` with 413 `REQUEST_TOO_LARGE`; the request schema caps each field and shortens an over-cap tool result the same way every time, so the cached prefix holds
 - Take a model's context window from `getModelContextWindow` (the `contextWindowTokens` on `MODEL_CONFIG`), never a fixed 200K: the chat's stored context is clamped by it, and the side panel's context meter divides by it (`selectMaxContextTokens` in `uiStore.ts`)
 - Outside a Turn, change a Credit balance only through `lib/credit-grants.ts` (Free grant, Subscription credits started or renewed, Purchased credits added, Subscription credits ended). A webhook translates its event into one of those actions and runs it in the same transaction as its own status fields; a new Credit rule goes into that module and `lib/credit-rules.test.ts`
 

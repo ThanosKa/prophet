@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { config } from "@/lib/config";
+import { sendToExtension } from "@/lib/extension-messages";
 import "@/globals.css";
 
 function OptionsApp() {
@@ -14,7 +15,7 @@ function OptionsApp() {
 
   const handleSignOut = () => {
     signOut(() => {
-      void chrome.runtime.sendMessage({ type: "SIGN_OUT" });
+      void sendToExtension({ type: "SIGN_OUT" });
     }).catch(() => {});
   };
 
