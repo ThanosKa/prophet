@@ -21,12 +21,14 @@ function collection({
   priority,
 }: {
   prefix: string;
-  items: ReadonlyArray<{ slug: string }>;
+  items: ReadonlyArray<{ slug: string; lastModified?: string }>;
   priority: number;
 }): Entry[] {
   return items.map((item) => ({
     url: `${baseUrl}${prefix}/${item.slug}`,
-    lastModified: TEMPLATES_LAST_UPDATED,
+    lastModified: item.lastModified
+      ? new Date(item.lastModified)
+      : TEMPLATES_LAST_UPDATED,
     changeFrequency: "monthly" as const,
     priority,
   }));
@@ -54,7 +56,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/best-ai-chrome-extensions`,
-      lastModified: new Date("2026-11-25"),
+      lastModified: new Date("2026-12-06"),
       changeFrequency: "weekly",
       priority: 0.9,
     },
@@ -66,7 +68,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/best-ai-sidebar-extensions`,
-      lastModified: TEMPLATES_LAST_UPDATED,
+      lastModified: new Date("2026-12-06"),
       changeFrequency: "weekly",
       priority: 0.9,
     },

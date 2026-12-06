@@ -2,7 +2,7 @@ name: Deploy
 
 # On every push to main: migrate the database, then put main on the Cloudflare Worker.
 # It runs no checks: the full CI job ran on the PR into main.
-# The migrate job waits for a reviewer's Approve on the production Environment.
+# The migrate job runs without an Approve step; the production Environment only limits it to main and holds its secrets.
 # "Run workflow" in the Actions tab does the same by hand.
 on:
   push:
