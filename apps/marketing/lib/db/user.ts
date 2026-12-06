@@ -2,9 +2,9 @@
 
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { db } from "@/lib/db";
-import { users } from "@/lib/db/schema";
+import { users, type User } from "@/lib/db/schema";
 import { logger } from "@/lib/logger";
-import { TIER_CONFIG } from "@/lib/pricing";
+import { grantFreeCredits } from "@/lib/credit-grants";
 import { eq } from "drizzle-orm";
 
 export async function ensureDbUser() {
@@ -30,34 +30,34 @@ export async function ensureDbUser() {
     throw new Error("Email not found in Clerk");
   }
 
-  const [newUser] = await db
-    .insert(users)
-    .values({
-      id: userId,
-      email,
-      firstName: clerkUser.firstName,
-      lastName: clerkUser.lastName,
-      profileImageUrl: clerkUser.imageUrl,
-      tier: "free",
-      creditsRemaining: TIER_CONFIG.free.credits,
-      creditsIncluded: TIER_CONFIG.free.credits,
-    })
-    .onConflictDoUpdate({
-      target: users.id,
-      set: {
-        email,
-        firstName: clerkUser.firstName,
-        lastName: clerkUser.lastName,
-        profileImageUrl: clerkUser.imageUrl,
-        updatedAt: new Date(),
-      },
-    })
-    .returning();
-
-  if (!newUser) {
-    throw new Error("User upsert returned no row");
-  }
+  const profile = {
+    email,
+    firstName: clerkUser.firstName,
+    lastName: clerkUser.lastName,
+    profileImageUrl: clerkUser.imageUrl,
+  };
+  const syncedUser =
+    (await grantFreeCredits({ id: userId, ...profile })) ??
+    (await refreshProfile({ userId, profile }));
 
   logger.info({ userId }, "User synced to database via ensureDbUser");
-  return newUser;
+  return syncedUser;
+}
+
+async function refreshProfile({
+  userId,
+  profile,
+}: {
+  userId: string;
+  profile: Pick<User, "email" | "firstName" | "lastName" | "profileImageUrl">;
+}): Promise<User> {
+  const [refreshed] = await db
+    .update(users)
+    .set({ ...profile, updatedAt: new Date() })
+    .where(eq(users.id, userId))
+    .returning();
+  if (!refreshed) {
+    throw new Error("User upsert returned no row");
+  }
+  return refreshed;
 }

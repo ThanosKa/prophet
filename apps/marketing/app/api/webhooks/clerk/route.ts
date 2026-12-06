@@ -7,7 +7,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { error, success, INTERNAL_ERROR_MESSAGE } from "@/types";
 import { logger } from "@/lib/logger";
-import { TIER_CONFIG } from "@/lib/pricing";
+import { grantFreeCredits } from "@/lib/credit-grants";
 import { sendWelcomeEmail } from "@/lib/email";
 
 const clerkUserSchema = z.object({
@@ -114,21 +114,14 @@ export async function POST(req: Request) {
         );
       }
 
-      const inserted = await db
-        .insert(users)
-        .values({
-          id,
-          email: primaryEmail,
-          firstName: first_name ?? null,
-          lastName: last_name ?? null,
-          tier: "free",
-          creditsRemaining: TIER_CONFIG.free.credits,
-          creditsIncluded: TIER_CONFIG.free.credits,
-        })
-        .onConflictDoNothing()
-        .returning({ id: users.id });
+      const created = await grantFreeCredits({
+        id,
+        email: primaryEmail,
+        firstName: first_name ?? null,
+        lastName: last_name ?? null,
+      });
 
-      if (inserted.length === 0) {
+      if (!created) {
         logger.info(
           { userId: id },
           "User already exists; user.created redelivery ignored",
