@@ -1,7 +1,7 @@
 import { AGENT_SIZE_LIMITS } from "@prophet/shared/schemas/agent";
 import { capNodeText, snapshotManager } from "@/lib/agent/snapshot-manager";
-import { type ToolExecutionResult } from "@/lib/agent/types";
-import { activeTabTool } from "./tab-tool";
+import type { ToolInput } from "@prophet/shared/schemas/tool-catalogue";
+import { activeTabTool, type NoInput } from "./tab-tool";
 
 function capSnapshotText(text: string): string {
   const limit = AGENT_SIZE_LIMITS.snapshotChars;
@@ -15,7 +15,7 @@ function capSnapshotText(text: string): string {
   return `${head}${note(head.length)}`;
 }
 
-const takeSnapshotTool = activeTabTool<undefined>({
+export const takeSnapshot = activeTabTool<NoInput>({
   failure: "Failed to take snapshot",
   run: async ({ tab }) => {
     const snapshot = await snapshotManager.takeSnapshot(tab.id);
@@ -25,11 +25,7 @@ const takeSnapshotTool = activeTabTool<undefined>({
   },
 });
 
-export function takeSnapshot(): Promise<ToolExecutionResult> {
-  return takeSnapshotTool(undefined);
-}
-
-export const searchSnapshot = activeTabTool<{ query: string }>({
+export const searchSnapshot = activeTabTool<ToolInput<"search_snapshot">>({
   failure: "Failed to search snapshot",
   run: async ({ input, tab }) => {
     const snapshot = snapshotManager.getSnapshot(tab.id);

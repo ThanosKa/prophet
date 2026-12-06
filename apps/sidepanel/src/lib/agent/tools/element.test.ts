@@ -1,3 +1,4 @@
+import { toolInput } from "@/tests/tool-input";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const locator = vi.hoisted(() => ({
@@ -17,7 +18,10 @@ function stubTabs(tabs: Array<{ id?: number }>) {
 const tools = [
   {
     name: "click",
-    run: () => clickElementByUid({ uid: "e1" }),
+    run: () =>
+      clickElementByUid(
+        toolInput({ name: "click_element_by_uid", input: { uid: "e1" } }),
+      ),
     method: locator.click,
     fallback: "Failed to click element",
     data: 'Clicked element with uid="e1"',
@@ -124,8 +128,15 @@ describe("element tool specifics", () => {
   });
 
   it("click passes doubleClick=false by default and true when asked, and says so", async () => {
-    const single = await clickElementByUid({ uid: "e1" });
-    const double = await clickElementByUid({ uid: "e2", doubleClick: true });
+    const single = await clickElementByUid(
+      toolInput({ name: "click_element_by_uid", input: { uid: "e1" } }),
+    );
+    const double = await clickElementByUid(
+      toolInput({
+        name: "click_element_by_uid",
+        input: { uid: "e2", doubleClick: true },
+      }),
+    );
 
     expect(locator.click).toHaveBeenNthCalledWith(1, 7, "e1", false);
     expect(locator.click).toHaveBeenNthCalledWith(2, 7, "e2", true);

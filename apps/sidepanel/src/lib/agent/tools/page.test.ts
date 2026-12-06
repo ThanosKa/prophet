@@ -1,3 +1,4 @@
+import { toolInput } from "@/tests/tool-input";
 import type { CdpCommander } from "@/lib/agent/cdp-commander";
 import {
   describe,
@@ -110,7 +111,13 @@ describe("page tools without an active tab", () => {
     ]
   > = [
     ["navigate", () => navigate({ url: "example.com" })],
-    ["scrollPage", () => scrollPage({ direction: "down" })],
+    [
+      "scrollPage",
+      () =>
+        scrollPage(
+          toolInput({ name: "scroll_page", input: { direction: "down" } }),
+        ),
+    ],
     ["getPageContent", () => getPageContent()],
     ["goBack", () => goBack()],
     ["goForward", () => goForward()],
@@ -158,7 +165,10 @@ describe("page tool failures", () => {
     ],
     [
       "scrollPage",
-      () => scrollPage({ direction: "down" }),
+      () =>
+        scrollPage(
+          toolInput({ name: "scroll_page", input: { direction: "down" } }),
+        ),
       () => cdp.sendCommand.mockRejectedValue("boom"),
       "Failed to scroll",
     ],
@@ -274,8 +284,8 @@ describe("navigate", () => {
 });
 
 describe("scrollPage", () => {
-  async function scroll(input: Parameters<typeof scrollPage>[0]) {
-    const promise = scrollPage(input);
+  async function scroll(input: Record<string, unknown>) {
+    const promise = scrollPage(toolInput({ name: "scroll_page", input }));
     await vi.advanceTimersByTimeAsync(100);
     return promise;
   }
@@ -324,17 +334,10 @@ describe("scrollPage", () => {
     expect(upNegative.data).toBe("Scrolled up by -300px");
   });
 
-  it("fails on an unknown direction without sending a command", async () => {
-    const result = await scroll({ direction: "sideways" as never });
-
-    expect(result.success).toBe(false);
-    expect(result.error).toBe("Invalid scroll direction: sideways");
-    expect(typeof result.durationMs).toBe("number");
-    expect(cdp.sendCommand).not.toHaveBeenCalled();
-  });
-
   it("waits 100ms after scrolling", async () => {
-    const promise = scrollPage({ direction: "down" });
+    const promise = scrollPage(
+      toolInput({ name: "scroll_page", input: { direction: "down" } }),
+    );
     const state = track(promise);
     await vi.advanceTimersByTimeAsync(99);
     expect(state.done).toBe(false);

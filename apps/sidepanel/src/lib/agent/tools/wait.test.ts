@@ -1,3 +1,4 @@
+import { toolInput } from "@/tests/tool-input";
 import type { CdpCommander } from "@/lib/agent/cdp-commander";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
@@ -41,7 +42,11 @@ describe("waitForSelector", () => {
   it('fails with "No active tab found" and a duration when there is no tab', async () => {
     stubChrome({ tabs: [] });
 
-    expect(await waitForSelector({ selector: "#a" })).toEqual({
+    expect(
+      await waitForSelector(
+        toolInput({ name: "wait_for_selector", input: { selector: "#a" } }),
+      ),
+    ).toEqual({
       success: false,
       error: "No active tab found",
       durationMs: expect.any(Number),
@@ -50,18 +55,31 @@ describe("waitForSelector", () => {
   });
 
   it('returns the found text, and adds "and visible" when visible is set', async () => {
-    expect(await waitForSelector({ selector: "#a" })).toEqual({
+    expect(
+      await waitForSelector(
+        toolInput({ name: "wait_for_selector", input: { selector: "#a" } }),
+      ),
+    ).toEqual({
       success: true,
       data: "Element '#a' found",
       durationMs: expect.any(Number),
     });
     expect(
-      (await waitForSelector({ selector: "#a", visible: true })).data,
+      (
+        await waitForSelector(
+          toolInput({
+            name: "wait_for_selector",
+            input: { selector: "#a", visible: true },
+          }),
+        )
+      ).data,
     ).toBe("Element '#a' found and visible");
   });
 
   it("defaults the page timeout to 10s and gives CDP 1s more", async () => {
-    await waitForSelector({ selector: "#a" });
+    await waitForSelector(
+      toolInput({ name: "wait_for_selector", input: { selector: "#a" } }),
+    );
 
     const [tabId, method, params, cdpTimeout] =
       cdp.sendCommand.mock.calls[0] ?? [];
@@ -76,8 +94,18 @@ describe("waitForSelector", () => {
   });
 
   it("takes the timeout from the input, and treats 0 as the default", async () => {
-    await waitForSelector({ selector: "#a", timeout: 2500 });
-    await waitForSelector({ selector: "#a", timeout: 0 });
+    await waitForSelector(
+      toolInput({
+        name: "wait_for_selector",
+        input: { selector: "#a", timeout: 2500 },
+      }),
+    );
+    await waitForSelector(
+      toolInput({
+        name: "wait_for_selector",
+        input: { selector: "#a", timeout: 0 },
+      }),
+    );
 
     expect(cdp.sendCommand.mock.calls[0]?.[2]).toHaveProperty(
       "expression",
@@ -88,7 +116,12 @@ describe("waitForSelector", () => {
   });
 
   it("caps the timeout at 30s", async () => {
-    await waitForSelector({ selector: "#a", timeout: 120000 });
+    await waitForSelector(
+      toolInput({
+        name: "wait_for_selector",
+        input: { selector: "#a", timeout: 120000 },
+      }),
+    );
 
     expect(cdp.sendCommand.mock.calls[0]?.[2]).toHaveProperty(
       "expression",
@@ -98,7 +131,12 @@ describe("waitForSelector", () => {
   });
 
   it("escapes backslashes and single quotes in the selector", async () => {
-    await waitForSelector({ selector: `a[title='x\\y']` });
+    await waitForSelector(
+      toolInput({
+        name: "wait_for_selector",
+        input: { selector: `a[title='x\\y']` },
+      }),
+    );
 
     expect(cdp.sendCommand.mock.calls[0]?.[2]).toHaveProperty(
       "expression",
@@ -109,8 +147,15 @@ describe("waitForSelector", () => {
   });
 
   it("sets the visibility check from the visible input", async () => {
-    await waitForSelector({ selector: "#a" });
-    await waitForSelector({ selector: "#a", visible: true });
+    await waitForSelector(
+      toolInput({ name: "wait_for_selector", input: { selector: "#a" } }),
+    );
+    await waitForSelector(
+      toolInput({
+        name: "wait_for_selector",
+        input: { selector: "#a", visible: true },
+      }),
+    );
 
     expect(cdp.sendCommand.mock.calls[0]?.[2]).toHaveProperty(
       "expression",
@@ -128,7 +173,11 @@ describe("waitForSelector", () => {
       exceptionDetails: { text: "Uncaught (in promise)" },
     });
 
-    expect(await waitForSelector({ selector: "#a" })).toEqual({
+    expect(
+      await waitForSelector(
+        toolInput({ name: "wait_for_selector", input: { selector: "#a" } }),
+      ),
+    ).toEqual({
       success: false,
       error: "Uncaught (in promise)",
       durationMs: expect.any(Number),
@@ -141,7 +190,11 @@ describe("waitForSelector", () => {
       exceptionDetails: { text: "" },
     });
 
-    expect(await waitForSelector({ selector: "#a" })).toMatchObject({
+    expect(
+      await waitForSelector(
+        toolInput({ name: "wait_for_selector", input: { selector: "#a" } }),
+      ),
+    ).toMatchObject({
       success: false,
       error: "Timeout waiting for selector",
     });
@@ -151,11 +204,19 @@ describe("waitForSelector", () => {
     cdp.sendCommand.mockRejectedValueOnce(new Error("CDP timed out"));
     cdp.sendCommand.mockRejectedValueOnce("boom");
 
-    expect(await waitForSelector({ selector: "#a" })).toMatchObject({
+    expect(
+      await waitForSelector(
+        toolInput({ name: "wait_for_selector", input: { selector: "#a" } }),
+      ),
+    ).toMatchObject({
       success: false,
       error: "CDP timed out",
     });
-    expect(await waitForSelector({ selector: "#a" })).toMatchObject({
+    expect(
+      await waitForSelector(
+        toolInput({ name: "wait_for_selector", input: { selector: "#a" } }),
+      ),
+    ).toMatchObject({
       success: false,
       error: "Failed to wait for selector",
     });
@@ -175,7 +236,11 @@ describe("waitForNavigation", () => {
   it('fails with "No active tab found" and a duration when there is no tab', async () => {
     stubChrome({ tabs: [] });
 
-    expect(await waitForNavigation({})).toEqual({
+    expect(
+      await waitForNavigation(
+        toolInput({ name: "wait_for_navigation", input: {} }),
+      ),
+    ).toEqual({
       success: false,
       error: "No active tab found",
       durationMs: expect.any(Number),
@@ -185,7 +250,11 @@ describe("waitForNavigation", () => {
   it('returns "Page already loaded" when the tab is complete, and removes its listener', async () => {
     const { listeners } = stubChrome({ status: "complete" });
 
-    expect(await waitForNavigation({})).toEqual({
+    expect(
+      await waitForNavigation(
+        toolInput({ name: "wait_for_navigation", input: {} }),
+      ),
+    ).toEqual({
       success: true,
       data: "Page already loaded",
       durationMs: expect.any(Number),
@@ -196,7 +265,9 @@ describe("waitForNavigation", () => {
   it("resolves on a load-complete event for the active tab and removes its listener", async () => {
     const { listeners, onUpdated } = stubChrome();
 
-    const pending = waitForNavigation({});
+    const pending = waitForNavigation(
+      toolInput({ name: "wait_for_navigation", input: {} }),
+    );
     await vi.advanceTimersByTimeAsync(1000);
     expect(listeners.size).toBe(1);
 
@@ -219,7 +290,9 @@ describe("waitForNavigation", () => {
   it("returns the timeout error at the 30s default, and removes its listener", async () => {
     const { listeners, onUpdated } = stubChrome();
 
-    const pending = waitForNavigation({});
+    const pending = waitForNavigation(
+      toolInput({ name: "wait_for_navigation", input: {} }),
+    );
     await vi.advanceTimersByTimeAsync(29_999);
     expect(listeners.size).toBe(1);
     await vi.advanceTimersByTimeAsync(1);
@@ -235,7 +308,9 @@ describe("waitForNavigation", () => {
 
   it("takes the timeout from the input and caps it at 30s", async () => {
     stubChrome();
-    const short = waitForNavigation({ timeout: 500 });
+    const short = waitForNavigation(
+      toolInput({ name: "wait_for_navigation", input: { timeout: 500 } }),
+    );
     await vi.advanceTimersByTimeAsync(500);
     expect(await short).toMatchObject({
       success: false,
@@ -244,7 +319,9 @@ describe("waitForNavigation", () => {
     });
 
     stubChrome();
-    const capped = waitForNavigation({ timeout: 90_000 });
+    const capped = waitForNavigation(
+      toolInput({ name: "wait_for_navigation", input: { timeout: 90_000 } }),
+    );
     await vi.advanceTimersByTimeAsync(30_000);
     expect(await capped).toMatchObject({ success: false, durationMs: 30_000 });
   });
@@ -258,7 +335,11 @@ describe("waitForNavigation", () => {
       },
     });
 
-    expect(await waitForNavigation({})).toMatchObject({
+    expect(
+      await waitForNavigation(
+        toolInput({ name: "wait_for_navigation", input: {} }),
+      ),
+    ).toMatchObject({
       success: false,
       error: "Failed to wait for navigation",
     });
@@ -268,7 +349,11 @@ describe("waitForNavigation", () => {
     const { listeners } = stubChrome();
     vi.mocked(chrome.tabs.get).mockRejectedValue(new Error("tab closed"));
 
-    expect(await waitForNavigation({})).toMatchObject({
+    expect(
+      await waitForNavigation(
+        toolInput({ name: "wait_for_navigation", input: {} }),
+      ),
+    ).toMatchObject({
       success: false,
       error: "tab closed",
     });
@@ -298,17 +383,6 @@ describe("waitForTimeout", () => {
       success: true,
       data: "Waited 1500ms",
       durationMs: 1500,
-    });
-  });
-
-  it("clamps a negative input to 0", async () => {
-    const pending = waitForTimeout({ ms: -50 });
-    await vi.advanceTimersByTimeAsync(0);
-
-    expect(await pending).toEqual({
-      success: true,
-      data: "Waited 0ms",
-      durationMs: 0,
     });
   });
 
@@ -357,7 +431,9 @@ describe('waitForNavigation when the load finishes during the "already loaded" c
   it('reports "Navigation complete" without waiting its timeout, and removes its listener', async () => {
     const { listeners } = stubCheck(["complete"]);
 
-    const pending = waitForNavigation({});
+    const pending = waitForNavigation(
+      toolInput({ name: "wait_for_navigation", input: {} }),
+    );
     let done = false;
     void pending.then(() => (done = true));
     await vi.advanceTimersByTimeAsync(0);
@@ -373,7 +449,9 @@ describe('waitForNavigation when the load finishes during the "already loaded" c
   it("keeps waiting when the tab starts loading again after that load", async () => {
     const { listeners, emit } = stubCheck(["complete", "loading"]);
 
-    const pending = waitForNavigation({});
+    const pending = waitForNavigation(
+      toolInput({ name: "wait_for_navigation", input: {} }),
+    );
     let done = false;
     void pending.then(() => (done = true));
     await vi.advanceTimersByTimeAsync(29_999);

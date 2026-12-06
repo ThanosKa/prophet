@@ -122,8 +122,9 @@ Rules that keep it hitting:
   the API; dropping or editing them breaks the cache and, on every current model,
   the preserved-thinking check.
 - **Same settings for the whole run.** The same `enableThinking` on every request, so
-  `thinking` and `output_config.effort` never change mid-run. Tool order is a fixed
-  array; web search is a server-wide flag. No timestamps or IDs in the system prompt.
+  `thinking` and `output_config.effort` never change mid-run. Tool order is the key
+  order of `TOOL_CATALOGUE`, and `lib/agent/tools.test.ts` pins the tool list's bytes;
+  web search is a server-wide flag. No timestamps or IDs in the system prompt.
 - **Minimums.** Haiku 5.5, Sonnet 5.5 and Opus 5.5 all cache prefixes from 512 tokens,
   so the tools + system breakpoint (~4.4k tokens) caches on every model. Don't pad the prompt.
 - **Verify** with `usage.cache_read_input_tokens` (persisted on `usage_records`); in a

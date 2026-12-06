@@ -11,22 +11,22 @@ import {
   resolveAgentModel,
   agentInitialMessageSchema,
   agentContinueMessageSchema,
-  clickElementInputSchema,
-  fillElementInputSchema,
-  hoverElementInputSchema,
-  navigateInputSchema,
-  scrollPageInputSchema,
-  searchSnapshotInputSchema,
   toolNameSchema,
-  waitForSelectorInputSchema,
-  waitForNavigationInputSchema,
-  waitForTimeoutInputSchema,
-  switchTabInputSchema,
-  closeTabInputSchema,
-  openNewTabInputSchema,
   toolResultSchema,
   toolUseSchema,
 } from "./agent";
+import { TOOL_CATALOGUE, type ToolInput } from "./tool-catalogue";
+
+const clickElementInputSchema = TOOL_CATALOGUE.click_element_by_uid.input;
+const fillElementInputSchema = TOOL_CATALOGUE.fill_element_by_uid.input;
+const hoverElementInputSchema = TOOL_CATALOGUE.hover_element_by_uid.input;
+const navigateInputSchema = TOOL_CATALOGUE.navigate.input;
+const scrollPageInputSchema = TOOL_CATALOGUE.scroll_page.input;
+const searchSnapshotInputSchema = TOOL_CATALOGUE.search_snapshot.input;
+const waitForSelectorInputSchema = TOOL_CATALOGUE.wait_for_selector.input;
+const waitForNavigationInputSchema = TOOL_CATALOGUE.wait_for_navigation.input;
+const waitForTimeoutInputSchema = TOOL_CATALOGUE.wait_for_timeout.input;
+const openNewTabInputSchema = TOOL_CATALOGUE.open_new_tab.input;
 
 describe("agentChatRequestSchema", () => {
   it("validates initial request with userMessage", () => {
@@ -781,41 +781,41 @@ describe("toolUseSchema", () => {
       click_element_by_uid: {
         uid: "Ab12Cd3E",
         doubleClick: false,
-      } satisfies typeof clickElementInputSchema._type,
+      } satisfies ToolInput<"click_element_by_uid">,
       fill_element_by_uid: {
         uid: "Ab12Cd3E",
         value: "test",
-      } satisfies typeof fillElementInputSchema._type,
+      } satisfies ToolInput<"fill_element_by_uid">,
       hover_element_by_uid: {
         uid: "Ab12Cd3E",
-      } satisfies typeof hoverElementInputSchema._type,
+      } satisfies ToolInput<"hover_element_by_uid">,
       navigate: {
         url: "https://example.com",
-      } satisfies typeof navigateInputSchema._type,
+      } satisfies ToolInput<"navigate">,
       scroll_page: {
         direction: "down",
         pixels: 500,
-      } satisfies typeof scrollPageInputSchema._type,
+      } satisfies ToolInput<"scroll_page">,
       search_snapshot: {
         query: "hello",
-      } satisfies typeof searchSnapshotInputSchema._type,
+      } satisfies ToolInput<"search_snapshot">,
       wait_for_selector: {
         selector: "body",
         timeout: 1000,
         visible: false,
-      } satisfies typeof waitForSelectorInputSchema._type,
+      } satisfies ToolInput<"wait_for_selector">,
       wait_for_navigation: {
         timeout: 1000,
-      } satisfies typeof waitForNavigationInputSchema._type,
+      } satisfies ToolInput<"wait_for_navigation">,
       wait_for_timeout: {
         ms: 1,
-      } satisfies typeof waitForTimeoutInputSchema._type,
-      switch_tab: { tabId: 1 } satisfies typeof switchTabInputSchema._type,
-      close_tab: { tabId: 1 } satisfies typeof closeTabInputSchema._type,
+      } satisfies ToolInput<"wait_for_timeout">,
+      switch_tab: { tabId: 1 } satisfies ToolInput<"switch_tab">,
+      close_tab: { tabId: 1 } satisfies ToolInput<"close_tab">,
       open_new_tab: {
         url: "https://example.com",
         active: true,
-      } satisfies typeof openNewTabInputSchema._type,
+      } satisfies ToolInput<"open_new_tab">,
     };
 
     for (const name of toolNameSchema.options) {

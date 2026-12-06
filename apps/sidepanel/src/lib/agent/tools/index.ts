@@ -1,18 +1,9 @@
-import { z } from "zod";
 import {
-  clickElementInputSchema,
-  closeTabInputSchema,
-  fillElementInputSchema,
-  hoverElementInputSchema,
-  navigateInputSchema,
-  openNewTabInputSchema,
-  scrollPageInputSchema,
-  searchSnapshotInputSchema,
-  switchTabInputSchema,
-  waitForNavigationInputSchema,
-  waitForSelectorInputSchema,
-  waitForTimeoutInputSchema,
-} from "@prophet/shared/schemas/agent";
+  TOOL_NAMES,
+  parseToolInput,
+  type ToolInput,
+  type ToolName,
+} from "@prophet/shared/schemas/tool-catalogue";
 import { type ToolExecutionResult } from "@/lib/agent/types";
 import { takeSnapshot, searchSnapshot } from "./snapshot";
 import {
@@ -32,103 +23,47 @@ import {
 import { waitForSelector, waitForNavigation, waitForTimeout } from "./wait";
 import { listTabs, switchTab, closeTab, openNewTab } from "./tabs";
 
-export type ToolExecutor<T = unknown> = (
-  input: T,
-) => Promise<ToolExecutionResult>;
+export type ToolExecutor<T> = (input: T) => Promise<ToolExecutionResult>;
 
-function validated<T>({
-  schema,
-  run,
-}: {
-  schema: z.ZodType<T, z.ZodTypeDef, unknown>;
-  run: ToolExecutor<T>;
-}): ToolExecutor<unknown> {
+const executors: { [Name in ToolName]: ToolExecutor<ToolInput<Name>> } = {
+  take_snapshot: takeSnapshot,
+  search_snapshot: searchSnapshot,
+
+  click_element_by_uid: clickElementByUid,
+  fill_element_by_uid: fillElementByUid,
+  hover_element_by_uid: hoverElementByUid,
+
+  navigate,
+  go_back: goBack,
+  go_forward: goForward,
+  reload_page: reloadPage,
+
+  scroll_page: scrollPage,
+  get_page_content: getPageContent,
+  get_page_info: getPageInfo,
+
+  wait_for_selector: waitForSelector,
+  wait_for_navigation: waitForNavigation,
+  wait_for_timeout: waitForTimeout,
+
+  list_tabs: listTabs,
+  switch_tab: switchTab,
+  close_tab: closeTab,
+  open_new_tab: openNewTab,
+};
+
+function parseThenRun<Name extends ToolName>(
+  name: Name,
+): ToolExecutor<Record<string, unknown>> {
   return async (input) => {
-    const parsed = schema.safeParse(input);
-    if (!parsed.success) {
-      const fields = parsed.error.issues.map(
-        (issue) => `${issue.path.join(".") || "input"}: ${issue.message}`,
-      );
-      return {
-        success: false,
-        error: `Invalid tool input. ${fields.join("; ")}`,
-        durationMs: 0,
-      };
+    const checked = parseToolInput({ name, input });
+    if (!checked.ok) {
+      return { success: false, error: checked.error, durationMs: 0 };
     }
-    return run(parsed.data);
+    return executors[name](checked.input);
   };
 }
 
-function withoutInput(run: ToolExecutor<undefined>): ToolExecutor<unknown> {
-  return () => run(undefined);
-}
-
-export const toolExecutors: Record<string, ToolExecutor<unknown>> = {
-  take_snapshot: takeSnapshot,
-  search_snapshot: validated({
-    schema: searchSnapshotInputSchema,
-    run: searchSnapshot,
-  }),
-
-  click_element_by_uid: validated({
-    schema: clickElementInputSchema,
-    run: clickElementByUid,
-  }),
-  fill_element_by_uid: validated({
-    schema: fillElementInputSchema,
-    run: fillElementByUid,
-  }),
-  hover_element_by_uid: validated({
-    schema: hoverElementInputSchema,
-    run: hoverElementByUid,
-  }),
-
-  navigate: validated({ schema: navigateInputSchema, run: navigate }),
-  go_back: withoutInput(goBack),
-  go_forward: withoutInput(goForward),
-  reload_page: withoutInput(reloadPage),
-
-  scroll_page: validated({ schema: scrollPageInputSchema, run: scrollPage }),
-  get_page_content: withoutInput(getPageContent),
-  get_page_info: withoutInput(getPageInfo),
-
-  wait_for_selector: validated({
-    schema: waitForSelectorInputSchema,
-    run: waitForSelector,
-  }),
-  wait_for_navigation: validated({
-    schema: waitForNavigationInputSchema,
-    run: waitForNavigation,
-  }),
-  wait_for_timeout: validated({
-    schema: waitForTimeoutInputSchema,
-    run: waitForTimeout,
-  }),
-
-  list_tabs: listTabs,
-  switch_tab: validated({ schema: switchTabInputSchema, run: switchTab }),
-  close_tab: validated({ schema: closeTabInputSchema, run: closeTab }),
-  open_new_tab: validated({ schema: openNewTabInputSchema, run: openNewTab }),
-};
-
-export {
-  takeSnapshot,
-  searchSnapshot,
-  clickElementByUid,
-  fillElementByUid,
-  hoverElementByUid,
-  navigate,
-  goBack,
-  goForward,
-  reloadPage,
-  scrollPage,
-  getPageContent,
-  getPageInfo,
-  waitForSelector,
-  waitForNavigation,
-  waitForTimeout,
-  listTabs,
-  switchTab,
-  closeTab,
-  openNewTab,
-};
+export const toolExecutors: Partial<
+  Record<string, ToolExecutor<Record<string, unknown>>>
+> = Object.fromEntries(TOOL_NAMES.map((name) => [name, parseThenRun(name)]));

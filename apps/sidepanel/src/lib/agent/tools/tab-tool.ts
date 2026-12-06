@@ -1,6 +1,7 @@
 import type { ToolExecutionResult } from "@/lib/agent/types";
 import type { ToolExecutor } from "./index";
 
+export type NoInput = void | Record<string, unknown>;
 export type ActiveTab = chrome.tabs.Tab & { id: number };
 export type ToolOutcome = { data: unknown } | { error: string };
 
