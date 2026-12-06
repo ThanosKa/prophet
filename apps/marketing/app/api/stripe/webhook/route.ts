@@ -3,16 +3,17 @@ import { headers } from "next/headers";
 import Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
 import { db } from "@/lib/db";
-import {
-  creditPurchases,
-  subscriptionStatusEnum,
-  users,
-} from "@/lib/db/schema";
-import { eq, sql } from "drizzle-orm";
+import { subscriptionStatusEnum, users } from "@/lib/db/schema";
+import { eq } from "drizzle-orm";
 import { logger } from "@/lib/logger";
 import { TIER_CONFIG } from "@/lib/pricing";
 import { invalidateUserTierCache } from "@/lib/cache";
 import { sendPurchaseEmail } from "@/lib/email";
+import {
+  addPurchasedCredits,
+  endSubscriptionCredits,
+  setSubscriptionCredits,
+} from "@/lib/credit-grants";
 
 type SubscriptionStatus = (typeof subscriptionStatusEnum.enumValues)[number];
 
@@ -129,26 +130,21 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
       }
 
       const isFirstDelivery = await db.transaction(async (tx) => {
-        const recorded = await tx
-          .insert(creditPurchases)
-          .values({
-            stripeCheckoutSessionId: session.id,
+        const added = await addPurchasedCredits({
+          store: tx,
+          purchase: {
+            checkoutSessionId: session.id,
             userId,
             credits: creditsToAdd,
-          })
-          .onConflictDoNothing()
-          .returning({ id: creditPurchases.stripeCheckoutSessionId });
-        if (recorded.length === 0) return false;
-
-        await tx
-          .update(users)
-          .set({
-            stripeCustomerId: customerId,
-            purchasedCredits: sql`${users.purchasedCredits} + ${creditsToAdd}`,
-            updatedAt: new Date(),
-          })
-          .where(eq(users.id, userId));
-        return true;
+          },
+        });
+        if (added) {
+          await tx
+            .update(users)
+            .set({ stripeCustomerId: customerId, updatedAt: new Date() })
+            .where(eq(users.id, userId));
+        }
+        return added;
       });
 
       if (!isFirstDelivery) {
@@ -246,11 +242,6 @@ async function handleSubscriptionChange(subscription: Stripe.Subscription) {
   const isFirstSubscription = !user.stripeSubscriptionId;
   const now = new Date();
 
-  const isNewSubscription =
-    status === "active" &&
-    (user.stripeSubscriptionId !== subscription.id ||
-      user.subscriptionStatus === "incomplete");
-
   const shouldPreserveBillingPeriod =
     !isFirstSubscription &&
     user.billingPeriodEnd &&
@@ -263,21 +254,34 @@ async function handleSubscriptionChange(subscription: Stripe.Subscription) {
     ? user.billingPeriodEnd
     : stripeBillingEnd;
 
-  await db
-    .update(users)
-    .set({
-      tier,
-      stripeSubscriptionId: subscription.id,
-      stripePriceId: priceId,
-      subscriptionStatus: status,
-      cancelAtPeriodEnd: subscription.cancel_at_period_end ?? false,
-      creditsIncluded: tierConfig.credits,
-      ...(isNewSubscription && { creditsRemaining: tierConfig.credits }),
-      billingPeriodStart,
-      billingPeriodEnd,
-      updatedAt: new Date(),
-    })
-    .where(eq(users.id, user.id));
+  const isNewSubscription = await db.transaction(async (tx) => {
+    const started =
+      status === "active" &&
+      (await setSubscriptionCredits({
+        store: tx,
+        grant: {
+          kind: "subscription_started",
+          userId: user.id,
+          subscriptionId: subscription.id,
+          credits: tierConfig.credits,
+        },
+      }));
+    await tx
+      .update(users)
+      .set({
+        tier,
+        stripeSubscriptionId: subscription.id,
+        stripePriceId: priceId,
+        subscriptionStatus: status,
+        cancelAtPeriodEnd: subscription.cancel_at_period_end ?? false,
+        creditsIncluded: tierConfig.credits,
+        billingPeriodStart,
+        billingPeriodEnd,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, user.id));
+    return started;
+  });
 
   await invalidateUserTierCache({ userId: user.id });
 
@@ -318,20 +322,22 @@ async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
     return;
   }
 
-  await db
-    .update(users)
-    .set({
-      tier: "free",
-      stripeSubscriptionId: null,
-      stripePriceId: null,
-      subscriptionStatus: null,
-      creditsIncluded: TIER_CONFIG.free.credits,
-      creditsRemaining: sql`least(${users.creditsRemaining}, ${TIER_CONFIG.free.credits})`,
-      billingPeriodStart: null,
-      billingPeriodEnd: null,
-      updatedAt: new Date(),
-    })
-    .where(eq(users.id, user.id));
+  await db.transaction(async (tx) => {
+    await endSubscriptionCredits({ store: tx, userId: user.id });
+    await tx
+      .update(users)
+      .set({
+        tier: "free",
+        stripeSubscriptionId: null,
+        stripePriceId: null,
+        subscriptionStatus: null,
+        creditsIncluded: TIER_CONFIG.free.credits,
+        billingPeriodStart: null,
+        billingPeriodEnd: null,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, user.id));
+  });
 
   await invalidateUserTierCache({ userId: user.id });
 
@@ -360,28 +366,26 @@ async function handlePaymentSucceeded(invoice: Stripe.Invoice) {
   }
 
   const invoicePeriodEnd = new Date(invoice.period_end * 1000);
-  const userPeriodEnd = user.billingPeriodEnd;
+  const tierConfig = TIER_CONFIG[user.tier];
+  const billingPeriodStart = new Date(invoice.period_start * 1000);
 
-  if (userPeriodEnd && userPeriodEnd.getTime() === invoicePeriodEnd.getTime()) {
+  const renewed = await setSubscriptionCredits({
+    store: db,
+    grant: {
+      kind: "renewed",
+      userId: user.id,
+      credits: tierConfig.credits,
+      period: { start: billingPeriodStart, end: invoicePeriodEnd },
+    },
+  });
+
+  if (!renewed) {
     logger.info(
       { userId: user.id, periodEnd: invoicePeriodEnd },
       "Credits already reset for this billing period",
     );
     return;
   }
-
-  const tierConfig = TIER_CONFIG[user.tier];
-  const billingPeriodStart = new Date(invoice.period_start * 1000);
-
-  await db
-    .update(users)
-    .set({
-      creditsRemaining: tierConfig.credits,
-      billingPeriodStart,
-      billingPeriodEnd: invoicePeriodEnd,
-      updatedAt: new Date(),
-    })
-    .where(eq(users.id, user.id));
 
   logger.info(
     {
