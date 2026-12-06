@@ -38,9 +38,16 @@ takes any overage from `creditsRemaining` down to 0, then `purchasedCredits` dow
 only the remainder pushes `creditsRemaining` negative. Both are single SQL-expression
 `UPDATE`s that compute the split in SQL.
 
-Stripe webhooks never touch `purchasedCredits` except to add a purchase: renewal and a new
-subscription set `creditsRemaining` to the plan's Credits, plan changes leave it alone, and
-cancellation lapses it to `least(creditsRemaining, Free grant)`.
+Outside a Turn, both balances change only through `apps/marketing/lib/credit-grants.ts`;
+the Clerk webhook, `ensureDbUser` and the Stripe webhook each translate an event into one of
+its four actions. `grantFreeCredits` inserts the user with the Free grant, once (the insert
+does nothing when the row exists). `setSubscriptionCredits` sets `creditsRemaining` to the
+plan's Credits when a subscription starts (only if the row holds another subscription or an
+incomplete one) and at a renewal (only if the invoice's period end differs from the stored
+one). `addPurchasedCredits` adds a purchase to `purchasedCredits` once per checkout session
+(via `credit_purchases`). `endSubscriptionCredits` lapses `creditsRemaining` to
+`least(creditsRemaining, Free grant)` at cancellation. Plan changes leave both balances alone.
+`lib/credit-rules.test.ts` states these rules as tests.
 
 ## Credit Purchases
 
