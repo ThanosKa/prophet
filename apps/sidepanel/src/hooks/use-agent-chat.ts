@@ -6,20 +6,33 @@ import { useAgentStore } from "@/store/agent-store";
 import { useReviewPromptStore } from "@/store/review-prompt-store";
 import { runAgentLoop } from "@/lib/agent/agent-loop";
 import { config } from "@/lib/config";
-import { sendToTab } from "@/lib/extension-messages";
 import { logger } from "@/lib/logger";
-import { isRecord } from "@/lib/utils";
-import { chatAdapter } from "@/lib/agent/chat-adapter";
 import { createMockAdapters } from "@/lib/agent/mock-agent";
 import {
-  USER_FACING_TEXT,
-  describeThrownError,
-  parseErrorDetails,
-  type ErrorInfo,
-} from "@/lib/user-facing-errors";
+  reduceRunView,
+  startRunView,
+  type RunView,
+} from "@/lib/agent/run-view";
+import { sendToTab } from "@/lib/extension-messages";
+import { describeThrownError, type ErrorInfo } from "@/lib/user-facing-errors";
 import type { ImageData } from "@prophet/shared/schemas/agent";
-import type { AgentStatus } from "@prophet/shared/types/agent";
 import type { ToolCallView } from "@/components/chat/tool-call-collapsible";
+
+type Banner = {
+  error: string | null;
+  errorInfo: ErrorInfo | null;
+  retryAfter: number | null;
+  remaining: number | null;
+  notice: string | null;
+};
+
+const NO_BANNER: Banner = {
+  error: null,
+  errorInfo: null,
+  retryAfter: null,
+  remaining: null,
+  notice: null,
+};
 
 async function runGuarded({
   run,
@@ -55,23 +68,14 @@ async function forEachEvent<T>({
 }
 
 export function useAgentChat() {
-  const {
-    addMessage: addLegacyMessage,
-    updateMessage: updateLegacyMessage,
-    setStreaming,
-  } = useChatStore();
+  const { addMessage, updateMessage, setStreaming } = useChatStore();
   const { selectedModel, setContextUsage, enableThinking } = useUIStore();
   const {
     createAbortController,
     abort: abortAgentStore,
     setActive,
   } = useAgentStore();
-  const [error, setError] = useState<string | null>(null);
-  const [errorInfo, setErrorInfo] = useState<ErrorInfo | null>(null);
-  const [retryAfter, setRetryAfter] = useState<number | null>(null);
-  const [remaining, setRemaining] = useState<number | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [status, setStatus] = useState<AgentStatus>("idle");
+  const [banner, setBanner] = useState<Banner>(NO_BANNER);
   const [currentToolCall, setCurrentToolCall] = useState<ToolCallView | null>(
     null,
   );
@@ -82,22 +86,15 @@ export function useAgentChat() {
     onActivated: (activeInfo: chrome.tabs.OnActivatedInfo) => void;
   } | null>(null);
 
-  const clearBanner = () => {
-    setError(null);
-    setErrorInfo(null);
-    setRetryAfter(null);
-    setRemaining(null);
-    setNotice(null);
-  };
-
-  const showError = (message: string) => {
-    clearBanner();
-    setError(message);
-  };
+  const setError = (error: string | null) =>
+    setBanner((b) => ({ ...b, error }));
+  const setNotice = (notice: string | null) =>
+    setBanner((b) => ({ ...b, notice }));
+  const showError = (error: string) => setBanner({ ...NO_BANNER, error });
 
   useMountEffect(() =>
     useChatStore.subscribe((state, prev) => {
-      if (state.activeChatId !== prev.activeChatId) clearBanner();
+      if (state.activeChatId !== prev.activeChatId) setBanner(NO_BANNER);
     }),
   );
 
@@ -119,6 +116,29 @@ export function useAgentChat() {
     });
   };
 
+  const showRunView = ({
+    chatId,
+    prev,
+    next,
+  }: {
+    chatId: string;
+    prev: RunView;
+    next: RunView;
+  }) => {
+    if (next.assistant !== prev.assistant) {
+      updateMessage(chatId, next.assistant.id, next.assistant);
+    }
+    if (next.currentToolCall !== prev.currentToolCall) {
+      setCurrentToolCall(next.currentToolCall);
+    }
+    if (next.contextUsage && next.contextUsage !== prev.contextUsage) {
+      setContextUsage(next.contextUsage);
+    }
+    if (next.notice !== prev.notice) setNotice(next.notice);
+    const { error } = next;
+    if (error && error !== prev.error) setBanner((b) => ({ ...b, ...error }));
+  };
+
   const sendMessage = async (
     chatId: string,
     content: string,
@@ -133,8 +153,7 @@ export function useAgentChat() {
 
     await runGuarded({
       run: async () => {
-        clearBanner();
-        setStatus("submitted");
+        setBanner(NO_BANNER);
         setStreaming(true);
         setCurrentToolCall(null);
 
@@ -177,188 +196,73 @@ export function useAgentChat() {
             overlayListenersRef.current = { onUpdated, onActivated };
           });
 
-        const userMessageId = crypto.randomUUID();
-        const userMessage = chatAdapter.addUserMessage(
-          userMessageId,
-          image ? `${content}\n[Image attached]` : content,
-        );
-
-        addLegacyMessage(chatId, {
-          id: userMessage.id,
+        let view = startRunView({
           chatId,
-          role: "user",
-          content: chatAdapter.getTextContent(userMessage),
-          createdAt: userMessage.createdAt,
+          userMessageId: crypto.randomUUID(),
+          assistantMessageId: crypto.randomUUID(),
+          content,
+          hasImage: Boolean(image),
+          createdAt: new Date(),
         });
-
-        const assistantMessageId = crypto.randomUUID();
-        const assistantMessage =
-          chatAdapter.startAssistantMessage(assistantMessageId);
-
-        addLegacyMessage(chatId, {
-          id: assistantMessage.id,
-          chatId,
-          role: "assistant",
-          content: "",
-          createdAt: assistantMessage.createdAt,
-        });
-
-        const eventStream = runAgentLoop({
-          baseUrl: config.useDevApi
-            ? `${config.apiUrl}/api/agent/chat/dev`
-            : `${config.apiUrl}/api/agent/chat`,
-          chatId,
-          userMessage: content,
-          model: selectedModel,
-          image,
-          signal,
-          enableThinking,
-          ...(config.useMockApi &&
-            createMockAdapters({ userMessage: content, enableThinking })),
-        });
-
-        let finishedCleanly = false;
-        let sawError = false;
-        let truncated = false;
-        let stoppedEarly = false;
+        addMessage(chatId, view.user);
+        addMessage(chatId, view.assistant);
 
         await forEachEvent({
-          stream: eventStream,
+          stream: runAgentLoop({
+            baseUrl: config.useDevApi
+              ? `${config.apiUrl}/api/agent/chat/dev`
+              : `${config.apiUrl}/api/agent/chat`,
+            chatId,
+            userMessage: content,
+            model: selectedModel,
+            image,
+            signal,
+            enableThinking,
+            ...(config.useMockApi &&
+              createMockAdapters({ userMessage: content, enableThinking })),
+          }),
           signal,
           onEvent: (event) => {
-            if (event.type === "output_truncated") {
-              truncated = true;
-              setNotice(
-                event.reducedForBalance
-                  ? USER_FACING_TEXT.truncatedLowBalance
-                  : USER_FACING_TEXT.truncated,
-              );
-              return;
-            }
-
-            if (event.type === "run_notice") {
-              stoppedEarly = true;
-              setNotice(event.message);
-              return;
-            }
-
-            if (
-              event.type === "tool_call_start" &&
-              event.toolCallId &&
-              event.toolName
-            ) {
-              setCurrentToolCall({
-                id: event.toolCallId,
-                name: event.toolName,
-                input: isRecord(event.params) ? event.params : {},
-              });
-            } else if (
-              event.type === "tool_call_complete" ||
-              event.type === "tool_call_error"
-            ) {
-              setCurrentToolCall(null);
-            }
-
-            const changedMessages = chatAdapter.processEvent(event);
-
-            const adapterStatus = chatAdapter.getStatus();
-            if (adapterStatus !== status) {
-              setStatus(adapterStatus);
-            }
-
-            for (const uiMessage of changedMessages) {
-              const toolCalls = chatAdapter.extractToolCalls(uiMessage);
-              updateLegacyMessage(chatId, uiMessage.id, {
-                content: chatAdapter.getTextContent(uiMessage),
-                thinkingContent: uiMessage.thinkingContent,
-                toolCalls: toolCalls.length > 0 ? toolCalls : undefined,
-                parts: uiMessage.parts,
-                inputTokens: uiMessage.inputTokens,
-                outputTokens: uiMessage.outputTokens,
-              });
-            }
-
-            if (event.type === "metrics_update" && event.metrics) {
-              setContextUsage({
-                contextTokens:
-                  event.metrics.inputTokens + event.metrics.outputTokens,
-                contextInputTokens: event.metrics.inputTokens,
-                contextOutputTokens: event.metrics.outputTokens,
-                contextReasoningTokens: 0,
-                contextCachedInputTokens:
-                  event.metrics.cacheReadInputTokens ?? 0,
-              });
-            }
-
-            if (event.type === "done" || event.type === "execution_complete")
-              finishedCleanly = true;
-
-            if (event.type === "error") {
-              sawError = true;
-              const details = parseErrorDetails(event.details);
-              setStatus("error");
-              setError(event.error || USER_FACING_TEXT.generic);
-              setErrorInfo({
-                code: event.code,
-                pricingUrl: details?.pricingUrl,
-                suggestedModel: details?.suggestedModel,
-                suggestDisableThinking: details?.suggestDisableThinking,
-                canUpgrade: details?.canUpgrade,
-              });
-              if (details?.retryAfter !== undefined) {
-                setRetryAfter(details.retryAfter);
-              }
-              if (details?.remaining !== undefined) {
-                setRemaining(details.remaining);
-              }
-            }
+            const next = reduceRunView(view, event);
+            showRunView({ chatId, prev: view, next });
+            view = next;
           },
         });
 
-        if (
-          finishedCleanly &&
-          !sawError &&
-          !truncated &&
-          !stoppedEarly &&
-          !signal.aborted
-        ) {
+        if (view.outcome === "succeeded" && !signal.aborted) {
           void useReviewPromptStore.getState().recordSuccessfulRun();
         }
       },
       onError: (err) => {
         if (!signal.aborted) {
           logger.error("useAgentChat", "Agent run failed:", err);
-          setStatus("error");
           setError(describeThrownError(err));
         }
       },
       onSettled: () => {
-        if (activeRunRef.current === run) {
-          activeRunRef.current = null;
-          setStreaming(false);
-          if (status !== "error") setStatus("idle");
-          setCurrentToolCall(null);
-
-          setActive(false);
-          const lastOverlayTabId = overlayTabIdRef.current;
-          cleanupOverlayListeners();
-          if (lastOverlayTabId) {
-            sendToTab({
-              tabId: lastOverlayTabId,
-              message: { type: "AGENT_INACTIVE" },
-            }).catch(() => {});
-          } else {
-            void chrome.tabs
-              .query({ active: true, currentWindow: true })
-              .then(([tab]) => {
-                if (tab?.id) {
-                  sendToTab({
-                    tabId: tab.id,
-                    message: { type: "AGENT_INACTIVE" },
-                  }).catch(() => {});
-                }
-              });
-          }
+        if (activeRunRef.current !== run) return;
+        activeRunRef.current = null;
+        setStreaming(false);
+        setCurrentToolCall(null);
+        setActive(false);
+        const lastOverlayTabId = overlayTabIdRef.current;
+        cleanupOverlayListeners();
+        if (lastOverlayTabId) {
+          sendToTab({
+            tabId: lastOverlayTabId,
+            message: { type: "AGENT_INACTIVE" },
+          }).catch(() => {});
+        } else {
+          void chrome.tabs
+            .query({ active: true, currentWindow: true })
+            .then(([tab]) => {
+              if (tab?.id) {
+                sendToTab({
+                  tabId: tab.id,
+                  message: { type: "AGENT_INACTIVE" },
+                }).catch(() => {});
+              }
+            });
         }
       },
     });
@@ -368,21 +272,16 @@ export function useAgentChat() {
     setStreaming(false);
     activeRunRef.current?.abort();
     abortAgentStore();
-    chatAdapter.clear();
     setCurrentToolCall(null);
   };
 
   return {
     sendMessage,
     abort,
-    error,
+    ...banner,
     setError,
     showError,
-    errorInfo,
-    notice,
     setNotice,
-    retryAfter,
-    remaining,
     currentToolCall,
   };
 }

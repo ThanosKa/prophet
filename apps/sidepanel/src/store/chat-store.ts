@@ -1,11 +1,6 @@
 import { create } from "zustand";
-import type { Chat, Message } from "@prophet/shared/types";
-import type { MessagePart, ToolPartView } from "@/lib/agent/chat-adapter";
-
-export type StoredMessage = Message & {
-  toolCalls?: ToolPartView[];
-  parts?: MessagePart[];
-};
+import type { Chat } from "@prophet/shared/types";
+import type { StoredMessage } from "@/lib/agent/run-view";
 
 type ChatState = {
   activeChatId: string | null;

@@ -40,7 +40,7 @@
     "local/object-arguments": [
       "error",
       {
-        "allow": ["listener", "onUpdated", "sendMessage"]
+        "allow": ["listener", "onUpdated", "sendMessage", "reduceRunView"]
       }
     ]
   },
