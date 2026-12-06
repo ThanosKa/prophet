@@ -1,7 +1,7 @@
 # Chrome Web Store listing: Prophet (proposed copy)
 
-Why this file exists: the live listing still reads "Your AI-powered assistant right in your browser"
-and has about 143 users. The store listing is the conversion step for every page on
+Why this file exists: the live listing still reads "Your AI-powered assistant right in your browser".
+The store listing is the conversion step for every page on
 prophetchrome.com, so it is the highest-leverage asset to fix.
 
 ## Republishing is required (user step)
