@@ -25,7 +25,7 @@ import {
 import { useStickToBottomContext } from "use-stick-to-bottom";
 import { readStoredToolCalls } from "@prophet/shared/schemas/stored-tool-call";
 import { type Message as MessageType } from "@prophet/shared/types";
-import { toolPartView, type MessagePart } from "@/lib/agent/chat-adapter";
+import { toolPartView, type MessagePart } from "@/lib/agent/run-view";
 
 type AgentMessage = {
   toolCalls?: unknown;

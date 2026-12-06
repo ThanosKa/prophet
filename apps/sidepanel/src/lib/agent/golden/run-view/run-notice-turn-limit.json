@@ -1,0 +1,80 @@
+{
+  "end": {
+    "contextUsage": {
+      "contextCachedInputTokens": 0,
+      "contextInputTokens": 0,
+      "contextOutputTokens": 0,
+      "contextReasoningTokens": 0,
+      "contextTokens": 0
+    },
+    "currentToolCall": null,
+    "error": null,
+    "errorInfo": null,
+    "isActive": false,
+    "isStreaming": false,
+    "messages": [
+      {
+        "chatId": "chat-1",
+        "content": "hi",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "role": "user"
+      },
+      {
+        "chatId": "chat-1",
+        "content": "I opened the invoice.",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "parts": [
+          {
+            "text": "I opened the invoice.",
+            "type": "text"
+          }
+        ],
+        "role": "assistant"
+      }
+    ],
+    "notice": "Prophet paused after 20 turns. Send \"continue\" to keep going.",
+    "remaining": null,
+    "retryAfter": null
+  },
+  "mid": {
+    "contextUsage": {
+      "contextCachedInputTokens": 0,
+      "contextInputTokens": 0,
+      "contextOutputTokens": 0,
+      "contextReasoningTokens": 0,
+      "contextTokens": 0
+    },
+    "currentToolCall": null,
+    "error": null,
+    "errorInfo": null,
+    "isActive": true,
+    "isStreaming": true,
+    "messages": [
+      {
+        "chatId": "chat-1",
+        "content": "hi",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "role": "user"
+      },
+      {
+        "chatId": "chat-1",
+        "content": "I opened the invoice.",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "parts": [
+          {
+            "text": "I opened the invoice.",
+            "type": "text"
+          }
+        ],
+        "role": "assistant"
+      }
+    ],
+    "notice": null,
+    "remaining": null,
+    "retryAfter": null
+  }
+}

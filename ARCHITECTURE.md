@@ -307,10 +307,13 @@ apps/
 │   └── src/
 │       ├── background.ts             # Service worker: runs tools, hands out the auth token
 │       ├── content.ts                # Tab overlay with the Stop button
+│       ├── hooks/use-agent-chat.ts   # Starts and stops a Run; writes its view into the stores
 │       └── lib/
 │           ├── extension-messages.ts # Every message between panel, background and content
+│           ├── tab-overlay.ts        # Shows the overlay on the active tab while a Run lasts
 │           └── agent/
 │               ├── agent-loop.ts       # Multi-turn orchestration
+│               ├── run-view.ts         # Pure reducer: Run events → the panel's view of the Run
 │               ├── snapshot-manager.ts  # Accessibility tree
 │               └── tools/              # Tool executors
 │

@@ -1,0 +1,72 @@
+{
+  "end": {
+    "contextUsage": {
+      "contextCachedInputTokens": 40000,
+      "contextInputTokens": 45000,
+      "contextOutputTokens": 200,
+      "contextReasoningTokens": 0,
+      "contextTokens": 45200
+    },
+    "currentToolCall": null,
+    "error": null,
+    "errorInfo": null,
+    "isActive": false,
+    "isStreaming": false,
+    "messages": [
+      {
+        "chatId": "chat-1",
+        "content": "hi",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "role": "user"
+      },
+      {
+        "chatId": "chat-1",
+        "content": "",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "inputTokens": 85000,
+        "outputTokens": 500,
+        "role": "assistant"
+      }
+    ],
+    "notice": null,
+    "remaining": null,
+    "retryAfter": null
+  },
+  "mid": {
+    "contextUsage": {
+      "contextCachedInputTokens": 40000,
+      "contextInputTokens": 45000,
+      "contextOutputTokens": 200,
+      "contextReasoningTokens": 0,
+      "contextTokens": 45200
+    },
+    "currentToolCall": null,
+    "error": null,
+    "errorInfo": null,
+    "isActive": true,
+    "isStreaming": true,
+    "messages": [
+      {
+        "chatId": "chat-1",
+        "content": "hi",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "role": "user"
+      },
+      {
+        "chatId": "chat-1",
+        "content": "",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "inputTokens": 85000,
+        "outputTokens": 500,
+        "role": "assistant"
+      }
+    ],
+    "notice": null,
+    "remaining": null,
+    "retryAfter": null
+  }
+}
