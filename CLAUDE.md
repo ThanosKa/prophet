@@ -22,7 +22,7 @@ Chrome side panel AI agent sold on prepaid credits. pnpm monorepo: a Vite/React 
 - `pnpm dev` starts both apps: marketing and API at `localhost:3000`, extension dev server at `localhost:5173`.
 - Before setting up env vars, seeding, or loading the unpacked extension, read `.claude/docs/setup.md`.
 - Before running the agent without spending Credits (`VITE_USE_DEV_API`), read `.claude/docs/MOCK_MODE_GUIDE.md`. `pnpm test:agent` spends real Anthropic money.
-- `db:migrate`, `db:push`, `db:seed` and `db:seed:reset` write to whatever `DATABASE_URL` points at, and a local `.env.local` can point at production.
+- `db:migrate` and `db:push` write to whatever `DATABASE_URL` points at, and a local `.env.local` can point at production. `db:seed` and `db:seed:reset` refuse any host but localhost. `docker compose up -d --wait db` starts the local Postgres (`.claude/docs/setup.md`).
 - `pnpm check` (lint, format:check, typecheck, test) is what "done" means; the pre-push hook in `.githooks/` runs it before every push (`pnpm install` turns the hook on).
 - CI (`.github/workflows/ci.yml`): a PR into `dev` runs lint, format:check and typecheck; a PR into `main` also runs test and build. Nothing runs on a push.
 - `pnpm build:sidepanel` builds the extension in Vite development mode; `pnpm -F @prophet/sidepanel build:prod` builds it in production mode.

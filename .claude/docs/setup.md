@@ -37,10 +37,12 @@ cp apps/sidepanel/.env.example apps/sidepanel/.env.local
 ## 4. Initialize Database
 
 ```bash
+docker compose up -d --wait db   # local Postgres 17 (compose.yaml) on 127.0.0.1:54329, the DATABASE_URL in apps/marketing/.env.example
 pnpm db:migrate
+pnpm -F @prophet/marketing db:seed
 ```
 
-`pnpm -F @prophet/marketing db:seed` / `db:seed:reset` refuse `NODE_ENV=production` but write to whatever `DATABASE_URL` points at, and a local `.env.local` can point at the prod database. Confirm the target before running either.
+`db:migrate` writes to whatever `DATABASE_URL` points at, and a local `.env.local` can point at the prod database: confirm the target first. `db:seed` and `db:seed:reset` refuse any host but `localhost` or `127.0.0.1`. The seed creates users on Free, Subscription and Purchased credits (`seed_free`, `seed_subscription`, `seed_purchased`), a chat with a Run record, and an open Hold on `seed_subscription`. `docker compose down` stops the database; `down -v` also deletes its data.
 
 ## 5. Start Development
 
