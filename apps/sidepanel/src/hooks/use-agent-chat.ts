@@ -6,6 +6,7 @@ import { useAgentStore } from "@/store/agent-store";
 import { useReviewPromptStore } from "@/store/review-prompt-store";
 import { runAgentLoop } from "@/lib/agent/agent-loop";
 import { config } from "@/lib/config";
+import { sendToTab } from "@/lib/extension-messages";
 import { logger } from "@/lib/logger";
 import { isRecord } from "@/lib/utils";
 import { chatAdapter } from "@/lib/agent/chat-adapter";
@@ -17,13 +18,8 @@ import {
   type ErrorInfo,
 } from "@/lib/user-facing-errors";
 import type { ImageData } from "@prophet/shared/schemas/agent";
-import type { Message } from "@prophet/shared/types";
 import type { AgentStatus } from "@prophet/shared/types/agent";
 import type { ToolCallView } from "@/components/chat/tool-call-collapsible";
-
-export type AgentMessage = {
-  streamingContent?: string;
-} & Message;
 
 async function runGuarded({
   run,
@@ -69,7 +65,6 @@ export function useAgentChat() {
     createAbortController,
     abort: abortAgentStore,
     setActive,
-    clearActions,
   } = useAgentStore();
   const [error, setError] = useState<string | null>(null);
   const [errorInfo, setErrorInfo] = useState<ErrorInfo | null>(null);
@@ -117,11 +112,9 @@ export function useAgentChat() {
   };
 
   const sendAgentActiveToTab = (tabId: number) => {
-    chrome.tabs.sendMessage(tabId, { type: "AGENT_ACTIVE" }).catch(() => {
+    sendToTab({ tabId, message: { type: "AGENT_ACTIVE" } }).catch(() => {
       setTimeout(() => {
-        chrome.tabs
-          .sendMessage(tabId, { type: "AGENT_ACTIVE" })
-          .catch(() => {});
+        sendToTab({ tabId, message: { type: "AGENT_ACTIVE" } }).catch(() => {});
       }, 250);
     });
   };
@@ -144,7 +137,6 @@ export function useAgentChat() {
         setStatus("submitted");
         setStreaming(true);
         setCurrentToolCall(null);
-        clearActions();
 
         cleanupOverlayListeners();
 
@@ -171,9 +163,10 @@ export function useAgentChat() {
               overlayTabIdRef.current = activeInfo.tabId;
 
               if (prevTabId && prevTabId !== activeInfo.tabId) {
-                chrome.tabs
-                  .sendMessage(prevTabId, { type: "AGENT_INACTIVE" })
-                  .catch(() => {});
+                sendToTab({
+                  tabId: prevTabId,
+                  message: { type: "AGENT_INACTIVE" },
+                }).catch(() => {});
               }
 
               sendAgentActiveToTab(activeInfo.tabId);
@@ -350,17 +343,19 @@ export function useAgentChat() {
           const lastOverlayTabId = overlayTabIdRef.current;
           cleanupOverlayListeners();
           if (lastOverlayTabId) {
-            chrome.tabs
-              .sendMessage(lastOverlayTabId, { type: "AGENT_INACTIVE" })
-              .catch(() => {});
+            sendToTab({
+              tabId: lastOverlayTabId,
+              message: { type: "AGENT_INACTIVE" },
+            }).catch(() => {});
           } else {
             void chrome.tabs
               .query({ active: true, currentWindow: true })
               .then(([tab]) => {
                 if (tab?.id) {
-                  chrome.tabs
-                    .sendMessage(tab.id, { type: "AGENT_INACTIVE" })
-                    .catch(() => {});
+                  sendToTab({
+                    tabId: tab.id,
+                    message: { type: "AGENT_INACTIVE" },
+                  }).catch(() => {});
                 }
               });
           }

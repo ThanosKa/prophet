@@ -27,10 +27,10 @@ Prophet is a Chrome extension that enables AI-powered browser automation. Unlike
 │  └───────────────────────┬─────────────────────────────────────┘│
 │                          │                                      │
 │  ┌───────────────────────▼─────────────────────────────────────┐│
-│  │  background-bridge.ts                                       ││
-│  │  • Communicates with Chrome background script               ││
-│  │  • Executes CDP commands (click, type, navigate)            ││
-│  │  • Captures accessibility tree snapshots                    ││
+│  │  extension-messages.ts                                      ││
+│  │  • Every message between panel, background and content      ││
+│  │  • executeToolViaBackground: the background script runs     ││
+│  │    the tool over CDP (click, type, navigate, snapshots)     ││
 │  └─────────────────────────────────────────────────────────────┘│
 └──────────────────────────┬──────────────────────────────────────┘
                            │
@@ -305,10 +305,12 @@ This is why Prophet implements a **custom agent loop** instead of using Claude A
 apps/
 ├── sidepanel/                    # Chrome Extension
 │   └── src/
+│       ├── background.ts             # Service worker: runs tools, hands out the auth token
+│       ├── content.ts                # Tab overlay with the Stop button
 │       └── lib/
+│           ├── extension-messages.ts # Every message between panel, background and content
 │           └── agent/
 │               ├── agent-loop.ts       # Multi-turn orchestration
-│               ├── background-bridge.ts # CDP communication
 │               ├── snapshot-manager.ts  # Accessibility tree
 │               └── tools/              # Tool executors
 │

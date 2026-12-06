@@ -2,12 +2,9 @@ import { create } from "zustand";
 
 type AgentState = {
   isActive: boolean;
-  actions: string[];
   abortController: AbortController | null;
 
   setActive: (active: boolean) => void;
-  addAction: (action: string) => void;
-  clearActions: () => void;
   createAbortController: () => AbortController;
   abort: () => void;
   reset: () => void;
@@ -15,7 +12,6 @@ type AgentState = {
 
 export const useAgentStore = create<AgentState>((set, get) => ({
   isActive: false,
-  actions: [],
   abortController: null,
 
   setActive: (active) => {
@@ -24,13 +20,6 @@ export const useAgentStore = create<AgentState>((set, get) => ({
       get().abort();
     }
   },
-
-  addAction: (action) =>
-    set((state) => ({
-      actions: [...state.actions, action].slice(-10),
-    })),
-
-  clearActions: () => set({ actions: [] }),
 
   createAbortController: () => {
     const controller = new AbortController();
@@ -42,14 +31,13 @@ export const useAgentStore = create<AgentState>((set, get) => ({
     const { abortController } = get();
     if (abortController) {
       abortController.abort();
-      set({ abortController: null, isActive: false, actions: [] });
+      set({ abortController: null, isActive: false });
     }
   },
 
   reset: () =>
     set({
       isActive: false,
-      actions: [],
       abortController: null,
     }),
 }));
