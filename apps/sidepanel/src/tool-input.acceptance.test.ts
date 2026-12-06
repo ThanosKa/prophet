@@ -1,10 +1,7 @@
 import { describe, it, expect, vi, beforeAll } from "vitest";
 import { createFakeChrome } from "./tests/fake-chrome";
-import {
-  runAgentLoop,
-  type TurnEvent,
-  type TurnSource,
-} from "./lib/agent/agent-loop";
+import { type ReadFrame } from "@prophet/shared/schemas/turn-frames";
+import { runAgentLoop, type TurnSource } from "./lib/agent/agent-loop";
 
 const { executorCalls, ran } = vi.hoisted(() => {
   const executorCalls: Array<{ tool: string; input: unknown }> = [];
@@ -184,7 +181,7 @@ async function throughLoop({ tool, input }: Case): Promise<string> {
   const bodies: Array<{
     previousTurns?: Array<{ toolResults: unknown[] }>;
   }> = [];
-  const turns: TurnEvent[][] = [
+  const turns: ReadFrame[][] = [
     [
       {
         type: "tool_use",
