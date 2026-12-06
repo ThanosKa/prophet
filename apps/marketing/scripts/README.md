@@ -4,31 +4,21 @@ Generate fake chat data for testing pagination and UI development.
 
 ## Quick Start
 
-### Step 1: Get Your User ID
-
-1. Sign in to your app in the browser
-2. Open Drizzle Studio: `pnpm db:studio`
-3. Navigate to the `users` table
-4. Copy your Clerk user ID (starts with `user_2...`)
-
-### Step 2: Set Environment Variable
-
-Add to `apps/marketing/.env.local`:
+Seed a local database only: the script refuses any `DATABASE_URL` host but `localhost` or `127.0.0.1`.
 
 ```bash
-# Development only - your Clerk user ID for seeding
-SEED_USER_ID=user_2xxxxxxxxxxxxxxxxx
-```
-
-### Step 3: Run Seed Script
-
-```bash
-# From root directory
+docker compose up -d --wait db                  # from the repo root
+pnpm db:migrate
 pnpm -F @prophet/marketing db:seed
-
-# Or from apps/marketing directory
-pnpm db:seed
 ```
+
+It first creates three users with fixed ids:
+
+- `seed_free`: the Free grant only
+- `seed_subscription`: a Pro plan with Subscription credits, a chat with a Run record (tool calls and a usage record), and an open Hold of 50 Credits
+- `seed_purchased`: the Free grant plus Purchased credits and their `credit_purchases` row
+
+The sample chats below go to `seed_free`, or to `SEED_USER_ID` when it names a user in the database.
 
 This will create:
 
@@ -94,9 +84,9 @@ Edit `apps/marketing/scripts/seed.ts` to:
 
 ## Production Safety
 
-❌ **Cannot run in production** - script checks `NODE_ENV` and exits if production
+❌ **Local only** - script exits when `NODE_ENV` is production or the database host is not `localhost` / `127.0.0.1`
 
-✅ **Only affects SEED_USER_ID** - other users' data is untouched
+✅ **Only affects the seed users and SEED_USER_ID** - other users' data is untouched
 
 ✅ **Idempotent** - running multiple times deletes old seed data first
 
@@ -105,17 +95,19 @@ Edit `apps/marketing/scripts/seed.ts` to:
 ```bash
 $ pnpm db:seed
 
+✅ Fixture users: Free, Subscription and Purchased credits
+✅ seed_subscription: a chat with a Run record, and an open Hold of 50 Credits
 🌱 Starting seed...
-📝 Seeding for user: user_2yABCDEFGHIJKLMNOP
-🧹 Cleaning up existing seed data...
-✅ Created chat: Building a React App
-✅ Created chat: TypeScript Best Practices
-✅ Created chat: API Design Patterns
-✅ Created chat: Database Performance
-✅ Created chat: Testing Strategies
+📍 User: free@seed.local (seed_free)
+🧹 Cleaning up existing data...
+✅ Created: Building a React App (60 messages)
+✅ Created: TypeScript Best Practices (80 messages)
+✅ Created: API Design Patterns (100 messages)
+✅ Created: Database Performance (50 messages)
+✅ Created: Testing Strategies (70 messages)
 
 ✨ Seed complete!
 📊 Created 25 chats and 360 messages
 
-💡 To remove seed data, run: pnpm db:seed:reset
+💡 To remove seed data: pnpm db:seed:reset
 ```
