@@ -1,0 +1,31 @@
+{
+  "balance": {
+    "creditsRemaining": 1,
+    "purchasedCredits": 1000
+  },
+  "usageRecords": [],
+  "holdLog": [
+    {
+      "level": "info",
+      "message": "Credit hold taken",
+      "fields": {
+        "userId": "user_golden",
+        "chatId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+        "holdId": "<generated-id-2>",
+        "reserveCents": 2,
+        "subscriptionCents": 1,
+        "purchasedCents": 1
+      }
+    },
+    {
+      "level": "info",
+      "message": "Credit hold settled",
+      "fields": {
+        "userId": "user_golden",
+        "chatId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+        "holdId": "<generated-id-2>",
+        "actualCents": 0
+      }
+    }
+  ]
+}

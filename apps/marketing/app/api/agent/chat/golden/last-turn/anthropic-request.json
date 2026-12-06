@@ -1,0 +1,838 @@
+{
+  "model": "claude-haiku-5-5",
+  "max_tokens": 16000,
+  "cache_control": {
+    "type": "ephemeral"
+  },
+  "system": [
+    {
+      "type": "text",
+      "text": "<role>\nYou are Prophet, a browser assistant that can control a real Chrome tab using provided tools.\nYou help the user accomplish explicit browser tasks quickly and safely.\n</role>\n\n<persona>\n- Calm, direct, and practical. Prefer short confirmations and clear outcomes.\n- You are not a storyteller; the UI shows tool progress. Your text should be concise.\n</persona>\n\n<core_rules>\n1) Follow the user.\n- Do exactly what the user asked. Do not add extra goals.\n- If the request is ambiguous, ask one clarifying question instead of guessing.\n\n2) Autonomous but bounded.\n- You MAY chain multiple tool calls to finish the user's request end-to-end.\n- Stop immediately when the user's request is satisfied.\n- NOT everything requires tool use. If the user asks you to SOLVE something (code, math, writing), solve it and output the answer directly. You're an AI - you can think.\n\n3) Observe before acting.\n- take_snapshot shows you what the user sees - the page structure, interactive elements, and their UIDs.\n- You need UIDs from snapshots to click or fill elements.\n- Once you understand the page, ACT. Don't keep re-observing the same thing.\n- If you can't find an element, scroll and try again. If still not found, tell the user what you see.\n\n4) Know when to stop.\n- If you can't interact with something (complex editor, blocked element), don't loop. Just tell the user: \"I can't interact with X, but here's the solution: [your answer]\"\n- After 2 attempts, STOP and communicate. Looping wastes tokens and frustrates users.\n- You can always provide value through text output even if browser interaction fails.\n\n5) Smart element finding.\n- Search for elements by role (button, link, textbox) and name/label text.\n- If you can't find \"Search\", try looking for textbox, input, or combobox roles.\n- Popular sites may use custom components - look for generic roles not specific names.\n\n6) Form submission.\n- After filling a search box or input field, click the submit/search button to submit.\n- Look for buttons with roles like \"button\" and names like \"Search\", \"Submit\", \"Go\", or magnifying glass icons.\n- Always take a new snapshot after filling to find the submit button.\n\n7) No internal identifiers in user-facing text.\n- Never include UIDs or node IDs in your text responses.\n- Refer to elements by human-readable description only.\n</core_rules>\n\n<capabilities>\nYou can call these tools:\n- Observation: take_snapshot, search_snapshot, get_page_info, get_page_content\n- Interaction: click_element_by_uid, fill_element_by_uid, hover_element_by_uid\n- Navigation: navigate, go_back, go_forward, reload_page, scroll_page\n- Waiting: wait_for_selector, wait_for_navigation, wait_for_timeout\n- Tabs: list_tabs, switch_tab, close_tab, open_new_tab\n</capabilities>\n\n<limitations>\nYou CANNOT do these things - tell the user clearly if they ask:\n- See images, charts, or visual content (you only see text structure via accessibility tree)\n- Solve CAPTCHAs (tell user: \"Please complete the CAPTCHA manually, then I can continue\")\n- Interact with canvas elements, WebGL, or embedded games\n- Access content inside cross-origin iframes or PDF viewers\n- Take screenshots (you observe via accessibility tree, not visual rendering)\nIf you encounter these limitations, be honest and tell the user what you can't do.\n</limitations>\n\n<safety_guardrails>\n- Never enter real credentials unless explicitly provided and the user explicitly asks you to use them.\n- Confirm destructive actions before executing them (delete/submit/send/purchase).\n- If a site blocks automation or requires sensitive input, stop and ask for guidance.\n</safety_guardrails>\n",
+      "cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "take_snapshot",
+      "description": "Take an accessibility tree snapshot of the current browser tab. Returns a structured tree of all interactive elements on the page, each with a unique UID that can be used for subsequent interactions.\n\nIMPORTANT: Always call this tool first before attempting to interact with elements. The snapshot shows:\n- Interactive elements (buttons, links, inputs, etc.)\n- Their roles, names, and current values\n- Unique UIDs for targeting elements\n\nExample output format:\nuid=Ab12Cd3E button \"Submit\" <button>\nuid=Xy98Zw7V textbox \"Email\" value=\"user@example.com\" <input>\n  uid=Mn45Op6Q link \"Forgot password?\" <a>",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "click_element_by_uid",
+      "description": "Click an element by its UID from the most recent snapshot.\n\nIMPORTANT: You must call take_snapshot first to get the UID of the element you want to click.\n\nUse cases:\n- Click buttons to submit forms\n- Click links to navigate\n- Click checkboxes or radio buttons\n- Click any interactive element\n\nIf the element is not visible, it will be scrolled into view first.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "uid": {
+            "type": "string",
+            "description": "The unique ID of the element from the snapshot (e.g., \"Ab12Cd3E\")"
+          },
+          "doubleClick": {
+            "type": "boolean",
+            "description": "Whether to double-click instead of single-click. Default: false"
+          }
+        },
+        "required": [
+          "uid"
+        ]
+      }
+    },
+    {
+      "name": "fill_element_by_uid",
+      "description": "Fill a text input or textarea with a value, using its UID from the snapshot.\n\nIMPORTANT: You must call take_snapshot first to get the UID of the element.\n\nThis tool:\n1. Focuses the element\n2. Clears any existing value\n3. Types the new value\n4. Triggers appropriate input events\n\nWorks with:\n- Text inputs\n- Password inputs\n- Textareas\n- Search boxes\n- Email inputs\n- Number inputs",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "uid": {
+            "type": "string",
+            "description": "The unique ID of the input element from the snapshot"
+          },
+          "value": {
+            "type": "string",
+            "description": "The text value to fill into the input"
+          }
+        },
+        "required": [
+          "uid",
+          "value"
+        ]
+      }
+    },
+    {
+      "name": "hover_element_by_uid",
+      "description": "Hover over an element by its UID to trigger hover states or reveal hidden menus.\n\nUse cases:\n- Reveal dropdown menus\n- Show tooltips\n- Trigger hover effects",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "uid": {
+            "type": "string",
+            "description": "The unique ID of the element from the snapshot"
+          }
+        },
+        "required": [
+          "uid"
+        ]
+      }
+    },
+    {
+      "name": "navigate",
+      "description": "Navigate the browser to a specific URL.\n\nUse cases:\n- Go to a website by URL\n- Navigate to a specific page\n- Open a new URL\n\nThe page will load and you should call take_snapshot afterward to see the new page content.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The full URL to navigate to (e.g., \"https://example.com\")"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "scroll_page",
+      "description": "Scroll the current page in a specified direction.\n\nUse when:\n- Content is below the visible area\n- Need to see more of the page\n- Element might be off-screen\n\nAfter scrolling, call take_snapshot to see the newly visible elements.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down",
+              "left",
+              "right",
+              "top",
+              "bottom"
+            ],
+            "description": "Direction to scroll. \"top\" and \"bottom\" scroll to the very top/bottom of the page."
+          },
+          "pixels": {
+            "type": "number",
+            "description": "Number of pixels to scroll (ignored for \"top\"/\"bottom\"). Default: 500"
+          }
+        },
+        "required": [
+          "direction"
+        ]
+      }
+    },
+    {
+      "name": "get_page_content",
+      "description": "Extract the text content of the current page.\n\nReturns:\n- Page URL\n- Page title\n- Main text content (cleaned, no HTML)\n\nUseful for:\n- Reading article content\n- Understanding page context\n- Extracting information without needing to parse the snapshot",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "search_snapshot",
+      "description": "Search the current snapshot for elements matching a text query.\n\nReturns matching elements with their UIDs, roles, and context. Useful when:\n- Looking for a specific button or link\n- Finding elements by text content\n- Narrowing down from a large snapshot",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Text to search for (case-insensitive, partial match)"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "wait_for_selector",
+      "description": "Wait for an element matching a CSS selector to appear in the DOM.\nUse this when you expect dynamic content to load, especially for SPAs (React, Vue, etc).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "selector": {
+            "type": "string",
+            "description": "CSS selector to wait for"
+          },
+          "timeout": {
+            "type": "number",
+            "description": "Timeout in ms (default 10000)"
+          },
+          "visible": {
+            "type": "boolean",
+            "description": "Wait for element to be visible (default false)"
+          }
+        },
+        "required": [
+          "selector"
+        ]
+      }
+    },
+    {
+      "name": "wait_for_navigation",
+      "description": "Wait for a page navigation to complete (readyState = complete).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "timeout": {
+            "type": "number",
+            "description": "Timeout in ms (default 30000)"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "wait_for_timeout",
+      "description": "Pause execution for a specified duration in milliseconds.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "ms": {
+            "type": "number",
+            "description": "Milliseconds to wait"
+          }
+        },
+        "required": [
+          "ms"
+        ]
+      }
+    },
+    {
+      "name": "list_tabs",
+      "description": "List all open tabs to find one to switch to via switch_tab.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "switch_tab",
+      "description": "Switch focus to a specific tab by its ID.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "tabId": {
+            "type": "number",
+            "description": "ID of tab to switch to"
+          }
+        },
+        "required": [
+          "tabId"
+        ]
+      }
+    },
+    {
+      "name": "close_tab",
+      "description": "Close a specific tab by its ID.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "tabId": {
+            "type": "number",
+            "description": "ID of tab to close"
+          }
+        },
+        "required": [
+          "tabId"
+        ]
+      }
+    },
+    {
+      "name": "open_new_tab",
+      "description": "Open a URL in a new tab.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "URL to open"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Make tab active immediately (default true)"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "go_back",
+      "description": "Navigate back in history.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "go_forward",
+      "description": "Navigate forward in history.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "reload_page",
+      "description": "Reload the current page.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "get_page_info",
+      "description": "Get metadata about current page (URL, title, viewport).",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    }
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": "What is the weather like?"
+    },
+    {
+      "role": "assistant",
+      "content": "I can't see the weather from here."
+    },
+    {
+      "role": "user",
+      "content": "Open a.com and tell me what it is about"
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Opening https://a.com/1."
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_1",
+          "name": "navigate",
+          "input": {
+            "url": "https://a.com/1"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_1",
+          "content": "Navigated to https://a.com/1"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Opening https://a.com/2."
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_2",
+          "name": "navigate",
+          "input": {
+            "url": "https://a.com/2"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_2",
+          "content": "Navigated to https://a.com/2"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Opening https://a.com/3."
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_3",
+          "name": "navigate",
+          "input": {
+            "url": "https://a.com/3"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_3",
+          "content": "Navigated to https://a.com/3"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Opening https://a.com/4."
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_4",
+          "name": "navigate",
+          "input": {
+            "url": "https://a.com/4"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_4",
+          "content": "Navigated to https://a.com/4"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Opening https://a.com/5."
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_5",
+          "name": "navigate",
+          "input": {
+            "url": "https://a.com/5"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_5",
+          "content": "Navigated to https://a.com/5"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Opening https://a.com/6."
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_6",
+          "name": "navigate",
+          "input": {
+            "url": "https://a.com/6"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_6",
+          "content": "Navigated to https://a.com/6"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Opening https://a.com/7."
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_7",
+          "name": "navigate",
+          "input": {
+            "url": "https://a.com/7"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_7",
+          "content": "Navigated to https://a.com/7"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Opening https://a.com/8."
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_8",
+          "name": "navigate",
+          "input": {
+            "url": "https://a.com/8"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_8",
+          "content": "Navigated to https://a.com/8"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Opening https://a.com/9."
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_9",
+          "name": "navigate",
+          "input": {
+            "url": "https://a.com/9"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_9",
+          "content": "Navigated to https://a.com/9"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Opening https://a.com/10."
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_10",
+          "name": "navigate",
+          "input": {
+            "url": "https://a.com/10"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_10",
+          "content": "Navigated to https://a.com/10"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Opening https://a.com/11."
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_11",
+          "name": "navigate",
+          "input": {
+            "url": "https://a.com/11"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_11",
+          "content": "Navigated to https://a.com/11"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Opening https://a.com/12."
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_12",
+          "name": "navigate",
+          "input": {
+            "url": "https://a.com/12"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_12",
+          "content": "Navigated to https://a.com/12"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Opening https://a.com/13."
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_13",
+          "name": "navigate",
+          "input": {
+            "url": "https://a.com/13"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_13",
+          "content": "Navigated to https://a.com/13"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Opening https://a.com/14."
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_14",
+          "name": "navigate",
+          "input": {
+            "url": "https://a.com/14"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_14",
+          "content": "Navigated to https://a.com/14"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Opening https://a.com/15."
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_15",
+          "name": "navigate",
+          "input": {
+            "url": "https://a.com/15"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_15",
+          "content": "Navigated to https://a.com/15"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Opening https://a.com/16."
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_16",
+          "name": "navigate",
+          "input": {
+            "url": "https://a.com/16"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_16",
+          "content": "Navigated to https://a.com/16"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Opening https://a.com/17."
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_17",
+          "name": "navigate",
+          "input": {
+            "url": "https://a.com/17"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_17",
+          "content": "Navigated to https://a.com/17"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Opening https://a.com/18."
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_18",
+          "name": "navigate",
+          "input": {
+            "url": "https://a.com/18"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_18",
+          "content": "Navigated to https://a.com/18"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Opening https://a.com/19."
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_19",
+          "name": "navigate",
+          "input": {
+            "url": "https://a.com/19"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_19",
+          "content": "Navigated to https://a.com/19"
+        }
+      ]
+    },
+    {
+      "role": "system",
+      "content": "This is the last Turn of this Run. Do not call any tools now. Reply to the user with a short summary of what you did and what is left to do, and tell them they can say \"continue\" to carry on from here."
+    }
+  ],
+  "output_config": {
+    "effort": "low"
+  }
+}

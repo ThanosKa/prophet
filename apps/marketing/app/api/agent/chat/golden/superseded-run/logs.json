@@ -1,0 +1,27 @@
+[
+  {
+    "level": "debug",
+    "calls": []
+  },
+  {
+    "level": "info",
+    "calls": [
+      {
+        "message": "Continuation of a superseded Run",
+        "fields": {
+          "userId": "user_golden",
+          "chatId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+          "runId": "11111111-1111-4111-8111-111111111111"
+        }
+      }
+    ]
+  },
+  {
+    "level": "warn",
+    "calls": []
+  },
+  {
+    "level": "error",
+    "calls": []
+  }
+]

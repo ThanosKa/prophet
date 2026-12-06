@@ -1,0 +1,52 @@
+{
+  "messages": [
+    {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "role": "user",
+      "content": "What is the weather like?",
+      "model": null,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costCents": 0,
+      "toolCalls": null
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222222",
+      "role": "assistant",
+      "content": "I can't see the weather from here.",
+      "model": "claude-haiku-5-5",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costCents": 0,
+      "toolCalls": null
+    },
+    {
+      "id": "<generated-id-1>",
+      "role": "user",
+      "content": "Open a.com and tell me what it is about",
+      "model": null,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costCents": 0,
+      "toolCalls": null
+    },
+    {
+      "id": "<generated-id-2>",
+      "role": "assistant",
+      "content": "a.com is an example site.",
+      "model": "claude-haiku-5-5",
+      "inputTokens": 1000,
+      "outputTokens": 50,
+      "costCents": 1,
+      "toolCalls": null
+    }
+  ],
+  "chat": {
+    "contextTokens": 1050,
+    "contextInputTokens": 1000,
+    "contextOutputTokens": 50,
+    "contextReasoningTokens": 0,
+    "contextCachedInputTokens": 0,
+    "touched": true
+  }
+}

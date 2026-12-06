@@ -1,0 +1,41 @@
+{
+  "balance": {
+    "creditsRemaining": 0,
+    "purchasedCredits": 1000
+  },
+  "usageRecords": [
+    {
+      "userId": "user_golden",
+      "inputTokens": 1000,
+      "cacheCreationInputTokens": 0,
+      "cacheReadInputTokens": 0,
+      "outputTokens": 10,
+      "costCents": 1,
+      "model": "claude-haiku-5-5"
+    }
+  ],
+  "holdLog": [
+    {
+      "level": "info",
+      "message": "Credit hold taken",
+      "fields": {
+        "userId": "user_golden",
+        "chatId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+        "holdId": "<generated-id-3>",
+        "reserveCents": 2,
+        "subscriptionCents": 1,
+        "purchasedCents": 1
+      }
+    },
+    {
+      "level": "info",
+      "message": "Credit hold settled",
+      "fields": {
+        "userId": "user_golden",
+        "chatId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+        "holdId": "<generated-id-3>",
+        "actualCents": 1
+      }
+    }
+  ]
+}
