@@ -126,7 +126,9 @@ usageRecords {
 
 ## Migrations
 
-- The production migration journal (`drizzle.__drizzle_migrations`) is complete: it records every migration in `lib/db/migrations/meta/_journal.json` (0000-0007, fixed on 2026-10-08; 0008 repairs Free users created without included Credits and is run on production before it merges).
-- A schema change goes through `db:generate`, then `db:migrate` against production, before the code is deployed. Production is the Cloudflare Worker and merging to `main` deploys it, so code that needs a column must never reach `main` before its migration. The deploy workflow stops when migration files changed; after migrating, press Run workflow. A hand `cf deploy` can ship any checkout: migrate first.
+- The production migration journal (`drizzle.__drizzle_migrations`) is complete: it records every migration in `lib/db/migrations/meta/_journal.json` (0000-0007, fixed on 2026-10-08; 0008 was applied on production before the deploy workflow migrated).
+- A schema change goes through `db:generate` and `db:migrate` against the local database (`.claude/docs/setup.md`). On production the deploy workflow applies it: on every push to `main` (and on Run workflow) its `migrate` job waits for an Approve on the `production` Environment, lists the pending files, backs the database up (encrypted artifact, 7 days), rehearses the migrations on a restored copy, applies them, and only then the `deploy` job ships the code. `apps/marketing/scripts/deploy-migrate.sh` holds those steps and runs the same against any `DATABASE_URL`.
+- Write every migration expand/contract: add the new shape first, and drop the old one only in a later migration, once no deployed code reads it. The previous Worker keeps serving while the migration applies, so it must still work against the new schema. A hand `cf deploy` skips the migrate job: run it first.
+- The backup passphrase is the `BACKUP_PASSPHRASE` secret of the `production` Environment. To restore: download the artifact, `gpg --decrypt` it with that passphrase, then `pg_restore --clean --if-exists --no-owner --no-privileges` (schemas `public` and `drizzle`).
 - Nobody runs `db:push` against production. It changes the schema without recording a journal row, which is how the journal drifted.
 - SQL files that were never in the journal live in `docs/db/legacy-sql/` for reference only.
