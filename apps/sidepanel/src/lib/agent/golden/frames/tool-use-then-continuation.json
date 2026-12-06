@@ -1,0 +1,283 @@
+{
+  "asServed": {
+    "events": [
+      {
+        "type": "session_created",
+        "sessionId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f"
+      },
+      {
+        "type": "content_delta",
+        "delta": "Opening both tabs."
+      },
+      {
+        "type": "metrics_update",
+        "metrics": {
+          "inputTokens": 1000,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 0,
+          "outputTokens": 50,
+          "costCents": 1
+        }
+      },
+      {
+        "type": "tool_call_start",
+        "toolName": "navigate",
+        "params": {
+          "url": "https://a.com"
+        },
+        "toolCallId": "toolu_a"
+      },
+      {
+        "type": "tool_call_complete",
+        "toolName": "navigate",
+        "result": "uid=1 button \"Send\"",
+        "toolCallId": "toolu_a"
+      },
+      {
+        "type": "tool_call_start",
+        "toolName": "take_snapshot",
+        "params": {},
+        "toolCallId": "toolu_b"
+      },
+      {
+        "type": "tool_call_complete",
+        "toolName": "take_snapshot",
+        "result": "uid=1 button \"Send\"",
+        "toolCallId": "toolu_b"
+      },
+      {
+        "type": "session_created",
+        "sessionId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f"
+      },
+      {
+        "type": "content_delta",
+        "delta": "a.com is an example site."
+      },
+      {
+        "type": "metrics_update",
+        "metrics": {
+          "inputTokens": 1000,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 0,
+          "outputTokens": 50,
+          "costCents": 1
+        }
+      },
+      {
+        "type": "execution_complete",
+        "finalOutput": "a.com is an example site.",
+        "metrics": {
+          "inputTokens": 1000,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 0,
+          "outputTokens": 50,
+          "costCents": 1,
+          "webSearchRequests": 0,
+          "webSearchCostCents": 0
+        }
+      },
+      {
+        "type": "done",
+        "usage": {
+          "inputTokens": 1000,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 0,
+          "outputTokens": 50,
+          "costCents": 1,
+          "webSearchRequests": 0,
+          "webSearchCostCents": 0
+        }
+      }
+    ],
+    "bodies": [
+      {
+        "chatId": "chat-1",
+        "model": "claude-haiku-5-5",
+        "userMessage": "What is a.com?"
+      },
+      {
+        "chatId": "chat-1",
+        "model": "claude-haiku-5-5",
+        "previousTurns": [
+          {
+            "content": [
+              {
+                "type": "text",
+                "text": "Opening both tabs."
+              },
+              {
+                "type": "tool_use",
+                "id": "toolu_a",
+                "name": "navigate",
+                "input": {
+                  "url": "https://a.com"
+                }
+              },
+              {
+                "type": "tool_use",
+                "id": "toolu_b",
+                "name": "take_snapshot",
+                "input": {}
+              }
+            ],
+            "toolResults": [
+              {
+                "type": "tool_result",
+                "tool_use_id": "toolu_a",
+                "content": "uid=1 button \"Send\"",
+                "is_error": false
+              },
+              {
+                "type": "tool_result",
+                "tool_use_id": "toolu_b",
+                "content": "uid=1 button \"Send\"",
+                "is_error": false
+              }
+            ]
+          }
+        ],
+        "runId": "7b1e2c3d-4f5a-4b6c-8d7e-9f0a1b2c3d4e"
+      }
+    ]
+  },
+  "oldServer": {
+    "events": [
+      {
+        "type": "session_created",
+        "sessionId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f"
+      },
+      {
+        "type": "content_delta",
+        "delta": "Opening both tabs."
+      },
+      {
+        "type": "metrics_update",
+        "metrics": {
+          "inputTokens": 1000,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 0,
+          "outputTokens": 50,
+          "costCents": 1
+        }
+      },
+      {
+        "type": "tool_call_start",
+        "toolName": "navigate",
+        "params": {
+          "url": "https://a.com"
+        },
+        "toolCallId": "toolu_a"
+      },
+      {
+        "type": "tool_call_complete",
+        "toolName": "navigate",
+        "result": "uid=1 button \"Send\"",
+        "toolCallId": "toolu_a"
+      },
+      {
+        "type": "tool_call_start",
+        "toolName": "take_snapshot",
+        "params": {},
+        "toolCallId": "toolu_b"
+      },
+      {
+        "type": "tool_call_complete",
+        "toolName": "take_snapshot",
+        "result": "uid=1 button \"Send\"",
+        "toolCallId": "toolu_b"
+      },
+      {
+        "type": "session_created",
+        "sessionId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f"
+      },
+      {
+        "type": "content_delta",
+        "delta": "a.com is an example site."
+      },
+      {
+        "type": "metrics_update",
+        "metrics": {
+          "inputTokens": 1000,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 0,
+          "outputTokens": 50,
+          "costCents": 1
+        }
+      },
+      {
+        "type": "execution_complete",
+        "finalOutput": "a.com is an example site.",
+        "metrics": {
+          "inputTokens": 1000,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 0,
+          "outputTokens": 50,
+          "costCents": 1,
+          "webSearchRequests": 0,
+          "webSearchCostCents": 0
+        }
+      },
+      {
+        "type": "done",
+        "usage": {
+          "inputTokens": 1000,
+          "cacheCreationInputTokens": 0,
+          "cacheReadInputTokens": 0,
+          "outputTokens": 50,
+          "costCents": 1,
+          "webSearchRequests": 0,
+          "webSearchCostCents": 0
+        }
+      }
+    ],
+    "bodies": [
+      {
+        "chatId": "chat-1",
+        "model": "claude-haiku-5-5",
+        "userMessage": "What is a.com?"
+      },
+      {
+        "chatId": "chat-1",
+        "model": "claude-haiku-5-5",
+        "previousTurns": [
+          {
+            "content": [
+              {
+                "type": "text",
+                "text": "Opening both tabs."
+              },
+              {
+                "type": "tool_use",
+                "id": "toolu_a",
+                "name": "navigate",
+                "input": {
+                  "url": "https://a.com"
+                }
+              },
+              {
+                "type": "tool_use",
+                "id": "toolu_b",
+                "name": "take_snapshot",
+                "input": {}
+              }
+            ],
+            "toolResults": [
+              {
+                "type": "tool_result",
+                "tool_use_id": "toolu_a",
+                "content": "uid=1 button \"Send\"",
+                "is_error": false
+              },
+              {
+                "type": "tool_result",
+                "tool_use_id": "toolu_b",
+                "content": "uid=1 button \"Send\"",
+                "is_error": false
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

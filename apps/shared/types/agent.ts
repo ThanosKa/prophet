@@ -1,8 +1,4 @@
-import type {
-  ToolName,
-  ToolUse,
-  ContentBlock,
-} from "@prophet/shared/schemas/agent";
+import type { ToolName } from "@prophet/shared/schemas/agent";
 
 export type WebSearchSource = {
   url: string;
@@ -101,59 +97,6 @@ export type AgentLoopEvent =
     };
 
 export type AgentEvent = AgentLoopEvent;
-
-export type AgentStreamEvent = {
-  type:
-    | "content_delta"
-    | "thinking_delta"
-    | "tool_use_start"
-    | "tool_use"
-    | "tool_use_complete"
-    | "done"
-    | "error"
-    | "session_created"
-    | "metrics_update"
-    | "execution_complete"
-    | "tool_call_start"
-    | "tool_call_complete"
-    | "tool_call_error"
-    | "web_search_start"
-    | "web_search_results"
-    | "web_search_error"
-    | "citations";
-  content?: string;
-  delta?: string;
-  id?: string;
-  name?: ToolName;
-  toolUse?: ToolUse;
-  error?: string;
-  code?: string;
-  details?: { pricingUrl?: string; retryAfter?: number; remaining?: number };
-  toolUseId?: string;
-  query?: string;
-  sources?: WebSearchSource[];
-  errorCode?: string;
-  citations?: WebSearchCitationRef[];
-  contentBlocks?: ContentBlock[];
-  stopReason?: string | null;
-  usage?: {
-    inputTokens: number;
-    cacheCreationInputTokens?: number;
-    cacheReadInputTokens?: number;
-    outputTokens: number;
-    costCents?: number;
-    webSearchRequests?: number;
-    webSearchCostCents?: number;
-  };
-  metrics?: AgentMetrics;
-  finalOutput?: string;
-  sessionId?: string;
-  toolCallId?: string;
-  toolName?: ToolName;
-  params?: unknown;
-  input?: Record<string, unknown>;
-  result?: unknown;
-};
 
 export type AgentMessage = {
   id: string;

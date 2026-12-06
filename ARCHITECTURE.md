@@ -110,6 +110,14 @@ first Turn and on every continuation that sends it. A continuation sends `runId`
 back; once another panel has started a newer Run in the chat, the server answers
 409 `RUN_SUPERSEDED` before taking a Hold.
 
+Every frame is described once, as `TurnFrame` in
+`apps/shared/schemas/turn-frames.ts`: the server builds its frames as that type,
+and the side panel reads the stream through `readFrames` from the same file. The
+reader is tolerant (ADR-0002): it skips a frame type it does not act on, ignores
+fields it does not know, and drops a field of the wrong type rather than the
+frame. A new field the panel reads changes `TurnFrame` and that frame's reader
+entry, both in that file.
+
 ### 3. Tool Execution (Client-Side)
 
 ```
@@ -333,6 +341,7 @@ apps/
 └── shared/                       # Shared Types
     ├── types/agent.ts            # TypeScript types
     ├── schemas/agent.ts          # Zod validation
+    ├── schemas/turn-frames.ts    # Every SSE frame of a Turn once, and the panel's tolerant reader
     └── schemas/tool-catalogue.ts # Each browser tool once: name, description, input schema
 ```
 

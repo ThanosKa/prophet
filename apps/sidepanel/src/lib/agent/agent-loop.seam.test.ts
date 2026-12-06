@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { MAX_AGENT_TURNS } from "@prophet/shared/schemas/agent";
-import { type AgentStreamEvent } from "@prophet/shared/types/agent";
+import { type ReadFrame } from "@prophet/shared/schemas/turn-frames";
 import {
   runAgentLoop,
   type AgentRunEvent,
@@ -17,17 +17,17 @@ const SNAPSHOT_RESULT: ToolExecutionResult = {
   durationMs: 1,
 };
 
-const toolUse = (id: string): AgentStreamEvent => ({
+const toolUse = (id: string): ReadFrame => ({
   type: "tool_use",
   toolUse: { type: "tool_use", id, name: "take_snapshot", input: {} },
 });
 
-const done = (stopReason: string): AgentStreamEvent => ({
+const done = (stopReason: string): ReadFrame => ({
   type: "done",
   stopReason,
 });
 
-function fakeTurns(planTurn: (turnNumber: number) => AgentStreamEvent[]) {
+function fakeTurns(planTurn: (turnNumber: number) => ReadFrame[]) {
   const bodies: Array<Record<string, unknown>> = [];
   const openTurn: TurnSource = async function* ({ body }) {
     bodies.push(JSON.parse(body));
@@ -153,7 +153,7 @@ describe("runAgentLoop with a fake Turn source and tool runner", () => {
     const lastTurnDone = {
       type: "done" as const,
       stopReason: "end_turn",
-      runEnd: "run_budget",
+      runEnd: "run_budget" as const,
     };
     const { openTurn } = fakeTurns((turn) =>
       turn === 1

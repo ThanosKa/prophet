@@ -76,21 +76,6 @@ export type ApiResponse<T> = {
   code?: string;
 };
 
-export type StreamEvent = {
-  type: "token" | "done" | "error";
-  content?: string;
-  error?: string;
-  usage?: {
-    inputTokens: number;
-    outputTokens: number;
-  };
-};
-
-export type StreamChunk = {
-  event: StreamEvent;
-  timestamp: number;
-};
-
 export type PaginatedResponse<T> = {
   data: T[];
   pagination: {
