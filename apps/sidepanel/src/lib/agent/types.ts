@@ -1,8 +1,3 @@
-import type {
-  ToolCall,
-  AgentLoopEvent as SharedAgentLoopEvent,
-} from "@prophet/shared/types/agent";
-
 export type SnapshotNode = {
   uid: string;
   role: string;
@@ -48,13 +43,6 @@ export type ScrollDirection =
   | "right"
   | "top"
   | "bottom";
-
-export type ScreenshotResult = {
-  base64: string;
-  mimeType: "image/png" | "image/jpeg";
-  width: number;
-  height: number;
-};
 
 export type PageContent = {
   url: string;
@@ -114,7 +102,3 @@ export const SEMANTIC_ROLES = new Set([
   "figure",
   "figcaption",
 ]);
-
-export type { ToolCall };
-
-export type AgentLoopEvent = SharedAgentLoopEvent;

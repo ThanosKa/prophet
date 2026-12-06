@@ -111,37 +111,6 @@ export const toolExecutors: Record<string, ToolExecutor<unknown>> = {
   open_new_tab: validated({ schema: openNewTabInputSchema, run: openNewTab }),
 };
 
-export async function executeTool({
-  toolName,
-  input,
-}: {
-  toolName: string;
-  input: unknown;
-}): Promise<ToolExecutionResult> {
-  const executor = toolExecutors[toolName];
-
-  if (!executor) {
-    return {
-      success: false,
-      error: `Unknown tool: ${toolName}`,
-      durationMs: 0,
-    };
-  }
-
-  try {
-    return await executor(input);
-  } catch (error) {
-    return {
-      success: false,
-      error:
-        error instanceof Error
-          ? error.message
-          : `Failed to execute tool: ${toolName}`,
-      durationMs: 0,
-    };
-  }
-}
-
 export {
   takeSnapshot,
   searchSnapshot,
