@@ -319,9 +319,3 @@ Use this when you expect dynamic content to load, especially for SPAs (React, Vu
     },
   },
 ];
-
-export function getToolByName(name: string): Tool | undefined {
-  return AGENT_TOOLS.find((tool) => tool.name === name);
-}
-
-export const TOOL_NAMES = AGENT_TOOLS.map((tool) => tool.name);
