@@ -320,6 +320,7 @@ apps/
 │   │               └── route.ts  # Streaming API endpoint
 │   └── lib/
 │       └── agent/
+│           ├── turn.ts           # Runs one Turn for both chat routes; billing is an adapter
 │           ├── tools.ts          # Tool definitions
 │           ├── turn-stream.ts    # Reads Claude's stream for one Turn; builds its closing frames
 │           └── system-prompt.ts  # Agent instructions

@@ -1,14 +1,24 @@
+import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { getModelContextWindow } from "@prophet/shared/schemas/agent";
 import { errorMessage } from "@prophet/shared/utils/text";
-import { chats, usageRecords } from "@/lib/db/schema";
+import { chats, usageRecords, users } from "@/lib/db/schema";
 import {
   estimateTextTokens,
+  planCreditReservation,
   reserveCredits,
   settleCredits,
   type CreditHold,
 } from "@/lib/credit-reservation";
+import { totalCredits } from "@/lib/credit-balance";
+import { describeInsufficientBalance } from "@/lib/agent/insufficient-balance";
+import {
+  AGENT_TURN_MAX_TOKENS,
+  getAgentMinTokens,
+  WEB_SEARCH_MAX_USES,
+} from "@/lib/agent/web-search";
+import { error } from "@/types";
 import {
   writeRunRecord,
   type RunRequest,
@@ -62,6 +72,78 @@ export type TurnHold = {
   close(outcome: HoldOutcome): Promise<{ chargedCents: number } | null>;
 };
 
+export type TurnEstimate = {
+  model: ModelName;
+  enableThinking: boolean;
+  webSearchEnabled: boolean;
+  cachedPrefixTokens: number;
+  restTokens: number;
+  isContinuation: boolean;
+};
+
+export type TurnBilling = (
+  estimate: TurnEstimate,
+) => Promise<
+  | { type: "open"; hold: TurnHold; maxTokens: number }
+  | { type: "refused"; response: Response }
+>;
+
+function unfinishedTurnUsage({
+  model,
+  partial,
+}: {
+  model: ModelName;
+  partial: PartialTurn;
+}): { usage: TokenUsage; costCents: number } {
+  const usage = {
+    ...partial.usage,
+    outputTokens: Math.max(
+      partial.usage.outputTokens,
+      estimateTextTokens(partial.streamedOutput),
+    ),
+  };
+  return {
+    usage,
+    costCents: partial.usageReported
+      ? calculateUsageCostInCredits({ model, usage })
+      : 0,
+  };
+}
+
+async function writeChatContext({
+  tx,
+  chatId,
+  model,
+  usage,
+}: {
+  tx: HoldStore;
+  chatId: string;
+  model: ModelName;
+  usage: TokenUsage;
+}): Promise<void> {
+  const {
+    inputTokens,
+    cacheCreationInputTokens,
+    cacheReadInputTokens,
+    outputTokens,
+  } = usage;
+  const promptTokens =
+    inputTokens + cacheCreationInputTokens + cacheReadInputTokens;
+  await tx
+    .update(chats)
+    .set({
+      contextTokens: Math.min(
+        promptTokens + outputTokens,
+        getModelContextWindow(model),
+      ),
+      contextInputTokens: promptTokens,
+      contextOutputTokens: outputTokens,
+      contextCachedInputTokens: cacheReadInputTokens,
+      updatedAt: new Date(),
+    })
+    .where(eq(chats.id, chatId));
+}
+
 async function settleUnfinishedTurn({
   context: { db, userId, chatId, model, holdId, hold, reserveCents },
   request,
@@ -71,21 +153,14 @@ async function settleUnfinishedTurn({
   request: RunRequest;
   partial: PartialTurn;
 }): Promise<number | null> {
-  const { inputTokens, cacheCreationInputTokens, cacheReadInputTokens } =
-    partial.usage;
-  const outputTokens = Math.max(
-    partial.usage.outputTokens,
-    estimateTextTokens(partial.streamedOutput),
-  );
-  const actualCents = partial.usageReported
-    ? Math.min(
-        reserveCents,
-        calculateUsageCostInCredits({
-          model,
-          usage: { ...partial.usage, outputTokens },
-        }),
-      )
-    : 0;
+  const { usage, costCents } = unfinishedTurnUsage({ model, partial });
+  const {
+    inputTokens,
+    cacheCreationInputTokens,
+    cacheReadInputTokens,
+    outputTokens,
+  } = usage;
+  const actualCents = Math.min(reserveCents, costCents);
   try {
     await db.transaction(async (tx) => {
       await writeRunRecord({
@@ -146,7 +221,6 @@ async function settleFinishedTurn({
     outputTokens,
   } = usage;
   const costCents = calculateUsageCostInCredits({ model, usage });
-  const maxContextTokens = getModelContextWindow(model);
   await db.transaction(async (tx) => {
     await writeRunRecord({
       tx,
@@ -169,24 +243,7 @@ async function settleFinishedTurn({
       model,
     });
 
-    if (isFinalTurn) {
-      const promptTokens =
-        inputTokens + cacheCreationInputTokens + cacheReadInputTokens;
-      const newContextTokens = Math.min(
-        promptTokens + outputTokens,
-        maxContextTokens,
-      );
-      await tx
-        .update(chats)
-        .set({
-          contextTokens: newContextTokens,
-          contextInputTokens: promptTokens,
-          contextOutputTokens: outputTokens,
-          contextCachedInputTokens: cacheReadInputTokens,
-          updatedAt: new Date(),
-        })
-        .where(eq(chats.id, chatId));
-    }
+    if (isFinalTurn) await writeChatContext({ tx, chatId, model, usage });
   });
   return costCents;
 }
@@ -288,5 +345,103 @@ export async function takeHold({
       }
       return { chargedCents: actualCents };
     },
+  };
+}
+
+const BALANCE_HELD_RETRY_AFTER_SECONDS = 5;
+
+type BilledUser = Pick<
+  typeof users.$inferSelect,
+  "id" | "tier" | "creditsRemaining" | "purchasedCredits"
+>;
+
+export function holdBilling({
+  db,
+  user,
+  chatId,
+}: {
+  db: HoldDatabase;
+  user: BilledUser;
+  chatId: string;
+}): TurnBilling {
+  const userId = user.id;
+  return async ({
+    model,
+    enableThinking,
+    webSearchEnabled,
+    cachedPrefixTokens,
+    restTokens,
+    isContinuation,
+  }) => {
+    const balanceCents = totalCredits(user);
+    const planFor = (option: { model: ModelName; enableThinking: boolean }) =>
+      planCreditReservation({
+        model: option.model,
+        balanceCents,
+        cachedPrefixTokens,
+        restTokens,
+        maxTokens: AGENT_TURN_MAX_TOKENS,
+        minTokens: getAgentMinTokens(option.enableThinking),
+        webSearchMaxUses: webSearchEnabled ? WEB_SEARCH_MAX_USES : 0,
+      });
+    const plan = planFor({ model, enableThinking });
+
+    if (!plan.ok) {
+      logger.warn(
+        {
+          userId,
+          model,
+          balanceCents,
+          requiredCents: plan.requiredCents,
+        },
+        "Insufficient balance for agent chat",
+      );
+      const { message, details } = describeInsufficientBalance({
+        model,
+        enableThinking,
+        isContinuation,
+        tier: user.tier,
+        fits: (option) => planFor(option).ok,
+      });
+      return {
+        type: "refused",
+        response: NextResponse.json(
+          error({ message, code: "INSUFFICIENT_BALANCE", details }),
+          { status: 402 },
+        ),
+      };
+    }
+
+    const hold = await takeHold({
+      db,
+      userId,
+      chatId,
+      model,
+      reserveCents: plan.reserveCents,
+    });
+    if (!hold) {
+      logger.warn(
+        { userId, model, balanceCents, requiredCents: plan.reserveCents },
+        "Credit reservation lost a race for the balance",
+      );
+      return {
+        type: "refused",
+        response: NextResponse.json(
+          error({
+            message:
+              "Some of your balance is held by another request that's still running. Try again in a few seconds.",
+            code: "BALANCE_HELD",
+            details: { retryAfter: BALANCE_HELD_RETRY_AFTER_SECONDS },
+          }),
+          {
+            status: 409,
+            headers: {
+              "Retry-After": String(BALANCE_HELD_RETRY_AFTER_SECONDS),
+            },
+          },
+        ),
+      };
+    }
+    return { type: "open", hold, maxTokens: plan.maxTokens };
   };
 }
