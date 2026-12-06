@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { keepChars } from "@prophet/shared/utils/text";
+import { TOOL_NAMES } from "@prophet/shared/schemas/tool-catalogue";
 
 export const MAX_AGENT_TURNS = 20;
 export const LEGACY_MAX_AGENT_TURNS = 10;
@@ -34,27 +35,7 @@ export const AGENT_SIZE_LIMITS = {
   requestBytes: 4_000_000,
 } as const;
 
-export const toolNameSchema = z.enum([
-  "take_snapshot",
-  "click_element_by_uid",
-  "fill_element_by_uid",
-  "hover_element_by_uid",
-  "navigate",
-  "scroll_page",
-  "get_page_content",
-  "search_snapshot",
-  "wait_for_selector",
-  "wait_for_navigation",
-  "wait_for_timeout",
-  "list_tabs",
-  "switch_tab",
-  "close_tab",
-  "open_new_tab",
-  "go_back",
-  "go_forward",
-  "reload_page",
-  "get_page_info",
-]);
+export const toolNameSchema = z.enum(TOOL_NAMES);
 
 export function shortenToolResult(content: string): string {
   const cap = AGENT_SIZE_LIMITS.toolResultChars;
