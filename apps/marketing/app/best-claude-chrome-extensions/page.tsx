@@ -30,7 +30,7 @@ const extensions = [
     pricing:
       "Free tier ($0.07 credits to try Haiku), Pro $9.99/mo, Premium $29.99/mo, Ultra $59.99/mo",
     description:
-      "Prophet is a Chrome extension built specifically around Claude AI. It lives in the Chrome side panel and provides three Claude model options: Haiku 5.5 for fast, affordable tasks; Sonnet 5.5 for balanced performance; and Opus 5.5 for the most complex reasoning. What makes Prophet unique among Claude extensions is its browser automation layer. Using 19 built-in tools, Prophet can interact with web pages on your behalf: clicking buttons, filling forms, navigating between pages, reading page content, and managing browser tabs. This is powered by the accessibility tree rather than screenshots, making it faster and more reliable than vision-based approaches. The pay-per-use credit system means you pay only for the tokens you consume, and every plan includes credits equal to its price. For Claude power users who want the AI to not just analyze web pages but take action on them, Prophet is the most capable option. The entire codebase is open source on GitHub, providing full transparency into how Claude is integrated and how your data flows through the system.",
+      "Prophet is a Chrome extension built specifically around Claude AI. It lives in the Chrome side panel and provides three Claude model options: Haiku 5.5 for fast, affordable tasks; Sonnet 5.5 for balanced performance; and Opus 5.5 for the most complex reasoning. Prophet is built around browser automation. Using 19 built-in tools, it can interact with web pages on your behalf: clicking buttons, filling forms, navigating between pages, reading page content, and managing browser tabs. It reads pages as a text snapshot of the accessibility tree rather than screenshots. The pay-per-use credit system means you pay only for the tokens you consume, and every plan includes credits equal to its price. For Claude power users who want the AI to not just analyze web pages but take action on them, Prophet is made for that. The entire codebase is open source on GitHub, providing full transparency into how Claude is integrated and how your data flows through the system.",
     pros: [
       "All three major Claude models available (Haiku 5.5, Sonnet 5.5, Opus 5.5)",
       "Browser automation with 19 tools for real page interaction",
@@ -162,12 +162,12 @@ const faqItems = [
   {
     question: "Which is the best Claude Chrome extension for 2026?",
     answer:
-      "For most users in 2026, Prophet is the best Claude Chrome extension. It is the only sidebar that offers all three production Claude models (Haiku 5.5, Sonnet 5.5, Opus 5.5), pairs them with 19 browser automation tools, and bills pay-per-use against your actual Anthropic API spend instead of a flat monthly fee. If you already pay for a Claude plan, Anthropic's own Claude in Chrome is the natural pick for first-party support, as long as you use Google Chrome.",
+      "If you do not have a paid Claude plan, Prophet is the option to try first: it offers Haiku 5.5, Sonnet 5.5 and Opus 5.5, pairs them with 19 browser automation tools, and charges pay-per-use credits by the Claude tokens you use instead of a monthly Claude subscription. If you already pay for a Claude plan, Anthropic's own Claude in Chrome is the natural pick for first-party support, as long as you use Google Chrome.",
   },
   {
     question: "Is there a Claude AI Chrome extension in 2026?",
     answer:
-      "Yes. Anthropic ships an official one, Claude in Chrome, which works on paid Claude plans (Pro, Max, Ultra, Team and Enterprise) but not on the Free plan, as of November 2026. At least four more extensions give you Claude in Chrome. Prophet is a Claude-exclusive open-source side panel with browser automation and pay-per-use pricing. Monica, Sider, and Harpa AI all expose Claude as one model among several. Prophet and Harpa are the cheapest entry points; Anthropic's extension is the deepest first-party integration.",
+      "Yes. Anthropic ships an official one, Claude in Chrome, which works on paid Claude plans (Pro, Max, Ultra, Team and Enterprise) but not on the Free plan, as of November 2026. At least four more extensions give you Claude in Chrome. Prophet is a Claude-exclusive open-source side panel with browser automation and pay-per-use pricing. Monica, Sider, and Harpa AI all expose Claude as one model among several. Anthropic's extension is the deepest first-party integration; Prophet needs no Claude plan.",
   },
 ];
 
@@ -212,7 +212,7 @@ export default function BestClaudeChromeExtensionsPage() {
               Alternatives
             </h1>
             <p className="text-sm text-muted-foreground mb-6">
-              Last updated: November 23, 2026
+              Last updated: December 7, 2026
             </p>
             <p className="text-lg text-muted-foreground leading-relaxed">
               The official Claude extension for Chrome is Anthropic&apos;s
