@@ -294,7 +294,14 @@ export default function BestClaudeChromeExtensionsPage() {
                 Get started with Claude in Chrome
               </a>
               . On the Free plan, or in another browser, one of the four
-              alternatives below is the way to get Claude next to the page.
+              alternatives below is the way to get Claude next to the page; the{" "}
+              <Link
+                href="/compare/prophet-vs-claude-in-chrome"
+                className="text-primary hover:underline"
+              >
+                Claude in Chrome alternative
+              </Link>{" "}
+              page compares the pay-per-use route with the plan.
             </p>
           </section>
 
@@ -499,7 +506,9 @@ export default function BestClaudeChromeExtensionsPage() {
                   Prophet vs Claude in Chrome
                 </Link>{" "}
                 — two ways of letting Claude act on a page, and what the $20/mo
-                subscription requirement actually buys you.
+                subscription requirement actually buys you. Looking for a Claude
+                in Chrome alternative with no Claude plan? That page answers it
+                first.
               </li>
               <li>
                 <Link

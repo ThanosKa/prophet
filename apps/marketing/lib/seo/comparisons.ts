@@ -104,7 +104,7 @@ export const comparisons: ComparisonEntry[] = [
       "Offers every public Claude model and can read console output, network requests and DOM state for developers",
     ],
     verdict:
-      "This is the only comparison on this site where the competitor is the model vendor itself, and that changes the calculus. Both extensions run Claude in Chrome's side panel and both can act on the page: per Anthropic's help center (support.claude.com/en/articles/12012173, read November 2026), Claude in Chrome reads page text, clicks, types, navigates, fills forms and takes screenshots. The real differences are price and perception. Claude in Chrome comes with a paid Claude plan (Pro, Max, Ultra, Team or Enterprise), so its floor is Claude Pro at $20/month billed monthly, and it runs only in Google Chrome. Prophet has no subscription floor: you buy credits and pay for the tokens each Turn uses. Prophet also never sends screenshots; it reads the accessibility tree as text and targets elements by ID, which suits forms, tables and ordinary web apps. Claude in Chrome can also look at screenshots, which helps on canvas apps and charts. The honest summary: if you already pay for Claude, use Claude in Chrome; if you do not want a subscription, or want to read the extension's source, use Prophet.",
+      "Is Claude in Chrome free? No: it needs a paid Claude plan, and the Free plan does not include it (Anthropic's help center and claude.com/pricing, read December 2026). If you want Claude in the browser without a Claude plan, Prophet is the alternative: Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5 pay-per-use, with $0.07 in credits free once and $10 top-ups that never expire. This is the only comparison on this site where the competitor is the model vendor itself, and that changes the calculus. Both extensions run Claude in Chrome's side panel and both can act on the page: per Anthropic's help center (support.claude.com/en/articles/12012173, read November 2026), Claude in Chrome reads page text, clicks, types, navigates, fills forms and takes screenshots. The real differences are price and perception. Claude in Chrome comes with a paid Claude plan (Pro, Max, Ultra, Team or Enterprise), so its floor is Claude Pro at $20/month billed monthly, and it runs only in Google Chrome. Prophet has no subscription floor: you buy credits and pay for the tokens each Turn uses. Prophet also never sends screenshots; it reads the accessibility tree as text and targets elements by ID, which suits forms, tables and ordinary web apps. Claude in Chrome can also look at screenshots, which helps on canvas apps and charts. The honest summary: if you already pay for Claude, use Claude in Chrome; if you do not want a subscription, or want to read the extension's source, use Prophet.",
     pricingReality: {
       heading: "The $20 floor",
       body: "Claude in Chrome has no standalone price because it is not a standalone product — it is included with paid Claude plans and not available on the Free plan. As of November 2026 (claude.com/pricing), the entry cost is $20/month for Claude Pro billed monthly ($17/month billed annually), or a Team standard seat at $25/user/month billed monthly ($20 billed annually). It is the same price whether you run one task this month or four hundred. Prophet starts at $0 with a one-time $0.07 of credits and no card, then bills pay-per-use credits for the tokens you actually use. The arithmetic inverts at high volume: if you use Claude all day, every day, a flat plan eventually becomes the cheaper deal, and at that point a Claude plan plus Claude in Chrome is the rational purchase.",
@@ -114,6 +114,17 @@ export const comparisons: ComparisonEntry[] = [
     chooseCompetitorIf:
       "You already pay for a Claude plan and would keep it anyway, you need an agent that can look at screenshots of canvas-heavy or chart-heavy interfaces, or your organisation requires that every AI vendor in the stack be first-party. First-party support and a single vendor relationship are real procurement advantages that no third-party extension can match.",
     faq: [
+      {
+        question: "Is Claude in Chrome free?",
+        answer:
+          "No. Per Anthropic's help center and claude.com/pricing (read December 2026), Claude in Chrome is included with paid Claude plans (Pro, Max, Ultra, Team and Enterprise) and is not available on the Free plan. If you do not want a Claude plan, Prophet runs Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5 in the Chrome side panel on pay-per-use credits: a one-time $0.07 on signup with no card, then $10 top-ups that never expire.",
+      },
+      {
+        question:
+          "Which of Claude in Chrome, HARPA and Prophet needs a subscription?",
+        answer:
+          "Claude in Chrome needs a paid Claude plan. Prophet needs none: you buy credits and pay for the tokens each Turn uses. HARPA's pricing page (read December 2026) says its Free plan works on your own ChatGPT, Claude or Gemini login, and its paid S1 plan adds the top models in HARPA's cloud. So HARPA's free route still depends on an AI account you already pay for or use, while Prophet bills the Claude usage itself.",
+      },
       {
         question: "Is Prophet a replacement for Claude in Chrome?",
         answer:
