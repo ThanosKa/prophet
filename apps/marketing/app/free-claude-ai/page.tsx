@@ -455,14 +455,14 @@ export default function FreeClaudeAIPage() {
         secondary={{ href: "/pricing", label: "See credit pricing" }}
       >
         <p className="text-sm text-muted-foreground mb-6">
-          Weighing it against other options? See{" "}
+          Weighing it against other options? See the{" "}
           <Link
             href="/compare/prophet-vs-claude-in-chrome"
             className="text-primary hover:underline"
           >
-            Prophet vs Claude in Chrome
+            Claude in Chrome alternative
           </Link>{" "}
-          and{" "}
+          comparison (Claude in Chrome needs a paid Claude plan) and{" "}
           <Link
             href="/best-claude-chrome-extensions"
             className="text-primary hover:underline"

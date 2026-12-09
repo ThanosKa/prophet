@@ -425,7 +425,7 @@ const useClaudeWithoutSubscription: BlogPost = {
   description:
     "Five working routes to Claude with no Pro plan, including a free way to try Haiku in Chrome. What each one costs, what it caps, and who it suits.",
   date: "2026-02-15",
-  lastModified: "2026-05-19",
+  lastModified: "2026-12-09",
   readingTime: "10 min read",
   category: "Guides",
   keywords: [
@@ -563,6 +563,7 @@ const useClaudeWithoutSubscription: BlogPost = {
 <p>The bottom line: you do not need a $20/month subscription to use Claude AI effectively. Between free tiers, pay-per-use platforms, and API access, there are options for every usage level and budget. Start free, measure your actual consumption, and upgrade only when the numbers justify it.</p>
 
 <h2>Related reading</h2>
+<p>If the route you were weighing is Anthropic's Claude in Chrome extension: it needs a paid Claude plan, so on the Free plan the <a href="/compare/prophet-vs-claude-in-chrome">Claude in Chrome alternative</a> is a pay-per-use extension with no subscription.</p>
 <p>For the complete map of what is available at $0 &mdash; per-model free tier limits, why <a href="/free-claude-ai">free unlimited Claude Sonnet 5.5 is not a real offer</a>, and which free-Claude sites to avoid &mdash; start with <a href="/free-claude-ai">free Claude AI: every free tier and limit</a>. <a href="/blog/is-claude-ai-free">Is Claude AI free?</a> goes deeper on the claude.ai free plan specifically and how its caps tighten under load.</p>
 <p>To put numbers on your own usage before deciding, the <a href="/tools/ai-api-cost-calculator">AI API cost calculator</a> prices real message volume, <a href="/blog/claude-api-pricing-explained">Claude API pricing explained</a> covers how input, output and cached tokens bill differently, and <a href="/blog/hidden-costs-of-ai-subscriptions">the hidden costs of AI subscriptions</a> covers what a flat monthly fee charges you for in the months you barely use it. If you want Claude in the browser without a subscription, the <a href="/best-claude-chrome-extensions">best Chrome extensions for Claude AI</a> notes which ones require one, and <a href="/pricing">Prophet's credit pricing</a> shows the pay-per-use alternative.</p>
 `,
