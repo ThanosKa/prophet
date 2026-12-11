@@ -303,7 +303,7 @@ const faqItems = [
   {
     question: "How much do AI Chrome extensions cost per month?",
     answer:
-      "Most sit between $9 and $15 per month for an entry paid tier: Sider from $8.99, Monica from $9.90, Compose AI from $9.99, MaxAI from $19 billed yearly, Merlin from $14.25, Harpa from $12. Anthropic's Claude in Chrome is the outlier at $20/month because it requires a Claude Pro subscription, and OpenAI's ChatGPT extension names no price on its listing (ChatGPT has individual Free, Go, Plus and Pro plans). Prophet is the only pay-per-use option, billing credits for the tokens you use, which means a light month costs cents rather than a flat fee.",
+      "Most sit between $9 and $15 per month for an entry paid tier: Sider from $8.99, Monica from $9.90, Compose AI from $9.99, MaxAI Pro $20 monthly (Elite $19/month billed yearly), Merlin from $14.25, Harpa from $12. Anthropic's Claude in Chrome is the outlier at $20/month because it requires a Claude Pro subscription, and OpenAI's ChatGPT extension names no price on its listing (ChatGPT has individual Free, Go, Plus and Pro plans). Prophet bills pay-per-use credits for the tokens you use instead of a flat fee, so a light month costs cents.",
   },
   {
     question: "Does Anthropic have an official Chrome extension for Claude?",
@@ -350,7 +350,7 @@ export default function BestAIChromeExtensionsPage() {
               Best AI Chrome Extensions in 2026
             </h1>
             <p className="text-sm text-muted-foreground mb-6">
-              Last updated: November 30, 2026
+              Last updated: December 11, 2026
             </p>
             <p className="text-lg text-muted-foreground leading-relaxed">
               AI Chrome extensions have become essential productivity tools for
@@ -824,9 +824,9 @@ export default function BestAIChromeExtensionsPage() {
                 <strong className="text-foreground">
                   If you want browser automation and Claude access:
                 </strong>{" "}
-                Prophet is the only option that combines all three Claude tiers
-                (Haiku, Sonnet, Opus) with 19 real browser tools and pay-per-use
-                pricing. Light users pay only for what they use.
+                Prophet gives you all three Claude tiers (Haiku, Sonnet, Opus)
+                with 19 real browser tools and pay-per-use pricing. Light users
+                pay only for what they use.
               </li>
               <li>
                 <strong className="text-foreground">
