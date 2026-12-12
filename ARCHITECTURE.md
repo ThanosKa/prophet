@@ -20,7 +20,7 @@ Prophet is a Chrome extension that enables AI-powered browser automation. Unlike
 │                                                                 │
 │  ┌─────────────────────────────────────────────────────────────┐│
 │  │  agent-loop.ts                                              ││
-│  │  • Manages multi-turn loop (max 10 turns)                   ││
+│  │  • Manages multi-turn loop (max 20 turns)                   ││
 │  │  • Streams responses from backend API                       ││
 │  │  • Executes tools locally via CDP                           ││
 │  │  • Collects tool results for next turn                      ││
@@ -164,7 +164,7 @@ If Claude requested tools, the loop continues:
 └─────────────────────────────────────────┘
 ```
 
-This continues until Claude responds without tool calls or hits max turns (10).
+This continues until Claude responds without tool calls or hits max turns (20).
 
 ## Why Accessibility Tree?
 
