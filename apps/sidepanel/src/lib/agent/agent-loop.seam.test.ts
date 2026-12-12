@@ -56,6 +56,11 @@ const toolCallIds = (
   type: "tool_call_start" | "tool_call_complete" | "tool_call_error",
 ) => events.flatMap((event) => (event.type === type ? [event.toolCallId] : []));
 
+const toolResultsSent = (events: AgentRunEvent[]) =>
+  events.flatMap((event) =>
+    event.type === "tool_call_complete" ? [event.result] : [],
+  );
+
 describe("runAgentLoop with a fake Turn source and tool runner", () => {
   it("runs no further tool call of the Turn once Stop is pressed during the first one", async () => {
     const controller = new AbortController();
@@ -182,6 +187,43 @@ describe("runAgentLoop with a fake Turn source and tool runner", () => {
           'Prophet paused because this task grew too long for one run. Send "continue" to keep going.',
       },
     ]);
+  });
+
+  it("adds no repeat warning when the same call returns a changed page each time", async () => {
+    const { openTurn } = fakeTurns((turn) =>
+      turn <= 3
+        ? [toolUse(`toolu_${turn}`), done("tool_use")]
+        : [done("end_turn")],
+    );
+    let call = 0;
+    const runTool = vi.fn<ToolRunner>(async () => {
+      call++;
+      return { ...SNAPSHOT_RESULT, data: `page snapshot ${call}` };
+    });
+
+    const events = await collect({ openTurn, runTool });
+
+    expect(toolResultsSent(events)).toEqual([
+      "page snapshot 1",
+      "page snapshot 2",
+      "page snapshot 3",
+    ]);
+  });
+
+  it("warns on the third identical call that returned the same result", async () => {
+    const { openTurn } = fakeTurns((turn) =>
+      turn <= 3
+        ? [toolUse(`toolu_${turn}`), done("tool_use")]
+        : [done("end_turn")],
+    );
+    const runTool = vi.fn<ToolRunner>(async () => SNAPSHOT_RESULT);
+
+    const results = toolResultsSent(await collect({ openTurn, runTool }));
+
+    expect(results.slice(0, 2)).toEqual(["page snapshot", "page snapshot"]);
+    expect(results[2]).toMatch(
+      /^\[STUCK WARNING: You've called take_snapshot with identical parameters 3 times\..*\]\n\npage snapshot$/,
+    );
   });
 
   it("runs no tool on the Turn limit’s last Turn and ends with the turn_limit run_notice", async () => {
