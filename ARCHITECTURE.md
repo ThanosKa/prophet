@@ -55,7 +55,7 @@ Prophet is a Chrome extension that enables AI-powered browser automation. Unlike
 │  Anthropic API                                                  │
 │                                                                 │
 │  anthropic.messages.stream({                                    │
-│    model: "claude-sonnet-4-20250514",                           │
+│    model: "claude-haiku-5-5",  // or the user's chosen model    │
 │    tools: AGENT_TOOLS,        // 19 browser automation tools    │
 │    messages: [...],           // Conversation history           │
 │    system: AGENT_SYSTEM_PROMPT                                  │
@@ -78,7 +78,7 @@ User: "Click the login button"
 │ {                                       │
 │   chatId: "...",                        │
 │   userMessage: "Click the login button",│
-│   model: "claude-sonnet-4-20250514"     │
+│   model: "claude-haiku-5-5"             │
 │ }                                       │
 └─────────────────────────────────────────┘
 ```
