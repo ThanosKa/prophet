@@ -2,6 +2,18 @@
 
 The extension version lives in `manifest.ts`. Newest release first.
 
+## 1.0.11
+
+Nothing records whether 1.0.10 was uploaded to the Chrome Web Store, so this release also carries its change.
+
+- Snapshots are faster: about 2.5x on a large page, with the same text the agent saw before.
+- The "stuck" warning tells the agent it is repeating itself only when the call and its result both repeat. It used to fire on the third snapshot even when the page had changed.
+- `get_page_content` tells the agent when it shortened a page's text, and when a page had no text.
+
+From 1.0.10:
+
+- When a Run ends or another Run replaces it, the "working" overlay with its Stop button leaves the tab. It used to stay behind, and follow you across tabs, while nothing was running.
+
 ## 1.0.10
 
 - When a Run ends or another Run replaces it, the "working" overlay with its Stop button leaves the tab. It used to stay behind, and follow you across tabs, while nothing was running.
