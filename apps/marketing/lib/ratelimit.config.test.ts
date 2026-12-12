@@ -90,7 +90,7 @@ describe("rate limiting with Upstash", () => {
 
     await checkRateLimit({ userId: "user_1", type: "chat" });
 
-    expect(keepRequestOpenUntil).toHaveBeenCalledTimes(2);
+    expect(keepRequestOpenUntil).toHaveBeenCalledTimes(3);
     expect(keepRequestOpenUntil).toHaveBeenCalledWith(analyticsWritten);
   });
 });

@@ -10,6 +10,7 @@ import { error, INTERNAL_ERROR_MESSAGE } from "@/types";
 import { logger } from "@/lib/logger";
 
 export async function POST(req: Request) {
+  const receivedAt = Date.now();
   if (process.env.NODE_ENV !== "development") {
     logger.warn({}, "[DEV] Endpoint called in non-development environment");
     return NextResponse.json(
@@ -49,7 +50,14 @@ export async function POST(req: Request) {
     }
 
     return await runTurn({
-      request: { userId: null, chatId, data, kind, signal: req.signal },
+      request: {
+        userId: null,
+        chatId,
+        data,
+        kind,
+        signal: req.signal,
+        receivedAt,
+      },
       billing: freeBilling({ db, chatId }),
     });
   } catch (err) {

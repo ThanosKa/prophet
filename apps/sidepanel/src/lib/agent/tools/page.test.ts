@@ -1,4 +1,5 @@
 import { toolInput } from "@/tests/tool-input";
+import { AGENT_SIZE_LIMITS } from "@prophet/shared/schemas/agent";
 import type { CdpCommander } from "@/lib/agent/cdp-commander";
 import {
   describe,
@@ -371,7 +372,31 @@ describe("getPageContent", () => {
 
     const result = await getPageContent();
 
-    expect(result.data).toBe("Page: \nURL: \n\nContent:\n");
+    expect(result.data).toBe(
+      "Page: \nURL: \n\nContent:\n\n\n[No text found on this page.]",
+    );
+  });
+
+  it("says when the page text was cut at the limit", async () => {
+    cdp.sendCommand.mockResolvedValue({
+      result: { value: "a".repeat(AGENT_SIZE_LIMITS.pageContentChars) },
+    });
+
+    const result = await getPageContent();
+
+    expect(String(result.data).slice(-99)).toBe(
+      "aaaa\n\n[Page text shortened: showing the first 15000 characters; the rest of the page was left out.]",
+    );
+  });
+
+  it("adds no note when the page text is under the limit", async () => {
+    cdp.sendCommand.mockResolvedValue({
+      result: { value: "a".repeat(AGENT_SIZE_LIMITS.pageContentChars - 1) },
+    });
+
+    const result = await getPageContent();
+
+    expect(String(result.data).slice(-12)).toBe("aaaaaaaaaaaa");
   });
 
   it("fails with the exception text when the page script throws", async () => {

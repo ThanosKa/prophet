@@ -7,7 +7,7 @@ description: Production-ready Redis patterns for caching, sessions, counters, an
 
 **Documentation Sources**: Upstash Redis official documentation + 2025 industry best practices from production SaaS applications.
 
-**Note**: Rate limiting patterns are covered in a separate skill (`.claude/skills/backend/rate-limiting/SKILL.md`). This skill focuses on caching, sessions, counters, and data structures for scaling SaaS applications from 1 to 100k+ users.
+**Note**: Rate limiting patterns are covered in a separate skill (`.claude/skills/rate-limiting/SKILL.md`). This skill focuses on caching, sessions, counters, and data structures for scaling SaaS applications from 1 to 100k+ users.
 
 ## When to Use Redis vs Database
 

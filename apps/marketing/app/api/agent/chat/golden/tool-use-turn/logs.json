@@ -39,7 +39,8 @@
           "userId": "user_golden",
           "chatId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
           "holdId": "<generated-id-3>",
-          "actualCents": 1
+          "actualCents": 1,
+          "settleMs": "<duration>"
         }
       },
       {
@@ -48,6 +49,10 @@
           "userId": "user_golden",
           "chatId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
           "model": "claude-haiku-5-5",
+          "enableThinking": false,
+          "maxTokens": 16000,
+          "maxTokensReducedForBalance": false,
+          "runEnd": null,
           "reserveCents": 2,
           "costCents": 1,
           "inputTokens": 1000,
@@ -56,7 +61,10 @@
           "cacheCreationInputTokens": 0,
           "webSearchRequests": 0,
           "webSearchCostCents": 0,
-          "stopReason": "tool_use"
+          "stopReason": "tool_use",
+          "preStreamMs": "<duration>",
+          "ttftMs": "<duration>",
+          "streamMs": "<duration>"
         }
       }
     ]

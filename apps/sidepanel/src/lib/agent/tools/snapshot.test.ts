@@ -7,11 +7,17 @@ vi.mock("@/lib/agent/cdp-commander", () => ({ cdpCommander: cdp }));
 const { takeSnapshot, searchSnapshot } = await import("./snapshot");
 
 function servePage(nodes: AXNode[]) {
-  cdp.sendCommand.mockImplementation(async (_tabId: number, method: string) => {
-    if (method === "Accessibility.getFullAXTree") return { nodes };
-    if (method === "DOM.resolveNode") return { object: { objectId: "obj" } };
-    return { result: { value: null } };
-  });
+  cdp.sendCommand.mockImplementation(
+    async (
+      _tabId: number,
+      method: string,
+      params?: { arguments?: Array<{ value: unknown }> },
+    ) => {
+      if (method === "Accessibility.getFullAXTree") return { nodes };
+      if (method === "DOM.resolveNode") return { object: { objectId: "obj" } };
+      return { result: { value: params?.arguments?.[0]?.value ?? null } };
+    },
+  );
 }
 
 function button({

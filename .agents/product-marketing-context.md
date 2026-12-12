@@ -5,7 +5,7 @@ _Last updated: 2026-05-04 — auto-drafted from codebase. Review and correct._
 ## Product Overview
 
 **One-liner:** The AI Chrome extension that automates your browser, powered by Claude.
-**What it does:** Prophet is an open-source Chrome side-panel extension that brings Anthropic's Claude AI (Haiku 5.5, Sonnet 5.5, Opus 5.5) into the browser with real-time streaming chat and 18 built-in browser-automation tools (click, fill, navigate, extract). Unlike screenshot-based browser AI, Prophet reads the **accessibility tree** for faster, deterministic, cheaper interactions.
+**What it does:** Prophet is an open-source Chrome side-panel extension that brings Anthropic's Claude AI (Haiku 5.5, Sonnet 5.5, Opus 5.5) into the browser with real-time streaming chat and 19 built-in browser-automation tools (click, fill, navigate, extract). Unlike screenshot-based browser AI, Prophet reads the **accessibility tree** for faster, deterministic, cheaper interactions.
 **Product category:** AI Chrome extension / AI browser sidebar / browser automation agent.
 **Product type:** SaaS — Chrome extension + Next.js web app + API backend.
 **Business model:** Pay-per-use credits + monthly subscription tiers.

@@ -20,7 +20,7 @@ Prophet is a Chrome extension that enables AI-powered browser automation. Unlike
 │                                                                 │
 │  ┌─────────────────────────────────────────────────────────────┐│
 │  │  agent-loop.ts                                              ││
-│  │  • Manages multi-turn loop (max 10 turns)                   ││
+│  │  • Manages multi-turn loop (max 20 turns)                   ││
 │  │  • Streams responses from backend API                       ││
 │  │  • Executes tools locally via CDP                           ││
 │  │  • Collects tool results for next turn                      ││
@@ -55,7 +55,7 @@ Prophet is a Chrome extension that enables AI-powered browser automation. Unlike
 │  Anthropic API                                                  │
 │                                                                 │
 │  anthropic.messages.stream({                                    │
-│    model: "claude-sonnet-4-20250514",                           │
+│    model: "claude-haiku-5-5",  // or the user's chosen model    │
 │    tools: AGENT_TOOLS,        // 19 browser automation tools    │
 │    messages: [...],           // Conversation history           │
 │    system: AGENT_SYSTEM_PROMPT                                  │
@@ -78,7 +78,7 @@ User: "Click the login button"
 │ {                                       │
 │   chatId: "...",                        │
 │   userMessage: "Click the login button",│
-│   model: "claude-sonnet-4-20250514"     │
+│   model: "claude-haiku-5-5"             │
 │ }                                       │
 └─────────────────────────────────────────┘
 ```
@@ -164,7 +164,7 @@ If Claude requested tools, the loop continues:
 └─────────────────────────────────────────┘
 ```
 
-This continues until Claude responds without tool calls or hits max turns (10).
+This continues until Claude responds without tool calls or hits max turns (20).
 
 ## Why Accessibility Tree?
 

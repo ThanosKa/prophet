@@ -150,6 +150,10 @@ export async function checkRateLimit({
   remaining?: number;
   reset?: number;
 }> {
+  const limiters = type === "chat" ? chatRatelimits : apiRatelimits;
+  const tierLookup = limiters ? getUserTier({ userId }) : null;
+  if (tierLookup) keepRequestOpenUntil(tierLookup.catch(() => undefined));
+
   if (globalRatelimit) {
     const globalCheck = await globalRatelimit.limit("global");
     keepRequestOpenUntil(globalCheck.pending);
@@ -163,13 +167,11 @@ export async function checkRateLimit({
     }
   }
 
-  const limiters = type === "chat" ? chatRatelimits : apiRatelimits;
-
-  if (!limiters) {
+  if (!limiters || !tierLookup) {
     return { success: true };
   }
 
-  const tier = await getUserTier({ userId });
+  const tier = await tierLookup;
   const limiter = limiters[tier];
 
   const { success, limit, remaining, reset, pending } =

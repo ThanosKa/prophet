@@ -47,6 +47,8 @@ export function capNodeText(text: string): string {
   return `${keepChars({ text, count: limit })}…`;
 }
 
+let snapshotCount = 0;
+
 class SnapshotManagerClass {
   private snapshots = new Map<number, Snapshot>();
 
@@ -218,9 +220,12 @@ class SnapshotManagerClass {
     tabId: number,
     nodes: AXNode[],
   ): Promise<Map<number, string>> {
-    const existingUids = new Map<number, string>();
+    const uids = new Map<number, string>();
+    if (nodes.length === 0) return uids;
+    snapshotCount += 1;
+    const objectGroup = `prophet-snapshot-${snapshotCount}`;
 
-    const batchSize = 20;
+    const batchSize = 200;
     for (let i = 0; i < nodes.length; i += batchSize) {
       const batch = nodes.slice(i, i + batchSize);
 
@@ -229,10 +234,13 @@ class SnapshotManagerClass {
           const backendId = node.backendDOMNodeId;
           if (!backendId) return;
 
+          const uid = generateUid();
+
           await attemptAsync(async () => {
             const resolved = resolveNodeResultSchema.parse(
               await cdpCommander.sendCommand(tabId, "DOM.resolveNode", {
                 backendNodeId: backendId,
+                objectGroup,
               }),
             );
 
@@ -241,12 +249,17 @@ class SnapshotManagerClass {
             const result = callFunctionOnResultSchema.parse(
               await cdpCommander.sendCommand(tabId, "Runtime.callFunctionOn", {
                 objectId: resolved.object.objectId,
-                functionDeclaration: `function() {
+                functionDeclaration: `function(uid) {
                   if (this && this.getAttribute) {
-                    return this.getAttribute('${UID_ATTRIBUTE}');
+                    const existing = this.getAttribute('${UID_ATTRIBUTE}');
+                    if (existing) return existing;
                   }
-                  return null;
+                  if (this && this.setAttribute) {
+                    this.setAttribute('${UID_ATTRIBUTE}', uid);
+                  }
+                  return uid;
                 }`,
+                arguments: [{ value: uid }],
                 returnByValue: true,
               }),
             );
@@ -255,61 +268,20 @@ class SnapshotManagerClass {
               typeof result.result.value === "string" &&
               result.result.value
             ) {
-              existingUids.set(backendId, result.result.value);
+              uids.set(backendId, result.result.value);
             }
-
-            await cdpCommander.sendCommand(tabId, "Runtime.releaseObject", {
-              objectId: resolved.object.objectId,
-            });
           });
         }),
       );
     }
 
-    for (let i = 0; i < nodes.length; i += batchSize) {
-      const batch = nodes.slice(i, i + batchSize);
+    await attemptAsync(async () => {
+      await cdpCommander.sendCommand(tabId, "Runtime.releaseObjectGroup", {
+        objectGroup,
+      });
+    });
 
-      await Promise.all(
-        batch.map(async (node) => {
-          const backendId = node.backendDOMNodeId;
-          if (!backendId) return;
-
-          const existingUid = existingUids.get(backendId);
-          if (existingUid) return;
-
-          const uid = generateUid();
-
-          await attemptAsync(async () => {
-            const resolved = resolveNodeResultSchema.parse(
-              await cdpCommander.sendCommand(tabId, "DOM.resolveNode", {
-                backendNodeId: backendId,
-              }),
-            );
-
-            if (!resolved.object.objectId) return;
-
-            await cdpCommander.sendCommand(tabId, "Runtime.callFunctionOn", {
-              objectId: resolved.object.objectId,
-              functionDeclaration: `function(uid) {
-                  if (this && this.setAttribute) {
-                    this.setAttribute('${UID_ATTRIBUTE}', uid);
-                  }
-                }`,
-              arguments: [{ value: uid }],
-              returnByValue: true,
-            });
-
-            existingUids.set(backendId, uid);
-
-            await cdpCommander.sendCommand(tabId, "Runtime.releaseObject", {
-              objectId: resolved.object.objectId,
-            });
-          });
-        }),
-      );
-    }
-
-    return existingUids;
+    return uids;
   }
 
   private buildSnapshotTree(
