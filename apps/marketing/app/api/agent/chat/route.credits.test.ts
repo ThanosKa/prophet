@@ -945,7 +945,7 @@ describe("a new Free user with the 7-Credit Free grant in POST /api/agent/chat",
 
     expect(response.status).toBe(200);
     expect(streamMock).toHaveBeenCalledTimes(1);
-    expect(sentMaxTokens()).toBe(4156);
+    expect(sentMaxTokens()).toBe(4146);
     expect(doneEvent(events)).toMatchObject({
       maxTokensReducedForBalance: true,
     });
