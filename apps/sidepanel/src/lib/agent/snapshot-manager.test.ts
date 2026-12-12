@@ -1,4 +1,6 @@
+import vm from "node:vm";
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { z } from "zod";
 import type { AXNode, CdpCommander } from "./cdp-commander";
 
 const enable = vi.hoisted(() => vi.fn<CdpCommander["enable"]>());
@@ -15,6 +17,56 @@ global.chrome = {
 } as any;
 
 const { snapshotManager } = await import("./snapshot-manager");
+
+type FakeElement = {
+  getAttribute?: (name: string) => string | null;
+  setAttribute?: (name: string, value: string) => void;
+};
+
+const callFunctionOnParams = z.object({
+  objectId: z.string(),
+  functionDeclaration: z.string(),
+  arguments: z.array(z.object({ value: z.unknown() })).default([]),
+});
+
+function element(attributes: Record<string, string> = {}): FakeElement {
+  const values = new Map(Object.entries(attributes));
+  return {
+    getAttribute: (name) => values.get(name) ?? null,
+    setAttribute: (name, value) => {
+      values.set(name, value);
+    },
+  };
+}
+
+function servePage(
+  axTree: { nodes: AXNode[] },
+  elements: Record<number, FakeElement> = {},
+): void {
+  sendCommand.mockImplementation(async (_tabId, method, params) => {
+    if (method === "Accessibility.getFullAXTree") return axTree;
+    if (method === "DOM.resolveNode") {
+      const { backendNodeId } = z
+        .object({ backendNodeId: z.number() })
+        .parse(params);
+      elements[backendNodeId] ??= element();
+      return { object: { objectId: String(backendNodeId) } };
+    }
+    if (method === "Runtime.callFunctionOn") {
+      const call = callFunctionOnParams.parse(params);
+      const target = elements[Number(call.objectId)];
+      const run: unknown = vm.runInNewContext(`(${call.functionDeclaration})`);
+      if (typeof run !== "function") throw new Error("not a function");
+      const value: unknown = Reflect.apply(
+        run,
+        target,
+        call.arguments.map((arg) => arg.value),
+      );
+      return { result: { value } };
+    }
+    return undefined;
+  });
+}
 
 describe("SnapshotManager", () => {
   beforeEach(() => {
@@ -79,10 +131,7 @@ describe("SnapshotManager", () => {
         title: "Example",
       } as any);
 
-      sendCommand.mockResolvedValueOnce(mockAxTree).mockResolvedValue({
-        object: { objectId: "obj1" },
-        result: { value: null },
-      });
+      servePage(mockAxTree);
 
       const snapshot = await snapshotManager.takeSnapshot(1);
 
@@ -111,10 +160,7 @@ describe("SnapshotManager", () => {
         title: "Example",
       } as any);
 
-      sendCommand.mockResolvedValueOnce(mockAxTree).mockResolvedValue({
-        object: { objectId: "obj1" },
-        result: { value: null },
-      });
+      servePage(mockAxTree);
 
       const snapshot = await snapshotManager.takeSnapshot(1);
 
@@ -146,10 +192,7 @@ describe("SnapshotManager", () => {
         title: "Example",
       } as any);
 
-      sendCommand.mockResolvedValueOnce(mockAxTree).mockResolvedValue({
-        object: { objectId: "obj1" },
-        result: { value: null },
-      });
+      servePage(mockAxTree);
 
       const snapshot = await snapshotManager.takeSnapshot(1);
 
@@ -188,14 +231,117 @@ describe("SnapshotManager", () => {
         title: "Example",
       } as any);
 
-      sendCommand.mockResolvedValueOnce(mockAxTree).mockResolvedValue({
-        object: { objectId: "obj1" },
-        result: { value: null },
-      });
+      servePage(mockAxTree);
 
       const snapshot = await snapshotManager.takeSnapshot(1);
 
       expect(snapshot.idToNode.size).toBe(1);
+    });
+
+    it("keeps the uid an element already carries", async () => {
+      vi.mocked(chrome.tabs.get).mockResolvedValue({
+        url: "https://example.com",
+        title: "Example",
+      } as any);
+      servePage(
+        {
+          nodes: [
+            {
+              nodeId: "1",
+              ignored: false,
+              role: { value: "button" },
+              backendDOMNodeId: 1,
+              name: { value: "Submit" },
+            },
+          ],
+        },
+        { 1: element({ "data-prophet-nodeid": "Keep1234" }) },
+      );
+
+      const snapshot = await snapshotManager.takeSnapshot(1);
+
+      expect([...snapshot.idToNode.keys()]).toEqual(["Keep1234"]);
+    });
+
+    it("writes a new uid onto the element and reuses it on the next snapshot", async () => {
+      vi.mocked(chrome.tabs.get).mockResolvedValue({
+        url: "https://example.com",
+        title: "Example",
+      } as any);
+      const button = element();
+      servePage(
+        {
+          nodes: [
+            {
+              nodeId: "1",
+              ignored: false,
+              role: { value: "button" },
+              backendDOMNodeId: 1,
+              name: { value: "Submit" },
+            },
+          ],
+        },
+        { 1: button },
+      );
+
+      const first = await snapshotManager.takeSnapshot(1);
+      const second = await snapshotManager.takeSnapshot(1);
+
+      const [uid] = first.idToNode.keys();
+      expect(uid).toMatch(/^[A-Za-z0-9]{8}$/);
+      expect(button.getAttribute?.("data-prophet-nodeid")).toBe(uid);
+      expect([...second.idToNode.keys()]).toEqual([uid]);
+    });
+
+    it("gives a uid to a node that cannot hold the attribute", async () => {
+      vi.mocked(chrome.tabs.get).mockResolvedValue({
+        url: "https://example.com",
+        title: "Example",
+      } as any);
+      servePage(
+        {
+          nodes: [
+            {
+              nodeId: "1",
+              ignored: false,
+              role: { value: "ListMarker" },
+              backendDOMNodeId: 1,
+              name: { value: "• " },
+            },
+          ],
+        },
+        { 1: {} },
+      );
+
+      const snapshot = await snapshotManager.takeSnapshot(1);
+
+      expect(snapshot.idToNode.size).toBe(1);
+    });
+
+    it("reads or writes each uid in one call and releases the objects together", async () => {
+      vi.mocked(chrome.tabs.get).mockResolvedValue({
+        url: "https://example.com",
+        title: "Example",
+      } as any);
+      servePage({
+        nodes: [1, 2, 3].map((id) => ({
+          nodeId: String(id),
+          ignored: false,
+          role: { value: "button" },
+          backendDOMNodeId: id,
+          name: { value: `Button ${id}` },
+        })),
+      });
+
+      await snapshotManager.takeSnapshot(1);
+
+      const methods = sendCommand.mock.calls.map(([, method]) => method);
+      expect(methods.filter((m) => m === "DOM.resolveNode")).toHaveLength(3);
+      expect(
+        methods.filter((m) => m === "Runtime.callFunctionOn"),
+      ).toHaveLength(3);
+      expect(methods.filter((m) => m === "Runtime.releaseObject")).toEqual([]);
+      expect(methods.at(-1)).toBe("Runtime.releaseObjectGroup");
     });
 
     it("stores snapshot in cache", async () => {
@@ -241,14 +387,7 @@ describe("SnapshotManager", () => {
         title: "Example",
       } as any);
 
-      sendCommand
-        .mockResolvedValueOnce(mockAxTree)
-        .mockResolvedValueOnce({ object: { objectId: "obj1" } })
-        .mockResolvedValueOnce({ result: { value: null } })
-        .mockResolvedValueOnce(undefined)
-        .mockResolvedValueOnce({ object: { objectId: "obj2" } })
-        .mockResolvedValueOnce({ result: {} })
-        .mockResolvedValueOnce(undefined);
+      servePage(mockAxTree);
 
       const snapshot = await snapshotManager.takeSnapshot(1);
 
@@ -330,10 +469,7 @@ describe("SnapshotManager", () => {
         title: "Example",
       } as any);
 
-      sendCommand.mockResolvedValueOnce(mockAxTree).mockResolvedValue({
-        object: { objectId: "obj1" },
-        result: { value: null },
-      });
+      servePage(mockAxTree);
 
       const snapshot = await snapshotManager.takeSnapshot(1);
       const text = snapshotManager.formatSnapshotAsText(snapshot);
@@ -360,10 +496,7 @@ describe("SnapshotManager", () => {
         title: "Example",
       } as any);
 
-      sendCommand.mockResolvedValueOnce(mockAxTree).mockResolvedValue({
-        object: { objectId: "obj1" },
-        result: { value: null },
-      });
+      servePage(mockAxTree);
 
       const snapshot = await snapshotManager.takeSnapshot(1);
       const text = snapshotManager.formatSnapshotAsText(snapshot);
@@ -393,10 +526,7 @@ describe("SnapshotManager", () => {
         title: "Example",
       } as any);
 
-      sendCommand.mockResolvedValueOnce(mockAxTree).mockResolvedValue({
-        object: { objectId: "obj1" },
-        result: { value: null },
-      });
+      servePage(mockAxTree);
 
       const snapshot = await snapshotManager.takeSnapshot(1);
       const text = snapshotManager.formatSnapshotAsText(snapshot);
@@ -439,10 +569,7 @@ describe("SnapshotManager", () => {
         title: "Example",
       } as any);
 
-      sendCommand.mockResolvedValueOnce(mockAxTree).mockResolvedValue({
-        object: { objectId: "obj1" },
-        result: { value: null },
-      });
+      servePage(mockAxTree);
 
       await snapshotManager.takeSnapshot(1);
     });
