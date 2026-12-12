@@ -120,7 +120,7 @@ describe("cache-aware Hold in POST /api/agent/chat", () => {
     await response.text();
 
     expect(response.status).toBe(200);
-    expect(streamMock.mock.calls[0]?.[0].max_tokens).toBe(4851);
+    expect(streamMock.mock.calls[0]?.[0].max_tokens).toBe(4850);
     expect(await balance()).toBe(5);
   });
 

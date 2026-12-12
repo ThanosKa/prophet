@@ -261,7 +261,11 @@ export async function* runAgentLoop({
   let runId: string | undefined;
   const maxTurns = MAX_AGENT_TURNS;
 
-  const toolCallHistory: Array<{ name: string; inputHash: string }> = [];
+  const toolCallHistory: Array<{
+    name: string;
+    inputHash: string;
+    result: string;
+  }> = [];
 
   while (true) {
     if (signal?.aborted) {
@@ -409,10 +413,18 @@ export async function* runAgentLoop({
 
               const toolName = toolUse.name;
               const inputHash = JSON.stringify(toolUse.input);
+              const resultText = resultContent;
               const repeatCount = toolCallHistory.filter(
-                (t) => t.name === toolName && t.inputHash === inputHash,
+                (t) =>
+                  t.name === toolName &&
+                  t.inputHash === inputHash &&
+                  t.result === resultText,
               ).length;
-              toolCallHistory.push({ name: toolName, inputHash });
+              toolCallHistory.push({
+                name: toolName,
+                inputHash,
+                result: resultText,
+              });
 
               if (repeatCount >= 2) {
                 resultContent = `[STUCK WARNING: You've called ${toolUse.name} with identical parameters ${repeatCount + 1} times. The page state is likely not changing. Either try a different approach or tell the user what's blocking you.]\n\n${resultContent}`;

@@ -134,10 +134,11 @@ export type TurnRequest = {
   data: AgentChatRequest;
   kind: RequestKind;
   signal: AbortSignal;
+  receivedAt: number;
 };
 
 export async function runTurn({
-  request: { userId, chatId, data, kind: requestKind, signal },
+  request: { userId, chatId, data, kind: requestKind, signal, receivedAt },
   billing,
 }: {
   request: TurnRequest;
@@ -342,10 +343,13 @@ export async function runTurn({
 
         const thinkingConfig = buildThinkingConfig(enableThinking);
         const outputConfig = buildOutputConfig(enableThinking);
+        let streamOpenedAt = Date.now();
+        let firstOutputAt: number | null = null;
 
         const turn = await readTurnStream({
-          open: async () =>
-            anthropic.messages.stream(
+          open: async () => {
+            streamOpenedAt = Date.now();
+            return anthropic.messages.stream(
               {
                 model,
                 max_tokens: maxTokens,
@@ -363,7 +367,11 @@ export async function runTurn({
                 ...(outputConfig && { output_config: outputConfig }),
               },
               { signal: upstream.signal },
-            ),
+            );
+          },
+          onFirstOutput: () => {
+            firstOutputAt = Date.now();
+          },
           sessionFrame: {
             type: "session_created",
             sessionId: chatId,
@@ -374,6 +382,7 @@ export async function runTurn({
           model,
           send: (frame) => send(JSON.stringify(frame)),
         });
+        const streamEndedAt = Date.now();
         partial = turn.partial;
         if (turn.ended === "cut_short") {
           failTurn(turn.error);
@@ -421,6 +430,10 @@ export async function runTurn({
             userId,
             chatId,
             model,
+            enableThinking,
+            maxTokens,
+            maxTokensReducedForBalance,
+            runEnd,
             reserveCents: holdCents,
             costCents,
             inputTokens,
@@ -430,6 +443,10 @@ export async function runTurn({
             webSearchRequests,
             webSearchCostCents,
             stopReason,
+            preStreamMs: streamOpenedAt - receivedAt,
+            ttftMs:
+              firstOutputAt === null ? null : firstOutputAt - streamOpenedAt,
+            streamMs: streamEndedAt - streamOpenedAt,
           },
           "Agent stream completed",
         );

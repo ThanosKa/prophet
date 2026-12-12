@@ -188,11 +188,8 @@ export function App() {
   )
 }
 
-async function getAuthToken(): Promise<string> {
-  // Retrieve token from storage (set during authentication)
-  const result = await chrome.storage.local.get('authToken')
-  return result.authToken || ''
-}
+// getAuthToken: the token comes from Clerk, not from a storage key of ours.
+// See .claude/docs/chrome-extension-auth.md and apps/sidepanel/src/lib/api.ts.
 ```
 
 ### ❌ BAD - Insecure Patterns
@@ -218,7 +215,7 @@ const API = 'https://hardcoded-url.com' // Can't change without rebuild
 ### ✅ GOOD - Secure Environment Variables
 
 ```typescript
-// sidepanel/src/config.ts
+// apps/sidepanel/src/lib/config.ts
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
 const CLERK_PUB_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
 

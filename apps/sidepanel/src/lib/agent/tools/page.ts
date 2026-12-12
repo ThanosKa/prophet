@@ -138,10 +138,18 @@ export const getPageContent = activeTabTool<NoInput>({
     };
 
     return {
-      data: `Page: ${content.title}\nURL: ${content.url}\n\nContent:\n${content.text}`,
+      data: `Page: ${content.title}\nURL: ${content.url}\n\nContent:\n${content.text}${pageTextNote(content.text)}`,
     };
   },
 });
+
+function pageTextNote(text: string): string {
+  const limit = AGENT_SIZE_LIMITS.pageContentChars;
+  if (text.length === 0) return "\n\n[No text found on this page.]";
+  if (text.length >= limit)
+    return `\n\n[Page text shortened: showing the first ${limit} characters; the rest of the page was left out.]`;
+  return "";
+}
 
 export const goBack = activeTabTool<NoInput>({
   failure: "Failed to go back",
