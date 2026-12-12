@@ -368,6 +368,7 @@ export type GoldenFiles = {
 
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
 const TIMESTAMP = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z/g;
+const DURATION = /"(\w+Ms)": \d+/g;
 
 function normalise(files: GoldenFiles): GoldenFiles {
   const names = new Map<string, string>();
@@ -381,7 +382,8 @@ function normalise(files: GoldenFiles): GoldenFiles {
         names.set(id, name);
         return name;
       })
-      .replace(TIMESTAMP, "<timestamp>");
+      .replace(TIMESTAMP, "<timestamp>")
+      .replace(DURATION, '"$1": "<duration>"');
   return {
     response: rename(files.response),
     anthropicRequest: rename(files.anthropicRequest),

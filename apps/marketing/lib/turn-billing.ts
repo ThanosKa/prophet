@@ -323,11 +323,18 @@ export async function takeHold({
     holdCents,
     async close(outcome) {
       if (closed) return null;
+      const settleStartedAt = Date.now();
       const actualCents = await settle({ context, outcome });
       if (actualCents === null) return null;
       closed = true;
       logger.info(
-        { userId, chatId, holdId, actualCents },
+        {
+          userId,
+          chatId,
+          holdId,
+          actualCents,
+          settleMs: Date.now() - settleStartedAt,
+        },
         "Credit hold settled",
       );
       if (outcome.type === "finished" && actualCents > holdCents) {

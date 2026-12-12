@@ -181,11 +181,13 @@ function extractCitations(blocks: ContentBlock[]): Citation[] {
 
 export async function readTurnStream({
   open,
+  onFirstOutput = () => {},
   sessionFrame,
   model,
   send,
 }: {
   open: () => Promise<TurnEventStream>;
+  onFirstOutput?: () => void;
   sessionFrame: FrameOf<"session_created">;
   model: ModelName;
   send: (frame: TurnFrame) => void;
@@ -226,7 +228,12 @@ export async function readTurnStream({
 
     send(sessionFrame);
 
+    let outputStarted = false;
     for await (const event of anthropicStream) {
+      if (!outputStarted && event.type === "content_block_start") {
+        outputStarted = true;
+        onFirstOutput();
+      }
       if (event.type === "message_start") {
         inputTokens = event.message.usage.input_tokens;
         cacheCreationInputTokens =

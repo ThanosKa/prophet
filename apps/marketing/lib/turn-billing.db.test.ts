@@ -390,6 +390,7 @@ describe("a closed Hold", () => {
       chatId: CHAT_ID,
       holdId: taken?.holdId,
       actualCents: 38,
+      settleMs: expect.any(Number),
     });
   });
 });

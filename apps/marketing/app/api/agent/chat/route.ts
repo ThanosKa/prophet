@@ -18,6 +18,7 @@ import { logger } from "@/lib/logger";
 export const maxDuration = 300;
 
 export async function POST(req: Request) {
+  const receivedAt = Date.now();
   try {
     const auth_ = await auth();
     const userId = auth_.userId;
@@ -102,7 +103,14 @@ export async function POST(req: Request) {
     }
 
     return await runTurn({
-      request: { userId, chatId, data, kind, signal: req.signal },
+      request: {
+        userId,
+        chatId,
+        data,
+        kind,
+        signal: req.signal,
+        receivedAt,
+      },
       billing: holdBilling({ db, user, chatId }),
     });
   } catch (err) {

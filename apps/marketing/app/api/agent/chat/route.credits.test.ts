@@ -1,7 +1,10 @@
 import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
 import { eq } from "drizzle-orm";
 import * as schema from "@/lib/db/schema";
-import { getAgentMinTokens } from "@/lib/agent/web-search";
+import {
+  AGENT_TURN_MAX_TOKENS,
+  getAgentMinTokens,
+} from "@/lib/agent/web-search";
 import { currentRequestDb, serveWithRequestDb } from "@/lib/db/request-scope";
 import {
   AGENT_CHAT_URL,
@@ -404,12 +407,39 @@ describe("credit reservation in POST /api/agent/chat", () => {
     expect(streamMock).not.toHaveBeenCalled();
   });
 
-  describe("Hold log, for finding a Hold the Worker never settled", () => {
-    const logged = (message: string) =>
-      loggerMock.info.mock.calls
-        .filter(([, text]) => text === message)
-        .map(([fields]) => fields);
+  const logged = (message: string) =>
+    loggerMock.info.mock.calls
+      .filter(([, text]) => text === message)
+      .map(([fields]) => fields);
 
+  describe("usage log, for measuring a Turn in production", () => {
+    it("logs the Turn's settings and its server timings with the usage", async () => {
+      await seedUser({ credits: 1000 });
+      streamMock.mockReturnValue(
+        completedTurn({ inputTokens: 1000, outputTokens: 500 }),
+      );
+
+      await (
+        await post({ userMessage: "Hello", model: "claude-opus-5-5" })
+      ).text();
+
+      const [completed] = logged("Agent stream completed");
+      expect(completed).toMatchObject({
+        enableThinking: false,
+        maxTokens: AGENT_TURN_MAX_TOKENS,
+        maxTokensReducedForBalance: false,
+        runEnd: null,
+        preStreamMs: expect.any(Number),
+        ttftMs: expect.any(Number),
+        streamMs: expect.any(Number),
+      });
+      expect(logged("Credit hold settled")[0]).toMatchObject({
+        settleMs: expect.any(Number),
+      });
+    });
+  });
+
+  describe("Hold log, for finding a Hold the Worker never settled", () => {
     it("logs a finished Turn's Hold when taken and when settled, under one id", async () => {
       await seedUser({ credits: 1000 });
       streamMock.mockReturnValue(
