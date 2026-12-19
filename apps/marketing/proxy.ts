@@ -3,10 +3,6 @@ import { NextResponse } from "next/server";
 import { error, SESSION_EXPIRED_MESSAGE } from "@/types";
 
 const isPublicRoute = createRouteMatcher([
-  "/",
-  "/sign-in(.*)",
-  "/sign-up(.*)",
-  "/auth-success",
   "/api/webhooks/clerk(.*)",
   "/api/stripe/webhook",
   "/api/agent/chat/dev",
@@ -32,7 +28,10 @@ export default clerkMiddleware(async (auth, req) => {
 
 export const config = {
   matcher: [
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    "/account/:path*",
+    "/auth-success",
+    "/sign-in/:path*",
+    "/sign-up/:path*",
     "/(api|trpc)(.*)",
   ],
 };
