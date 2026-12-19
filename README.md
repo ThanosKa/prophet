@@ -316,7 +316,7 @@ Extension → Backend API (`/api/chat`) → Anthropic API (streaming) → Backen
 **Security:**
 
 - ANTHROPIC_API_KEY never exposed to client (server-side only)
-- All requests authenticated via Clerk middleware
+- API requests authenticated via Clerk middleware (webhooks verify their own signatures)
 - Rate limiting per tier + global burst protection (500 req/min)
 - Input validation with Zod schemas
 - Resource ownership verification on all queries
