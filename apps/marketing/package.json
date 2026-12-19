@@ -73,7 +73,7 @@
   },
   "devDependencies": {
     "@babel/core": "7.29.0",
-    "@cloudflare/vite-plugin": "2.0.0-beta.v.12",
+    "@cloudflare/vite-plugin": "2.2.0",
     "@electric-sql/pglite": "^0.5.8",
     "@rolldown/plugin-babel": "0.3.1",
     "@tailwindcss/postcss": "^4.0.0",
@@ -85,7 +85,7 @@
     "@vitejs/plugin-rsc": "^0.5.39",
     "@vitest/coverage-v8": "^4.0.16",
     "babel-plugin-react-compiler": "1.0.0",
-    "cf": "1.0.0-beta.28",
+    "cf": "1.2.0",
     "dotenv": "^16.6.1",
     "drizzle-kit": "^0.31.0",
     "pino-pretty": "^11.2.2",
