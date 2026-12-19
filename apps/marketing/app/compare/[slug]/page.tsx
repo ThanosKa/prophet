@@ -56,6 +56,10 @@ export default async function ComparisonPage({ params }: Props) {
   const { slug } = await params;
   const data = getComparisonBySlug(slug);
   if (!data) notFound();
+  const firstClause = (data.chooseCompetitorIf.split(/\.\s/)[0] ?? "").replace(
+    /\.$/,
+    "",
+  );
 
   const otherComparisons = comparisons
     .filter((c) => c.slug !== data.slug)
@@ -204,11 +208,9 @@ export default async function ComparisonPage({ params }: Props) {
                 <strong className="text-foreground">
                   Choose {data.competitor} if
                 </strong>{" "}
-                {data.competitorAdvantages
-                  .map((a) => a.charAt(0).toLowerCase() + a.slice(1))
-                  .join(", and ")}
-                . If those specific capabilities are central to your workflow,{" "}
-                {data.competitor} may be the better fit.
+                {firstClause.charAt(0).toLowerCase() + firstClause.slice(1)}.
+                The full list is in &ldquo;When {data.competitor} is the better
+                choice&rdquo; below.
               </p>
               <p>
                 Both tools can be installed side by side in Chrome, so you can

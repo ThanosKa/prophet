@@ -56,7 +56,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/best-ai-chrome-extensions`,
-      lastModified: new Date("2026-12-06"),
+      lastModified: new Date("2026-12-11"),
       changeFrequency: "weekly",
       priority: 0.9,
     },
