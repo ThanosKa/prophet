@@ -79,7 +79,8 @@ export default function AboutPage() {
                 </li>
                 <li>
                   <strong className="text-foreground">Privacy:</strong> Your
-                  conversations are processed but not stored
+                  conversations are saved to your account, and you can delete
+                  them at any time
                 </li>
                 <li>
                   <strong className="text-foreground">Quality:</strong> Powered
