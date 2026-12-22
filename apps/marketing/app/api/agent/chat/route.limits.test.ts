@@ -6,6 +6,7 @@ import {
   anthropicTurn,
   createTables,
   db,
+  loggerMock,
   postAgentChat,
   postRaw,
   resetAs,
@@ -190,6 +191,31 @@ describe("field sizes in POST /api/agent/chat", () => {
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({ code: "VALIDATION_ERROR" });
     expect(streamMock).not.toHaveBeenCalled();
+  });
+
+  it("logs why a request was rejected without logging what was in it", async () => {
+    const response = await post({
+      model: "claude-haiku-5-5",
+      previousTurns: [
+        {
+          content: [
+            {
+              type: "tool_use",
+              id: "toolu_1",
+              name: "fill_element_by_uid",
+              input: { uid: "4", value: "hunter2-secret" },
+            },
+          ],
+          toolResults: "not a list",
+        },
+      ],
+    });
+
+    expect(response.status).toBe(400);
+    const logged = JSON.stringify(loggerMock.error.mock.calls);
+    expect(logged).toContain("Validation failed for agent chat request");
+    expect(logged).toContain("toolResults");
+    expect(logged).not.toContain("hunter2-secret");
   });
 
   it("still answers a request shaped like extension 1.0.5 sends it with a 250K-char snapshot", async () => {

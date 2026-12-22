@@ -118,6 +118,59 @@ describe("the Run progress record in POST /api/agent/chat", () => {
     expect(response.status).toBe(402);
     expect(await storedMessages()).toEqual([]);
   });
+  it("never stores the text Prophet types into a field, from either Turn of a Run", async () => {
+    const fill = (id: string) =>
+      toolUse({
+        id,
+        name: "fill_element_by_uid",
+        input: { uid: "a1", value: "hunter2-secret" },
+      });
+    const stored = (id: string) => ({
+      type: "tool_use",
+      id,
+      name: "fill_element_by_uid",
+      input: { uid: "a1" },
+    });
+    streamMock.mockReturnValueOnce(
+      anthropicTurn({ content: [fill("toolu_1")], stopReason: "tool_use" }),
+    );
+    await (await post({ userMessage: "Sign me in" })).text();
+    expect(await storedMessages()).toEqual([
+      { role: "user", content: "Sign me in", toolCalls: null },
+      { role: "assistant", content: "", toolCalls: [stored("toolu_1")] },
+    ]);
+
+    streamMock.mockReturnValueOnce(
+      anthropicTurn({ content: [fill("toolu_2")], stopReason: "tool_use" }),
+    );
+    await (
+      await post({
+        previousTurns: [
+          {
+            content: [fill("toolu_1")],
+            toolResults: [
+              {
+                type: "tool_result",
+                tool_use_id: "toolu_1",
+                content: "Filled",
+              },
+            ],
+          },
+        ],
+      })
+    ).text();
+
+    expect(JSON.stringify(sentParams(1).messages)).toContain("hunter2-secret");
+    expect(await storedMessages()).toEqual([
+      { role: "user", content: "Sign me in", toolCalls: null },
+      {
+        role: "assistant",
+        content: "",
+        toolCalls: [stored("toolu_1"), stored("toolu_2")],
+      },
+    ]);
+  });
+
   it("stores the text and the released tool calls of a tool-use Turn in one assistant row", async () => {
     streamMock.mockReturnValueOnce(
       anthropicTurn({
