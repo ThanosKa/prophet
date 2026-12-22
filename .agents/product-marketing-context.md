@@ -63,7 +63,7 @@ _Last updated: 2026-05-04 — auto-drafted from codebase. Review and correct._
 
 - Only sidebar with all 3 Claude tiers (Haiku/Sonnet/Opus) on the free tier
 - Accessibility-tree perception (faster, cheaper, more reliable than screenshots)
-- 18 real browser tools, not just page reading
+- 19 real browser tools, not just page reading
 - Pay-per-use credits charged by the tokens used
 - Fully open source (github.com/ThanosKa/prophet)
   **Why customers choose us:** Cost transparency + actual automation + Claude-first focus. No other product combines these three.
@@ -106,7 +106,7 @@ _Last updated: 2026-05-04 — auto-drafted from codebase. Review and correct._
 
 ## Proof Points
 
-**Metrics to cite:** 18 browser tools; 3 Claude models on free tier; 2-4× faster than screenshot agents; ~50% cheaper per perception step.
+**Metrics to cite:** 19 browser tools; 3 Claude models on free tier; 2-4× faster than screenshot agents; ~50% cheaper per perception step.
 **Open source:** github.com/ThanosKa/prophet (verifiable claim).
 **Tech credibility:** Anthropic Claude (Haiku 5.5/Sonnet 5.5/Opus 5.5), Chrome DevTools Protocol.
 

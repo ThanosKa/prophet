@@ -1,6 +1,6 @@
 # Key Patterns
 
-The agent route and rate limiting. Auth, ownership, validation and transaction rules live in `CLAUDE.md`, Code conventions.
+The agent route and rate limiting. Auth, ownership, validation and transaction rules live in `CLAUDE.md`, Code.
 
 ## Streaming AI Response
 
@@ -198,4 +198,3 @@ if (!rateLimitResult.success) {
 - Rate limit by **userId** (not IP); the tier comes from `getUserTier` in `lib/cache.ts` (Redis-cached, database on a miss)
 - **Separate Ratelimit instances** per tier with unique prefixes
 - **Two-layer approach** for AI SaaS: request limits (infrastructure) + credit limits (budget)
-- See `.claude/skills/rate-limiting/SKILL.md` for comprehensive patterns

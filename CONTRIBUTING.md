@@ -82,7 +82,7 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/):
 - `apps/marketing/` - Next.js marketing + backend API
 - `apps/shared/` - Shared types and utilities
 - `.claude/docs/` - Detailed documentation
-- `.claude/skills/` - Coding standards and patterns
+- `.claude/skills/` - Guides for the extension, Stripe billing, rate limiting and caching
 
 ## Testing
 

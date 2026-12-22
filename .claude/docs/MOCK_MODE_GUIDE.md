@@ -33,7 +33,7 @@ The dev route runs the same Turn module as production (`runTurn` in `apps/market
 
 ## How Mock Mode Works
 
-When `VITE_USE_DEV_API=mock`, the real `runAgentLoop` runs as usual, with two fake parts from `createMockAdapters()` in `apps/sidepanel/src/lib/agent/mock-agent.ts`: a fake Turn source (`openTurn`) and a fake tool runner (`runTool`). No network call is made. Because the loop is the real one, mock mode now shows what a real Run shows: continuations after tool calls, the last Turn, `run_notice`, and `tool_call_start` events sent by the loop itself (not by the mock). The old separate mock Run is gone, so timing and event order look slightly different from before.
+When `VITE_USE_DEV_API=mock`, the real `runAgentLoop` runs as usual, with two fake parts from `createMockAdapters()` in `apps/sidepanel/src/lib/agent/mock-agent.ts`: a fake Turn source (`openTurn`) and a fake tool runner (`runTool`). No network call is made. Because the loop is the real one, mock mode shows what a real Run shows: continuations after tool calls, the last Turn, `run_notice`, and `tool_call_start` events sent by the loop itself (not by the mock).
 
 ### Features
 
