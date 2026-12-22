@@ -2,6 +2,15 @@
 
 The extension version lives in `manifest.ts`. Newest release first.
 
+## 1.0.12
+
+- When a click or a fill can't find its element on the page, the agent is told that nothing was done. It used to be told the action worked.
+- The agent is told when a page may still be loading after a timeout, when a search of the snapshot was cut to 20 results, and the real reason a wait failed.
+- The model picker's Sonnet and Opus are now Claude Sonnet 5.6 and Claude Opus 5.6.
+- The warning about repeating the same call now comes from the server, not the extension.
+
+**Deploy order:** deploy the server (marketing app) before uploading this build to the Chrome Web Store.
+
 ## 1.0.11
 
 Nothing records whether 1.0.10 was uploaded to the Chrome Web Store, so this release also carries its change.
