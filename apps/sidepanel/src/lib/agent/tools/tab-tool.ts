@@ -55,6 +55,17 @@ export function activeTabTool<Input>({
 
 type TabLoad = "complete" | "timed_out";
 
+export function unfinishedLoadNote({
+  load,
+  timeoutMs,
+}: {
+  load: TabLoad;
+  timeoutMs: number;
+}): string {
+  if (load === "complete") return "";
+  return `\n\n[Chrome had not reported the page as loaded after ${timeoutMs / 1000} seconds, so it may still be loading.]`;
+}
+
 function watchTabStatus(): {
   statusesOf: (tabId: number) => string[];
   waitFor: (args: { tabId: number; timeoutMs: number }) => Promise<TabLoad>;
@@ -131,7 +142,7 @@ export async function openTabAndWaitForLoad({
 }: {
   timeoutMs: number;
   open: () => Promise<chrome.tabs.Tab>;
-}): Promise<chrome.tabs.Tab> {
+}): Promise<{ tab: chrome.tabs.Tab; load: TabLoad }> {
   const watch = watchTabStatus();
   let tab: chrome.tabs.Tab;
   try {
@@ -142,10 +153,9 @@ export async function openTabAndWaitForLoad({
   }
   if (!tab.id || watch.statusesOf(tab.id).at(-1) === "complete") {
     watch.stop();
-    return tab;
+    return { tab, load: "complete" };
   }
-  await watch.waitFor({ tabId: tab.id, timeoutMs });
-  return tab;
+  return { tab, load: await watch.waitFor({ tabId: tab.id, timeoutMs }) };
 }
 
 export async function waitForLoadUnlessComplete({

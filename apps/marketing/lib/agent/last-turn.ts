@@ -31,5 +31,12 @@ export function lastTurnReason({
 }
 
 export function withLastTurnNotice(messages: MessageParam[]): MessageParam[] {
+  const newest = messages.at(-1);
+  if (newest?.role === "system" && typeof newest.content === "string") {
+    return [
+      ...messages.slice(0, -1),
+      { role: "system", content: `${newest.content}\n\n${LAST_TURN_NOTICE}` },
+    ];
+  }
   return [...messages, { role: "system", content: LAST_TURN_NOTICE }];
 }

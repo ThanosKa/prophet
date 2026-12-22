@@ -153,12 +153,12 @@ If Claude requested tools, the loop continues:
 │ agent-loop.ts sends continuation:       │
 │ {                                       │
 │   chatId: "...",                        │
-│   previousContent: [                    │
-│     { type: "text", text: "I'll..." },  │
-│     { type: "tool_use", id: "...", ... }│
-│   ],                                    │
-│   toolResults: [                        │
-│     { tool_use_id: "...", content: ...} │
+│   runId: "...",                         │
+│   previousTurns: [ // the Run so far    │
+│     {                                   │
+│       content: [ text, tool_use, ... ], │
+│       toolResults: [ ... ]              │
+│     }                                   │
 │   ]                                     │
 │ }                                       │
 └─────────────────────────────────────────┘
@@ -183,9 +183,9 @@ Prophet uses the browser's accessibility tree instead of screenshots:
 
 ```
 // Example snapshot output
-uid=Ab12Cd3E button "Login" <button>
-uid=Xy98Zw7V textbox "Email" value="" <input>
-uid=Mn45Op6Q link "Forgot password?" <a>
+uid=Ab12Cd3E button "Login"
+uid=Xy98Zw7V textbox "Email" value="me@example.com"
+uid=Mn45Op6Q link "Forgot password?"
 ```
 
 This approach is the same used by [Playwright MCP](https://github.com/microsoft/playwright-mcp):

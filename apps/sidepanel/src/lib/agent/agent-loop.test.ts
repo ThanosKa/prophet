@@ -1465,7 +1465,7 @@ describe("runAgentLoop", () => {
         ],
       ]);
 
-      await run({ model: "claude-sonnet-5-5", enableThinking: true });
+      await run({ model: "claude-sonnet-5-6", enableThinking: true });
 
       expect(bodies().map((body) => body.enableThinking)).toEqual([true, true]);
     });
@@ -1493,7 +1493,7 @@ describe("runAgentLoop", () => {
         ],
       ]);
 
-      await run({ model: "claude-sonnet-5-5", enableThinking: true });
+      await run({ model: "claude-sonnet-5-6", enableThinking: true });
 
       expect(bodies()[1]?.previousTurns[0]?.content).toEqual(contentBlocks);
     });
@@ -1516,7 +1516,7 @@ describe("runAgentLoop", () => {
         [{ type: "done", stopReason: "end_turn" }],
       ]);
 
-      await run({ model: "claude-sonnet-5-5", enableThinking: true });
+      await run({ model: "claude-sonnet-5-6", enableThinking: true });
 
       expect(bodies()[1]?.previousTurns[0]?.content).toEqual(contentBlocks);
     });
@@ -1534,7 +1534,7 @@ describe("runAgentLoop", () => {
         ],
       ]);
 
-      await run({ model: "claude-sonnet-5-5", image });
+      await run({ model: "claude-sonnet-5-6", image });
 
       expect(bodies().map((body) => body.image)).toEqual([image, image]);
     });

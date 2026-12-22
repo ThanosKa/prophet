@@ -5,7 +5,7 @@ _Last updated: 2026-05-04 — auto-drafted from codebase. Review and correct._
 ## Product Overview
 
 **One-liner:** The AI Chrome extension that automates your browser, powered by Claude.
-**What it does:** Prophet is an open-source Chrome side-panel extension that brings Anthropic's Claude AI (Haiku 5.5, Sonnet 5.5, Opus 5.5) into the browser with real-time streaming chat and 19 built-in browser-automation tools (click, fill, navigate, extract). Unlike screenshot-based browser AI, Prophet reads the **accessibility tree** for faster, deterministic, cheaper interactions.
+**What it does:** Prophet is an open-source Chrome side-panel extension that brings Anthropic's Claude AI (Haiku 5.5, Sonnet 5.6, Opus 5.6) into the browser with real-time streaming chat and 19 built-in browser-automation tools (click, fill, navigate, extract). Unlike screenshot-based browser AI, Prophet reads the **accessibility tree** for faster, deterministic, cheaper interactions.
 **Product category:** AI Chrome extension / AI browser sidebar / browser automation agent.
 **Product type:** SaaS — Chrome extension + Next.js web app + API backend.
 **Business model:** Pay-per-use credits + monthly subscription tiers.
@@ -63,7 +63,7 @@ _Last updated: 2026-05-04 — auto-drafted from codebase. Review and correct._
 
 - Only sidebar with all 3 Claude tiers (Haiku/Sonnet/Opus) on the free tier
 - Accessibility-tree perception (faster, cheaper, more reliable than screenshots)
-- 18 real browser tools, not just page reading
+- 19 real browser tools, not just page reading
 - Pay-per-use credits charged by the tokens used
 - Fully open source (github.com/ThanosKa/prophet)
   **Why customers choose us:** Cost transparency + actual automation + Claude-first focus. No other product combines these three.
@@ -106,9 +106,9 @@ _Last updated: 2026-05-04 — auto-drafted from codebase. Review and correct._
 
 ## Proof Points
 
-**Metrics to cite:** 18 browser tools; 3 Claude models on free tier; 2-4× faster than screenshot agents; ~50% cheaper per perception step.
+**Metrics to cite:** 19 browser tools; 3 Claude models on free tier; 2-4× faster than screenshot agents; ~50% cheaper per perception step.
 **Open source:** github.com/ThanosKa/prophet (verifiable claim).
-**Tech credibility:** Anthropic Claude (Haiku 5.5/Sonnet 5.5/Opus 5.5), Chrome DevTools Protocol.
+**Tech credibility:** Anthropic Claude (Haiku 5.5/Sonnet 5.6/Opus 5.6), Chrome DevTools Protocol.
 
 ## Goals
 

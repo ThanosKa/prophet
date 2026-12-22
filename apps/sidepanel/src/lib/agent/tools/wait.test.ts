@@ -184,6 +184,25 @@ describe("waitForSelector", () => {
     });
   });
 
+  it.each([
+    "Error: Timeout waiting for selector: #a",
+    "SyntaxError: Failed to execute 'querySelector' on 'Document': '#a[' is not a valid selector.",
+  ])("says why the page threw: %s", async (reason) => {
+    cdp.sendCommand.mockResolvedValue({
+      result: { type: "object", subtype: "error" },
+      exceptionDetails: {
+        text: "Uncaught (in promise)",
+        exception: { description: `${reason}\n    at <anonymous>:41:22` },
+      },
+    });
+
+    expect(
+      await waitForSelector(
+        toolInput({ name: "wait_for_selector", input: { selector: "#a" } }),
+      ),
+    ).toMatchObject({ success: false, error: reason });
+  });
+
   it('falls back to "Timeout waiting for selector" when the exception has no text', async () => {
     cdp.sendCommand.mockResolvedValue({
       result: { type: "object", subtype: "error" },

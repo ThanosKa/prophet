@@ -26,31 +26,18 @@ type ToolSpec = { description: string; input: z.ZodObject };
 
 export const TOOL_CATALOGUE = {
   take_snapshot: {
-    description: `Take an accessibility tree snapshot of the current browser tab. Returns a structured tree of all interactive elements on the page, each with a unique UID that can be used for subsequent interactions.
+    description: `Take an accessibility tree snapshot of the active tab, across the whole page and not only the visible part. Returns the page title, the URL and one line per element: its UID, role, name, current value and state (focused, disabled, checked, selected, expanded or collapsed).
 
-IMPORTANT: Always call this tool first before attempting to interact with elements. The snapshot shows:
-- Interactive elements (buttons, links, inputs, etc.)
-- Their roles, names, and current values
-- Unique UIDs for targeting elements
+The UIDs are what the click, fill and hover tools take. An element keeps its UID in later snapshots while it stays on the page. Plain body text is not listed; get_page_content returns it. A very long snapshot is shortened, and a note at the end says so.
 
-Example output format:
-uid=Ab12Cd3E button "Submit" <button>
-uid=Xy98Zw7V textbox "Email" value="user@example.com" <input>
-  uid=Mn45Op6Q link "Forgot password?" <a>`,
+Example output lines:
+uid=Ab12Cd3E button "Submit"
+uid=Xy98Zw7V textbox "Email" value="user@example.com" [focused]
+uid=Mn45Op6Q link "Forgot password?"`,
     input: noInput,
   },
   click_element_by_uid: {
-    description: `Click an element by its UID from the most recent snapshot.
-
-IMPORTANT: You must call take_snapshot first to get the UID of the element you want to click.
-
-Use cases:
-- Click buttons to submit forms
-- Click links to navigate
-- Click checkboxes or radio buttons
-- Click any interactive element
-
-If the element is not visible, it will be scrolled into view first.`,
+    description: `Click an element, using its UID from the most recent take_snapshot of the active tab. A UID that is not in that snapshot returns an error. The element is scrolled into view first.`,
     input: z.object({
       uid: filled("UID is required").describe(
         'The unique ID of the element from the snapshot (e.g., "Ab12Cd3E")',
@@ -65,37 +52,18 @@ If the element is not visible, it will be scrolled into view first.`,
     }),
   },
   fill_element_by_uid: {
-    description: `Fill a text input or textarea with a value, using its UID from the snapshot.
+    description: `Set the value of a text field (input, textarea, search box, or a Monaco, CodeMirror or Ace code editor), using its UID from the most recent take_snapshot of the active tab. A UID that is not in that snapshot returns an error.
 
-IMPORTANT: You must call take_snapshot first to get the UID of the element.
-
-This tool:
-1. Focuses the element
-2. Clears any existing value
-3. Types the new value
-4. Triggers appropriate input events
-
-Works with:
-- Text inputs
-- Password inputs
-- Textareas
-- Search boxes
-- Email inputs
-- Number inputs`,
+The new value replaces everything already in the field; an empty string clears it. Input and change events fire as they would for typing. It does not press Enter, so a form or search is submitted by clicking its button.`,
     input: z.object({
       uid: filled("UID is required").describe(
         "The unique ID of the input element from the snapshot",
       ),
-      value: z.string().describe("The text value to fill into the input"),
+      value: z.string().describe("The full new value of the field"),
     }),
   },
   hover_element_by_uid: {
-    description: `Hover over an element by its UID to trigger hover states or reveal hidden menus.
-
-Use cases:
-- Reveal dropdown menus
-- Show tooltips
-- Trigger hover effects`,
+    description: `Move the mouse over an element, using its UID from the most recent take_snapshot of the active tab, to open hover menus or show tooltips. The element is scrolled into view first. Anything the hover reveals appears in the next snapshot.`,
     input: z.object({
       uid: filled("UID is required").describe(
         "The unique ID of the element from the snapshot",
@@ -103,14 +71,7 @@ Use cases:
     }),
   },
   navigate: {
-    description: `Navigate the browser to a specific URL.
-
-Use cases:
-- Go to a website by URL
-- Navigate to a specific page
-- Open a new URL
-
-The page will load and you should call take_snapshot afterward to see the new page content.`,
+    description: `Open a URL in the active tab and wait for the page to load, for up to 30 seconds. UIDs from the previous page no longer work. To keep the current page open, use open_new_tab.`,
     input: z.object({
       url: toolUrl.describe(
         'The full URL to navigate to (e.g., "https://example.com")',
@@ -118,14 +79,7 @@ The page will load and you should call take_snapshot afterward to see the new pa
     }),
   },
   scroll_page: {
-    description: `Scroll the current page in a specified direction.
-
-Use when:
-- Content is below the visible area
-- Need to see more of the page
-- Element might be off-screen
-
-After scrolling, call take_snapshot to see the newly visible elements.`,
+    description: `Scroll the page window of the active tab. Scrollable areas inside the page do not move. Returns only a confirmation. take_snapshot already covers content below the visible area, so scrolling matters for pages that load more content as they are scrolled.`,
     input: z.object({
       direction: z
         .enum(["up", "down", "left", "right", "top", "bottom"])
@@ -142,26 +96,11 @@ After scrolling, call take_snapshot to see the newly visible elements.`,
     }),
   },
   get_page_content: {
-    description: `Extract the text content of the current page.
-
-Returns:
-- Page URL
-- Page title
-- Main text content (cleaned, no HTML)
-
-Useful for:
-- Reading article content
-- Understanding page context
-- Extracting information without needing to parse the snapshot`,
+    description: `Return the title, URL and text of the active tab, in page order and without HTML. It includes menu and footer text, and a long page is cut, with a note at the end. Use it to read or summarize a page; it returns no UIDs.`,
     input: noInput,
   },
   search_snapshot: {
-    description: `Search the current snapshot for elements matching a text query.
-
-Returns matching elements with their UIDs, roles, and context. Useful when:
-- Looking for a specific button or link
-- Finding elements by text content
-- Narrowing down from a large snapshot`,
+    description: `Search the most recent take_snapshot of the active tab for elements whose name, role or value contains the query. Returns the total number of matches and the first 20, each with its UID. It searches the stored snapshot, not the live page, so changes since then are not found, and it returns an error when there is no snapshot. It also covers elements that a shortened snapshot left out.`,
     input: z.object({
       query: filled("Query is required").describe(
         "Text to search for (case-insensitive, partial match)",
@@ -169,8 +108,7 @@ Returns matching elements with their UIDs, roles, and context. Useful when:
     }),
   },
   wait_for_selector: {
-    description: `Wait for an element matching a CSS selector to appear in the DOM.
-Use this when you expect dynamic content to load, especially for SPAs (React, Vue, etc).`,
+    description: `Wait until an element matching a CSS selector is in the page of the active tab, for content that loads after the page does. Returns an error if it has not appeared when the timeout ends.`,
     input: z.object({
       selector: filled("Selector is required").describe(
         "CSS selector to wait for",
@@ -178,70 +116,74 @@ Use this when you expect dynamic content to load, especially for SPAs (React, Vu
       timeout: waitMs
         .optional()
         .default(10000)
-        .describe("Timeout in ms (default 10000)"),
+        .describe("Timeout in ms (default 10000, at most 30000)"),
       visible: z
         .boolean()
         .optional()
         .default(false)
-        .describe("Wait for element to be visible (default false)"),
+        .describe(
+          "Wait until the element is also visible, not only present (default false)",
+        ),
     }),
   },
   wait_for_navigation: {
-    description: `Wait for a page navigation to complete (readyState = complete).`,
+    description: `Wait until the active tab has finished loading. Returns at once if it is already loaded, and an error if it is still loading when the timeout ends.`,
     input: z.object({
       timeout: waitMs
         .optional()
         .default(30000)
-        .describe("Timeout in ms (default 30000)"),
+        .describe("Timeout in ms (default 30000, at most 30000)"),
     }),
   },
   wait_for_timeout: {
-    description: `Pause execution for a specified duration in milliseconds.`,
+    description: `Pause for a fixed time, at most 30 seconds. When you know which element to expect, wait_for_selector returns as soon as it appears.`,
     input: z.object({
-      ms: waitMs.describe("Milliseconds to wait"),
+      ms: waitMs.describe("Milliseconds to wait (at most 30000)"),
     }),
   },
   list_tabs: {
-    description: `List all open tabs to find one to switch to via switch_tab.`,
+    description: `List the open tabs in all browser windows, with each tab's ID, title and URL. An asterisk marks active tabs. Browser-internal pages (chrome://) and extension pages are left out.`,
     input: noInput,
   },
   switch_tab: {
-    description: `Switch focus to a specific tab by its ID.`,
+    description: `Make a tab active and bring its window to the front. The page tools then act on that tab. Tab IDs come from list_tabs or open_new_tab.`,
     input: z.object({
       tabId: tabId.describe("ID of tab to switch to"),
     }),
   },
   close_tab: {
-    description: `Close a specific tab by its ID.`,
+    description: `Close a tab. Unsaved input in it is lost. Tab IDs come from list_tabs or open_new_tab.`,
     input: z.object({
       tabId: tabId.describe("ID of tab to close"),
     }),
   },
   open_new_tab: {
-    description: `Open a URL in a new tab.`,
+    description: `Open a URL in a new tab, wait for it to load for up to 30 seconds, and return the new tab's ID.`,
     input: z.object({
       url: toolUrl.describe("URL to open"),
       active: z
         .boolean()
         .optional()
         .default(true)
-        .describe("Make tab active immediately (default true)"),
+        .describe(
+          "Make the new tab active (default true). With false, the page tools keep acting on the current tab.",
+        ),
     }),
   },
   go_back: {
-    description: `Navigate back in history.`,
+    description: `Go back one page in the active tab's history. Returns the title of the page it lands on, or its URL when it has no title.`,
     input: noInput,
   },
   go_forward: {
-    description: `Navigate forward in history.`,
+    description: `Go forward one page in the active tab's history. Returns the title of the page it lands on, or its URL when it has no title.`,
     input: noInput,
   },
   reload_page: {
-    description: `Reload the current page.`,
+    description: `Reload the active tab and wait for it to load, for up to 30 seconds. Unsaved input on the page is lost.`,
     input: noInput,
   },
   get_page_info: {
-    description: `Get metadata about current page (URL, title, viewport).`,
+    description: `Return the active tab's title, URL, tab ID, loading state, viewport size, scroll position and full page size. It returns no page content.`,
     input: noInput,
   },
 } satisfies Record<string, ToolSpec>;

@@ -342,7 +342,7 @@ export async function runTurn({
           throw new Error("Client disconnected before the stream started");
 
         const thinkingConfig = buildThinkingConfig(enableThinking);
-        const outputConfig = buildOutputConfig(enableThinking);
+        const outputConfig = buildOutputConfig({ model, enableThinking });
         let streamOpenedAt = Date.now();
         let firstOutputAt: number | null = null;
 

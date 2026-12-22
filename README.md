@@ -115,7 +115,7 @@ Perfect for developers who want to:
 - **Database Migrations**: Drizzle ORM with version-controlled schema
 - **Testing**: Vitest for unit and integration tests
 - **Linting & Formatting**: Oxlint + oxfmt
-- **Claude Code Skills**: Comprehensive coding standards in `.claude/skills/`
+- **Claude Code Skills**: Guides for the extension, Stripe billing, rate limiting and caching in `.claude/skills/`
 - **Hot Reload**: Fast dev experience with Vite + Next.js
 
 ## Demo
@@ -150,7 +150,7 @@ Quick preview: Sign in → Open Prophet extension → Type message → Claude st
 | Extension        | Vite + CRXJS + React 18                                    |
 | Auth             | Clerk v2.0 (web + extension)                               |
 | Database         | Supabase (PostgreSQL) + Drizzle ORM                        |
-| AI Model         | Anthropic Claude (Haiku 5.5 default; Sonnet 5.5, Opus 5.5) |
+| AI Model         | Anthropic Claude (Haiku 5.5 default; Sonnet 5.6, Opus 5.6) |
 | Rate Limiting    | Upstash Redis (sliding window)                             |
 | Caching          | Upstash Redis (tier caching, 5min TTL)                     |
 | Payments         | Stripe (subscriptions + webhooks)                          |
@@ -298,7 +298,7 @@ Extension → Backend API (`/api/chat`) → Anthropic API (streaming) → Backen
 - Tools execute in the Chrome extension (not backend) to access CDP
 - CDP is only available in Chrome extensions - not on servers
 - Enables automation in the user's logged-in browser session
-- Backend never sees browsing activity (privacy + security)
+- The backend can't act in the browser; it receives only what the agent sends for a task (messages, page snapshots, tool results)
 
 **Authentication:**
 

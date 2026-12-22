@@ -55,12 +55,12 @@ const MODELS = {
     prophetModel: "claude-haiku-5-5",
   }),
   "claude-sonnet": claudeModel({
-    name: "Claude Sonnet 5.5",
-    prophetModel: "claude-sonnet-5-5",
+    name: "Claude Sonnet 5.6",
+    prophetModel: "claude-sonnet-5-6",
   }),
   "claude-opus": claudeModel({
-    name: "Claude Opus 5.5",
-    prophetModel: "claude-opus-5-5",
+    name: "Claude Opus 5.6",
+    prophetModel: "claude-opus-5-6",
   }),
   "gpt-4o": { name: "GPT-4o", provider: "OpenAI", input: 2.5, output: 10 },
   "gpt-4.5": { name: "GPT-4.5", provider: "OpenAI", input: 75, output: 150 },

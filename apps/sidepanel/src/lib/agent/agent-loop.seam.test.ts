@@ -189,29 +189,8 @@ describe("runAgentLoop with a fake Turn source and tool runner", () => {
     ]);
   });
 
-  it("adds no repeat warning when the same call returns a changed page each time", async () => {
-    const { openTurn } = fakeTurns((turn) =>
-      turn <= 3
-        ? [toolUse(`toolu_${turn}`), done("tool_use")]
-        : [done("end_turn")],
-    );
-    let call = 0;
-    const runTool = vi.fn<ToolRunner>(async () => {
-      call++;
-      return { ...SNAPSHOT_RESULT, data: `page snapshot ${call}` };
-    });
-
-    const events = await collect({ openTurn, runTool });
-
-    expect(toolResultsSent(events)).toEqual([
-      "page snapshot 1",
-      "page snapshot 2",
-      "page snapshot 3",
-    ]);
-  });
-
-  it("warns on the third identical call that returned the same result", async () => {
-    const { openTurn } = fakeTurns((turn) =>
+  it("sends repeated identical results as the tool returned them", async () => {
+    const { openTurn, bodies } = fakeTurns((turn) =>
       turn <= 3
         ? [toolUse(`toolu_${turn}`), done("tool_use")]
         : [done("end_turn")],
@@ -220,10 +199,12 @@ describe("runAgentLoop with a fake Turn source and tool runner", () => {
 
     const results = toolResultsSent(await collect({ openTurn, runTool }));
 
-    expect(results.slice(0, 2)).toEqual(["page snapshot", "page snapshot"]);
-    expect(results[2]).toMatch(
-      /^\[STUCK WARNING: You've called take_snapshot with identical parameters 3 times\..*\]\n\npage snapshot$/,
-    );
+    expect(results).toEqual([
+      "page snapshot",
+      "page snapshot",
+      "page snapshot",
+    ]);
+    expect(JSON.stringify(bodies)).not.toContain("STUCK WARNING");
   });
 
   it("runs no tool on the Turn limit’s last Turn and ends with the turn_limit run_notice", async () => {

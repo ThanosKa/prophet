@@ -47,14 +47,14 @@ describe("Margin, rounding and the Minimum charge", () => {
   it("rounds up: a 1.6-cent Turn costs 2 Credits (1.6 x 1.25 = 2.0), a 2-cent Turn costs 3 (2.5)", () => {
     expect(
       calculateCostInCredits({
-        model: "claude-sonnet-5-5",
+        model: "claude-sonnet-5-6",
         inputTokens: 8_000,
         outputTokens: 0,
       }),
     ).toBe(2);
     expect(
       calculateCostInCredits({
-        model: "claude-sonnet-5-5",
+        model: "claude-sonnet-5-6",
         inputTokens: 10_000,
         outputTokens: 0,
       }),
@@ -64,7 +64,7 @@ describe("Margin, rounding and the Minimum charge", () => {
   it("does not round float noise up into an extra Credit: a 5.6-cent Turn costs exactly 7", () => {
     expect(
       calculateCostInCredits({
-        model: "claude-sonnet-5-5",
+        model: "claude-sonnet-5-6",
         inputTokens: 28_000,
         outputTokens: 0,
       }),
@@ -74,7 +74,7 @@ describe("Margin, rounding and the Minimum charge", () => {
   it("applies the Margin to a large Turn: a 100-cent Opus Turn costs 125 Credits", () => {
     expect(
       calculateCostInCredits({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         inputTokens: 250_000,
         outputTokens: 0,
       }),
@@ -329,13 +329,13 @@ describe("Model Pricing Table", () => {
         cacheRead: 0.05,
       },
     });
-    expect(MODEL_PRICING["claude-sonnet-5-5"]).toEqual({
+    expect(MODEL_PRICING["claude-sonnet-5-6"]).toEqual({
       input: 2.0,
       output: 10.0,
       cacheWrite: 2.5,
       cacheRead: 0.1,
     });
-    expect(MODEL_PRICING["claude-opus-5-5"]).toEqual({
+    expect(MODEL_PRICING["claude-opus-5-6"]).toEqual({
       input: 4.0,
       output: 20.0,
       cacheWrite: 5.0,
@@ -376,12 +376,12 @@ describe("Web Search Cost Accounting", () => {
 
   it("adds nothing when no searches ran", () => {
     const withoutSearch = calculateCostInCredits({
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
       inputTokens: 1000,
       outputTokens: 500,
     });
     const explicitZero = calculateCostInCredits({
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
       inputTokens: 1000,
       outputTokens: 500,
       webSearchRequests: 0,
@@ -392,13 +392,13 @@ describe("Web Search Cost Accounting", () => {
 
   it("charges more when searches ran", () => {
     const withoutSearch = calculateCostInCredits({
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
       inputTokens: 1000,
       outputTokens: 500,
       webSearchRequests: 0,
     });
     const withSearch = calculateCostInCredits({
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
       inputTokens: 1000,
       outputTokens: 500,
       webSearchRequests: 3,
@@ -443,14 +443,14 @@ describe("Web Search Cost Accounting", () => {
 
   it("ignores a negative search count instead of crediting the user", () => {
     const baseline = calculateCostInCredits({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       inputTokens: 1000,
       outputTokens: 500,
       webSearchRequests: 0,
     });
     expect(
       calculateCostInCredits({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         inputTokens: 1000,
         outputTokens: 500,
         webSearchRequests: -5,
@@ -480,14 +480,14 @@ describe("Web Search Cost Accounting", () => {
   it("calculateCostInCents forwards the search count", () => {
     expect(
       calculateCostInCents({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         inputTokens: 1000,
         outputTokens: 500,
         webSearchRequests: 3,
       }),
     ).toBe(
       calculateCostInCredits({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         inputTokens: 1000,
         outputTokens: 500,
         webSearchRequests: 3,
@@ -504,19 +504,19 @@ describe("calculateUsageCostInCredits (prompt-cache-aware billing)", () => {
     outputTokens: 0,
   };
 
-  it("charges Opus 5.5 cache reads at $0.20/MTok, not the base input rate", () => {
+  it("charges Opus 5.6 cache reads at $0.20/MTok, not the base input rate", () => {
     expect(
       calculateUsageCostInCredits({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         usage: { ...noUsage, cacheReadInputTokens: 1_000_000 },
       }),
     ).toBe(25);
   });
 
-  it("charges Sonnet 5.5 cache reads at $0.10/MTok (0.05x input)", () => {
+  it("charges Sonnet 5.6 cache reads at $0.10/MTok (0.05x input)", () => {
     expect(
       calculateUsageCostInCredits({
-        model: "claude-sonnet-5-5",
+        model: "claude-sonnet-5-6",
         usage: { ...noUsage, cacheReadInputTokens: 1_000_000 },
       }),
     ).toBe(13);
@@ -525,10 +525,10 @@ describe("calculateUsageCostInCredits (prompt-cache-aware billing)", () => {
   it("charges 5-minute cache writes at 1.25x input: Sonnet $2.50, Opus $5.00 per MTok", () => {
     const write = { ...noUsage, cacheCreationInputTokens: 1_000_000 };
     expect(
-      calculateUsageCostInCredits({ model: "claude-sonnet-5-5", usage: write }),
+      calculateUsageCostInCredits({ model: "claude-sonnet-5-6", usage: write }),
     ).toBe(313);
     expect(
-      calculateUsageCostInCredits({ model: "claude-opus-5-5", usage: write }),
+      calculateUsageCostInCredits({ model: "claude-opus-5-6", usage: write }),
     ).toBe(625);
   });
 
@@ -539,19 +539,19 @@ describe("calculateUsageCostInCredits (prompt-cache-aware billing)", () => {
     outputTokens: 500,
   };
 
-  it("bills every input bucket plus output on Sonnet 5.5", () => {
+  it("bills every input bucket plus output on Sonnet 5.6", () => {
     expect(
       calculateUsageCostInCredits({
-        model: "claude-sonnet-5-5",
+        model: "claude-sonnet-5-6",
         usage: cachedAgentTurn,
       }),
     ).toBe(3);
   });
 
-  it("bills every input bucket plus output on Opus 5.5", () => {
+  it("bills every input bucket plus output on Opus 5.6", () => {
     expect(
       calculateUsageCostInCredits({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         usage: cachedAgentTurn,
       }),
     ).toBe(6);
@@ -560,7 +560,7 @@ describe("calculateUsageCostInCredits (prompt-cache-aware billing)", () => {
   it("adds the per-search fee on top of cached tokens", () => {
     expect(
       calculateUsageCostInCredits({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         usage: { ...cachedAgentTurn, webSearchRequests: 2 },
       }),
     ).toBe(8);

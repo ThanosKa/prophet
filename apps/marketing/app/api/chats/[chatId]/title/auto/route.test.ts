@@ -138,8 +138,11 @@ function useMessages({ user, assistant }: { user: string; assistant: string }) {
   ]);
 }
 
-function modelReplies(text: string) {
-  mocks.createMessage.mockResolvedValue({ content: [{ type: "text", text }] });
+function modelReplies(text: string, stopReason = "end_turn") {
+  mocks.createMessage.mockResolvedValue({
+    content: [{ type: "text", text }],
+    stop_reason: stopReason,
+  });
 }
 
 async function callAutoTitle() {
@@ -288,6 +291,7 @@ describe("POST /api/chats/[chatId]/title/auto", () => {
           { type: "thinking", thinking: "", signature: "sig" },
           { type: "text", text: "Weather Check" },
         ],
+        stop_reason: "end_turn",
       });
 
       await callAutoTitle();
@@ -340,6 +344,19 @@ describe("POST /api/chats/[chatId]/title/auto", () => {
         "What is the weather like?",
       );
     });
+
+    it.each(["refusal", "max_tokens"])(
+      "keeps the fallback title when the model stops with %s",
+      async (stopReason) => {
+        const store = useChatStore({ title: DEFAULT_TITLE });
+        useMessages({ user: "Plan a trip to Crete", assistant: "Sure." });
+        modelReplies("I can't help with", stopReason);
+
+        await callAutoTitle();
+
+        expect(store.title).toBe("Plan a trip to Crete");
+      },
+    );
 
     it("replaces an empty model output with the fallback title", async () => {
       const store = useChatStore({ title: DEFAULT_TITLE });

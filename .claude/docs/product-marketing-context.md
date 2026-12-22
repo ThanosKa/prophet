@@ -8,7 +8,7 @@ Foundation document for all marketing content, campaigns, and messaging.
 
 ### What Prophet Is
 
-Prophet is a Chrome browser extension that embeds a full AI assistant into your browser's side panel. It connects to Anthropic's Claude models (Haiku 5.5, Sonnet 5.5, Opus 5.5) and gives the AI agent the ability to see, understand, and interact with any web page you have open -- clicking buttons, filling forms, navigating sites, and extracting content -- all while you stay in control.
+Prophet is a Chrome browser extension that embeds a full AI assistant into your browser's side panel. It connects to Anthropic's Claude models (Haiku 5.5, Sonnet 5.6, Opus 5.6) and gives the AI agent the ability to see, understand, and interact with any web page you have open -- clicking buttons, filling forms, navigating sites, and extracting content -- all while you stay in control.
 
 ### What It Does
 
@@ -35,7 +35,7 @@ Prophet uses the **accessibility tree** (the same structured data screen readers
 
 **Key architectural choices:**
 
-- Tool execution happens **client-side** in the user's own logged-in browser session -- the backend never sees page content
+- Tool execution happens **client-side** in the user's own logged-in browser session -- the page text the agent reads is sent through Prophet's API to Anthropic to answer, so never claim that page content stays on the device
 - Accessibility tree approach is faster, cheaper (fewer tokens), and more deterministic than screenshot-based alternatives
 - Streaming responses for real-time feedback
 - Pay-per-use credits, charged by the tokens each Turn uses
@@ -116,7 +116,7 @@ Prophet uses the **accessibility tree** (the same structured data screen readers
 | **AI that acts**                     | Prophet doesn't just answer questions -- it clicks buttons, fills forms, navigates pages, and completes tasks in your browser       |
 | **Faster and cheaper**               | Accessibility-tree approach uses fewer tokens than screenshot-based tools, making interactions faster and more cost-efficient       |
 | **You control the cost**             | Choose your model (fast Haiku or powerful Opus), choose your plan, and only pay for what you use with transparent per-token pricing |
-| **Privacy by design**                | Browser automation happens locally in your session -- the backend never sees what you're browsing                                   |
+| **Privacy by design**                | Browser actions run in your own session. Only what the agent reads for your task is sent, through Prophet's API to Anthropic        |
 | **Deterministic, not probabilistic** | UID-based element targeting means the agent clicks exactly what it intends to, unlike coordinate-guessing approaches                |
 
 ---
@@ -161,7 +161,7 @@ Prophet sits at the intersection of:
 ### Key Differentiators (Defensible)
 
 1. **Accessibility tree + UID targeting** -- Same approach as Playwright MCP but in a consumer-friendly Chrome extension
-2. **Client-side tool execution** -- Privacy-preserving architecture where page content never leaves the browser
+2. **Client-side tool execution** -- Actions run in the user's own logged-in browser, not in a remote one
 3. **Model choice per conversation** -- Haiku for simple tasks, Opus for complex ones; users optimize cost/quality
 4. **Pay-per-use credits** -- No flat $20/month; granular pricing from a free $0.07 to try Haiku up to $60/month in credits, plus $10 top-ups that never expire
 5. **Custom agent loop** -- No dependency on Claude Agent SDK; full control over tool execution
@@ -201,7 +201,7 @@ Prophet sits at the intersection of:
 - "Prophet uses the accessibility tree, not screenshots -- the same approach as Playwright MCP, but with natural language."
 - "Choose Haiku for speed, Sonnet for balance, or Opus for maximum capability -- per conversation."
 - "19 browser automation tools: snapshot, click, fill, hover, navigate, scroll, tab management, and more."
-- "Client-side tool execution via Chrome DevTools Protocol -- your page content never hits our servers."
+- "Client-side tool execution via Chrome DevTools Protocol -- the agent acts in your own browser, not in a remote one."
 - "Open source on GitHub. See exactly how it works."
 
 **For the Casual AI Explorer:**
@@ -226,8 +226,8 @@ Prophet sits at the intersection of:
 | **19 browser automation tools**    | AI doesn't just advise; it executes tasks for you              | Click, type, scroll, navigate, manage tabs, wait for dynamic content                              |
 | **Accessibility tree observation** | Faster, cheaper, more reliable page understanding              | Same approach as Microsoft's Playwright MCP; structured text vs expensive image processing        |
 | **UID-based element targeting**    | Deterministic interactions -- clicks exactly the right element | Each interactive element gets a stable unique ID; no coordinate-guessing                          |
-| **Client-side tool execution**     | Your browsing data never leaves your machine                   | Tools run via Chrome DevTools Protocol in your logged-in session                                  |
-| **3 Claude model tiers**           | Optimize cost vs capability per task                           | Haiku 5.5 ($0.10/$0.50 per MTok up to 100K-token prompts), Sonnet 5.5 ($2/$10), Opus 5.5 ($4/$20) |
+| **Client-side tool execution**     | The agent works in the browser you're already signed in to     | Tools run via Chrome DevTools Protocol in your logged-in session                                  |
+| **3 Claude model tiers**           | Optimize cost vs capability per task                           | Haiku 5.5 ($0.10/$0.50 per MTok up to 100K-token prompts), Sonnet 5.6 ($2/$10), Opus 5.6 ($4/$20) |
 | **Streaming responses**            | See answers as they generate, not after a loading spinner      | Server-sent events from Anthropic API streamed in real-time                                       |
 | **Persistent chat history**        | Pick up where you left off                                     | Conversations stored in secure database with full message history                                 |
 | **Credits-based pricing**          | Pay for exactly what you use                                   | 1 credit = 1 cent; every Turn costs at least 1 credit; daily usage per model in the dashboard     |
@@ -411,12 +411,10 @@ Prophet's voice is **competent, direct, and approachable** -- like a sharp cowor
 
 **Social:** X (@KazakisThanos), Discord (discord.gg/2YV53RbS)
 
-**Current social proof (from Hero):** "Join 1,000+ users already using Prophet"
+**Models available:** Claude Haiku 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 
-**Models available:** Claude Haiku 5.5, Claude Sonnet 5.5, Claude Opus 5.5
+**Extension version:** see `apps/sidepanel/manifest.ts`
 
-**Extension version:** 1.0.1
+**Manifest description:** "Works with Claude Haiku, Sonnet and Opus. Lives in your side panel, acts on the page you're on, and bills pay per use."
 
-**Manifest description:** "Your AI-powered assistant right in your browser"
-
-**SEO meta description:** "Your AI-powered assistant right in your browser. Boost productivity with intelligent web interactions."
+**SEO meta description:** "Run Claude Haiku, Sonnet and Opus 5.6 in your Chrome side panel — it reads and acts on the page you're on. $0.07 free credits, no card."

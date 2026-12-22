@@ -46,7 +46,7 @@ describe("prompt caching in POST /api/agent/chat", () => {
 
     const response = await post({
       userMessage: "Hello",
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
     });
     await response.text();
 
@@ -123,7 +123,7 @@ async function runThreeTurns(extra: Record<string, unknown> = {}) {
     { previousTurns: [NAVIGATE_TURN], ...extra },
     { previousTurns: [NAVIGATE_TURN, SNAPSHOT_TURN], ...extra },
   ]) {
-    const response = await post({ model: "claude-sonnet-5-5", ...body });
+    const response = await post({ model: "claude-sonnet-5-6", ...body });
     expect(response.status).toBe(200);
     await response.text();
   }
@@ -193,7 +193,7 @@ describe("append-only agent runs in POST /api/agent/chat", () => {
 
     const first = await post({
       userMessage: "Open my inbox",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       enableThinking: true,
     });
     const done = (await first.text())
@@ -202,7 +202,7 @@ describe("append-only agent runs in POST /api/agent/chat", () => {
       .filter((data) => data.includes('"type":"done"'))
       .map((data): unknown => JSON.parse(data))[0];
     const second = await post({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       enableThinking: true,
       previousTurns: [
         {
@@ -225,7 +225,7 @@ describe("append-only agent runs in POST /api/agent/chat", () => {
 
   it("rejects a run history whose tool results answer no tool call of that turn", async () => {
     const response = await post({
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
       previousTurns: [
         {
           content: NAVIGATE_TURN.content,
@@ -253,7 +253,7 @@ describe("append-only agent runs in POST /api/agent/chat", () => {
     );
 
     const response = await post({
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
       previousTurns: Array.from({ length: earlierTurns }, () => NAVIGATE_TURN),
     });
     await response.text();
@@ -264,7 +264,7 @@ describe("append-only agent runs in POST /api/agent/chat", () => {
 
   it("rejects a run history longer than an agent run can be", async () => {
     const response = await post({
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
       previousTurns: Array.from({ length: 21 }, () => NAVIGATE_TURN),
     });
 
@@ -351,7 +351,7 @@ describe("echoed tool calls in POST /api/agent/chat", () => {
     const toolUse = { type: "tool_use", id: "toolu_echo", name, input };
 
     const response = await post({
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
       previousTurns: echoing(toolUse),
     });
     await response.text();
@@ -460,7 +460,7 @@ describe("echoed tool calls in POST /api/agent/chat", () => {
       };
 
       const response = await post({
-        model: "claude-sonnet-5-5",
+        model: "claude-sonnet-5-6",
         previousTurns: echoing(toolUse),
       });
       await response.text();

@@ -216,6 +216,9 @@ describe("openNewTab", () => {
     const result = await promise;
 
     expect(result.success).toBe(true);
+    expect(result.data).toContain(
+      "[Chrome had not reported the page as loaded after 30 seconds, so it may still be loading.]",
+    );
     expect(listeners.size).toBe(0);
     expect(chromeStub.tabs.onUpdated.removeListener).toHaveBeenCalledTimes(1);
   });

@@ -37,7 +37,7 @@ const extensions = [
       "Accessibility tree approach is faster and cheaper than screenshot-based AI",
       "Pay-per-use credits instead of flat monthly fees for unused capacity",
       "Open source with full transparency into how it works",
-      "Multiple Claude models (Haiku 5.5, Sonnet 5.5, Opus 5.5)",
+      "Multiple Claude models (Haiku 5.5, Sonnet 5.6, Opus 5.6)",
     ],
     cons: [
       "Claude-only; no GPT or Gemini model options",
@@ -415,7 +415,7 @@ export default function BestAIChromeExtensionsPage() {
                 <strong className="text-foreground">
                   Best overall for pay-per-use browser automation:
                 </strong>{" "}
-                Prophet (Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5, 19
+                Prophet (Claude Haiku 5.5, Sonnet 5.6 and Opus 5.6, 19
                 automation tools, pay-per-use credits)
               </li>
               <li>
@@ -572,7 +572,7 @@ export default function BestAIChromeExtensionsPage() {
                 <strong className="text-foreground">
                   Model quality and selection.
                 </strong>{" "}
-                Access to current frontier models (GPT-4o, Claude Sonnet 5.5,
+                Access to current frontier models (GPT-4o, Claude Sonnet 5.6,
                 Gemini 2.5) and the ability to choose between speed and depth
                 for a given task.
               </li>

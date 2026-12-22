@@ -77,8 +77,8 @@ export const textContentSchema = z.object({
 
 export const CLAUDE_MODELS = {
   HAIKU: "claude-haiku-5-5",
-  SONNET: "claude-sonnet-5-5",
-  OPUS: "claude-opus-5-5",
+  SONNET: "claude-sonnet-5-6",
+  OPUS: "claude-opus-5-6",
 } as const;
 
 export const DEFAULT_AGENT_MODEL = CLAUDE_MODELS.HAIKU;
@@ -92,13 +92,13 @@ export const MODEL_CONFIG = [
   },
   {
     id: CLAUDE_MODELS.SONNET,
-    label: "Sonnet 5.5",
+    label: "Sonnet 5.6",
     description: "Balanced",
     contextWindowTokens: 1_000_000,
   },
   {
     id: CLAUDE_MODELS.OPUS,
-    label: "Opus 5.5",
+    label: "Opus 5.6",
     description: "Most capable",
     contextWindowTokens: 1_000_000,
   },
@@ -114,6 +114,8 @@ export function getModelContextWindow(model: CurrentAgentModel): number {
 
 export const LEGACY_MODEL_ALIASES = {
   "claude-haiku-4-5": CLAUDE_MODELS.HAIKU,
+  "claude-sonnet-5-5": CLAUDE_MODELS.SONNET,
+  "claude-opus-5-5": CLAUDE_MODELS.OPUS,
   "claude-sonnet-5": CLAUDE_MODELS.SONNET,
   "claude-opus-5": CLAUDE_MODELS.OPUS,
   "claude-sonnet-4-6": CLAUDE_MODELS.SONNET,
@@ -131,6 +133,8 @@ export const agentModelSchema = z.enum([
   CLAUDE_MODELS.SONNET,
   CLAUDE_MODELS.OPUS,
   "claude-haiku-4-5",
+  "claude-sonnet-5-5",
+  "claude-opus-5-5",
   "claude-sonnet-5",
   "claude-opus-5",
   "claude-sonnet-4-6",

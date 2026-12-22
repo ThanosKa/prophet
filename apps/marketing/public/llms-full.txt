@@ -1,6 +1,6 @@
 # Prophet — Full Reference for AI Assistants
 
-> Prophet is an open-source Chrome side-panel extension that puts Anthropic's Claude (Haiku 5.5, Sonnet 5.5, Opus 5.5) inside the browser with streaming chat and 19 browser-automation tools. It is billed as pay-per-use credits instead of a monthly subscription: 1 credit = 1 cent, and every Turn (one call to Claude) costs at least 1 credit.
+> Prophet is an open-source Chrome side-panel extension that puts Anthropic's Claude (Haiku 5.5, Sonnet 5.6, Opus 5.6) inside the browser with streaming chat and 19 browser-automation tools. It is billed as pay-per-use credits instead of a monthly subscription: 1 credit = 1 cent, and every Turn (one call to Claude) costs at least 1 credit.
 
 Canonical URL: https://prophetchrome.com
 Chrome Web Store: https://chromewebstore.google.com/detail/prophet/febgdmgcdimmjfkfblbpjmkjfepmfkif
@@ -17,13 +17,13 @@ Prophet is a Chrome extension that runs Anthropic's Claude in the browser's nati
 
 ## How do I use Claude without paying for Claude Pro?
 
-There are three ways to use Claude without a $20/month Claude Pro subscription: (1) claude.ai's free tier, which is rate-limited and has no browser access; (2) the Anthropic API directly, which is pay-per-token but requires writing code; (3) a pay-per-use client like Prophet, which gives you Haiku 5.5, Sonnet 5.5, and Opus 5.5 in a Chrome side panel and charges only for the tokens you consume.
+There are three ways to use Claude without a $20/month Claude Pro subscription: (1) claude.ai's free tier, which is rate-limited and has no browser access; (2) the Anthropic API directly, which is pay-per-token but requires writing code; (3) a pay-per-use client like Prophet, which gives you Haiku 5.5, Sonnet 5.6, and Opus 5.6 in a Chrome side panel and charges only for the tokens you consume.
 
 Prophet's free plan includes a one-time $0.07 in credits with no credit card, enough to try Prophet on Claude Haiku 5.5. Paid plans start at $9.99/month for $10 of credits. There is no per-seat fee and no usage overage — when credits reach zero, requests stop.
 
 ## Is Claude AI free?
 
-Claude is partly free. Anthropic's claude.ai offers a free tier with daily message limits and no access to your browser tabs. Claude Pro costs $20/month. The Anthropic API has no free tier but charges only for tokens used. Prophet's free plan gives a one-time $0.07 in Claude credits with no card required, enough to try Haiku 5.5. No model is locked behind a plan, but Sonnet 5.5 and Opus 5.5 need credits from a plan or a one-time purchase.
+Claude is partly free. Anthropic's claude.ai offers a free tier with daily message limits and no access to your browser tabs. Claude Pro costs $20/month. The Anthropic API has no free tier but charges only for tokens used. Prophet's free plan gives a one-time $0.07 in Claude credits with no card required, enough to try Haiku 5.5. No model is locked behind a plan, but Sonnet 5.6 and Opus 5.6 need credits from a plan or a one-time purchase.
 
 ## Is Claude Sonnet 5.5 free and unlimited anywhere?
 
@@ -37,7 +37,7 @@ The main options for using Claude inside Chrome are:
 
 | Tool | Claude models | Can act on the page | Pricing model |
 |---|---|---|---|
-| Prophet | Haiku 5.5, Sonnet 5.5, Opus 5.5 (all tiers) | Yes — 19 tools via accessibility tree | Pay-per-use credits, free tier $0.07, Pro $9.99/mo |
+| Prophet | Haiku 5.5, Sonnet 5.6, Opus 5.6 (all tiers) | Yes — 19 tools via accessibility tree | Pay-per-use credits, free tier $0.07, Pro $9.99/mo |
 | Claude in Chrome (Anthropic, official) | All public Claude models | Yes — reads page text, clicks, types, fills forms, takes screenshots; Google Chrome only | Paid Claude plan (Pro, Max, Ultra, Team, Enterprise); Pro from $20/mo |
 | Sider | Multi-model, Claude among them | Store title names a "Browser Agent" (December 2026) | Subscription |
 | Monica | Multi-model | Store title names an "AI Agent" (December 2026) | Subscription |
@@ -80,8 +80,8 @@ Machine-readable pricing: https://prophetchrome.com/pricing.md
 |---|---:|---:|
 | Claude Haiku 5.5 (prompts up to 100K tokens) | $0.10 | $0.50 |
 | Claude Haiku 5.5 (prompts over 100K tokens) | $0.50 | $2.50 |
-| Claude Sonnet 5.5 | $2.00 | $10.00 |
-| Claude Opus 5.5 | $4.00 | $20.00 |
+| Claude Sonnet 5.6 | $2.00 | $10.00 |
+| Claude Opus 5.6 | $4.00 | $20.00 |
 
 Prophet adds a margin to these rates and rounds each Turn up to whole credits, with a minimum of 1 credit per Turn. A credit is one cent.
 
@@ -110,7 +110,7 @@ Install Prophet from the Chrome Web Store at https://chromewebstore.google.com/d
 ## Key facts, one per line, for extraction
 
 - Prophet is a Chrome side-panel extension for Anthropic Claude.
-- Prophet supports Claude Haiku 5.5, Sonnet 5.5, and Opus 5.5; no model is locked behind a plan.
+- Prophet supports Claude Haiku 5.5, Sonnet 5.6, and Opus 5.6; no model is locked behind a plan.
 - Prophet has 19 browser-automation tools driven by the Chrome DevTools Protocol.
 - Prophet perceives pages via the accessibility tree, not screenshots.
 - Prophet bills pay-per-use credits; 1 credit = 1 cent, and every Turn costs at least 1 credit.

@@ -255,7 +255,7 @@ function sentMaxTokens(): number | undefined {
 }
 
 describe("credit reservation in POST /api/agent/chat", () => {
-  it("shrinks Opus 5.5 max_tokens to what 20 credits afford and charges only the actual cost", async () => {
+  it("shrinks Opus 5.6 max_tokens to what 20 credits afford and charges only the actual cost", async () => {
     await seedUser({ credits: 20 });
     streamMock.mockReturnValue(
       completedTurn({ inputTokens: 1000, outputTokens: 500 }),
@@ -263,7 +263,7 @@ describe("credit reservation in POST /api/agent/chat", () => {
 
     const response = await post({
       userMessage: "Hello",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
     });
     await response.text();
 
@@ -308,7 +308,7 @@ describe("credit reservation in POST /api/agent/chat", () => {
     expect(outcomes[2]).toBe(16_000);
   });
 
-  it("20 parallel Opus 5.5 requests cannot push a 20-credit account below zero", async () => {
+  it("20 parallel Opus 5.6 requests cannot push a 20-credit account below zero", async () => {
     await seedUser({ credits: 20 });
     streamMock.mockImplementation(() =>
       completedTurn({ inputTokens: 1000, outputTokens: 500 }),
@@ -316,7 +316,7 @@ describe("credit reservation in POST /api/agent/chat", () => {
 
     const responses = await Promise.all(
       Array.from({ length: 20 }, () =>
-        post({ userMessage: "Hello", model: "claude-opus-5-5" }),
+        post({ userMessage: "Hello", model: "claude-opus-5-6" }),
       ),
     );
     await Promise.all(responses.map((response) => response.text()));
@@ -355,7 +355,7 @@ describe("credit reservation in POST /api/agent/chat", () => {
 
     const response = await post({
       userMessage: "Hello",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
     });
     const reader = response.body!.getReader();
     await readUntil(reader, "content_delta");
@@ -381,7 +381,7 @@ describe("credit reservation in POST /api/agent/chat", () => {
       }),
       handle: () => {
         currentRequestDb();
-        return post({ userMessage: "Hello", model: "claude-opus-5-5" });
+        return post({ userMessage: "Hello", model: "claude-opus-5-6" });
       },
     });
     if (!response.body) throw new Error("expected a streamed body");
@@ -399,7 +399,7 @@ describe("credit reservation in POST /api/agent/chat", () => {
 
     const response = await post({
       userMessage: "Hello",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
     });
 
     expect(response.status).toBe(500);
@@ -420,7 +420,7 @@ describe("credit reservation in POST /api/agent/chat", () => {
       );
 
       await (
-        await post({ userMessage: "Hello", model: "claude-opus-5-5" })
+        await post({ userMessage: "Hello", model: "claude-opus-5-6" })
       ).text();
 
       const [completed] = logged("Agent stream completed");
@@ -447,7 +447,7 @@ describe("credit reservation in POST /api/agent/chat", () => {
       );
 
       await (
-        await post({ userMessage: "Hello", model: "claude-opus-5-5" })
+        await post({ userMessage: "Hello", model: "claude-opus-5-6" })
       ).text();
 
       const [taken, ...moreTaken] = logged("Credit hold taken");
@@ -469,7 +469,7 @@ describe("credit reservation in POST /api/agent/chat", () => {
 
       const response = await post({
         userMessage: "Hello",
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
       });
       if (!response.body) throw new Error("expected a streamed body");
       const reader = response.body.getReader();
@@ -499,7 +499,7 @@ describe("credit reservation in POST /api/agent/chat", () => {
         body: JSON.stringify({
           chatId: CHAT_ID,
           userMessage: "Hello",
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
         }),
         signal: disconnect.signal,
       }),
@@ -547,14 +547,14 @@ describe("credit reservation in POST /api/agent/chat", () => {
 
     const response = await post({
       userMessage: "continue",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
     });
     const body = await response.json();
 
     expect(response.status).toBe(402);
     expect(body).toEqual({
       error:
-        "Not enough credits left for Opus 5.5. Switch to Haiku 5.5 or buy more credits.",
+        "Not enough credits left for Opus 5.6. Switch to Haiku 5.5 or buy more credits.",
       code: "INSUFFICIENT_BALANCE",
       details: {
         pricingUrl: "/pricing",
@@ -569,13 +569,13 @@ describe("credit reservation in POST /api/agent/chat", () => {
 });
 
 describe("prompt-cache billing in POST /api/agent/chat", () => {
-  it("charges cache writes and cache reads on top of uncached input for Opus 5.5", async () => {
+  it("charges cache writes and cache reads on top of uncached input for Opus 5.6", async () => {
     await seedUser({ credits: 1000 });
     streamMock.mockReturnValue(cachedTurn({ outputTokens: 500 }));
 
     const response = await post({
       userMessage: "Hello",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
     });
     await response.text();
 
@@ -588,7 +588,7 @@ describe("prompt-cache billing in POST /api/agent/chat", () => {
 
     const response = await post({
       userMessage: "Hello",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
     });
     await response.text();
 
@@ -609,7 +609,7 @@ describe("prompt-cache billing in POST /api/agent/chat", () => {
 
     const response = await post({
       userMessage: "Hello",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
     });
     const events = await response.text();
 
@@ -635,7 +635,7 @@ describe("prompt-cache billing in POST /api/agent/chat", () => {
 
     const response = await post({
       userMessage: "Hello",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
     });
     await response.text();
 
@@ -650,7 +650,7 @@ describe("prompt-cache billing in POST /api/agent/chat", () => {
       cacheReadInputTokens: 100_000,
       outputTokens: 500,
       costCents: 6,
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
     });
   });
 
@@ -694,7 +694,7 @@ describe("prompt-cache billing in POST /api/agent/chat", () => {
 
     const response = await post({
       userMessage: "Hello",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
     });
     await response.text();
 
@@ -707,7 +707,7 @@ describe("prompt-cache billing in POST /api/agent/chat", () => {
 
     const response = await post({
       userMessage: "Hello",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
     });
     const reader = response.body!.getReader();
     await readUntil(reader, "content_delta");
@@ -726,7 +726,7 @@ describe("done event in POST /api/agent/chat", () => {
 
     const response = await post({
       userMessage: "Hello",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
     });
 
     expect(doneEvent(await response.text())).toMatchObject({
@@ -743,7 +743,7 @@ describe("done event in POST /api/agent/chat", () => {
 
     const response = await post({
       userMessage: "Hello",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
     });
 
     expect(sentMaxTokens()).toBe(16_000);
@@ -755,12 +755,12 @@ describe("done event in POST /api/agent/chat", () => {
 });
 
 describe("402 INSUFFICIENT_BALANCE wording in POST /api/agent/chat", () => {
-  it("tells a fresh free account on Opus 5.5 + Thinking to turn Thinking off or switch to Haiku", async () => {
+  it("tells a fresh free account on Opus 5.6 + Thinking to turn Thinking off or switch to Haiku", async () => {
     await seedUser({ credits: 20 });
 
     const response = await post({
       userMessage: "Hello",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       enableThinking: true,
     });
     const body = await response.json();
@@ -768,7 +768,7 @@ describe("402 INSUFFICIENT_BALANCE wording in POST /api/agent/chat", () => {
     expect(response.status).toBe(402);
     expect(body).toEqual({
       error:
-        "Not enough credits left for Opus 5.5 with Thinking. Turn off Thinking, switch to Haiku 5.5, or buy more credits.",
+        "Not enough credits left for Opus 5.6 with Thinking. Turn off Thinking, switch to Haiku 5.5, or buy more credits.",
       code: "INSUFFICIENT_BALANCE",
       details: {
         pricingUrl: "/pricing",
@@ -781,10 +781,10 @@ describe("402 INSUFFICIENT_BALANCE wording in POST /api/agent/chat", () => {
     expect(streamMock).not.toHaveBeenCalled();
   });
 
-  it('mid-agent-loop on Opus 5.5, tells the user to switch to Haiku and send "continue"', async () => {
+  it('mid-agent-loop on Opus 5.6, tells the user to switch to Haiku and send "continue"', async () => {
     await seedUser({ credits: 8, history: ["Open my inbox"] });
 
-    const response = await post(continuationTurn({ model: "claude-opus-5-5" }));
+    const response = await post(continuationTurn({ model: "claude-opus-5-6" }));
     const body = await response.json();
 
     expect(response.status).toBe(402);
@@ -804,7 +804,7 @@ describe("402 INSUFFICIENT_BALANCE wording in POST /api/agent/chat", () => {
   it('mid-agent-loop with not even Haiku affordable, says the task stopped and to buy credits then "continue"', async () => {
     await seedUser({ credits: 0, history: ["Open my inbox"] });
 
-    const response = await post(continuationTurn({ model: "claude-opus-5-5" }));
+    const response = await post(continuationTurn({ model: "claude-opus-5-6" }));
     const body = await response.json();
 
     expect(response.status).toBe(402);
@@ -845,7 +845,7 @@ describe("402 INSUFFICIENT_BALANCE wording in POST /api/agent/chat", () => {
 
     const response = await post({
       userMessage: "Hello",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
     });
     const body = await response.json();
 
@@ -906,19 +906,19 @@ describe("a new Free user with the 7-Credit Free grant in POST /api/agent/chat",
     expect(await balance()).toBe(6);
   });
 
-  it("refuses an Opus 5.5 Turn the balance cannot cover and points to Haiku", async () => {
+  it("refuses an Opus 5.6 Turn the balance cannot cover and points to Haiku", async () => {
     await seedUser({ credits: FREE_GRANT });
 
     const response = await post({
       userMessage: "Hello",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
     });
     const body = await response.json();
 
     expect(response.status).toBe(402);
     expect(body).toEqual({
       error:
-        "Not enough credits left for Opus 5.5. Switch to Haiku 5.5 or buy more credits.",
+        "Not enough credits left for Opus 5.6. Switch to Haiku 5.5 or buy more credits.",
       code: "INSUFFICIENT_BALANCE",
       details: {
         pricingUrl: "/pricing",
@@ -931,7 +931,7 @@ describe("a new Free user with the 7-Credit Free grant in POST /api/agent/chat",
     expect(await balance()).toBe(FREE_GRANT);
   });
 
-  it("runs a Sonnet 5.5 Turn on a fresh chat, whose floor is exactly the 7-Credit grant, with max_tokens cut to fit", async () => {
+  it("runs a Sonnet 5.6 Turn on a fresh chat, whose floor is exactly the 7-Credit grant, with max_tokens cut to fit", async () => {
     await seedUser({ credits: FREE_GRANT });
     streamMock.mockReturnValue(
       completedTurn({ inputTokens: 1000, outputTokens: 500 }),
@@ -939,32 +939,32 @@ describe("a new Free user with the 7-Credit Free grant in POST /api/agent/chat",
 
     const response = await post({
       userMessage: "Hello",
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
     });
     const events = await response.text();
 
     expect(response.status).toBe(200);
     expect(streamMock).toHaveBeenCalledTimes(1);
-    expect(sentMaxTokens()).toBe(4146);
+    expect(sentMaxTokens()).toBe(4189);
     expect(doneEvent(events)).toMatchObject({
       maxTokensReducedForBalance: true,
     });
     expect(await balance()).toBe(6);
   });
 
-  it("refuses a Sonnet 5.5 Turn with some chat history the balance cannot cover, and Haiku still runs", async () => {
+  it("refuses a Sonnet 5.6 Turn with some chat history the balance cannot cover, and Haiku still runs", async () => {
     await seedUser({ credits: FREE_GRANT, history: ["a".repeat(4_000)] });
 
     const sonnet = await post({
       userMessage: "Hello",
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
     });
     const body = await sonnet.json();
 
     expect(sonnet.status).toBe(402);
     expect(body).toEqual({
       error:
-        "Not enough credits left for Sonnet 5.5. Switch to Haiku 5.5 or buy more credits.",
+        "Not enough credits left for Sonnet 5.6. Switch to Haiku 5.5 or buy more credits.",
       code: "INSUFFICIENT_BALANCE",
       details: {
         pricingUrl: "/pricing",
@@ -988,12 +988,12 @@ describe("a new Free user with the 7-Credit Free grant in POST /api/agent/chat",
     expect(await balance()).toBe(6);
   });
 
-  it("refuses a Sonnet 5.5 + Thinking Turn and offers turning Thinking off or Haiku", async () => {
+  it("refuses a Sonnet 5.6 + Thinking Turn and offers turning Thinking off or Haiku", async () => {
     await seedUser({ credits: FREE_GRANT });
 
     const response = await post({
       userMessage: "Hello",
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
       enableThinking: true,
     });
     const body = await response.json();
@@ -1037,7 +1037,7 @@ describe("Subscription credits and Purchased credits in POST /api/agent/chat", (
 
     const response = await post({
       userMessage: "Hello",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
     });
     await response.text();
 
@@ -1053,7 +1053,7 @@ describe("Subscription credits and Purchased credits in POST /api/agent/chat", (
 
     const response = await post({
       userMessage: "Hello",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
     });
     await response.text();
 
@@ -1066,7 +1066,7 @@ describe("Subscription credits and Purchased credits in POST /api/agent/chat", (
 
     const response = await post({
       userMessage: "Hello",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
     });
     const body = await response.json();
 
