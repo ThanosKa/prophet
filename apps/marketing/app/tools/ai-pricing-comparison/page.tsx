@@ -38,10 +38,10 @@ const MODEL_OPTIONS = {
     prophetModel: "claude-haiku-5-5",
   },
   "claude-sonnet": {
-    name: "Claude Sonnet 5.5",
-    prophetModel: "claude-sonnet-5-5",
+    name: "Claude Sonnet 5.6",
+    prophetModel: "claude-sonnet-5-6",
   },
-  "claude-opus": { name: "Claude Opus 5.5", prophetModel: "claude-opus-5-5" },
+  "claude-opus": { name: "Claude Opus 5.6", prophetModel: "claude-opus-5-6" },
 } as const satisfies Record<string, { name: string; prophetModel: ModelName }>;
 
 type ModelKey = keyof typeof MODEL_OPTIONS;

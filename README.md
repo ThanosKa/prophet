@@ -150,7 +150,7 @@ Quick preview: Sign in → Open Prophet extension → Type message → Claude st
 | Extension        | Vite + CRXJS + React 18                                    |
 | Auth             | Clerk v2.0 (web + extension)                               |
 | Database         | Supabase (PostgreSQL) + Drizzle ORM                        |
-| AI Model         | Anthropic Claude (Haiku 5.5 default; Sonnet 5.5, Opus 5.5) |
+| AI Model         | Anthropic Claude (Haiku 5.5 default; Sonnet 5.6, Opus 5.6) |
 | Rate Limiting    | Upstash Redis (sliding window)                             |
 | Caching          | Upstash Redis (tier caching, 5min TTL)                     |
 | Payments         | Stripe (subscriptions + webhooks)                          |

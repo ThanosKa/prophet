@@ -47,7 +47,7 @@ const chatgptVsClaudeExtension: BlogPost = {
       question:
         "How is Prophet different from Claude in Chrome and the ChatGPT extension?",
       answer:
-        "Prophet runs Claude (Haiku 5.5, Sonnet 5.5 or Opus 5.5, your choice per chat) in Chrome's side panel and reads the page as an accessibility tree, with an ID for every element, instead of working from pixels. It has 19 browser tools for clicking, typing, navigating, scrolling, waiting and managing tabs, and it bills per use in credits rather than through a monthly AI subscription. Its code is public on GitHub.",
+        "Prophet runs Claude (Haiku 5.5, Sonnet 5.6 or Opus 5.6, your choice per chat) in Chrome's side panel and reads the page as an accessibility tree, with an ID for every element, instead of working from pixels. It has 19 browser tools for clicking, typing, navigating, scrolling, waiting and managing tabs, and it bills per use in credits rather than through a monthly AI subscription. Its code is public on GitHub.",
     },
     {
       question: "What happens to page content when an AI extension reads it?",
@@ -66,7 +66,7 @@ const chatgptVsClaudeExtension: BlogPost = {
 <tr><td>Reads the current page and tabs</td><td>Yes: summarizes and answers questions about any tab</td><td>Yes: reads text on web pages</td><td>Yes: reads the page as an accessibility tree</td></tr>
 <tr><td>Acts on the page</td><td>Yes: takes action in your tabs, asks permission before using browser history or uploading/downloading files</td><td>Yes: clicks, types, fills forms, opens and switches tabs</td><td>Yes: 19 browser tools (click, type, hover, navigate, scroll, wait, open/switch/close tabs)</td></tr>
 <tr><td>Recurring tasks</td><td>Not stated on the listing</td><td>Yes: scheduled browser tasks</td><td>No: you start each Run</td></tr>
-<tr><td>Models</td><td>OpenAI's ChatGPT models</td><td>Claude</td><td>Claude Haiku 5.5, Sonnet 5.5, Opus 5.5 (you pick)</td></tr>
+<tr><td>Models</td><td>OpenAI's ChatGPT models</td><td>Claude</td><td>Claude Haiku 5.5, Sonnet 5.6, Opus 5.6 (you pick)</td></tr>
 <tr><td>Plan needed</td><td>Not stated on the listing</td><td>Paid Claude plan: Pro, Max, Ultra, Team or Enterprise</td><td>None to try ($0.07 free credits); plans from $9.99/month for $10 in credits</td></tr>
 <tr><td>Browsers</td><td>Chrome, plus Edge, Brave and Opera</td><td>Google Chrome only</td><td>Chrome</td></tr>
 </tbody>
@@ -82,7 +82,7 @@ const chatgptVsClaudeExtension: BlogPost = {
 
 <h2>Where Prophet fits</h2>
 <p>Prophet is a third option for people who want Claude in the browser without a Claude subscription. It runs in Chrome's side panel and reads the page as an accessibility tree, the structured view screen readers use, where every button, link and field gets an ID. Claude then acts by ID through Prophet's 19 browser tools rather than by guessing at pixels. The <a href="/blog/accessibility-tree-vs-screenshots-browser-ai">accessibility tree vs screenshots</a> article explains the trade-off, and <a href="/blog/ai-agent-browser-tools-explained">browser agent tools explained</a> lists every tool.</p>
-<p>You choose the model per chat: Haiku 5.5 for quick, cheap tasks, Sonnet 5.5 for most work, Opus 5.5 for the hardest ones (see <a href="/blog/claude-haiku-vs-sonnet-vs-opus">Haiku vs Sonnet vs Opus</a>). A Run stops after 20 Turns and asks you to continue, so a task cannot loop on its own. Prophet cannot see images, solve CAPTCHAs or get past paywalls.</p>
+<p>You choose the model per chat: Haiku 5.5 for quick, cheap tasks, Sonnet 5.6 for most work, Opus 5.6 for the hardest ones (see <a href="/blog/claude-haiku-vs-sonnet-vs-opus">Haiku vs Sonnet vs Opus</a>). A Run stops after 20 Turns and asks you to continue, so a task cannot loop on its own. Prophet cannot see images, solve CAPTCHAs or get past paywalls.</p>
 
 <h2>Pricing</h2>
 <p>Claude in Chrome has no price of its own, but it needs a paid Claude plan; Claude Pro is $20/month billed monthly (<a href="https://claude.com/pricing" rel="nofollow noopener" target="_blank">claude.com/pricing</a>). The ChatGPT extension's listing names no price or plan. Prophet bills per use: you get $0.07 in free credits to try Haiku, then Pro is $9.99/month for $10 in credits, Premium $29.99/month for $30, Ultra $59.99/month for $60, and extra credits are $10 and never expire. Each Turn is charged by the tokens it uses. <a href="/blog/chatgpt-plus-vs-claude-pro-vs-prophet-pricing">ChatGPT Plus vs Claude Pro vs Prophet pricing</a> works through the numbers, and <a href="/blog/pay-per-use-ai-vs-subscription">pay-per-use vs subscription</a> covers when each model is cheaper.</p>
@@ -102,7 +102,7 @@ const chatgptVsClaudeExtension: BlogPost = {
 
 const claudeModelComparison: BlogPost = {
   slug: "claude-haiku-vs-sonnet-vs-opus",
-  title: "Claude Haiku vs Sonnet vs Opus 5.5: Cost and When to Use",
+  title: "Claude Haiku vs Sonnet vs Opus 5.6: Cost and When to Use",
   description:
     "Haiku $0.10/$0.50, Sonnet $2/$10, Opus $4/$20 per million tokens. Which to pick for extraction, chat and hard reasoning, with real per-task costs.",
   date: "2026-02-28",
@@ -121,7 +121,7 @@ const claudeModelComparison: BlogPost = {
     {
       question: "Which Claude model should I use?",
       answer:
-        "Default to Sonnet 5.5. It handles roughly 80% of professional tasks (code review, document analysis, writing) at $2/$10 per million input/output tokens — about 40% cheaper than Opus. Switch to Haiku 5.5 ($0.10/$0.50 per Mtok) for high-volume or simple tasks, and to Opus 5.5 ($4/$20 per Mtok) only when Sonnet output feels shallow.",
+        "Default to Sonnet 5.6. It handles roughly 80% of professional tasks (code review, document analysis, writing) at $2/$10 per million input/output tokens — about 40% cheaper than Opus. Switch to Haiku 5.5 ($0.10/$0.50 per Mtok) for high-volume or simple tasks, and to Opus 5.6 ($4/$20 per Mtok) only when Sonnet output feels shallow.",
     },
     {
       question: "How much does each Claude model cost per message?",
@@ -134,18 +134,18 @@ const claudeModelComparison: BlogPost = {
         "For text transformation, summarization under 2,000 words, format conversion, and high-volume batch tasks, Haiku 5.5 produces output nearly identical to Sonnet at one-twentieth the cost. It falters on deep multi-step reasoning where holding many ideas simultaneously matters. Most users underuse Haiku and overspend on Sonnet.",
     },
     {
-      question: "When is Claude Opus 5.5 worth the cost?",
+      question: "When is Claude Opus 5.6 worth the cost?",
       answer:
         "Opus is justified for documents over 15,000 words, mathematical or legal reasoning, architecture-level code decisions, and tasks where missing a nuance is expensive. At $0.05/message in credits it costs roughly 2.5× Sonnet, so reserve it for high-stakes outputs. A user sending 5 Opus messages/day spends about $7.50/month — still less than Claude Pro's $20 flat rate.",
     },
     {
       question: "What is the context window for Claude models in 2026?",
       answer:
-        "Haiku 5.5, Sonnet 5.5 and Opus 5.5 all support a 1,000,000-token context window — roughly 750,000 words. Longer conversations accumulate input tokens with every message, so a 20-turn chat may cost 5-10× more per message than the first turn even if your text length stays the same.",
+        "Haiku 5.5, Sonnet 5.6 and Opus 5.6 all support a 1,000,000-token context window — roughly 750,000 words. Longer conversations accumulate input tokens with every message, so a 20-turn chat may cost 5-10× more per message than the first turn even if your text length stays the same.",
     },
   ],
   content: `
-<p>Anthropic offers three Claude models with distinct tradeoffs between speed, quality, and cost. Choosing the right model for each task can reduce your costs by 5-10x without sacrificing output quality. This guide breaks down the practical differences between Claude Haiku 5.5, Sonnet 5.5, and Opus 5.5 based on real-world usage patterns.</p>
+<p>Anthropic offers three Claude models with distinct tradeoffs between speed, quality, and cost. Choosing the right model for each task can reduce your costs by 5-10x without sacrificing output quality. This guide breaks down the practical differences between Claude Haiku 5.5, Sonnet 5.6, and Opus 5.6 based on real-world usage patterns.</p>
 
 <h2>The Three Models at a Glance</h2>
 <table>
@@ -154,8 +154,8 @@ const claudeModelComparison: BlogPost = {
 </thead>
 <tbody>
 <tr><td>Haiku 5.5</td><td>$0.10/MTok</td><td>$0.50/MTok</td><td>Fastest</td><td>Quick tasks, high volume</td></tr>
-<tr><td>Sonnet 5.5</td><td>$2/MTok</td><td>$10/MTok</td><td>Moderate</td><td>Balanced daily driver</td></tr>
-<tr><td>Opus 5.5</td><td>$4/MTok</td><td>$20/MTok</td><td>Slowest</td><td>Complex reasoning, long documents</td></tr>
+<tr><td>Sonnet 5.6</td><td>$2/MTok</td><td>$10/MTok</td><td>Moderate</td><td>Balanced daily driver</td></tr>
+<tr><td>Opus 5.6</td><td>$4/MTok</td><td>$20/MTok</td><td>Slowest</td><td>Complex reasoning, long documents</td></tr>
 </tbody>
 </table>
 <p>MTok = million tokens. One token is roughly 3/4 of a word. A typical message (prompt plus response) might use 500-2,000 tokens total. Haiku 5.5's rates apply to prompts up to 100,000 tokens; longer prompts bill at $0.50/$2.50 per MTok.</p>
@@ -182,11 +182,11 @@ const claudeModelComparison: BlogPost = {
 </ul>
 <p>At this rate, the Prophet Pro plan ($9.99/month for $10 in credits) supports roughly 1,000 Haiku messages per month, or about 33 per day.</p>
 
-<h2>Claude Sonnet 5.5: The Daily Driver</h2>
-<p>Sonnet 5.5 occupies the middle ground and is the model most users should default to. It offers a strong balance between response quality, speed, and cost. For most professional tasks, Sonnet produces output that is indistinguishable from Opus at 40% lower cost.</p>
+<h2>Claude Sonnet 5.6: The Daily Driver</h2>
+<p>Sonnet 5.6 occupies the middle ground and is the model most users should default to. It offers a strong balance between response quality, speed, and cost. For most professional tasks, Sonnet produces output that is indistinguishable from Opus at 40% lower cost.</p>
 
 <h3>Where Sonnet Excels</h3>
-<p><strong>Code generation and review.</strong> Sonnet 5.5 writes clean, well-structured code with appropriate error handling. It understands modern frameworks and follows current best practices. For code review, it identifies bugs, security issues, and performance problems with high accuracy.</p>
+<p><strong>Code generation and review.</strong> Sonnet 5.6 writes clean, well-structured code with appropriate error handling. It understands modern frameworks and follows current best practices. For code review, it identifies bugs, security issues, and performance problems with high accuracy.</p>
 <p><strong>Document analysis.</strong> Sonnet handles 5,000-15,000 word documents well, extracting key information, identifying themes, and answering specific questions about the content. It maintains context across long documents better than Haiku while responding faster than Opus.</p>
 <p><strong>Professional writing.</strong> Emails, reports, documentation, and blog content (like this article) are Sonnet's sweet spot. The writing is clear, well-organized, and professional without requiring extensive editing.</p>
 <p><strong>Web page interaction.</strong> When using browser automation features in tools like Prophet, Sonnet provides the best balance between understanding page structure and responding quickly. It parses accessibility trees accurately and generates reliable action sequences.</p>
@@ -204,8 +204,8 @@ const claudeModelComparison: BlogPost = {
 </ul>
 <p>The Prophet Pro plan supports roughly 500 Sonnet messages per month, or about 16 per day. The Premium plan ($29.99/month for $30 in credits) supports roughly 1,500 messages, or 50 per day.</p>
 
-<h2>Claude Opus 5.5: The Deep Thinker</h2>
-<p>Opus 5.5 is Anthropic's most capable model and the right choice when quality matters more than speed or cost. It handles complex reasoning, long-context analysis, and nuanced tasks that the smaller models cannot match.</p>
+<h2>Claude Opus 5.6: The Deep Thinker</h2>
+<p>Opus 5.6 is Anthropic's most capable model and the right choice when quality matters more than speed or cost. It handles complex reasoning, long-context analysis, and nuanced tasks that the smaller models cannot match.</p>
 
 <h3>Where Opus Excels</h3>
 <p><strong>Complex multi-step reasoning.</strong> Mathematical proofs, legal analysis, strategic planning, and any task that requires holding multiple interrelated concepts in mind simultaneously. Opus makes fewer logical errors on these tasks than Sonnet and significantly fewer than Haiku.</p>
@@ -281,7 +281,7 @@ const claudeModelComparison: BlogPost = {
 
 const isClaudeAiFree: BlogPost = {
   slug: "is-claude-ai-free",
-  title: "Is Claude AI Free? Sonnet 5.5 Limits + 5 Free Ways (2026)",
+  title: "Is Claude AI Free? Sonnet 5.6 Limits + 5 Free Ways (2026)",
   description:
     "Yes, but the free tier caps Sonnet 5.5 at roughly 20-30 messages a day. Here are the exact limits, plus 5 ways to reach Opus 5.5 without $20/mo.",
   date: "2026-02-20",
@@ -346,7 +346,7 @@ const isClaudeAiFree: BlogPost = {
 <p>Claude Pro costs $20 per month and unlocks several meaningful upgrades over the free tier:</p>
 <ul>
 <li><strong>Higher rate limits.</strong> Significantly more messages per day, enough for most professional use cases.</li>
-<li><strong>Opus 5.5 access.</strong> The most capable Claude model, better at complex reasoning, long documents, and nuanced analysis.</li>
+<li><strong>Opus 5.6 access.</strong> The most capable Claude model, better at complex reasoning, long documents, and nuanced analysis.</li>
 <li><strong>Priority access.</strong> No waiting during peak times.</li>
 <li><strong>Projects and artifacts.</strong> Organize conversations into projects and generate interactive artifacts like code, charts, and documents.</li>
 <li><strong>Larger file uploads.</strong> Upload bigger files for analysis and conversation context.</li>
@@ -368,8 +368,8 @@ const isClaudeAiFree: BlogPost = {
 <p>Developers and technical users can access Claude through Anthropic's API with pure pay-per-use pricing. There is no monthly subscription. You load credits into your account and pay per token consumed. The API pricing as of early 2026 is:</p>
 <ul>
 <li><strong>Haiku 5.5:</strong> $0.10 per million input tokens, $0.50 per million output tokens ($0.50 / $2.50 for prompts over 100,000 tokens)</li>
-<li><strong>Sonnet 5.5:</strong> $2 per million input tokens, $10 per million output tokens</li>
-<li><strong>Opus 5.5:</strong> $4 per million input tokens, $20 per million output tokens</li>
+<li><strong>Sonnet 5.6:</strong> $2 per million input tokens, $10 per million output tokens</li>
+<li><strong>Opus 5.6:</strong> $4 per million input tokens, $20 per million output tokens</li>
 </ul>
 <p>The API does not have a free tier, but the minimum deposit is small enough that a few dollars can last weeks for light usage. The trade-off is that you need technical knowledge to use the API directly. You need to write code or use a tool that interfaces with the API on your behalf, which is exactly what Prophet does.</p>
 
@@ -447,7 +447,7 @@ const useClaudeWithoutSubscription: BlogPost = {
         "Yes. Prophet Pro at $9.99/month includes $10 in credits and access to all three Claude models — half the price of Claude Pro for most usage profiles. A user sending 20 Sonnet messages/day consumes roughly $12/month in credits on Prophet. Claude Pro becomes cheaper only above roughly 33 Sonnet messages/day.",
     },
     {
-      question: "Can I use Claude Opus 5.5 without paying $20/month?",
+      question: "Can I use Claude Opus 5.6 without paying $20/month?",
       answer:
         "Yes, through pay-per-use. Anthropic locks Opus behind Claude Pro on claude.ai, but the API exposes it to anyone with a deposit. Prophet's pay-per-use credits work the same way: a $10 one-time credit purchase never expires and covers Opus too. For sustained Opus use, expect roughly $0.05 per message — light users still spend under $5/month on Opus this way.",
     },
@@ -471,8 +471,8 @@ const useClaudeWithoutSubscription: BlogPost = {
 <p>Fortunately, several alternatives exist that let you pay proportionally to your actual usage.</p>
 
 <h2>Option 1: Prophet's Pay-Per-Use Model</h2>
-<p>Prophet is a Chrome extension that provides access to all three Claude models (Haiku 5.5, Sonnet 5.5, and Opus 5.5) through pay-per-use credits, where one credit equals one cent. While Prophet does offer monthly subscription plans, the key advantage is that your credits directly reflect your consumption.</p>
-<p>Here is how the economics work in practice. A user who sends 20 messages per day using Claude Sonnet 5.5 consumes roughly $0.40 per day in credits, or about $12 per month. That same usage on Claude Pro would cost $20/month, so the saving is real but modest at that volume. The Prophet Pro plan at $9.99/month provides $10 in credits, which covers most of it.</p>
+<p>Prophet is a Chrome extension that provides access to all three Claude models (Haiku 5.5, Sonnet 5.6, and Opus 5.6) through pay-per-use credits, where one credit equals one cent. While Prophet does offer monthly subscription plans, the key advantage is that your credits directly reflect your consumption.</p>
+<p>Here is how the economics work in practice. A user who sends 20 messages per day using Claude Sonnet 5.6 consumes roughly $0.40 per day in credits, or about $12 per month. That same usage on Claude Pro would cost $20/month, so the saving is real but modest at that volume. The Prophet Pro plan at $9.99/month provides $10 in credits, which covers most of it.</p>
 <p>For lighter users, the math is far more compelling:</p>
 <ul>
 <li><strong>5 Haiku messages per day:</strong> approximately $1.50/month in credit consumption</li>
@@ -664,7 +664,7 @@ const summarizeWebPageWithAi: BlogPost = {
 <p>The quality of your summary depends on both the prompt and how you use the output. These tips help you get consistently good results.</p>
 
 <h3>Choose the Right Model</h3>
-<p>For short articles (under 2,000 words), Claude Haiku 5.5 produces good summaries at minimal cost. For long articles, research papers, or technical documentation, Claude Sonnet 5.5 handles the added complexity better. Reserve Claude Opus 5.5 for dense academic papers or documents where missing a nuance would be costly.</p>
+<p>For short articles (under 2,000 words), Claude Haiku 5.5 produces good summaries at minimal cost. For long articles, research papers, or technical documentation, Claude Sonnet 5.6 handles the added complexity better. Reserve Claude Opus 5.6 for dense academic papers or documents where missing a nuance would be costly.</p>
 
 <h3>Specify the Output Format</h3>
 <p>Vague prompts produce vague summaries. Compare these two prompts:</p>
@@ -851,8 +851,8 @@ const aiChromeExtensionForDevelopers: BlogPost = {
 <p>Different developer tasks benefit from different Claude models:</p>
 <ul>
 <li><strong>Haiku 5.5:</strong> Quick syntax lookups, simple code formatting, short explanations, generating test data</li>
-<li><strong>Sonnet 5.5:</strong> Code review, debugging, documentation writing, Stack Overflow research (best default for developers)</li>
-<li><strong>Opus 5.5:</strong> Complex architecture decisions, security audits, performance analysis of intricate algorithms, reviewing large PRs with subtle logic</li>
+<li><strong>Sonnet 5.6:</strong> Code review, debugging, documentation writing, Stack Overflow research (best default for developers)</li>
+<li><strong>Opus 5.6:</strong> Complex architecture decisions, security audits, performance analysis of intricate algorithms, reviewing large PRs with subtle logic</li>
 </ul>
 <p>Most developer tasks fall into the Sonnet sweet spot. Switch to Haiku for quick lookups and to Opus when the problem requires deep analysis.</p>
 
@@ -935,7 +935,7 @@ const aiFormFillingAutomation: BlogPost = {
 <p>Avoid sending passwords, social security numbers, or financial account numbers through the AI chat. For forms requiring sensitive information, let the AI fill the non-sensitive fields and enter sensitive data manually. Prophet processes your data through its secure backend, but minimizing sensitive data exposure is always good practice.</p>
 
 <h3>Use Sonnet for Complex Forms</h3>
-<p>For forms with many fields, conditional logic, or multi-page workflows, Claude Sonnet 5.5 handles the complexity better than Haiku. The accuracy difference on large forms justifies the marginal cost increase. For simple forms with fewer than ten fields, Haiku is fast and sufficient.</p>
+<p>For forms with many fields, conditional logic, or multi-page workflows, Claude Sonnet 5.6 handles the complexity better than Haiku. The accuracy difference on large forms justifies the marginal cost increase. For simple forms with fewer than ten fields, Haiku is fast and sufficient.</p>
 
 <h3>Save Templates for Recurring Forms</h3>
 <p>If you fill the same type of form regularly (weekly reports, recurring orders, regular data entry), save your data template in a text file or note. Paste it into the Prophet chat each time, and the AI fills the form consistently. This is especially useful for forms that do not change between sessions.</p>
@@ -957,7 +957,7 @@ const aiFormFillingAutomation: BlogPost = {
 </ul>
 
 <h2>Cost of AI Form Filling</h2>
-<p>Form filling uses Prophet's standard credit system. A typical form fill with 10-15 fields costs roughly 2-3 credits (2-3 cents) with Claude Sonnet 5.5. Multi-page forms with 30+ fields might cost 5-8 credits due to the additional back-and-forth between the AI and the browser.</p>
+<p>Form filling uses Prophet's standard credit system. A typical form fill with 10-15 fields costs roughly 2-3 credits (2-3 cents) with Claude Sonnet 5.6. Multi-page forms with 30+ fields might cost 5-8 credits due to the additional back-and-forth between the AI and the browser.</p>
 <p>For perspective, filling out 10 job applications per day with Sonnet would cost approximately $0.25/day or $7.50/month, within Prophet's Pro plan allocation of $10 in monthly credits. Check the <a href="/tools/ai-api-cost-calculator">cost calculator</a> to estimate your specific usage.</p>
 
 <h2>Getting Started</h2>
@@ -1020,7 +1020,7 @@ const payPerUseVsSubscription: BlogPost = {
 <p>Key characteristics:</p>
 <ul>
 <li>Fixed $20/month for ChatGPT Plus or Claude Pro</li>
-<li>Access to top-tier models (GPT-4o, Claude Opus 5.5)</li>
+<li>Access to top-tier models (GPT-4o, Claude Opus 5.6)</li>
 <li>Rate limits cap your maximum usage (roughly 80-100 messages per 3 hours for top models)</li>
 <li>No per-message cost visibility</li>
 <li>You pay the same whether you use it 30 days or 3 days in a month</li>
@@ -1509,8 +1509,8 @@ const aiChromeExtensionForProductManagers: BlogPost = {
 <p>Different PM tasks benefit from different AI models. Prophet gives you access to <a href="/blog/claude-haiku-vs-sonnet-vs-opus">three Claude model tiers</a>, and matching the model to the task optimizes both quality and cost:</p>
 <ul>
 <li><strong>Haiku 5.5</strong> for quick data extraction from competitor pages, ticket formatting, and simple summarization.</li>
-<li><strong>Sonnet 5.5</strong> for PRD drafting, research synthesis, and competitive analysis. This is the default for most PM workflows.</li>
-<li><strong>Opus 5.5</strong> for complex strategic analysis, synthesizing conflicting research findings, and drafting executive-level communications where nuance matters.</li>
+<li><strong>Sonnet 5.6</strong> for PRD drafting, research synthesis, and competitive analysis. This is the default for most PM workflows.</li>
+<li><strong>Opus 5.6</strong> for complex strategic analysis, synthesizing conflicting research findings, and drafting executive-level communications where nuance matters.</li>
 </ul>
 
 <h2>Getting Started</h2>
@@ -1605,8 +1605,8 @@ const aiForFreelancersSaveTime: BlogPost = {
 <p>Prophet gives you access to multiple Claude models, and selecting the right one for each task keeps costs low while maintaining quality. Refer to the <a href="/blog/claude-haiku-vs-sonnet-vs-opus">model comparison guide</a> for detailed benchmarks.</p>
 <ul>
 <li><strong>Haiku 5.5</strong> for email drafts, invoice formatting, and quick administrative tasks. Fast and cheap.</li>
-<li><strong>Sonnet 5.5</strong> for proposals, research synthesis, and client-facing documents. The best balance of quality and cost for professional deliverables.</li>
-<li><strong>Opus 5.5</strong> for complex research analysis, strategic recommendations, and high-stakes client presentations where depth matters.</li>
+<li><strong>Sonnet 5.6</strong> for proposals, research synthesis, and client-facing documents. The best balance of quality and cost for professional deliverables.</li>
+<li><strong>Opus 5.6</strong> for complex research analysis, strategic recommendations, and high-stakes client presentations where depth matters.</li>
 </ul>
 
 <h2>Getting Started This Week</h2>
@@ -1885,7 +1885,7 @@ const aiPoweredResearchFaster: BlogPost = {
 <p><strong>Use consistent extraction prompts.</strong> Ask for the same data points from each competitor (positioning, pricing, features, target market) so the AI produces comparable data that is easy to synthesize into a matrix. For a single source, start with a <a href="/blog/summarize-web-page-with-ai">summary of the current webpage</a> before you extract anything. Researchers who do this daily will find more workflows on <a href="/for/researchers">Prophet for researchers</a>.</p>
 <p><strong>Navigate deliberately.</strong> Visit pages in a logical order: all competitor homepages first, then all pricing pages, then supplementary sources. This helps the AI build a coherent picture incrementally.</p>
 <p><strong>Request intermediate summaries.</strong> After every two or three sources, ask the AI to summarize what has been learned so far. This catches errors early and ensures the analysis is tracking toward your research objective.</p>
-<p><strong>Choose the right model.</strong> For research workflows, Claude Sonnet 5.5 provides the best balance of analytical depth and speed. Use Opus 5.5 only when synthesizing particularly complex or contradictory findings. Haiku 5.5 works well for simple data extraction from structured pages like pricing tables. See the <a href="/blog/claude-haiku-vs-sonnet-vs-opus">model comparison guide</a> for detailed recommendations.</p>
+<p><strong>Choose the right model.</strong> For research workflows, Claude Sonnet 5.6 provides the best balance of analytical depth and speed. Use Opus 5.6 only when synthesizing particularly complex or contradictory findings. Haiku 5.5 works well for simple data extraction from structured pages like pricing tables. See the <a href="/blog/claude-haiku-vs-sonnet-vs-opus">model comparison guide</a> for detailed recommendations.</p>
 
 <h2>Beyond Market Research</h2>
 <p>The same workflow pattern applies to other research types:</p>
@@ -2308,7 +2308,7 @@ const claudeApiPricingExplained: BlogPost = {
     {
       question: "What does a typical Claude API message cost?",
       answer:
-        "A standard Sonnet 5.5 message — 860 input tokens (your prompt plus a 500-word article) and 150 output tokens — costs about $0.0048, roughly half a cent. The same call on Haiku 5.5 costs about $0.00016. On Opus 5.5, expect about $0.008. Long-context analysis (5,000-word document) ranges from $0.002 (Haiku) to $0.15 (Opus).",
+        "A standard Sonnet 5.6 message — 860 input tokens (your prompt plus a 500-word article) and 150 output tokens — costs about $0.0048, roughly half a cent. The same call on Haiku 5.5 costs about $0.00016. On Opus 5.6, expect about $0.008. Long-context analysis (5,000-word document) ranges from $0.002 (Haiku) to $0.15 (Opus).",
     },
     {
       question: "Why does my Claude API bill grow over a conversation?",
@@ -2349,8 +2349,8 @@ const claudeApiPricingExplained: BlogPost = {
 </thead>
 <tbody>
 <tr><td>Claude Haiku 5.5</td><td>$0.10 ($0.50 over 100K-token prompts)</td><td>$0.50 ($2.50 over 100K-token prompts)</td><td>1M tokens</td></tr>
-<tr><td>Claude Sonnet 5.5</td><td>$2.00</td><td>$10.00</td><td>1M tokens</td></tr>
-<tr><td>Claude Opus 5.5</td><td>$4.00</td><td>$20.00</td><td>1M tokens</td></tr>
+<tr><td>Claude Sonnet 5.6</td><td>$2.00</td><td>$10.00</td><td>1M tokens</td></tr>
+<tr><td>Claude Opus 5.6</td><td>$4.00</td><td>$20.00</td><td>1M tokens</td></tr>
 </tbody>
 </table>
 <p>To convert MTok pricing to per-token pricing, divide by 1,000,000. For example, Claude Sonnet input costs $3.00 / 1,000,000 = $0.000003 per token. Not particularly intuitive, which is why thinking in terms of message cost is more practical.</p>
@@ -2854,7 +2854,7 @@ const aiWritingAssistantChrome: BlogPost = {
   ],
   content: `
 <aside class="quick-answer" aria-label="Quick answer">
-  <strong>Quick answer:</strong> Prophet is a Chrome side panel agent that runs Claude Haiku, Sonnet or Opus 5.5. It reads the page you have open (the text, or a snapshot of the page's elements) and can type into a text box on that page with its fill tool, so you can ask it to draft, edit or rewrite without switching tabs. It has no tracked-changes view and no grammar underlining: it answers in the chat, and you decide what goes into the document.
+  <strong>Quick answer:</strong> Prophet is a Chrome side panel agent that runs Claude Haiku, Sonnet or Opus 5.6. It reads the page you have open (the text, or a snapshot of the page's elements) and can type into a text box on that page with its fill tool, so you can ask it to draft, edit or rewrite without switching tabs. It has no tracked-changes view and no grammar underlining: it answers in the chat, and you decide what goes into the document.
 </aside>
 <p>Writing is the backbone of most knowledge work: emails, reports, blog posts, documentation, proposals, support tickets, and code comments. Every one of these tasks happens in a browser, yet most AI writing tools make you leave it, paste your text into another interface, and paste the result back. A writing assistant in the side panel removes that round trip. Here is how to use Prophet for the three core operations: editing existing text, rewriting for a different context, and creating new content from scratch.</p>
 
@@ -2986,7 +2986,7 @@ const freeAiTools2026: BlogPost = {
 <p><strong>When to upgrade:</strong> If you hit the 5-hour limit regularly or need Opus. Claude Pro is $20/month billed monthly ($17/month billed annually); Max starts at $100/month. Source: <a href="https://claude.com/pricing" rel="nofollow noopener" target="_blank">claude.com/pricing</a>. For every free way to use Claude, see <a href="/free-claude-ai">Free Claude AI</a>.</p>
 
 <h2>3. Prophet Free</h2>
-<p><strong>What you get:</strong> a one-time $0.07 in credits, enough to try Claude Haiku 5.5 inside Chrome. Access to all three Claude models (Haiku 5.5, Sonnet 5.5, Opus 5.5), though the free credits are meant for trying Haiku. Full browser automation: the agent reads the page, clicks, types, fills forms and moves between tabs. Chat history. All 19 browser tools.</p>
+<p><strong>What you get:</strong> a one-time $0.07 in credits, enough to try Claude Haiku 5.5 inside Chrome. Access to all three Claude models (Haiku 5.5, Sonnet 5.6, Opus 5.6), though the free credits are meant for trying Haiku. Full browser automation: the agent reads the page, clicks, types, fills forms and moves between tabs. Chat history. All 19 browser tools.</p>
 <p><strong>What you do not get:</strong> The free credits do not last long with heavy use. No credit replenishment without upgrading or buying credits. Rate limits are lower than on paid plans: 60 agent requests per minute, against 120 on Pro and 240 on Premium and Ultra.</p>
 <p><strong>When to upgrade:</strong> As soon as you exhaust the $0.07 in credits and want to continue using the tool. Prophet Pro at $9.99/month gives you $10 in credits. See the full breakdown on our <a href="/pricing">pricing page</a>.</p>
 

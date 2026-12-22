@@ -41,7 +41,7 @@ const MODELS: Model[] = [
     bestFor: "Quick tasks, summarization, simple Q&A",
   },
   {
-    name: "Claude Sonnet 5.5",
+    name: "Claude Sonnet 5.6",
     provider: "Anthropic",
     inputPrice: 2,
     outputPrice: 10,
@@ -51,7 +51,7 @@ const MODELS: Model[] = [
     bestFor: "Balanced coding, analysis, writing",
   },
   {
-    name: "Claude Opus 5.5",
+    name: "Claude Opus 5.6",
     provider: "Anthropic",
     inputPrice: 4,
     outputPrice: 20,

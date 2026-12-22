@@ -25,7 +25,7 @@ Internal economics. Terms (Turn, Credit, Margin, Minimum charge, Free grant, Sub
 2. **Stream** the Turn from Anthropic.
 3. **Settle** (`settleCredits`): price the Turn's real usage with `calculateUsageCostInCredits` (input, cache writes, cache reads, output, web searches). Return the unused hold Purchased-first; charge any overage to Subscription credits, which may go negative. A cache miss settles above the Hold this way. The settlement and its `usageRecords` row land in one transaction.
 
-### Example (Sonnet 5.5, 1,000 input + 500 output tokens, no cache)
+### Example (Sonnet 5.6, 1,000 input + 500 output tokens, no cache)
 
 ```
 Anthropic cost:  1000 × $2/MTok + 500 × $10/MTok = $0.002 + $0.005 = $0.007 = 0.7 cents

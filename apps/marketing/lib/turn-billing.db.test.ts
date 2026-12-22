@@ -19,7 +19,7 @@ const db = drizzle(new PGlite(), { schema });
 
 const USER_ID = "user_hold";
 const CHAT_ID = "550e8400-e29b-41d4-a716-446655440000";
-const MODEL = "claude-sonnet-5-5";
+const MODEL = "claude-sonnet-5-6";
 
 beforeAll(async () => {
   const statements = await generateMigration(

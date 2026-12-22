@@ -240,7 +240,7 @@ describe("chat context in POST /api/agent/chat", () => {
   }
 
   it.each([
-    ["a prompt past the old 200K clamp", "claude-sonnet-5-5", 300_000, 300_050],
+    ["a prompt past the old 200K clamp", "claude-sonnet-5-6", 300_000, 300_050],
     ["a prompt past the 1M window", "claude-haiku-5-5", 1_200_000, 1_000_000],
   ])(
     "stores the context of %s, clamped by the model window",

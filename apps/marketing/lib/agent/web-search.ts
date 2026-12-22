@@ -3,6 +3,10 @@ import type {
   ContentBlockParam,
   ToolUnion,
 } from "@anthropic-ai/sdk/resources/messages";
+import {
+  CLAUDE_MODELS,
+  type CurrentAgentModel,
+} from "@prophet/shared/schemas/agent";
 import { AGENT_MAX_TOKENS } from "./system-prompt";
 
 export const WEB_SEARCH_TOOL_TYPE = "web_search_20250305" as const;
@@ -45,10 +49,15 @@ export function buildThinkingConfig(
   return enableThinking ? { type: "adaptive", display: "summarized" } : null;
 }
 
-export function buildOutputConfig(
-  enableThinking: boolean,
-): { effort: "low" } | null {
-  return enableThinking ? null : { effort: "low" };
+export function buildOutputConfig({
+  model,
+  enableThinking,
+}: {
+  model: CurrentAgentModel;
+  enableThinking: boolean;
+}): { effort: "low" | "medium" } | null {
+  if (!enableThinking) return { effort: "low" };
+  return model === CLAUDE_MODELS.HAIKU ? null : { effort: "medium" };
 }
 
 export function getAgentMinTokens(enableThinking: boolean): number {

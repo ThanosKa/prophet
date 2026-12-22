@@ -58,7 +58,7 @@ export default function AboutPage() {
                 <li>Side panel integration for seamless workflow</li>
                 <li>
                   Real-time streaming responses powered by Claude AI (Haiku 5.5,
-                  Sonnet 5.5, Opus 5.5)
+                  Sonnet 5.6, Opus 5.6)
                 </li>
                 <li>Usage-based pricing with transparent costs</li>
                 <li>Secure authentication and data handling</li>
@@ -101,8 +101,8 @@ export default function AboutPage() {
               <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
                 <li>
                   <strong className="text-foreground">Anthropic Claude:</strong>{" "}
-                  State-of-the-art AI models (choose from Haiku 5.5, Sonnet 5.5,
-                  or Opus 5.5)
+                  State-of-the-art AI models (choose from Haiku 5.5, Sonnet 5.6,
+                  or Opus 5.6)
                 </li>
                 <li>
                   <strong className="text-foreground">
