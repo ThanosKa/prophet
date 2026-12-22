@@ -104,7 +104,8 @@ messages {
 - **`tool_calls`** holds every tool call the server released to the extension during the
   Run, oldest first: `[{ type: 'tool_use', id, name, input, isError? }]`. `isError` is
   filled in from the call's `tool_result` when the next Turn arrives. Tool results are
-  never stored. Read it only through `parseStoredToolCalls` (`@prophet/shared`), which
+  never stored, and neither is the text a `fill_element_by_uid` call typed: its `input`
+  keeps only the `uid`. Read it only through `parseStoredToolCalls` (`@prophet/shared`), which
   validates it with `storedToolCallSchema`.
 - Every transaction that writes a Run's record locks the chat row first, then the user row.
 

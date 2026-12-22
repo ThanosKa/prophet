@@ -308,8 +308,8 @@ describe("readTurnStream", () => {
     expect(loggerMock.warn).toHaveBeenCalledWith(
       {
         toolUseId: "toolu_1",
-        input: '{"url": "https://a.',
-        error: expect.any(String),
+        toolName: "navigate",
+        inputChars: 19,
       },
       "Failed to parse tool input, using empty object",
     );

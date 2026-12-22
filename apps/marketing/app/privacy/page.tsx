@@ -20,7 +20,7 @@ export default function PrivacyPage() {
               Privacy Policy
             </h1>
             <p className="text-sm text-muted-foreground">
-              Last updated: November 2026
+              Last updated: December 2026
             </p>
           </div>
 
@@ -53,7 +53,8 @@ export default function PrivacyPage() {
               </p>
               <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
                 <li>
-                  Chat messages and AI responses (processed but not stored)
+                  Chat messages and AI responses (stored so you can reopen your
+                  conversations)
                 </li>
                 <li>Usage statistics (token counts, API costs)</li>
                 <li>Browser extension interactions</li>
@@ -90,9 +91,9 @@ export default function PrivacyPage() {
               </h2>
               <p className="text-muted-foreground leading-relaxed">
                 Your data is stored securely using industry-standard encryption.
-                Chat messages are processed in real-time and are not permanently
-                stored on our servers. Usage statistics are retained for billing
-                and analytics purposes.
+                Chat messages and AI responses are stored in our database until
+                you delete them. Usage statistics are retained for billing and
+                analytics purposes.
               </p>
             </section>
 
@@ -136,6 +137,21 @@ export default function PrivacyPage() {
                 <li>Current page content the agent can see</li>
                 <li>Information about interactive elements (buttons, forms)</li>
               </ul>
+              <p className="text-muted-foreground leading-relaxed mt-3">
+                Anthropic keeps this data too. It normally deletes it within 30
+                days, and keeps it longer in some cases: up to 2 years if its
+                safety systems flag it as breaking its usage policy, or as long
+                as the law requires. See{" "}
+                <a
+                  href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-foreground underline hover:no-underline"
+                >
+                  Anthropic&apos;s retention policy
+                </a>
+                .
+              </p>
             </section>
 
             <section>
@@ -147,6 +163,10 @@ export default function PrivacyPage() {
               <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
                 <li>
                   Your conversation messages and chat titles (encrypted at rest)
+                </li>
+                <li>
+                  The actions Prophet took in a conversation, such as the pages
+                  it opened and the elements it clicked
                 </li>
                 <li>
                   Usage statistics for billing transparency (token counts, API
@@ -168,10 +188,17 @@ export default function PrivacyPage() {
               </h3>
               <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
                 <li>Page screenshots or recordings</li>
-                <li>Sensitive form data (passwords, credit cards)</li>
+                <li>The text Prophet types into page fields for you</li>
                 <li>Your browsing history</li>
                 <li>Data from other browser tabs</li>
               </ul>
+              <p className="text-muted-foreground leading-relaxed mt-3">
+                Anything you write in the chat is stored with the conversation,
+                so avoid putting passwords or card numbers in your messages.
+                Conversations from before December 23, 2026 may also contain
+                text Prophet typed into page fields. Deleting a conversation
+                deletes this too.
+              </p>
 
               <h3 className="text-lg font-medium mb-2 mt-4">
                 Why We Need Your Messages
@@ -265,7 +292,8 @@ export default function PrivacyPage() {
               <h2 className="text-xl font-semibold mb-3">Data Retention</h2>
               <p className="text-muted-foreground leading-relaxed">
                 We retain your account information as long as your account is
-                active. Usage statistics are retained for 12 months. You can
+                active, and your conversations until you delete them or your
+                account. Usage statistics are retained for 12 months. You can
                 request deletion of your data at any time.
               </p>
             </section>
