@@ -26,7 +26,6 @@ import {
   RUN_SUPERSEDED_MESSAGE,
   type AgentChatRequest,
 } from "@prophet/shared/schemas/agent";
-import { sanitizeForLog } from "@prophet/shared/utils";
 import { errorMessage } from "@prophet/shared/utils/text";
 import { buildAgentMessages } from "@/lib/agent/conversation";
 import {
@@ -109,7 +108,6 @@ export async function parseTurnRequest({
       {
         userId,
         errors: validation.error.format(),
-        body: sanitizeForLog(body),
       },
       "Validation failed for agent chat request",
     );

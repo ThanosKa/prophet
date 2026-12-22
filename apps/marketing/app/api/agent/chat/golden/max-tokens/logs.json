@@ -76,8 +76,8 @@
         "message": "Failed to parse tool input, using empty object",
         "fields": {
           "toolUseId": "toolu_cut",
-          "input": "{\"url\":\"https://a.c",
-          "error": "Unterminated string in JSON at position 19 (line 1 column 20)"
+          "toolName": "navigate",
+          "inputChars": 19
         }
       }
     ]

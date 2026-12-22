@@ -16,7 +16,6 @@ import {
   type ReportedUsage,
   type TurnFrame,
 } from "@prophet/shared/schemas/turn-frames";
-import { errorMessage } from "@prophet/shared/utils/text";
 import { isToolInput } from "@/lib/agent/run-record";
 import { toEchoableContent } from "@/lib/agent/web-search";
 import { logger } from "@/lib/logger";
@@ -295,12 +294,12 @@ export async function readTurnStream({
           try {
             const rawInput = currentToolUse.input.trim();
             parsedInput = rawInput ? JSON.parse(rawInput) : {};
-          } catch (e) {
+          } catch {
             logger.warn(
               {
                 toolUseId: currentToolUse.id,
-                input: currentToolUse.input,
-                error: errorMessage(e),
+                toolName: currentToolUse.name,
+                inputChars: currentToolUse.input.length,
               },
               "Failed to parse tool input, using empty object",
             );

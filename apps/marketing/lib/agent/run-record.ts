@@ -5,6 +5,7 @@ import {
   parseStoredToolCalls,
   type StoredToolCall,
 } from "@prophet/shared/schemas/stored-tool-call";
+import type { ToolName } from "@prophet/shared/schemas/tool-catalogue";
 import { chats, messages } from "@/lib/db/schema";
 
 type RecordStore = Pick<
@@ -270,6 +271,13 @@ function applyEnding({
   };
 }
 
+const FILL_TOOL: ToolName = "fill_element_by_uid";
+
+function withoutTypedText(call: StoredToolCall): StoredToolCall {
+  if (call.name !== FILL_TOOL) return call;
+  return { ...call, input: { uid: call.input.uid } };
+}
+
 async function findLiveOpening({
   tx,
   chatId,
@@ -345,7 +353,9 @@ export async function writeRunRecord({
     ending,
   });
   const toolCalls =
-    record.toolCalls.length > 0 ? JSON.stringify(record.toolCalls) : null;
+    record.toolCalls.length > 0
+      ? JSON.stringify(record.toolCalls.map(withoutTypedText))
+      : null;
 
   if (!row) {
     if (record.content === "" && record.toolCalls.length === 0) return;
