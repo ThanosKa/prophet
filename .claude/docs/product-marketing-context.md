@@ -411,12 +411,10 @@ Prophet's voice is **competent, direct, and approachable** -- like a sharp cowor
 
 **Social:** X (@KazakisThanos), Discord (discord.gg/2YV53RbS)
 
-**Current social proof (from Hero):** "Join 1,000+ users already using Prophet"
-
 **Models available:** Claude Haiku 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 
 **Extension version:** 1.0.1
 
-**Manifest description:** "Your AI-powered assistant right in your browser"
+**Manifest description:** "Works with Claude Haiku, Sonnet and Opus. Lives in your side panel, acts on the page you're on, and bills pay per use."
 
-**SEO meta description:** "Your AI-powered assistant right in your browser. Boost productivity with intelligent web interactions."
+**SEO meta description:** "Run Claude Haiku, Sonnet and Opus 5.6 in your Chrome side panel — it reads and acts on the page you're on. $0.07 free credits, no card."

@@ -14,13 +14,13 @@ In `apps/sidepanel/src/main.tsx`:
 <ClerkProvider
   publishableKey={config.clerkPublishableKey}
   syncHost={config.clerkSyncHost}  // apps/sidepanel/src/lib/config.ts
-  appearance={{ baseTheme: dark }}
+  appearance={{ theme: dark }}
 >
 ```
 
 ## User Authentication Flow
 
-1. User clicks "Login" in the sidepanel (`SignInButton.tsx`) or in the options page
+1. User clicks "Login" in the sidepanel (`src/components/auth/sign-in-button.tsx`) or in the options page
 2. The marketing site's `/sign-in` page opens in a new tab, and the sidepanel closes itself (`window.close()`)
 3. User completes authentication (OAuth)
 4. Clerk redirects to `/auth-success`, which shows an "Open Prophet" button
@@ -29,7 +29,7 @@ In `apps/sidepanel/src/main.tsx`:
 
 ## Auto-Reload Mechanism
 
-An open sidepanel listens for changes to the `__client_uat` cookie on the sync host (`App.tsx`, `src/lib/clerk-session-cookie.ts`). When the cookie disagrees with what the panel shows, the sidepanel calls `window.location.reload()` and ClerkProvider re-initializes with the new session state.
+An open sidepanel listens for changes to the `__client_uat` cookie on the sync host (`src/app.tsx`, `src/lib/clerk-session-cookie.ts`). When the cookie disagrees with what the panel shows, the sidepanel calls `window.location.reload()` and ClerkProvider re-initializes with the new session state.
 
 Do not reload on changes to Clerk's stored token (`__clerk_client_jwt` in `chrome.storage.local`). In production Clerk writes the sync-host `__client` cookie to that key before each request and the response header after it. After an extension sign-out the cookie is stale, so Clerk issues a new token on every request, and reloading on each change loops until the web app refreshes the cookie (measured: 109 reloads in 56 seconds).
 

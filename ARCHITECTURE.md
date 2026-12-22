@@ -153,12 +153,12 @@ If Claude requested tools, the loop continues:
 │ agent-loop.ts sends continuation:       │
 │ {                                       │
 │   chatId: "...",                        │
-│   previousContent: [                    │
-│     { type: "text", text: "I'll..." },  │
-│     { type: "tool_use", id: "...", ... }│
-│   ],                                    │
-│   toolResults: [                        │
-│     { tool_use_id: "...", content: ...} │
+│   runId: "...",                         │
+│   previousTurns: [ // the Run so far    │
+│     {                                   │
+│       content: [ text, tool_use, ... ], │
+│       toolResults: [ ... ]              │
+│     }                                   │
 │   ]                                     │
 │ }                                       │
 └─────────────────────────────────────────┘
