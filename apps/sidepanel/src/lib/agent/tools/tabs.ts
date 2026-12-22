@@ -1,5 +1,7 @@
 import type { ToolInput } from "@prophet/shared/schemas/tool-catalogue";
-import { openTabAndWaitForLoad } from "./tab-tool";
+import { openTabAndWaitForLoad, unfinishedLoadNote } from "./tab-tool";
+
+const NEW_TAB_LOAD_TIMEOUT_MS = 30000;
 import { snapshotManager } from "@/lib/agent/snapshot-manager";
 import { debuggerManager } from "@/lib/agent/debugger-manager";
 import { type ToolExecutionResult } from "@/lib/agent/types";
@@ -155,8 +157,8 @@ export async function openNewTab(
 
     const { active } = input;
 
-    const newTab = await openTabAndWaitForLoad({
-      timeoutMs: 30000,
+    const { tab: newTab, load } = await openTabAndWaitForLoad({
+      timeoutMs: NEW_TAB_LOAD_TIMEOUT_MS,
       open: () => chrome.tabs.create({ url, active }),
     });
 
@@ -172,7 +174,7 @@ export async function openNewTab(
 
     return {
       success: true,
-      data: `Opened new tab [id=${newTab.id}]: ${updatedTab.title || url}`,
+      data: `Opened new tab [id=${newTab.id}]: ${updatedTab.title || url}${unfinishedLoadNote({ load, timeoutMs: NEW_TAB_LOAD_TIMEOUT_MS })}`,
       durationMs: Date.now() - startTime,
     };
   } catch (error) {

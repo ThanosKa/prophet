@@ -16,6 +16,7 @@ import { parseStoredToolCalls } from "@prophet/shared/schemas/stored-tool-call";
 import { keepChars } from "@prophet/shared/utils/text";
 import type { HistoryRow } from "@/lib/agent/run-record";
 import { estimateTextTokens } from "@/lib/credit-hold";
+import { repeatedCallNotices } from "@/lib/agent/repeated-call-notice";
 
 function capText(text: string): string {
   const max = AGENT_SIZE_LIMITS.recordTextChars;
@@ -206,7 +207,8 @@ export function buildAgentMessages({
         ]
       : render(rows);
 
-  for (const turn of runTurns) {
+  const notices = repeatedCallNotices(runTurns);
+  for (const [index, turn] of runTurns.entries()) {
     messages.push({ role: "assistant", content: echoedContent(turn.content) });
     if (turn.toolResults.length > 0) {
       messages.push({
@@ -219,6 +221,8 @@ export function buildAgentMessages({
         })),
       });
     }
+    const notice = notices[index];
+    if (notice) messages.push({ role: "system", content: notice });
   }
   return messages;
 }

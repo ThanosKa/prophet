@@ -192,6 +192,24 @@ describe("SmartLocator", () => {
         }),
       );
     });
+
+    it("fails when the element is gone from the page", async () => {
+      getNodeByUid.mockReturnValue({
+        uid: "abc123",
+        role: "button",
+        name: "Submit",
+        backendDOMNodeId: 42,
+        children: [],
+      });
+      sendCommand
+        .mockResolvedValueOnce(undefined)
+        .mockResolvedValueOnce({ result: { value: null } })
+        .mockResolvedValueOnce({ result: { value: false } });
+
+      await expect(smartLocator.click(1, "abc123")).rejects.toThrow(
+        'Element with UID "abc123" could not be reached',
+      );
+    });
   });
 
   describe("fill", () => {
@@ -201,6 +219,25 @@ describe("SmartLocator", () => {
       await expect(smartLocator.fill(1, "invalid-uid", "text")).rejects.toThrow(
         'Element with UID "invalid-uid" not found',
       );
+    });
+
+    it("fails without typing when the element is gone from the page", async () => {
+      getNodeByUid.mockReturnValue({
+        uid: "abc123",
+        role: "textbox",
+        name: "Email",
+        backendDOMNodeId: 42,
+        children: [],
+      });
+      sendCommand.mockResolvedValue({ result: { value: false } });
+
+      await expect(smartLocator.fill(1, "abc123", "text")).rejects.toThrow(
+        'Element with UID "abc123" could not be reached',
+      );
+
+      const sent = sendCommand.mock.calls.map((call) => call[1]);
+      expect(sent).not.toContain("Input.insertText");
+      expect(sent).not.toContain("Input.dispatchKeyEvent");
     });
 
     it("focuses element before filling", async () => {

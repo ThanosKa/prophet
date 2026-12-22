@@ -743,3 +743,49 @@ describe("a load that finishes while the navigation is being requested", () => {
     },
   );
 });
+
+describe("a page that does not finish loading in time", () => {
+  it.each([
+    {
+      tool: "navigate",
+      run: () =>
+        navigate(
+          toolInput({
+            name: "navigate",
+            input: { url: "https://slow.example" },
+          }),
+        ),
+      seconds: 30,
+      text: "Navigated to https://slow.example",
+    },
+    {
+      tool: "reload_page",
+      run: () => reloadPage(),
+      seconds: 30,
+      text: "Page reloaded",
+    },
+    {
+      tool: "go_back",
+      run: () => goBack(),
+      seconds: 5,
+      text: "Navigated back to: Slow",
+    },
+    {
+      tool: "go_forward",
+      run: () => goForward(),
+      seconds: 5,
+      text: "Navigated forward to: Slow",
+    },
+  ])("$tool says so after $seconds seconds", async ({ run, seconds, text }) => {
+    useActiveTab({ id: TAB_ID });
+    chromeStub.tabs.get.mockResolvedValue({ id: TAB_ID, title: "Slow" });
+
+    const promise = run();
+    await vi.advanceTimersByTimeAsync(seconds * 1000);
+
+    expect(await promise).toMatchObject({
+      success: true,
+      data: `${text}\n\n[Chrome had not reported the page as loaded after ${seconds} seconds, so it may still be loading.]`,
+    });
+  });
+});
