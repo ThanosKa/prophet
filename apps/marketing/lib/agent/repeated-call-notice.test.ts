@@ -3,9 +3,11 @@ import type { AgentTurn } from "@prophet/shared/schemas/agent";
 import { buildAgentMessages } from "./conversation";
 import { LAST_TURN_NOTICE, withLastTurnNotice } from "./last-turn";
 
-const NOTICE =
+const SOURCE = "Prophet noticed the following while you were working.";
+const REPEAT =
   "You've called take_snapshot with identical parameters 3 times. " +
   "The page state is likely not changing. Either try a different approach or tell the user what's blocking you.";
+const NOTICE = `${SOURCE}\n\n${REPEAT}`;
 
 function snapshotTurn({
   id,
@@ -100,7 +102,7 @@ describe("the repeated-call notice", () => {
     expect(systemMessages(turns)).toEqual([
       {
         role: "system",
-        content: `${NOTICE}\n\n${NOTICE.replace("take_snapshot", "list_tabs")}`,
+        content: `${NOTICE}\n\n${REPEAT.replace("take_snapshot", "list_tabs")}`,
       },
     ]);
   });

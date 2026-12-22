@@ -1,5 +1,6 @@
 import type { AgentTurn } from "@prophet/shared/schemas/agent";
 
+const NOTICE_SOURCE = "Prophet noticed the following while you were working.";
 const REPEATS_PER_NOTICE = 3;
 
 function repeatedCallNotice({
@@ -46,6 +47,6 @@ export function repeatedCallNotices(
         notices.set(key, repeatedCallNotice({ name: block.name, count }));
     }
     if (notices.size === 0 || awaitsServerToolResult(turn)) return null;
-    return [...notices.values()].join("\n\n");
+    return [NOTICE_SOURCE, ...notices.values()].join("\n\n");
   });
 }

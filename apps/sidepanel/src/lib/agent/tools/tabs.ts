@@ -1,10 +1,10 @@
 import type { ToolInput } from "@prophet/shared/schemas/tool-catalogue";
 import { openTabAndWaitForLoad, unfinishedLoadNote } from "./tab-tool";
-
-const NEW_TAB_LOAD_TIMEOUT_MS = 30000;
 import { snapshotManager } from "@/lib/agent/snapshot-manager";
 import { debuggerManager } from "@/lib/agent/debugger-manager";
 import { type ToolExecutionResult } from "@/lib/agent/types";
+
+const NEW_TAB_LOAD_TIMEOUT_MS = 30000;
 
 type TabInfo = {
   id: number;
