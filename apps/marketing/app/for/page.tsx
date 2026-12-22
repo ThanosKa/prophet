@@ -15,8 +15,8 @@ export const metadata: Metadata = {
 
 const modelLabels: Record<string, string> = {
   haiku: "Haiku 5.5",
-  sonnet: "Sonnet 5.5",
-  opus: "Opus 5.5",
+  sonnet: "Sonnet 5.6",
+  opus: "Opus 5.6",
 };
 
 export default function ProfessionsHubPage() {

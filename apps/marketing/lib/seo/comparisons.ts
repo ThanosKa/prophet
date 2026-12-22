@@ -71,7 +71,7 @@ export const comparisons: ComparisonEntry[] = [
       },
       {
         feature: "Models Available",
-        prophet: "Claude Haiku 5.5, Sonnet 5.5, Opus 5.5",
+        prophet: "Claude Haiku 5.5, Sonnet 5.6, Opus 5.6",
         competitor: "All public Claude models",
       },
       {
@@ -104,7 +104,7 @@ export const comparisons: ComparisonEntry[] = [
       "Offers every public Claude model and can read console output, network requests and DOM state for developers",
     ],
     verdict:
-      "Is Claude in Chrome free? No: it needs a paid Claude plan, and the Free plan does not include it (Anthropic's help center and claude.com/pricing, read December 2026). If you want Claude in the browser without a Claude plan, Prophet is the alternative: Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5 pay-per-use, with $0.07 in credits free once and $10 top-ups that never expire. This is the only comparison on this site where the competitor is the model vendor itself, and that changes the calculus. Both live in Chrome's side panel and both can act on the page: per Anthropic's help center (support.claude.com/en/articles/12012173, read November 2026), Claude in Chrome reads page text, clicks, types, navigates, fills forms and takes screenshots. The real differences are price and perception. Claude in Chrome comes with a paid Claude plan (Pro, Max, Ultra, Team or Enterprise), so its floor is Claude Pro at $20/month billed monthly, and it runs only in Google Chrome. Prophet has no subscription floor: you buy credits and pay for the tokens each Turn uses. Prophet also never sends screenshots; it reads the accessibility tree as text and targets elements by ID, which suits forms, tables and ordinary web apps. Claude in Chrome can also look at screenshots, which helps on canvas apps and charts. The honest summary: if you already pay for Claude, use Claude in Chrome; if you do not want a subscription, or want to read the extension's source, use Prophet.",
+      "Is Claude in Chrome free? No: it needs a paid Claude plan, and the Free plan does not include it (Anthropic's help center and claude.com/pricing, read December 2026). If you want Claude in the browser without a Claude plan, Prophet is the alternative: Claude Haiku 5.5, Sonnet 5.6 and Opus 5.6 pay-per-use, with $0.07 in credits free once and $10 top-ups that never expire. This is the only comparison on this site where the competitor is the model vendor itself, and that changes the calculus. Both live in Chrome's side panel and both can act on the page: per Anthropic's help center (support.claude.com/en/articles/12012173, read November 2026), Claude in Chrome reads page text, clicks, types, navigates, fills forms and takes screenshots. The real differences are price and perception. Claude in Chrome comes with a paid Claude plan (Pro, Max, Ultra, Team or Enterprise), so its floor is Claude Pro at $20/month billed monthly, and it runs only in Google Chrome. Prophet has no subscription floor: you buy credits and pay for the tokens each Turn uses. Prophet also never sends screenshots; it reads the accessibility tree as text and targets elements by ID, which suits forms, tables and ordinary web apps. Claude in Chrome can also look at screenshots, which helps on canvas apps and charts. The honest summary: if you already pay for Claude, use Claude in Chrome; if you do not want a subscription, or want to read the extension's source, use Prophet.",
     pricingReality: {
       heading: "The $20 floor",
       body: "Claude in Chrome has no standalone price because it is not a standalone product — it is included with paid Claude plans and not available on the Free plan. As of November 2026 (claude.com/pricing), the entry cost is $20/month for Claude Pro billed monthly ($17/month billed annually), or a Team standard seat at $25/user/month billed monthly ($20 billed annually). It is the same price whether you run one task this month or four hundred. Prophet starts at $0 with a one-time $0.07 of credits and no card, then bills pay-per-use credits for the tokens you actually use. The arithmetic inverts at high volume: if you use Claude all day, every day, a flat plan eventually becomes the cheaper deal, and at that point a Claude plan plus Claude in Chrome is the rational purchase.",
@@ -117,7 +117,7 @@ export const comparisons: ComparisonEntry[] = [
       {
         question: "Is Claude in Chrome free?",
         answer:
-          "No. Per Anthropic's help center and claude.com/pricing (read December 2026), Claude in Chrome is included with paid Claude plans (Pro, Max, Ultra, Team and Enterprise) and is not available on the Free plan. If you do not want a Claude plan, Prophet runs Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5 in the Chrome side panel on pay-per-use credits: a one-time $0.07 on signup with no card, then $10 top-ups that never expire.",
+          "No. Per Anthropic's help center and claude.com/pricing (read December 2026), Claude in Chrome is included with paid Claude plans (Pro, Max, Ultra, Team and Enterprise) and is not available on the Free plan. If you do not want a Claude plan, Prophet runs Claude Haiku 5.5, Sonnet 5.6 and Opus 5.6 in the Chrome side panel on pay-per-use credits: a one-time $0.07 on signup with no card, then $10 top-ups that never expire.",
       },
       {
         question:
@@ -133,7 +133,7 @@ export const comparisons: ComparisonEntry[] = [
       {
         question: "Do I need a Claude Pro subscription to use Prophet?",
         answer:
-          "No. Prophet talks to the Anthropic API through its own backend, so you do not need any claude.ai subscription. You get a one-time $0.07 in credits on signup without a card, enough to try Haiku 5.5, and Sonnet 5.5 and Opus 5.5 are pay-per-use from there with no subscription.",
+          "No. Prophet talks to the Anthropic API through its own backend, so you do not need any claude.ai subscription. You get a one-time $0.07 in credits on signup without a card, enough to try Haiku 5.5, and Sonnet 5.6 and Opus 5.6 are pay-per-use from there with no subscription.",
       },
       {
         question: "Does Claude in Chrome work only with screenshots?",
@@ -181,7 +181,7 @@ export const comparisons: ComparisonEntry[] = [
       },
       {
         feature: "Models Available",
-        prophet: "Claude Haiku 5.5, Sonnet 5.5, Opus 5.5",
+        prophet: "Claude Haiku 5.5, Sonnet 5.6, Opus 5.6",
         competitor:
           "GPT-5, Claude, Gemini, DeepSeek, Grok (Chrome Web Store listing)",
       },
@@ -245,7 +245,7 @@ export const comparisons: ComparisonEntry[] = [
       {
         question: "Which models does each support?",
         answer:
-          "Sider covers GPT-5, Claude, Gemini, DeepSeek and Grok (its Chrome Web Store listing, November 2026), with model access tied to your subscription tier. Prophet is Claude-exclusive but offers all three current tiers, Haiku 5.5, Sonnet 5.5 and Opus 5.5, on every plan including the free one.",
+          "Sider covers GPT-5, Claude, Gemini, DeepSeek and Grok (its Chrome Web Store listing, November 2026), with model access tied to your subscription tier. Prophet is Claude-exclusive but offers all three current tiers, Haiku 5.5, Sonnet 5.6 and Opus 5.6, on every plan including the free one.",
       },
     ],
   },
@@ -283,7 +283,7 @@ export const comparisons: ComparisonEntry[] = [
       },
       {
         feature: "Models Available",
-        prophet: "Claude Haiku 5.5, Sonnet 5.5, Opus 5.5",
+        prophet: "Claude Haiku 5.5, Sonnet 5.6, Opus 5.6",
         competitor: "GPT-4, Claude, Gemini, Llama, and more",
       },
       {
@@ -379,7 +379,7 @@ export const comparisons: ComparisonEntry[] = [
       },
       {
         feature: "Models Available",
-        prophet: "Claude Haiku 5.5, Sonnet 5.5, Opus 5.5",
+        prophet: "Claude Haiku 5.5, Sonnet 5.6, Opus 5.6",
         competitor: "GPT, Claude, Gemini, Llama",
       },
       {
@@ -473,7 +473,7 @@ export const comparisons: ComparisonEntry[] = [
       },
       {
         feature: "Models Available",
-        prophet: "Claude Haiku 5.5, Sonnet 5.5, Opus 5.5 (you pick)",
+        prophet: "Claude Haiku 5.5, Sonnet 5.6, Opus 5.6 (you pick)",
         competitor:
           "OpenAI GPT models; which ones depends on your ChatGPT plan",
       },
@@ -497,7 +497,7 @@ export const comparisons: ComparisonEntry[] = [
     ],
     prophetAdvantages: [
       "No ChatGPT or Claude subscription needed: pay-per-use credits, starting with $0.07 free and $10 top-ups that never expire",
-      "You pick the Claude model for each task: Haiku 5.5 for quick jobs, Sonnet 5.5 or Opus 5.5 for harder ones",
+      "You pick the Claude model for each task: Haiku 5.5 for quick jobs, Sonnet 5.6 or Opus 5.6 for harder ones",
       "Open source: the 19 browser tools and how page content is handled can be read in the public code",
     ],
     competitorAdvantages: [
@@ -506,7 +506,7 @@ export const comparisons: ComparisonEntry[] = [
       "Works in the background without taking over your active browsing session, and lets ChatGPT desktop and web use your browser",
     ],
     verdict:
-      'Until recently, "ChatGPT sidebar" meant third-party wrappers such as Sider or Monica, which read the page and chat about it. That changed: OpenAI\'s own ChatGPT extension in the Chrome Web Store (updated November 17, 2026, read November 18, 2026) can "pull in context and take action in your tabs", research across signed-in websites and do data entry. So both Prophet and ChatGPT now read pages and act on them, and the choice comes down to three things. The model: ChatGPT runs OpenAI\'s GPT models, Prophet runs Claude Haiku, Sonnet and Opus 5.5. The bill: the ChatGPT extension comes with ChatGPT, whose plans are Free, Go, Plus and Pro, while Prophet bills pay-per-use credits and needs no subscription. The browser: OpenAI\'s listing names Edge, Brave and Opera as well as Chrome. If you already pay for ChatGPT and like its answers, its extension is the natural pick. If you prefer Claude, or do not want another subscription, Prophet is.',
+      'Until recently, "ChatGPT sidebar" meant third-party wrappers such as Sider or Monica, which read the page and chat about it. That changed: OpenAI\'s own ChatGPT extension in the Chrome Web Store (updated November 17, 2026, read November 18, 2026) can "pull in context and take action in your tabs", research across signed-in websites and do data entry. So both Prophet and ChatGPT now read pages and act on them, and the choice comes down to three things. The model: ChatGPT runs OpenAI\'s GPT models, Prophet runs Claude Haiku, Sonnet and Opus 5.6. The bill: the ChatGPT extension comes with ChatGPT, whose plans are Free, Go, Plus and Pro, while Prophet bills pay-per-use credits and needs no subscription. The browser: OpenAI\'s listing names Edge, Brave and Opera as well as Chrome. If you already pay for ChatGPT and like its answers, its extension is the natural pick. If you prefer Claude, or do not want another subscription, Prophet is.',
     pricingReality: {
       heading: "A ChatGPT plan, or pay per use",
       body: "OpenAI's extension listing does not name a price or a plan. ChatGPT's plans are Free, Go, Plus and Pro, each with different models and limits (chatgpt.com/pricing, read November 18, 2026). Third-party ChatGPT sidebars usually add a subscription of their own on top. Prophet requires no OpenAI or Anthropic subscription at all: it charges credits for the tokens you actually use, one credit per cent, starting with $0.07 free. Plans start at $9.99/month for $10 in credits, and a $10 top-up can be bought at any time and never expires. If you already pay for ChatGPT for other reasons, its extension adds no cost; if you would only pay for ChatGPT to get browser help, compare that plan with what you would actually spend in Prophet credits.",
@@ -571,7 +571,7 @@ export const comparisons: ComparisonEntry[] = [
       },
       {
         feature: "Models Available",
-        prophet: "Claude Haiku 5.5, Sonnet 5.5, Opus 5.5",
+        prophet: "Claude Haiku 5.5, Sonnet 5.6, Opus 5.6",
         competitor: "GPT-4, Claude, Gemini, Llama, Mistral",
       },
       {
@@ -659,7 +659,7 @@ export const comparisons: ComparisonEntry[] = [
       },
       {
         feature: "Models Available",
-        prophet: "Claude Haiku 5.5, Sonnet 5.5, Opus 5.5",
+        prophet: "Claude Haiku 5.5, Sonnet 5.6, Opus 5.6",
         competitor:
           "Your ChatGPT, Claude or Gemini login, HARPA's cloud models, or your own API keys",
       },
@@ -766,7 +766,7 @@ export const comparisons: ComparisonEntry[] = [
       },
       {
         feature: "Models Available",
-        prophet: "Claude Haiku 5.5, Sonnet 5.5, Opus 5.5",
+        prophet: "Claude Haiku 5.5, Sonnet 5.6, Opus 5.6",
         competitor: "GPT-4, GPT-4o (Microsoft-hosted)",
       },
       {
@@ -873,7 +873,7 @@ export const alternatives: AlternativeEntry[] = [
     solutions: [
       "Prophet starts free with $0.07 in credits and uses pay-per-use pricing - no subscription commitment needed",
       "Prophet is a Chrome side panel extension with 19 browser tools that click, fill forms, navigate, scroll and manage tabs",
-      "Prophet runs Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5 without any Claude plan, so you can try it before paying anything",
+      "Prophet runs Claude Haiku 5.5, Sonnet 5.6 and Opus 5.6 without any Claude plan, so you can try it before paying anything",
     ],
   },
   {

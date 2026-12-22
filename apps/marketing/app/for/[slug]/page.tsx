@@ -33,16 +33,16 @@ export async function generateMetadata({
 
 const modelLabels: Record<string, string> = {
   haiku: "Haiku 5.5",
-  sonnet: "Sonnet 5.5",
-  opus: "Opus 5.5",
+  sonnet: "Sonnet 5.6",
+  opus: "Opus 5.6",
 };
 
 const modelDescriptions: Record<string, string> = {
   haiku:
     "Claude Haiku 5.5 is the fastest and most affordable model. It handles straightforward tasks like drafting emails, answering questions, and summarizing content with low latency and minimal cost. Ideal when speed and budget matter more than deep reasoning.",
   sonnet:
-    "Claude Sonnet 5.5 balances capability and cost. It handles complex tasks like code review, detailed analysis, and nuanced writing while keeping token costs reasonable. The best default choice for most professional workflows.",
-  opus: "Claude Opus 5.5 is the most capable model, designed for tasks that require deep reasoning, multi-step analysis, and expert-level output. Best for research synthesis, complex problem-solving, and situations where quality justifies the higher token cost.",
+    "Claude Sonnet 5.6 balances capability and cost. It handles complex tasks like code review, detailed analysis, and nuanced writing while keeping token costs reasonable. The best default choice for most professional workflows.",
+  opus: "Claude Opus 5.6 is the most capable model, designed for tasks that require deep reasoning, multi-step analysis, and expert-level output. Best for research synthesis, complex problem-solving, and situations where quality justifies the higher token cost.",
 };
 
 export default async function ProfessionPage({ params }: PageProps) {
@@ -161,7 +161,7 @@ export default async function ProfessionPage({ params }: PageProps) {
           </Card>
           <p className="text-sm text-muted-foreground mt-4">
             You can switch models at any time from the chat interface. All three
-            models — Haiku 5.5, Sonnet 5.5, and Opus 5.5 — are available on
+            models — Haiku 5.5, Sonnet 5.6, and Opus 5.6 — are available on
             every plan.
           </p>
         </div>

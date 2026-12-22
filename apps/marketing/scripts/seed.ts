@@ -94,7 +94,7 @@ async function seedFixtures() {
     .returning();
   if (!chat) throw new Error("Chat insert returned no row");
 
-  const runModel = "claude-sonnet-5-5";
+  const runModel = "claude-sonnet-5-6";
   await db.insert(messages).values([
     {
       chatId: chat.id,

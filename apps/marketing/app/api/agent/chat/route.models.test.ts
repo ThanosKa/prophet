@@ -316,7 +316,7 @@ afterEach(() => {
 });
 
 describe("Legacy model ids from already-installed extensions", () => {
-  it("accepts claude-opus-4-6 and calls Opus 5.5 instead", async () => {
+  it("accepts claude-opus-4-6 and calls Opus 5.6 instead", async () => {
     primeRequestContext();
     mockPlainTurn(1000, 500);
 
@@ -324,10 +324,10 @@ describe("Legacy model ids from already-installed extensions", () => {
     expect(response.status).toBe(200);
     await drain(response);
 
-    expect(calledModel()).toBe("claude-opus-5-5");
+    expect(calledModel()).toBe("claude-opus-5-6");
   });
 
-  it("accepts claude-sonnet-4-6 and calls Sonnet 5.5 instead", async () => {
+  it("accepts claude-sonnet-4-6 and calls Sonnet 5.6 instead", async () => {
     primeRequestContext();
     mockPlainTurn(1000, 500);
 
@@ -335,7 +335,7 @@ describe("Legacy model ids from already-installed extensions", () => {
     expect(response.status).toBe(200);
     await drain(response);
 
-    expect(calledModel()).toBe("claude-sonnet-5-5");
+    expect(calledModel()).toBe("claude-sonnet-5-6");
   });
 
   it("maps claude-haiku-4-5 from installed extensions to Haiku 5.5", async () => {
@@ -356,7 +356,7 @@ describe("Legacy model ids from already-installed extensions", () => {
     const events = await drain(await post({ model: "claude-opus-4-6" }));
 
     const expected = calculateCostInCredits({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       inputTokens: 1000,
       outputTokens: 500,
     });
@@ -367,13 +367,13 @@ describe("Legacy model ids from already-installed extensions", () => {
     };
     expect(done.usage.costCents).toBe(expected);
     expect(usageRow(captured)).toMatchObject({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       costCents: expected,
     });
 
     expect(writeRunRecord).toHaveBeenCalledWith(
       expect.objectContaining({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         usage: expect.objectContaining({ costCents: expected }),
       }),
     );
@@ -406,7 +406,7 @@ describe("Legacy model ids from already-installed extensions", () => {
     await drain(await post({ model: "claude-sonnet-4-6" }));
 
     const expected = calculateCostInCredits({
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
       inputTokens: 1000,
       outputTokens: 500,
     });

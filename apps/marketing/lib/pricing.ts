@@ -23,13 +23,13 @@ export const MODEL_PRICING = {
       cacheRead: 0.05,
     },
   },
-  "claude-sonnet-5-5": {
+  "claude-sonnet-5-6": {
     input: 2.0,
     output: 10.0,
     cacheWrite: 2.5,
     cacheRead: 0.1,
   },
-  "claude-opus-5-5": {
+  "claude-opus-5-6": {
     input: 4.0,
     output: 20.0,
     cacheWrite: 5.0,
@@ -46,8 +46,8 @@ export const WEB_SEARCH_PRICE_PER_SEARCH_USD =
 
 export const ALL_MODELS = [
   "claude-haiku-5-5",
-  "claude-sonnet-5-5",
-  "claude-opus-5-5",
+  "claude-sonnet-5-6",
+  "claude-opus-5-6",
 ] as const;
 
 const STRIPE_PRICE_IDS = {

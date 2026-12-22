@@ -47,7 +47,7 @@ export const homeFaqs: FAQ[] = [
   {
     question: "Which AI model does Prophet use?",
     answer:
-      "Prophet supports Claude Haiku 5.5, Claude Sonnet 5.5 and Claude Opus 5.5. You pick the model for each conversation, and each one is charged at its own per-token rate.",
+      "Prophet supports Claude Haiku 5.5, Claude Sonnet 5.6 and Claude Opus 5.6. You pick the model for each conversation, and each one is charged at its own per-token rate.",
   },
   {
     question: "Do my credits expire?",

@@ -116,7 +116,7 @@ describe("estimateInputTokens", () => {
 describe("planHold", () => {
   it("prices the cached prefix at the cache-read rate and the rest at the cache-write rate", () => {
     const plan = planHold({
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
       balanceCents: 1000,
       cachedPrefixTokens: 40_000,
       restTokens: 2000,
@@ -130,7 +130,7 @@ describe("planHold", () => {
 
   it("prices a first Turn, which has no cached prefix, at the cache-write rate", () => {
     const plan = planHold({
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
       balanceCents: 1000,
       cachedPrefixTokens: 0,
       restTokens: 10_000,
@@ -184,9 +184,9 @@ describe("planHold", () => {
     expect(plan).toEqual({ ok: true, holdCents: 17, maxTokens: 16_000 });
   });
 
-  it("refuses a free account on Opus 5.5 with a 30K first-Turn prompt: even the floor costs 29 credits", () => {
+  it("refuses a free account on Opus 5.6 with a 30K first-Turn prompt: even the floor costs 29 credits", () => {
     const plan = planHold({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       balanceCents: 20,
       cachedPrefixTokens: 0,
       restTokens: 30_000,
@@ -202,9 +202,9 @@ describe("planHold", () => {
     });
   });
 
-  it("shrinks max_tokens on Opus 5.5 to what a 20-credit balance affords", () => {
+  it("shrinks max_tokens on Opus 5.6 to what a 20-credit balance affords", () => {
     const plan = planHold({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       balanceCents: 20,
       cachedPrefixTokens: 0,
       restTokens: 5000,
@@ -216,9 +216,9 @@ describe("planHold", () => {
     expect(plan).toEqual({ ok: true, holdCents: 20, maxTokens: 6750 });
   });
 
-  describe("at the max_tokens floor (Sonnet 5.5, 2000-token first Turn, floor 4096)", () => {
+  describe("at the max_tokens floor (Sonnet 5.6, 2000-token first Turn, floor 4096)", () => {
     const sonnetTurn = {
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
       cachedPrefixTokens: 0,
       restTokens: 2000,
       maxTokens: 16_000,

@@ -103,7 +103,7 @@ describe("GET /api/usage (daily totals per model)", () => {
   it("gives one row per model when two models were used on the same day", async () => {
     await seed([
       { at: "2026-10-07T09:00:00Z", model: "claude-haiku-5-5" },
-      { at: "2026-10-07T10:00:00Z", model: "claude-sonnet-5-5" },
+      { at: "2026-10-07T10:00:00Z", model: "claude-sonnet-5-6" },
     ]);
 
     const { status, body } = await getUsage();
@@ -113,7 +113,7 @@ describe("GET /api/usage (daily totals per model)", () => {
       expect.objectContaining({ day: "2026-10-07", model: "claude-haiku-5-5" }),
       expect.objectContaining({
         day: "2026-10-07",
-        model: "claude-sonnet-5-5",
+        model: "claude-sonnet-5-6",
       }),
     ]);
   });
@@ -166,11 +166,11 @@ describe("GET /api/usage (daily totals per model)", () => {
   it("pages by day, newest first, walking back through older days with no gaps or duplicates", async () => {
     await seed([
       { at: "2026-10-08T08:00:00Z", model: "claude-haiku-5-5" },
-      { at: "2026-10-08T09:00:00Z", model: "claude-sonnet-5-5" },
+      { at: "2026-10-08T09:00:00Z", model: "claude-sonnet-5-6" },
       { at: "2026-10-07T23:59:59Z" },
       { at: "2026-10-05T00:00:00Z", model: "claude-haiku-5-5" },
-      { at: "2026-10-05T12:00:00Z", model: "claude-opus-5-5" },
-      { at: "2026-10-05T13:00:00Z", model: "claude-sonnet-5-5" },
+      { at: "2026-10-05T12:00:00Z", model: "claude-opus-5-6" },
+      { at: "2026-10-05T13:00:00Z", model: "claude-sonnet-5-6" },
       { at: "2026-10-01T10:00:00Z" },
     ]);
     const dayAndModel = (rows: Array<{ day: string; model: string }>) =>
@@ -179,7 +179,7 @@ describe("GET /api/usage (daily totals per model)", () => {
     const first = await getUsage("?days=2");
     expect(dayAndModel(usagePage(first.body).rows)).toEqual([
       "2026-10-08 claude-haiku-5-5",
-      "2026-10-08 claude-sonnet-5-5",
+      "2026-10-08 claude-sonnet-5-6",
       "2026-10-07 claude-haiku-5-5",
     ]);
     expect(first.body).toHaveProperty("data.nextBefore", "2026-10-07");
@@ -189,8 +189,8 @@ describe("GET /api/usage (daily totals per model)", () => {
     );
     expect(dayAndModel(usagePage(second.body).rows)).toEqual([
       "2026-10-05 claude-haiku-5-5",
-      "2026-10-05 claude-opus-5-5",
-      "2026-10-05 claude-sonnet-5-5",
+      "2026-10-05 claude-opus-5-6",
+      "2026-10-05 claude-sonnet-5-6",
       "2026-10-01 claude-haiku-5-5",
     ]);
     expect(second.body).toHaveProperty("data.nextBefore", null);

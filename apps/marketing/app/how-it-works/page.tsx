@@ -423,7 +423,7 @@ chrome.debugger.sendCommand(
               </Card>
               <Card className="bg-muted/30">
                 <CardContent className="pt-4 pb-4">
-                  <p className="font-semibold text-sm">Sonnet 5.5</p>
+                  <p className="font-semibold text-sm">Sonnet 5.6</p>
                   <p className="text-xs text-muted-foreground mt-1">
                     Balanced performance & capability
                   </p>
@@ -431,7 +431,7 @@ chrome.debugger.sendCommand(
               </Card>
               <Card className="bg-muted/30">
                 <CardContent className="pt-4 pb-4">
-                  <p className="font-semibold text-sm">Opus 5.5</p>
+                  <p className="font-semibold text-sm">Opus 5.6</p>
                   <p className="text-xs text-muted-foreground mt-1">
                     Most capable for complex tasks
                   </p>
@@ -777,7 +777,7 @@ chrome.debugger.sendCommand(
                     </td>
                     <td className="py-3 px-4">All public Claude models</td>
                     <td className="py-3 px-4">
-                      Claude Haiku 5.5, Sonnet 5.5, Opus 5.5
+                      Claude Haiku 5.5, Sonnet 5.6, Opus 5.6
                     </td>
                   </tr>
                   <tr>
