@@ -26,13 +26,13 @@ const extensions = [
     name: "Prophet",
     tagline: "Claude AI side panel with browser automation",
     url: "https://chromewebstore.google.com/detail/prophet/febgdmgcdimmjfkfblbpjmkjfepmfkif",
-    claudeModels: "Haiku 5.5, Sonnet 5.5, Opus 5.5",
+    claudeModels: "Haiku 5.5, Sonnet 5.6, Opus 5.6",
     pricing:
       "Free tier ($0.07 credits to try Haiku), Pro $9.99/mo, Premium $29.99/mo, Ultra $59.99/mo",
     description:
-      "Prophet is a Chrome extension built specifically around Claude AI. It lives in the Chrome side panel and provides three Claude model options: Haiku 5.5 for fast, affordable tasks; Sonnet 5.5 for balanced performance; and Opus 5.5 for the most complex reasoning. Prophet is built around browser automation. Using 19 built-in tools, it can interact with web pages on your behalf: clicking buttons, filling forms, navigating between pages, reading page content, and managing browser tabs. It reads pages as a text snapshot of the accessibility tree rather than screenshots. The pay-per-use credit system means you pay only for the tokens you consume, and every plan includes credits equal to its price. For Claude power users who want the AI to not just analyze web pages but take action on them, Prophet is made for that. The entire codebase is open source on GitHub, providing full transparency into how Claude is integrated and how your data flows through the system.",
+      "Prophet is a Chrome extension built specifically around Claude AI. It lives in the Chrome side panel and provides three Claude model options: Haiku 5.5 for fast, affordable tasks; Sonnet 5.6 for balanced performance; and Opus 5.6 for the most complex reasoning. Prophet is built around browser automation. Using 19 built-in tools, it can interact with web pages on your behalf: clicking buttons, filling forms, navigating between pages, reading page content, and managing browser tabs. It reads pages as a text snapshot of the accessibility tree rather than screenshots. The pay-per-use credit system means you pay only for the tokens you consume, and every plan includes credits equal to its price. For Claude power users who want the AI to not just analyze web pages but take action on them, Prophet is made for that. The entire codebase is open source on GitHub, providing full transparency into how Claude is integrated and how your data flows through the system.",
     pros: [
-      "All three major Claude models available (Haiku 5.5, Sonnet 5.5, Opus 5.5)",
+      "All three major Claude models available (Haiku 5.5, Sonnet 5.6, Opus 5.6)",
       "Browser automation with 19 tools for real page interaction",
       "Pay-per-use credits charged by the Claude tokens you use",
       "Open source for full transparency",
@@ -142,7 +142,7 @@ const faqItems = [
   {
     question: "Which Claude model should I choose?",
     answer:
-      "Haiku 5.5 is best for fast, simple tasks like quick questions, short summaries, and basic analysis. It is the cheapest option per token. Sonnet 5.5 balances speed and capability for most everyday tasks including writing, code analysis, and detailed explanations. Opus 5.5 is the most capable model for complex reasoning, multi-step planning, and tasks requiring deep analysis. Start with Sonnet for most tasks and switch to Haiku for cost savings on simple tasks or Opus when you need maximum quality.",
+      "Haiku 5.5 is best for fast, simple tasks like quick questions, short summaries, and basic analysis. It is the cheapest option per token. Sonnet 5.6 balances speed and capability for most everyday tasks including writing, code analysis, and detailed explanations. Opus 5.6 is the most capable model for complex reasoning, multi-step planning, and tasks requiring deep analysis. Start with Sonnet for most tasks and switch to Haiku for cost savings on simple tasks or Opus when you need maximum quality.",
   },
   {
     question: "Is Prophet better than Claude in Chrome from Anthropic?",
@@ -157,12 +157,12 @@ const faqItems = [
   {
     question: "What are the best browser extensions for Claude AI in 2026?",
     answer:
-      "As of November 2026, the strongest browser extensions for Claude AI are Prophet (Haiku 5.5, Sonnet 5.5, and Opus 5.5 with pay-per-use credits and accessibility-tree browser automation), Anthropic's official Claude in Chrome (needs a paid Claude plan, from $20/mo for Pro, and runs only in Google Chrome), Monica and Sider (multi-model sidebars that include Claude alongside GPT and Gemini), and Harpa AI (bring-your-own-Anthropic-key for unmarked Claude API access). Prophet is the only one in this list built exclusively around Claude.",
+      "As of November 2026, the strongest browser extensions for Claude AI are Prophet (Haiku 5.5, Sonnet 5.6, and Opus 5.6 with pay-per-use credits and accessibility-tree browser automation), Anthropic's official Claude in Chrome (needs a paid Claude plan, from $20/mo for Pro, and runs only in Google Chrome), Monica and Sider (multi-model sidebars that include Claude alongside GPT and Gemini), and Harpa AI (bring-your-own-Anthropic-key for unmarked Claude API access). Prophet is the only one in this list built exclusively around Claude.",
   },
   {
     question: "Which is the best Claude Chrome extension for 2026?",
     answer:
-      "If you do not have a paid Claude plan, Prophet is the option to try first: it offers Haiku 5.5, Sonnet 5.5 and Opus 5.5, pairs them with 19 browser automation tools, and charges pay-per-use credits by the Claude tokens you use instead of a monthly Claude subscription. If you already pay for a Claude plan, Anthropic's own Claude in Chrome is the natural pick for first-party support, as long as you use Google Chrome.",
+      "If you do not have a paid Claude plan, Prophet is the option to try first: it offers Haiku 5.5, Sonnet 5.6 and Opus 5.6, pairs them with 19 browser automation tools, and charges pay-per-use credits by the Claude tokens you use instead of a monthly Claude subscription. If you already pay for a Claude plan, Anthropic's own Claude in Chrome is the natural pick for first-party support, as long as you use Google Chrome.",
   },
   {
     question: "Is there a Claude AI Chrome extension in 2026?",

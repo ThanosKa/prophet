@@ -86,7 +86,7 @@ messages {
   chatId: uuid            // FK → chats.id (cascade delete)
   role: 'user' | 'assistant'
   content: text
-  model: string           // resolved model actually called, e.g. 'claude-sonnet-5-5'
+  model: string           // resolved model actually called, e.g. 'claude-sonnet-5-6'
   inputTokens: number
   outputTokens: number
   costCents: number       // Actual API cost in cents
@@ -116,7 +116,7 @@ usageRecords {
   userId: string          // FK → users.id (cascade delete)
   inputTokens: number     // Uncached input only (Anthropic `input_tokens`)
   cacheCreationInputTokens: number  // Prompt-cache writes (billed 1.25x input)
-  cacheReadInputTokens: number      // Prompt-cache reads (0.1x input, 0.05x on Opus 5.5 / Sonnet 5.5)
+  cacheReadInputTokens: number      // Prompt-cache reads (0.1x input, 0.05x on Opus 5.6 / Sonnet 5.6)
   outputTokens: number
   costCents: number       // Actual API cost in cents
   model: string

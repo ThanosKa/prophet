@@ -26,7 +26,7 @@ const features = [
   {
     title: "All Claude Models",
     description:
-      "Choose Haiku 5.5 for speed, Sonnet 5.5 for balance, or Opus 5.5 for the most complex tasks.",
+      "Choose Haiku 5.5 for speed, Sonnet 5.6 for balance, or Opus 5.6 for the most complex tasks.",
     icon: Cpu,
   },
   {

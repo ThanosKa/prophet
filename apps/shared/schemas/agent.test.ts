@@ -845,8 +845,8 @@ describe("toolUseSchema", () => {
 describe("Model constants and legacy aliases", () => {
   it("exposes the current Claude model ids", () => {
     expect(CLAUDE_MODELS.HAIKU).toBe("claude-haiku-5-5");
-    expect(CLAUDE_MODELS.SONNET).toBe("claude-sonnet-5-5");
-    expect(CLAUDE_MODELS.OPUS).toBe("claude-opus-5-5");
+    expect(CLAUDE_MODELS.SONNET).toBe("claude-sonnet-5-6");
+    expect(CLAUDE_MODELS.OPUS).toBe("claude-opus-5-6");
   });
 
   it("MODEL_CONFIG covers exactly the current models", () => {
@@ -887,6 +887,8 @@ describe("Model constants and legacy aliases", () => {
   });
 
   it("resolves legacy ids to their current replacement", () => {
+    expect(resolveAgentModel("claude-opus-5-5")).toBe(CLAUDE_MODELS.OPUS);
+    expect(resolveAgentModel("claude-sonnet-5-5")).toBe(CLAUDE_MODELS.SONNET);
     expect(resolveAgentModel("claude-opus-4-6")).toBe(CLAUDE_MODELS.OPUS);
     expect(resolveAgentModel("claude-sonnet-4-6")).toBe(CLAUDE_MODELS.SONNET);
     expect(resolveAgentModel("claude-haiku-4-5")).toBe(CLAUDE_MODELS.HAIKU);
@@ -1049,7 +1051,7 @@ describe("Web search content blocks", () => {
   it("accepts text blocks carrying web search citations", () => {
     const result = contentBlockSchema.safeParse({
       type: "text",
-      text: "Claude Opus 5.5 costs $5 per million input tokens.",
+      text: "Claude Opus 5.6 costs $5 per million input tokens.",
       citations: [
         {
           type: "web_search_result_location",

@@ -32,7 +32,7 @@ describe("ChatBanner", () => {
     document.body.appendChild(container);
     root = createRoot(container);
     useUIStore.setState({
-      selectedModel: "claude-opus-5-5",
+      selectedModel: "claude-opus-5-6",
       enableThinking: true,
     });
   });

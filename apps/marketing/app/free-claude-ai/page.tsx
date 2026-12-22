@@ -29,7 +29,7 @@ const freeOptions = [
   {
     name: "Prophet free tier",
     cost: "$0 (no card)",
-    models: "Haiku 5.5, Sonnet 5.5, Opus 5.5",
+    models: "Haiku 5.5, Sonnet 5.6, Opus 5.6",
     limits: "A one-time $0.07 in credits, enough to try Haiku.",
     catch: "Credits are finite. When they run out you either stop or buy more.",
   },
@@ -182,7 +182,7 @@ export default function FreeClaudeAIPage() {
               statements, and only the first one is true.
             </p>
             <p className="text-muted-foreground leading-relaxed">
-              Through the Anthropic API, Sonnet 5.5 is never free. It is billed
+              Through the Anthropic API, Sonnet 5.6 is never free. It is billed
               per input and output token, which is why any tool built on the API
               has to either charge you or resell someone else&apos;s quota. If
               you want to see what your actual usage would cost per token before
@@ -267,7 +267,7 @@ export default function FreeClaudeAIPage() {
             <p className="text-muted-foreground leading-relaxed">
               The only routes to Opus without a monthly subscription are the API
               on a pay-per-token basis, or a client that resells API access per
-              message. Prophet takes the second route: Opus 5.5 is available on
+              message. Prophet takes the second route: Opus 5.6 is available on
               the free tier, though it consumes the included credits quickly. If
               you are unsure whether you actually need Opus, the{" "}
               <Link
@@ -332,8 +332,8 @@ export default function FreeClaudeAIPage() {
               one-time $0.07 in credits when you sign up, no credit card. That
               is enough to try Prophet on Haiku 5.5, the fastest and cheapest
               model. No model is locked behind a plan, and all 18 browser
-              automation tools work on the free tier, but Sonnet 5.5 and Opus
-              5.5 cost more per message than the free credits are meant to
+              automation tools work on the free tier, but Sonnet 5.6 and Opus
+              5.6 cost more per message than the free credits are meant to
               cover.
             </p>
             <p className="text-muted-foreground leading-relaxed mb-4">

@@ -61,7 +61,7 @@ const turn = await readTurnStream({
 
 // `turn.final.usage` comes from finalMessage().usage. `input_tokens` is only the uncached
 // remainder; cache writes and reads are billed separately (writes 1.25x input, reads
-// 0.1x, 0.05x on Opus 5.5 and Sonnet 5.5). Haiku 5.5 bills the whole request at a
+// 0.1x, 0.05x on Opus 5.6 and Sonnet 5.6). Haiku 5.5 bills the whole request at a
 // higher rate card once the prompt passes 100K tokens.
 const costCents = calculateUsageCostInCredits({
   model,
@@ -125,7 +125,7 @@ Rules that keep it hitting:
   `thinking` and `output_config.effort` never change mid-run. Tool order is the key
   order of `TOOL_CATALOGUE`, and `lib/agent/tools.test.ts` pins the tool list's bytes;
   web search is a server-wide flag. No timestamps or IDs in the system prompt.
-- **Minimums.** Haiku 5.5, Sonnet 5.5 and Opus 5.5 all cache prefixes from 512 tokens,
+- **Minimums.** Haiku 5.5, Sonnet 5.6 and Opus 5.6 all cache prefixes from 512 tokens,
   so the tools + system breakpoint (~4.4k tokens) caches on every model. Don't pad the prompt.
 - **Verify** with `usage.cache_read_input_tokens` (persisted on `usage_records`); in a
   healthy run it grows every turn while `cache_creation_input_tokens` stays near the
@@ -147,10 +147,12 @@ resolved value, never the raw request field.
 
 | Sent by installed extension builds | Actually called     |
 | ---------------------------------- | ------------------- |
-| `claude-opus-5`                    | `claude-opus-5-5`   |
-| `claude-opus-4-6`                  | `claude-opus-5-5`   |
-| `claude-sonnet-5`                  | `claude-sonnet-5-5` |
-| `claude-sonnet-4-6`                | `claude-sonnet-5-5` |
+| `claude-opus-5-5`                  | `claude-opus-5-6`   |
+| `claude-opus-5`                    | `claude-opus-5-6`   |
+| `claude-opus-4-6`                  | `claude-opus-5-6`   |
+| `claude-sonnet-5-5`                | `claude-sonnet-5-6` |
+| `claude-sonnet-5`                  | `claude-sonnet-5-6` |
+| `claude-sonnet-4-6`                | `claude-sonnet-5-6` |
 | `claude-haiku-4-5`                 | `claude-haiku-5-5`  |
 
 ### Server-Side Web Search

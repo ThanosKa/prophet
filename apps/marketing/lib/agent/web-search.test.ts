@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
+import { CLAUDE_MODELS } from "@prophet/shared/schemas/agent";
 import { AGENT_TOOLS } from "./tools";
 import { AGENT_MAX_TOKENS } from "./system-prompt";
 import {
@@ -104,7 +105,7 @@ describe("buildThinkingConfig", () => {
     });
   });
 
-  it("omits thinking when it is off: Opus 5.5 / Sonnet 5.5 reject disabled thinking with a 400", () => {
+  it("omits thinking when it is off: Opus 5.6 / Sonnet 5.6 reject disabled thinking with a 400", () => {
     expect(buildThinkingConfig(false)).toBeNull();
   });
 
@@ -119,11 +120,25 @@ describe("buildThinkingConfig", () => {
 
 describe("buildOutputConfig", () => {
   it("runs at low effort when thinking is off", () => {
-    expect(buildOutputConfig(false)).toEqual({ effort: "low" });
+    for (const model of Object.values(CLAUDE_MODELS)) {
+      expect(buildOutputConfig({ model, enableThinking: false })).toEqual({
+        effort: "low",
+      });
+    }
   });
 
-  it("leaves effort at the model default when thinking is on", () => {
-    expect(buildOutputConfig(true)).toBeNull();
+  it("sets medium effort on Sonnet and Opus when thinking is on", () => {
+    for (const model of [CLAUDE_MODELS.SONNET, CLAUDE_MODELS.OPUS]) {
+      expect(buildOutputConfig({ model, enableThinking: true })).toEqual({
+        effort: "medium",
+      });
+    }
+  });
+
+  it("leaves Haiku at its default effort when thinking is on", () => {
+    expect(
+      buildOutputConfig({ model: CLAUDE_MODELS.HAIKU, enableThinking: true }),
+    ).toBeNull();
   });
 });
 

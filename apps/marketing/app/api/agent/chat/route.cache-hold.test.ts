@@ -59,7 +59,7 @@ const LARGE_SNAPSHOT = '[uid=1_7] link "Re: quarterly report" href="/mail/7"\n'
 
 function continuationWithLargeCachedPrefix() {
   return {
-    model: "claude-sonnet-5-5",
+    model: "claude-sonnet-5-6",
     enableThinking: false,
     runId: OPENING_ID,
     previousTurns: [
@@ -105,7 +105,7 @@ function finishedTurn(usage: Usage) {
 describe("cache-aware Hold in POST /api/agent/chat", () => {
   const CACHED_HOLD_FLOOR = 7;
 
-  it("allows a Sonnet 5.5 continuation with a large cached prefix at a balance that covers the cached cost", async () => {
+  it("allows a Sonnet 5.6 continuation with a large cached prefix at a balance that covers the cached cost", async () => {
     await seedRun({ credits: CACHED_HOLD_FLOOR });
     streamMock.mockReturnValue(
       finishedTurn({
@@ -142,7 +142,7 @@ describe("cache-aware Hold in POST /api/agent/chat", () => {
   it("prices the legacy single-Turn form as a whole cache write, with no cached prefix", async () => {
     await seedRun({ credits: CACHED_HOLD_FLOOR, opening: LARGE_SNAPSHOT });
     const response = await post({
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
       enableThinking: false,
       previousContent: [
         { type: "text", text: "Opening the report thread." },

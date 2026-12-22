@@ -9,7 +9,7 @@ Last updated: 2026-10-08
 ### Free
 - Price: $0/month
 - Credits included: $0.07 (one-time Free grant on sign-up, does not renew)
-- Models: Claude Haiku 5.5, Sonnet 5.5, Opus 5.5 (no model is locked behind a plan)
+- Models: Claude Haiku 5.5, Sonnet 5.6, Opus 5.6 (no model is locked behind a plan)
 - Browser automation: Yes — full 19 tools
 - Rate limit: 60 chat req/min
 - Card required: No
@@ -17,7 +17,7 @@ Last updated: 2026-10-08
 
 ### Pro — $9.99/month
 - Credits included: $10/month
-- Models: All Claude models (Haiku 5.5, Sonnet 5.5, Opus 5.5)
+- Models: All Claude models (Haiku 5.5, Sonnet 5.6, Opus 5.6)
 - Browser automation: Yes — full 19 tools
 - Rate limit: 120 chat req/min
 - Persistent chat history
@@ -55,8 +55,8 @@ Last updated: 2026-10-08
 |---|---:|---:|
 | Claude Haiku 5.5 (prompts up to 100K tokens) | $0.10 | $0.50 |
 | Claude Haiku 5.5 (prompts over 100K tokens) | $0.50 | $2.50 |
-| Claude Sonnet 5.5 | $2.00 | $10.00 |
-| Claude Opus 5.5 | $4.00 | $20.00 |
+| Claude Sonnet 5.6 | $2.00 | $10.00 |
+| Claude Opus 5.6 | $4.00 | $20.00 |
 
 ## Key facts
 - Credit conversion: 1 credit = $0.01. Each Turn (one call to Claude) is charged by its token usage plus Prophet's margin, rounded up to whole credits
