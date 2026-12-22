@@ -115,7 +115,7 @@ Perfect for developers who want to:
 - **Database Migrations**: Drizzle ORM with version-controlled schema
 - **Testing**: Vitest for unit and integration tests
 - **Linting & Formatting**: Oxlint + oxfmt
-- **Claude Code Skills**: Comprehensive coding standards in `.claude/skills/`
+- **Claude Code Skills**: Guides for the extension, Stripe billing, rate limiting and caching in `.claude/skills/`
 - **Hot Reload**: Fast dev experience with Vite + Next.js
 
 ## Demo
@@ -298,7 +298,7 @@ Extension → Backend API (`/api/chat`) → Anthropic API (streaming) → Backen
 - Tools execute in the Chrome extension (not backend) to access CDP
 - CDP is only available in Chrome extensions - not on servers
 - Enables automation in the user's logged-in browser session
-- Backend never sees browsing activity (privacy + security)
+- The backend can't act in the browser; it receives only what the agent sends for a task (messages, page snapshots, tool results)
 
 **Authentication:**
 

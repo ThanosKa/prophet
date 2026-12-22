@@ -20,7 +20,7 @@ First user message: {userMessage}
 
 Assistant response: {assistantMessage}
 
-Respond with ONLY the title, no quotes or explanation.`;
+Respond with only the title, without quotes or an explanation.`;
 
 function sanitizeTitle(title: string): string {
   return title
