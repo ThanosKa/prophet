@@ -19,6 +19,24 @@ const boundingBoxSchema = z.object({
   height: z.number(),
 });
 
+const elementReachedSchema = z.object({
+  result: z.object({ value: z.boolean() }),
+});
+
+function assertElementReached({
+  uid,
+  evaluated,
+}: {
+  uid: string;
+  evaluated: unknown;
+}): void {
+  const reached = elementReachedSchema.safeParse(evaluated);
+  if (!reached.success || reached.data.result.value) return;
+  throw new Error(
+    `Element with UID "${uid}" could not be reached, so nothing was done. It may have been removed from the page, or sit inside a frame or component this tool cannot reach. Call take_snapshot again to see the current page.`,
+  );
+}
+
 export class SmartLocator {
   async click(
     tabId: number,
@@ -297,17 +315,24 @@ export class SmartLocator {
   }
 
   private async focusElement(tabId: number, uid: string): Promise<void> {
-    await cdpCommander.sendCommand(tabId, "Runtime.evaluate", {
-      expression: `
+    const evaluated = await cdpCommander.sendCommand(
+      tabId,
+      "Runtime.evaluate",
+      {
+        expression: `
         (function() {
           const el = document.querySelector('[${UID_ATTRIBUTE}="${uid}"]');
-          if (el) {
-            el.focus();
-          }
+          if (!el) return false;
+
+          el.focus();
+          return true;
         })()
       `,
-      awaitPromise: false,
-    });
+        awaitPromise: false,
+        returnByValue: true,
+      },
+    );
+    assertElementReached({ uid, evaluated });
 
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
@@ -355,18 +380,25 @@ export class SmartLocator {
     uid: string,
     doubleClick: boolean,
   ): Promise<void> {
-    await cdpCommander.sendCommand(tabId, "Runtime.evaluate", {
-      expression: `
+    const evaluated = await cdpCommander.sendCommand(
+      tabId,
+      "Runtime.evaluate",
+      {
+        expression: `
         (function() {
           const el = document.querySelector('[${UID_ATTRIBUTE}="${uid}"]');
-          if (!el) return;
+          if (!el) return false;
 
           el.click();
           ${doubleClick ? 'el.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));' : ""}
+          return true;
         })()
       `,
-      awaitPromise: false,
-    });
+        awaitPromise: false,
+        returnByValue: true,
+      },
+    );
+    assertElementReached({ uid, evaluated });
   }
 
   private getKeyCode(key: string): string {

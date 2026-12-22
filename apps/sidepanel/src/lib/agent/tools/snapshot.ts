@@ -3,6 +3,8 @@ import { capNodeText, snapshotManager } from "@/lib/agent/snapshot-manager";
 import type { ToolInput } from "@prophet/shared/schemas/tool-catalogue";
 import { activeTabTool, type NoInput } from "./tab-tool";
 
+const MAX_SEARCH_RESULTS = 20;
+
 function capSnapshotText(text: string): string {
   const limit = AGENT_SIZE_LIMITS.snapshotChars;
   if (text.length <= limit) return text;
@@ -40,7 +42,7 @@ export const searchSnapshot = activeTabTool<ToolInput<"search_snapshot">>({
     }
 
     const formatted = results
-      .slice(0, 20)
+      .slice(0, MAX_SEARCH_RESULTS)
       .map((node) => {
         const parts = [`uid=${node.uid}`, node.role];
         if (node.name) parts.push(`"${capNodeText(node.name)}"`);
@@ -50,8 +52,13 @@ export const searchSnapshot = activeTabTool<ToolInput<"search_snapshot">>({
       })
       .join("\n");
 
+    const note =
+      results.length > MAX_SEARCH_RESULTS
+        ? `\n\n[Results shortened: showing the first ${MAX_SEARCH_RESULTS} of ${results.length} matches. Use a more specific query to find the others.]`
+        : "";
+
     return {
-      data: `Found ${results.length} elements matching "${input.query}":\n\n${formatted}`,
+      data: `Found ${results.length} elements matching "${input.query}":\n\n${formatted}${note}`,
     };
   },
 });

@@ -6,9 +6,13 @@ import type { ToolInput } from "@prophet/shared/schemas/tool-catalogue";
 import {
   activeTabTool,
   navigateAndWaitForLoad,
+  unfinishedLoadNote,
   type NoInput,
 } from "./tab-tool";
 import { type PageContent } from "@/lib/agent/types";
+
+const PAGE_LOAD_TIMEOUT_MS = 30000;
+const HISTORY_LOAD_TIMEOUT_MS = 5000;
 
 const pageInfoSchema = z.object({
   readyState: z.string(),
@@ -30,13 +34,15 @@ export const navigate = activeTabTool<ToolInput<"navigate">>({
       url = `https://${url}`;
     }
 
-    await navigateAndWaitForLoad({
+    const load = await navigateAndWaitForLoad({
       tabId: tab.id,
-      timeoutMs: 30000,
+      timeoutMs: PAGE_LOAD_TIMEOUT_MS,
       navigate: () => chrome.tabs.update(tab.id, { url }),
     });
 
-    return { data: `Navigated to ${url}` };
+    return {
+      data: `Navigated to ${url}${unfinishedLoadNote({ load, timeoutMs: PAGE_LOAD_TIMEOUT_MS })}`,
+    };
   },
 });
 
@@ -154,31 +160,33 @@ function pageTextNote(text: string): string {
 export const goBack = activeTabTool<NoInput>({
   failure: "Failed to go back",
   run: async ({ tab }) => {
-    await navigateAndWaitForLoad({
+    const load = await navigateAndWaitForLoad({
       tabId: tab.id,
-      timeoutMs: 5000,
+      timeoutMs: HISTORY_LOAD_TIMEOUT_MS,
       navigate: () => chrome.tabs.goBack(tab.id),
     });
 
     const updatedTab = await chrome.tabs.get(tab.id);
 
-    return { data: `Navigated back to: ${updatedTab.title || updatedTab.url}` };
+    return {
+      data: `Navigated back to: ${updatedTab.title || updatedTab.url}${unfinishedLoadNote({ load, timeoutMs: HISTORY_LOAD_TIMEOUT_MS })}`,
+    };
   },
 });
 
 export const goForward = activeTabTool<NoInput>({
   failure: "Failed to go forward",
   run: async ({ tab }) => {
-    await navigateAndWaitForLoad({
+    const load = await navigateAndWaitForLoad({
       tabId: tab.id,
-      timeoutMs: 5000,
+      timeoutMs: HISTORY_LOAD_TIMEOUT_MS,
       navigate: () => chrome.tabs.goForward(tab.id),
     });
 
     const updatedTab = await chrome.tabs.get(tab.id);
 
     return {
-      data: `Navigated forward to: ${updatedTab.title || updatedTab.url}`,
+      data: `Navigated forward to: ${updatedTab.title || updatedTab.url}${unfinishedLoadNote({ load, timeoutMs: HISTORY_LOAD_TIMEOUT_MS })}`,
     };
   },
 });
@@ -186,13 +194,15 @@ export const goForward = activeTabTool<NoInput>({
 export const reloadPage = activeTabTool<NoInput>({
   failure: "Failed to reload page",
   run: async ({ tab }) => {
-    await navigateAndWaitForLoad({
+    const load = await navigateAndWaitForLoad({
       tabId: tab.id,
-      timeoutMs: 30000,
+      timeoutMs: PAGE_LOAD_TIMEOUT_MS,
       navigate: () => chrome.tabs.reload(tab.id),
     });
 
-    return { data: "Page reloaded" };
+    return {
+      data: `Page reloaded${unfinishedLoadNote({ load, timeoutMs: PAGE_LOAD_TIMEOUT_MS })}`,
+    };
   },
 });
 

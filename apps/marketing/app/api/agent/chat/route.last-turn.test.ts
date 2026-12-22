@@ -74,7 +74,10 @@ function earlierTurn({
 
 function earlierTurns(count: number) {
   return Array.from({ length: count }, (_, index) =>
-    earlierTurn({ index: index + 1 }),
+    earlierTurn({
+      index: index + 1,
+      snapshot: `Snapshot ${index + 1} of the page`,
+    }),
   );
 }
 

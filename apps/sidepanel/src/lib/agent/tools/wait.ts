@@ -77,7 +77,10 @@ export const waitForSelector = activeTabTool<ToolInput<"wait_for_selector">>({
 
     if (result.exceptionDetails) {
       return {
-        error: result.exceptionDetails.text || "Timeout waiting for selector",
+        error:
+          result.exceptionDetails.exception?.description?.split("\n")[0] ||
+          result.exceptionDetails.text ||
+          "Timeout waiting for selector",
       };
     }
 

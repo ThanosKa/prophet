@@ -73,6 +73,7 @@ async function generateTitle({
     ],
   });
 
+  if (response.stop_reason !== "end_turn") return "";
   const textBlock = response.content.find((block) => block.type === "text");
   return textBlock?.type === "text" ? sanitizeTitle(textBlock.text) : "";
 }

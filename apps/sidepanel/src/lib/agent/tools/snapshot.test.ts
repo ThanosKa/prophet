@@ -120,4 +120,35 @@ describe("snapshot tools", () => {
     expect(text).toContain(`value="${"v".repeat(200)}…"`);
     expect(text).not.toContain("v".repeat(201));
   });
+
+  it("says how many search_snapshot matches it left out", async () => {
+    servePage(
+      Array.from({ length: 21 }, (_, i) =>
+        button({ id: i + 1, name: `Buy ${i + 1}` }),
+      ),
+    );
+    await takeSnapshot();
+
+    const text = resultText(await searchSnapshot({ query: "buy" }));
+
+    expect(text).toContain("Found 21 elements");
+    expect(text).toContain('"Buy 20"');
+    expect(text).not.toContain('"Buy 21"');
+    expect(text).toMatch(
+      /\[Results shortened: showing the first 20 of 21 matches\./,
+    );
+  });
+
+  it("adds no note when every search_snapshot match is listed", async () => {
+    servePage(
+      Array.from({ length: 20 }, (_, i) =>
+        button({ id: i + 1, name: `Buy ${i + 1}` }),
+      ),
+    );
+    await takeSnapshot();
+
+    expect(resultText(await searchSnapshot({ query: "buy" }))).not.toContain(
+      "Results shortened",
+    );
+  });
 });
