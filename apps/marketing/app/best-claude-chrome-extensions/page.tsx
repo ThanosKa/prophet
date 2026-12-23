@@ -560,7 +560,7 @@ export default function BestClaudeChromeExtensionsPage() {
                 href: "/free-claude-ai",
                 anchor: "Free Claude AI: every free tier and limit",
                 context:
-                  "what you get for $0 on claude.ai, why free unlimited Claude Sonnet 5.5 does not exist, and the honest alternatives.",
+                  "what you get for $0 on claude.ai, why free unlimited Claude Sonnet 5.6 does not exist, and the honest alternatives.",
               },
               {
                 href: "/blog/use-claude-without-subscription",

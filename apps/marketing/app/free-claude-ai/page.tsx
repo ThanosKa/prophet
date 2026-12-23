@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     absolute: "Free Claude AI: What's Actually Free in 2026 (Real Limits)",
   },
   description:
-    "Claude is free, with caps. The real Sonnet 5.5 and Opus free limits, why free unlimited Claude is a myth, and the cheapest honest routes.",
+    "Claude is free, with caps. What Sonnet 5.6 and Opus cost you for free, why free unlimited Claude is a myth, and the cheapest honest routes.",
   alternates: { canonical: "/free-claude-ai" },
 };
 
@@ -20,16 +20,15 @@ const freeOptions = [
   {
     name: "claude.ai free plan",
     cost: "$0",
-    models: "Sonnet 5.5 (Opus not included)",
-    limits:
-      "Rolling message cap that resets every ~5 hours. Tightens at peak load.",
+    models: "Sonnet 5.6 by default, Haiku (no Opus)",
+    limits: "Limited usage, counted every 5 hours and every week.",
     catch:
       "No API access, no browser integration, cannot read the page you are on.",
   },
   {
     name: "Prophet free tier",
     cost: "$0 (no card)",
-    models: "Haiku 5.5, Sonnet 5.6, Opus 5.6",
+    models: "Haiku 5.5 (Sonnet 5.6 and Opus 5.6 need bought credits)",
     limits: "A one-time $0.07 in credits, enough to try Haiku.",
     catch: "Credits are finite. When they run out you either stop or buy more.",
   },
@@ -55,32 +54,32 @@ const faqItems = [
   {
     question: "Is Claude AI free?",
     answer:
-      "Yes, partially. Anthropic runs a free plan on claude.ai that gives you access to Claude Sonnet 5.5 with a rolling message cap that resets roughly every five hours. It is genuinely free and requires no card, but it is metered, it gets tighter during peak demand, and it does not include Opus. There is no free plan that gives unlimited Claude usage, because every message costs Anthropic real compute.",
+      "Yes, partially. Anthropic runs a free plan on claude.ai that gives you access to Claude Sonnet 5.6 with limited usage that is counted every five hours and every week. It is genuinely free and requires no card, but it is metered, and it does not include Opus. There is no free plan that gives unlimited Claude usage, because every message costs Anthropic real compute.",
   },
   {
-    question: "Is Claude Sonnet 5.5 free?",
+    question: "Is Claude Sonnet 5.6 free?",
     answer:
-      "Claude Sonnet 5.5 is available on the claude.ai free plan, but with a message cap rather than unlimited use. You get a set number of messages in a rolling window; once you hit it, you wait for the window to reset or upgrade. Sonnet 5.5 through the Anthropic API is never free — it is billed per token. Prophet lets you pick Sonnet 5.5 on any plan and bills it per use; its free $0.07 of credits is meant for trying Haiku, with no card required.",
+      "Claude Sonnet 5.6 is available on the claude.ai free plan, but with usage limits rather than unlimited use. Once you hit the limit, you wait for it to reset or upgrade. Sonnet 5.6 through the Anthropic API is never free — it is billed per token. Prophet lets you pick Sonnet 5.6 on any plan and bills it per use; its free $0.07 of credits is meant for trying Haiku, with no card required.",
   },
   {
-    question: "Is there a way to get Claude Sonnet 5.5 free and unlimited?",
+    question: "Is there a way to get Claude Sonnet 5.6 free and unlimited?",
     answer:
       'No, and any site claiming otherwise is either reselling a cracked key, proxying through someone else\'s account, or simply wrong. Anthropic bills compute per token, so unlimited free access is not something any legitimate provider can offer. The honest options are: use the metered claude.ai free plan, pay per token through the API, or use a pay-per-use client like Prophet where you only pay for the messages you actually send. Beware of "unlimited free Claude" sites — they routinely harvest credentials or serve a much weaker model than advertised.',
   },
   {
-    question: "Is Claude Opus 5.5 free?",
+    question: "Is Claude Opus 5.6 free?",
     answer:
-      "Not on claude.ai. Opus 5.5 is Anthropic's most expensive model and is reserved for paid claude.ai plans. The only way to use Opus without a monthly subscription is through the API on a pay-per-token basis, or through a pay-per-use client that resells API access. Prophet lets you pick Opus 5.5 on any plan and bills it per use, though its free $0.07 of credits is meant for trying Haiku; Opus needs credits from a plan or a one-time purchase.",
+      "Not on claude.ai. Opus 5.6 is Anthropic's most expensive model and is reserved for paid claude.ai plans. The only way to use Opus without a monthly subscription is through the API on a pay-per-token basis, or through a pay-per-use client that resells API access. Prophet lets you pick Opus 5.6 on any plan and bills it per use, though its free $0.07 of credits is meant for trying Haiku; Opus needs credits from a plan or a one-time purchase.",
   },
   {
     question: "What are the Claude free tier limits in 2026?",
     answer:
-      "Anthropic does not publish a fixed number, and that is deliberate: the claude.ai free cap is dynamic and scales with current server load. In practice free users report somewhere in the range of a handful to a couple dozen Sonnet messages per five-hour window, with long documents and attachments consuming the budget much faster than short questions. Long conversations also cost more per message because the entire thread is re-sent as context each turn.",
+      "Anthropic does not publish a fixed number of messages. Its pricing page describes the free plan as limited usage, counted every five hours and every week. Long documents and attachments use it up much faster than short questions, and long conversations cost more per message because the entire thread is re-sent as context each turn.",
   },
   {
     question: "How can I use Claude without paying $20 a month?",
     answer:
-      "Three realistic routes. First, stay on the claude.ai free plan and live with the message cap. Second, use the Anthropic API directly and pay per token — cheap for light use, but you need to write code or configure a client. Third, use a pay-per-use extension like Prophet, which bills pay-per-use credits for the tokens you actually use. A light user sending a handful of Sonnet messages a day typically spends a couple of dollars a month, versus $20 flat for Claude Pro.",
+      "Three realistic routes. First, stay on the claude.ai free plan and live with its usage limits. Second, use the Anthropic API directly and pay per token — cheap for light use, but you need to write code or configure a client. Third, use a pay-per-use extension like Prophet, which bills pay-per-use credits for the tokens you actually use. A light user sending a handful of Sonnet messages a day typically spends a couple of dollars a month, versus $20 flat for Claude Pro.",
   },
   {
     question:
@@ -122,7 +121,7 @@ export default function FreeClaudeAIPage() {
               Free Claude AI in 2026: Every Free Tier, Limit, and Workaround
             </h1>
             <p className="text-sm text-muted-foreground mb-6">
-              Last updated: July 29, 2026
+              Last updated: December 23, 2026
             </p>
             <p className="text-lg text-muted-foreground leading-relaxed">
               Claude AI is free, but not unlimited, and the gap between those
@@ -133,9 +132,9 @@ export default function FreeClaudeAIPage() {
             <aside className="mt-8 rounded-lg border border-border bg-muted/50 p-4">
               <p className="font-semibold mb-2">The short answer</p>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Claude Sonnet 5.5 is free on claude.ai with a rolling message
-                cap. Claude Opus 5.5 is not free on claude.ai. Nobody offers
-                free unlimited Claude, because Anthropic bills real compute per
+                Claude Sonnet 5.6 is free on claude.ai, within usage limits.
+                Claude Opus 5.6 is not free on claude.ai. Nobody offers free
+                unlimited Claude, because Anthropic bills real compute per
                 token. If the free cap is too tight but $20/month is too much,
                 the middle option is paying per message instead of per month.
               </p>
@@ -147,10 +146,10 @@ export default function FreeClaudeAIPage() {
             <p className="text-muted-foreground leading-relaxed mb-4">
               Yes. Anthropic runs a free plan on claude.ai that requires no
               payment method. You sign up with an email, and you get Claude
-              Sonnet 5.5 with a message allowance that resets on a rolling
-              window of roughly five hours. For casual use — a few questions a
-              day, some writing help, the occasional document — the free plan is
-              genuinely sufficient and always has been.
+              Sonnet 5.6 by default, with limited usage counted every five hours
+              and every week. For casual use — a few questions a day, some
+              writing help, the occasional document — the free plan is genuinely
+              sufficient and always has been.
             </p>
             <p className="text-muted-foreground leading-relaxed">
               Where it stops working is sustained use. The cap is not a fixed
@@ -172,10 +171,10 @@ export default function FreeClaudeAIPage() {
 
           <section className="mb-12">
             <h2 className="text-2xl font-bold mb-4">
-              Is Claude Sonnet 5.5 free?
+              Is Claude Sonnet 5.6 free?
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-4">
-              Sonnet 5.5 is the model you get on the claude.ai free plan, so yes
+              Sonnet 5.6 is the model you get on the claude.ai free plan, so yes
               — free, but metered. This is the source of most of the confusion,
               because &ldquo;Sonnet is on the free tier&rdquo; and &ldquo;Sonnet
               is free to use as much as you like&rdquo; are very different
@@ -207,14 +206,14 @@ export default function FreeClaudeAIPage() {
 
           <section className="mb-12">
             <h2 className="text-2xl font-bold mb-4">
-              &ldquo;Claude Sonnet 5.5 free unlimited&rdquo; — the honest answer
+              &ldquo;Claude Sonnet 5.6 free unlimited&rdquo; — the honest answer
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-4">
               There is no such thing, and we would rather say that plainly than
               sell you something on a false premise. Every Claude message
               consumes GPU time that Anthropic pays for. No legitimate provider
               can give that away without limit. When you find a site promising
-              unlimited free Claude Sonnet 5.5, one of four things is happening:
+              unlimited free Claude Sonnet 5.6, one of four things is happening:
             </p>
             <ul className="space-y-3 text-muted-foreground mb-4">
               <li>
@@ -228,7 +227,7 @@ export default function FreeClaudeAIPage() {
                 <strong className="text-foreground">
                   It is silently serving a cheaper model.
                 </strong>{" "}
-                You are told it is Sonnet 5.5; you are getting a small
+                You are told it is Sonnet 5.6; you are getting a small
                 open-weights model. This is the most common variant.
               </li>
               <li>
@@ -256,10 +255,10 @@ export default function FreeClaudeAIPage() {
 
           <section className="mb-12">
             <h2 className="text-2xl font-bold mb-4">
-              Is Claude Opus 5.5 free?
+              Is Claude Opus 5.6 free?
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-4">
-              Not on claude.ai. Opus 5.5 is Anthropic&apos;s frontier model and
+              Not on claude.ai. Opus 5.6 is Anthropic&apos;s frontier model and
               costs several times more per token than Sonnet, so it is gated
               behind the paid claude.ai plans. If you have only ever used the
               free plan, you have never used Opus.
@@ -267,8 +266,8 @@ export default function FreeClaudeAIPage() {
             <p className="text-muted-foreground leading-relaxed">
               The only routes to Opus without a monthly subscription are the API
               on a pay-per-token basis, or a client that resells API access per
-              message. Prophet takes the second route: Opus 5.6 is available on
-              the free tier, though it consumes the included credits quickly. If
+              message. Prophet takes the second route: Opus 5.6 is on every
+              plan, but it needs credits from a plan or a one-time purchase. If
               you are unsure whether you actually need Opus, the{" "}
               <Link
                 href="/blog/claude-haiku-vs-sonnet-vs-opus"
@@ -331,7 +330,7 @@ export default function FreeClaudeAIPage() {
               <strong className="text-foreground">What is free:</strong> a
               one-time $0.07 in credits when you sign up, no credit card. That
               is enough to try Prophet on Haiku 5.5, the fastest and cheapest
-              model. No model is locked behind a plan, and all 18 browser
+              model. No model is locked behind a plan, and all 19 browser
               automation tools work on the free tier, but Sonnet 5.6 and Opus
               5.6 cost more per message than the free credits are meant to
               cover.

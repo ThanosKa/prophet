@@ -74,7 +74,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/free-claude-ai`,
-      lastModified: TEMPLATES_LAST_UPDATED,
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "weekly",
       priority: 0.8,
     },

@@ -283,9 +283,9 @@ const isClaudeAiFree: BlogPost = {
   slug: "is-claude-ai-free",
   title: "Is Claude AI Free? Sonnet 5.6 Limits + 5 Free Ways (2026)",
   description:
-    "Yes, but the free tier caps Sonnet 5.5 at roughly 20-30 messages a day. Here are the exact limits, plus 5 ways to reach Opus 5.5 without $20/mo.",
+    "Yes. Free claude.ai runs Sonnet 5.6 by default, with usage limits and no Opus. What you get for $0, and how to reach Opus 5.6 without $20/mo.",
   date: "2026-02-20",
-  lastModified: "2026-05-19",
+  lastModified: "2026-12-23",
   readingTime: "8 min read",
   category: "Guides",
   keywords: [
@@ -299,48 +299,47 @@ const isClaudeAiFree: BlogPost = {
     {
       question: "Is Claude AI free?",
       answer:
-        "Yes. Claude.ai's free tier offers Claude Sonnet 5.5 with a daily cap of roughly 10-30 messages depending on traffic (as of May 2026). The Anthropic API has no free tier but accepts deposits as low as $5. Prophet's Chrome extension gives a one-time $0.07 in free credits, enough to try Claude Haiku, with no card required.",
+        "Yes. The claude.ai free plan runs Claude Sonnet 5.6 by default, with limited usage counted every five hours and every week (as of December 2026). The Anthropic API has no free tier but accepts deposits as low as $5. Prophet's Chrome extension gives a one-time $0.07 in free credits, enough to try Claude Haiku, with no card required.",
     },
     {
       question: "What are Claude's free tier limits?",
       answer:
-        "Claude.ai's free tier permits roughly 10-30 messages per day with Sonnet 5.5 before triggering a cooldown. Limits are not officially published and vary with server load. Free users cannot access Opus 5.5, Projects, or larger file uploads, and are deprioritized during peak hours when paid subscribers maintain access.",
+        "Anthropic does not publish a message count. Its pricing page describes the free plan as limited usage, counted every five hours and every week. The plan includes Sonnet and Haiku; Opus needs a paid plan.",
     },
     {
       question: "Does Claude have a free trial?",
       answer:
-        "Anthropic does not offer a time-limited Claude Pro trial. Instead, the claude.ai free tier acts as an indefinite evaluation with capped daily messages. For API access, new accounts may receive a small starter credit. To try Claude in your browser for free, Prophet's one-time $0.07 credit grant covers a first run on Haiku; Sonnet and Opus are pay-per-use after that.",
+        "Anthropic does not offer a time-limited Claude Pro trial. Instead, the claude.ai free tier acts as an indefinite evaluation with usage limits. For API access, new accounts may receive a small starter credit. To try Claude in your browser for free, Prophet's one-time $0.07 credit grant covers a first run on Haiku; Sonnet and Opus are pay-per-use after that.",
     },
     {
       question: "Is the Claude API free?",
       answer:
-        "No — Anthropic's API is pure pay-per-use with no free tier. Prices as of May 2026: Haiku 5.5 at $0.10/$0.50 per million input/output tokens (prompts up to 100K tokens), Sonnet 5.5 at $2/$10, Opus 5.5 at $4/$20. Minimum deposit is $5. New AWS Bedrock and Google Cloud Vertex AI accounts sometimes include credits applicable to Claude calls.",
+        "No — Anthropic's API is pure pay-per-use with no free tier. Prices as of December 2026: Haiku 5.5 at $0.10/$0.50 per million input/output tokens (prompts up to 100K tokens), Sonnet 5.6 at $2/$10, Opus 5.6 at $4/$20. Minimum deposit is $5. New AWS Bedrock and Google Cloud Vertex AI accounts sometimes include credits applicable to Claude calls.",
     },
     {
       question: "Is Claude Pro free?",
       answer:
-        "No. Claude Pro costs $20/month and unlocks Opus 5.5, higher rate limits, Projects, and larger file uploads. It does not include a free trial period. For users who need Opus access without committing to $20/month, pay-per-use platforms like Prophet ($9.99/month for $10 in credits) typically cost less for under ~50 messages/day.",
+        "No. Claude Pro costs $20/month and unlocks Opus 5.6 and more usage than the free plan. It does not include a free trial period. For users who need Opus access without committing to $20/month, pay-per-use platforms like Prophet ($9.99/month for $10 in credits) typically cost less for under ~50 messages/day.",
     },
   ],
   content: `
 <aside class="quick-answer" aria-label="Quick answer">
-  <strong>Quick answer:</strong> Yes, Claude AI is free at claude.ai with a daily cap of roughly 10-30 Sonnet 5.5 messages (varies with server load, as of May 2026). Opus 5.5 and higher limits require Claude Pro at $20/month. For all three Claude models without a subscription, Prophet's Chrome extension provides a one-time $0.07 in free credits &mdash; enough to try Haiku &mdash; then pay-per-use access to all three, with no card required.
+  <strong>Quick answer:</strong> Yes, Claude AI is free at claude.ai with Sonnet 5.6 as the default model and limited usage (as of December 2026). Opus 5.6 and higher limits require Claude Pro at $20/month. For all three Claude models without a subscription, Prophet's Chrome extension provides a one-time $0.07 in free credits &mdash; enough to try Haiku &mdash; then pay-per-use access to all three, with no card required.
 </aside>
 <p>Claude AI is one of the most capable large language models available today, but understanding what you can use for free versus what requires payment is surprisingly confusing. Anthropic offers multiple access points with different pricing structures, and third-party tools like Prophet add additional free options. This guide covers every way to use Claude without paying, what limitations apply, and when upgrading makes sense.</p>
 
 <h2>Claude.ai Free Tier: What You Get</h2>
-<p>Anthropic's primary consumer product is claude.ai, and it does offer a free tier. Anyone can create an account and start chatting with Claude immediately. The free tier provides access to Claude Sonnet 5.5, Anthropic's mid-range model, with usage limits that reset periodically.</p>
+<p>Anthropic's primary consumer product is claude.ai, and it does offer a free tier. Anyone can create an account and start chatting with Claude immediately. Since December 21, 2026, the free plan runs <a href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6">Claude Sonnet 5.6 by default</a>, with usage limits that reset periodically.</p>
 <p>The free tier limitations are straightforward but can be frustrating during heavy use:</p>
 <ul>
-<li><strong>Rate limits.</strong> You can send a limited number of messages per day. The exact number varies based on demand and is not publicly documented, but users typically report 10-30 messages before hitting the limit.</li>
-<li><strong>Model access.</strong> Free users get Claude Sonnet 5.5 only. Haiku 5.5 (faster, cheaper) and Opus 5.5 (most capable) require a paid subscription.</li>
+<li><strong>Usage limits.</strong> <a href="https://claude.com/pricing">Anthropic's pricing page</a> describes free usage as limited, counted every 5 hours and every week. It does not publish a message count.</li>
+<li><strong>Model access.</strong> Free users get Sonnet and Haiku. Opus 5.6, the most capable model, requires a paid subscription.</li>
 <li><strong>No priority access.</strong> During peak usage times, free users may experience longer wait times or temporary lockouts while paying subscribers maintain access.</li>
-<li><strong>Basic features only.</strong> Projects, file uploads above a certain size, and some advanced features are reserved for Pro subscribers.</li>
 </ul>
 <p>For casual users who need an AI assistant a few times per day, the Claude.ai free tier is genuinely useful. The model quality is excellent even at the Sonnet tier, and the web interface is clean and responsive.</p>
 
-<h2>Claude AI Free Tier Limits (May 2026)</h2>
-<p>Anthropic does not officially publish numeric Claude AI free tier limits, and the cap shifts with server load and time-of-day. From community reporting in April-May 2026, free users see roughly 10-30 Sonnet 5.5 messages per rolling 5-hour window before hitting a cooldown. Long messages, attachments, and PDF uploads count more heavily than short questions. Opus 5.5 is gated entirely behind Claude Pro on the free tier, and Projects/larger uploads are also Pro-only. The free tier shares no rate-limit budget with the API &mdash; they are independent accounts.</p>
+<h2>Claude AI Free Tier Limits (December 2026)</h2>
+<p>Anthropic does not publish numeric Claude AI free tier limits. The pricing page says free usage is limited and counted over two windows, 5 hours and one week. Long messages, attachments, and PDF uploads count more heavily than short questions. Opus 5.6 is not on the free plan. The free plan and the API are separate accounts with separate limits.</p>
 
 <h2>Claude Pro: What the Subscription Adds</h2>
 <p>Claude Pro costs $20 per month and unlocks several meaningful upgrades over the free tier:</p>
@@ -361,7 +360,7 @@ const isClaudeAiFree: BlogPost = {
 <li><strong>A first browser task or two</strong>, where the agent reads the page and acts over several Turns</li>
 <li><strong>A feel for the side panel</strong> before you decide whether Sonnet or Opus on a paid plan is worth it</li>
 </ul>
-<p>The key difference is that Prophet gives you access to all three Claude models on the free tier, including Opus 5.5, which Claude.ai reserves for paying subscribers. You also get full browser integration with the ability to read and interact with web pages, which Claude.ai does not offer at any price tier.</p>
+<p>Prophet locks no model behind a plan, but Sonnet 5.6 and Opus 5.6 need credits from a plan or a one-time purchase. You also get full browser integration with the ability to read and interact with web pages, which Claude.ai does not offer at any price tier.</p>
 <p>Prophet's free credits do not renew monthly. They are a one-time allocation to help you evaluate the service. Once depleted, you need to upgrade to a paid plan starting at $9.99/month. Check the <a href="/pricing">pricing page</a> for current plan details.</p>
 
 <h2>Anthropic API: Pay Only for What You Use</h2>
@@ -380,8 +379,8 @@ const isClaudeAiFree: BlogPost = {
 <tr><th>Feature</th><th>Claude.ai Free</th><th>Prophet Free</th><th>API (No Subscription)</th></tr>
 </thead>
 <tbody>
-<tr><td>Models Available</td><td>Sonnet only</td><td>Haiku, Sonnet, Opus</td><td>All models</td></tr>
-<tr><td>Daily Limit</td><td>10-30 messages</td><td>Credit-based (no daily limit)</td><td>Rate-limited by tier</td></tr>
+<tr><td>Models Available</td><td>Sonnet, Haiku</td><td>Haiku (Sonnet and Opus with bought credits)</td><td>All models</td></tr>
+<tr><td>Usage Limit</td><td>Limited, per 5 hours and per week</td><td>Credit-based (no daily limit)</td><td>Rate-limited by tier</td></tr>
 <tr><td>Browser Integration</td><td>None</td><td>Full side panel + automation</td><td>None (API only)</td></tr>
 <tr><td>Cost After Free</td><td>$20/month (Pro)</td><td>$9.99/month (Pro)</td><td>Pay per token</td></tr>
 <tr><td>Technical Knowledge</td><td>None required</td><td>None required</td><td>Programming required</td></tr>
@@ -397,7 +396,7 @@ const isClaudeAiFree: BlogPost = {
 <h2>When Free Is Not Enough</h2>
 <p>The free tier works well for casual, occasional use. You will likely need to upgrade when:</p>
 <ul>
-<li>You consistently hit daily message limits on Claude.ai</li>
+<li>You consistently hit the usage limits on Claude.ai</li>
 <li>You need Opus-level quality for professional work and Claude.ai's free tier only offers Sonnet</li>
 <li>You require browser automation or page-reading capabilities</li>
 <li>You want predictable access without rate limit interruptions</li>
@@ -406,14 +405,14 @@ const isClaudeAiFree: BlogPost = {
 <p>Use the <a href="/tools/ai-api-cost-calculator">AI API cost calculator</a> to estimate your monthly spend based on your usage patterns.</p>
 
 <h2>Is Claude AI Free or Just Cheap? Both, Depending on Use</h2>
-<p>Whether Claude AI is truly free or just cheap depends on the path you pick. Claude.ai's free tier is genuinely free for casual chat &mdash; no card, no expiry, just daily message caps. Prophet's $0.07 starter credit is also free but one-time; after that you pay per token but without the $20/month commitment. The Anthropic API is never free but cheap for light users &mdash; under $1/month is common at low volume. "Free" for unlimited heavy use is the option that does not exist; "cheap and predictable" is the realistic frame for anyone past the casual stage.</p>
+<p>Whether Claude AI is truly free or just cheap depends on the path you pick. Claude.ai's free tier is genuinely free for casual chat &mdash; no card, no expiry, just usage limits. Prophet's $0.07 starter credit is also free but one-time; after that you pay per token but without the $20/month commitment. The Anthropic API is never free but cheap for light users &mdash; under $1/month is common at low volume. "Free" for unlimited heavy use is the option that does not exist; "cheap and predictable" is the realistic frame for anyone past the casual stage.</p>
 
 <h2>The Bottom Line</h2>
-<p>Yes, Claude AI is free to use through multiple channels. Claude.ai provides a solid free tier for occasional use with Sonnet. Prophet offers a small but versatile free credit allocation that unlocks all three Claude models plus browser integration. The API provides pay-per-use access with no subscription requirement for developers willing to write code.</p>
+<p>Yes, Claude AI is free to use through multiple channels. Claude.ai provides a solid free tier for occasional use with Sonnet. Prophet offers a small one-time credit allocation to try Claude Haiku with browser integration. The API provides pay-per-use access with no subscription requirement for developers willing to write code.</p>
 <p>For most people, the best starting point is Claude.ai's free tier for basic chat and Prophet's free credits for browser-integrated workflows. Together, they provide a comprehensive free Claude experience. When you outgrow the free tiers, Prophet's Pro plan at $9.99/month is the most economical path to consistent, full-featured Claude access.</p>
 
 <h2>Where to go next</h2>
-<p>This post covers the claude.ai free plan specifically. For the wider picture &mdash; including per-model free tier limits, why <a href="/free-claude-ai">free unlimited Claude Sonnet 5.5 does not exist</a>, and which "free Claude" sites are worth avoiding &mdash; see the full breakdown of <a href="/free-claude-ai">every free way to use Claude AI</a>.</p>
+<p>This post covers the claude.ai free plan specifically. For the wider picture &mdash; including per-model free tier limits, why <a href="/free-claude-ai">free unlimited Claude Sonnet 5.6 does not exist</a>, and which "free Claude" sites are worth avoiding &mdash; see the full breakdown of <a href="/free-claude-ai">every free way to use Claude AI</a>.</p>
 <p>If you have decided the free caps are too tight, <a href="/blog/use-claude-without-subscription">using Claude without a subscription</a> walks through the pay-per-use route in detail, and <a href="/blog/pay-per-use-ai-vs-subscription">pay-per-use AI vs subscription pricing</a> works out where the break-even against a $20/month plan actually sits. To pick the right model for your workload before you spend anything, <a href="/blog/claude-haiku-vs-sonnet-vs-opus">Claude Haiku vs Sonnet vs Opus</a> shows where the extra cost per token is and is not worth paying.</p>
 <p>If what you actually want is Claude inside your browser rather than in a separate tab, the ranked list of <a href="/best-claude-chrome-extensions">Chrome extensions for Claude AI</a> covers which ones have a usable free tier and which gate Claude behind a subscription. Current Prophet credit tiers are on the <a href="/pricing">pricing page</a>.</p>
 `,
@@ -425,7 +424,7 @@ const useClaudeWithoutSubscription: BlogPost = {
   description:
     "Five working routes to Claude with no Pro plan, including a free way to try Haiku in Chrome. What each one costs, what it caps, and who it suits.",
   date: "2026-02-15",
-  lastModified: "2026-12-09",
+  lastModified: "2026-12-23",
   readingTime: "10 min read",
   category: "Guides",
   keywords: [
@@ -439,7 +438,7 @@ const useClaudeWithoutSubscription: BlogPost = {
     {
       question: "How can I use Claude AI without a subscription?",
       answer:
-        "Four routes work as of May 2026: (1) claude.ai's free tier with Sonnet 5.5 and a daily message cap; (2) the Anthropic API at pay-per-use rates starting at $5 minimum deposit; (3) Prophet's $0.07 free credits to try Claude Haiku with browser integration, then pay-per-use access to all three models; (4) cloud platform credits via AWS Bedrock or Google Vertex AI.",
+        "Four routes work as of December 2026: (1) claude.ai's free tier with Sonnet 5.6 and usage limits; (2) the Anthropic API at pay-per-use rates starting at $5 minimum deposit; (3) Prophet's $0.07 free credits to try Claude Haiku with browser integration, then pay-per-use access to all three models; (4) cloud platform credits via AWS Bedrock or Google Vertex AI.",
     },
     {
       question: "Is there a Claude Pro alternative cheaper than $20/month?",
@@ -454,19 +453,19 @@ const useClaudeWithoutSubscription: BlogPost = {
     {
       question: "Is pay-per-use cheaper than Claude Pro for occasional users?",
       answer:
-        "For users sending under 30 messages/day, pay-per-use is almost always cheaper. Industry data suggests the average Claude Pro subscriber actively uses the service ~15 days per month, effectively paying full price for half the entitlement. Pay-per-use credits map 1:1 to consumption: spend $3 if you use $3 worth, not $20.",
+        "For users sending under 30 messages/day, pay-per-use is almost always cheaper. Pay-per-use credits map 1:1 to consumption: spend $3 if you use $3 worth, not $20.",
     },
     {
       question: "What is the cheapest way to use Claude AI in 2026?",
       answer:
-        "Claude.ai's free tier costs nothing for casual Sonnet 5.5 chat within daily limits. For browser-integrated workflows, Prophet's $0.07 free credit is the lowest-cost way to try it on Haiku. The Anthropic API is cheapest per token at scale but requires writing code to invoke it — Prophet's backend handles that proxy and charges pay-per-use credits for it.",
+        "Claude.ai's free tier costs nothing for casual Sonnet 5.6 chat within usage limits. For browser-integrated workflows, Prophet's $0.07 free credit is the lowest-cost way to try it on Haiku. The Anthropic API is cheapest per token at scale but requires writing code to invoke it — Prophet's backend handles that proxy and charges pay-per-use credits for it.",
     },
   ],
   content: `
 <p>Monthly AI subscriptions are the default pricing model in 2026, but they are not the only option. Claude Pro costs $20 per month whether you use it every day or once. For many users, that flat rate means overpaying during light months and feeling pressured to use the tool just to justify the cost. This guide covers every practical way to use Claude AI without a recurring subscription, with honest analysis of when subscriptions do make sense.</p>
 
 <h2>The Subscription Problem</h2>
-<p>AI subscriptions follow the gym membership model: providers profit when subscribers underuse the service. Industry data suggests that the average ChatGPT Plus or Claude Pro subscriber uses their subscription actively for about 15 days per month. That means they are paying full price for roughly half the access they are entitled to.</p>
+<p>AI subscriptions follow the gym membership model: providers profit when subscribers underuse the service. A subscription costs the same in a month you use it every day and in a month you barely open it.</p>
 <p>The problem intensifies for users with variable workloads. A freelance writer might use Claude heavily during project weeks and barely touch it during off weeks. A student might need it intensely during finals and not at all during breaks. A flat $20/month does not adapt to these patterns.</p>
 <p>Fortunately, several alternatives exist that let you pay proportionally to your actual usage.</p>
 
@@ -495,14 +494,14 @@ const useClaudeWithoutSubscription: BlogPost = {
 <p>This is actually what Prophet does on your behalf. Prophet's backend proxies your requests to the Anthropic API, handles streaming, manages authentication, and provides the browser-integrated chat interface. The credit markup covers infrastructure costs while remaining substantially cheaper than a direct Claude Pro subscription for most usage patterns.</p>
 
 <h2>Option 3: Claude.ai Free Tier</h2>
-<p>The simplest no-cost option is Claude.ai's free tier. You get access to Claude Sonnet 5.5 with daily message limits. The limits vary but typically allow 10-30 messages per day before you hit the cap.</p>
+<p>The simplest no-cost option is Claude.ai's free tier. You get Claude Sonnet 5.6 by default, with limited usage counted every 5 hours and every week.</p>
 <p>The free tier is best suited for:</p>
 <ul>
 <li>Occasional one-off questions</li>
 <li>Evaluating whether Claude is the right model for your needs</li>
 <li>Light personal use where you do not depend on consistent access</li>
 </ul>
-<p>The free tier is not suitable for professional use because the rate limits are unpredictable and you cannot access Opus 5.5 for complex tasks.</p>
+<p>The free tier is not suitable for professional use because the rate limits are unpredictable and you cannot access Opus 5.6 for complex tasks.</p>
 
 <h2>Option 4: Cloud Platform Credits</h2>
 <p>Both AWS (Amazon Bedrock) and Google Cloud (Vertex AI) offer Claude model access through their platforms. New accounts on both platforms receive free credits:</p>
@@ -564,7 +563,7 @@ const useClaudeWithoutSubscription: BlogPost = {
 
 <h2>Related reading</h2>
 <p>If the route you were weighing is Anthropic's Claude in Chrome extension: it needs a paid Claude plan, so on the Free plan the <a href="/compare/prophet-vs-claude-in-chrome">Claude in Chrome alternative</a> is a pay-per-use extension with no subscription.</p>
-<p>For the complete map of what is available at $0 &mdash; per-model free tier limits, why <a href="/free-claude-ai">free unlimited Claude Sonnet 5.5 is not a real offer</a>, and which free-Claude sites to avoid &mdash; start with <a href="/free-claude-ai">free Claude AI: every free tier and limit</a>. <a href="/blog/is-claude-ai-free">Is Claude AI free?</a> goes deeper on the claude.ai free plan specifically and how its caps tighten under load.</p>
+<p>For the complete map of what is available at $0 &mdash; per-model free tier limits, why <a href="/free-claude-ai">free unlimited Claude Sonnet 5.6 is not a real offer</a>, and which free-Claude sites to avoid &mdash; start with <a href="/free-claude-ai">free Claude AI: every free tier and limit</a>. <a href="/blog/is-claude-ai-free">Is Claude AI free?</a> goes deeper on the claude.ai free plan specifically and how its caps tighten under load.</p>
 <p>To put numbers on your own usage before deciding, the <a href="/tools/ai-api-cost-calculator">AI API cost calculator</a> prices real message volume, <a href="/blog/claude-api-pricing-explained">Claude API pricing explained</a> covers how input, output and cached tokens bill differently, and <a href="/blog/hidden-costs-of-ai-subscriptions">the hidden costs of AI subscriptions</a> covers what a flat monthly fee charges you for in the months you barely use it. If you want Claude in the browser without a subscription, the <a href="/best-claude-chrome-extensions">best Chrome extensions for Claude AI</a> notes which ones require one, and <a href="/pricing">Prophet's credit pricing</a> shows the pay-per-use alternative.</p>
 `,
 };
