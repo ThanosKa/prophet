@@ -23,11 +23,11 @@ Prophet's free plan includes a one-time $0.07 in credits with no credit card, en
 
 ## Is Claude AI free?
 
-Claude is partly free. Anthropic's claude.ai offers a free tier with daily message limits and no access to your browser tabs. Claude Pro costs $20/month. The Anthropic API has no free tier but charges only for tokens used. Prophet's free plan gives a one-time $0.07 in Claude credits with no card required, enough to try Haiku 5.5. No model is locked behind a plan, but Sonnet 5.6 and Opus 5.6 need credits from a plan or a one-time purchase.
+Claude is partly free. Anthropic's claude.ai offers a free tier with usage limits and no access to your browser tabs. Claude Pro costs $20/month. The Anthropic API has no free tier but charges only for tokens used. Prophet's free plan gives a one-time $0.07 in Claude credits with no card required, enough to try Haiku 5.5. No model is locked behind a plan, but Sonnet 5.6 and Opus 5.6 need credits from a plan or a one-time purchase.
 
-## Is Claude Sonnet 5.5 free and unlimited anywhere?
+## Is Claude Sonnet 5.6 free and unlimited anywhere?
 
-No. There is no legitimate source of unlimited free Claude Sonnet 5.5. Every provider — Anthropic included — either rate-limits a free tier, caps it by message count, or bills per token. Claims of "unlimited free Claude" are either proxied API keys that get revoked, or trials. The realistic cheapest path for occasional use is pay-per-token: Sonnet 5.5 costs $2.00 per million input tokens and $10.00 per million output tokens, so a typical chat message costs well under a cent.
+No. There is no legitimate source of unlimited free Claude Sonnet 5.6. Every provider — Anthropic included — either rate-limits a free tier, caps it by message count, or bills per token. Claims of "unlimited free Claude" are either proxied API keys that get revoked, or trials. The realistic cheapest path for occasional use is pay-per-token: Sonnet 5.6 costs $2.00 per million input tokens and $10.00 per million output tokens, so a typical chat message costs well under a cent.
 
 Prophet bills those API rates plus a margin, rounded up to whole credits with at least 1 credit per Turn, so a $9.99/month plan buys $10 of credits — approximately 500 Sonnet messages at typical message length.
 
