@@ -3,6 +3,7 @@ name: CI
 # PR into dev: the fast job (lint, format, types).
 # PR into main: the full job (also tests and build).
 # Nothing runs on a push: the pre-push hook runs `pnpm check`, and deploy.yml handles main.
+# No pnpm cache: a new PR starts without one, so every run paid to save it and none got it back.
 on:
   pull_request:
     branches: [main, dev]
@@ -20,28 +21,22 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: "pnpm"
+          package-manager-cache: false
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Lint
-        run: pnpm lint
-
-      - name: Format check
-        run: pnpm format:check
-
-      - name: Type check
-        run: pnpm typecheck
+      - name: Lint, format and types, at the same time
+        run: pnpm run --no-bail "/^(lint|format:check|typecheck)$/"
 
   full:
     name: Full check & Build
@@ -51,35 +46,28 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: "pnpm"
+          package-manager-cache: false
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Lint
-        run: pnpm lint
+      - name: Lint, format, types and tests, at the same time
+        run: pnpm run --no-bail "/^(lint|format:check|typecheck|test)$/"
 
-      - name: Format check
-        run: pnpm format:check
-
-      - name: Type check
-        run: pnpm typecheck
-
-      - name: Test
-        run: pnpm test
-
+      # CHECK_BUILD skips the type check inside next build: the step above already ran it.
       - name: Build
         run: pnpm build
         env:
+          CHECK_BUILD: "true"
           NEXT_TELEMETRY_DISABLED: 1
           # Placeholder values only, so builds can evaluate modules that read env
           # vars at import time. Not real credentials; CI uses no secrets.

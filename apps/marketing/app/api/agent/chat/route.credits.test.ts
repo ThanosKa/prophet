@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { eq } from "drizzle-orm";
 import * as schema from "@/lib/db/schema";
 import {
@@ -9,7 +9,6 @@ import { currentRequestDb, serveWithRequestDb } from "@/lib/db/request-scope";
 import {
   AGENT_CHAT_URL,
   balance as balanceOf,
-  createTables,
   db,
   loggerMock,
   logRequestMock,
@@ -22,8 +21,6 @@ import {
 
 const USER_ID = "user_free";
 const CHAT_ID = "550e8400-e29b-41d4-a716-446655440000";
-
-beforeAll(createTables);
 
 beforeEach(async () => {
   await resetAs(USER_ID);

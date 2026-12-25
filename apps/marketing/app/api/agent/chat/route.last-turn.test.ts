@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { asc, eq } from "drizzle-orm";
 import {
   HISTORY_BUDGET_TOKENS,
@@ -10,7 +10,6 @@ import { estimateInputTokens } from "@/lib/credit-hold";
 import { AGENT_SYSTEM_PROMPT } from "@/lib/agent/system-prompt";
 import {
   anthropicTurn,
-  createTables,
   db,
   frames,
   postAgentChat,
@@ -26,8 +25,6 @@ import {
 const USER_ID = "user_last_turn";
 const CHAT_ID = "3e9b1c7a-5d2f-4a8e-b6c4-1f0e2d3c4b5a";
 const OPENING_ID = "8c4f2a1e-7b3d-4e5f-9a6b-0d1c2e3f4a5b";
-
-beforeAll(createTables);
 
 beforeEach(async () => {
   await resetAs(USER_ID);

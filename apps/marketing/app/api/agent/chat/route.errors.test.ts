@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { APIError } from "@anthropic-ai/sdk";
 import * as schema from "@/lib/db/schema";
 import {
-  createTables,
   db,
   postAgentChat,
   resetAs,
@@ -12,8 +11,6 @@ import {
 
 const USER_ID = "user_errors";
 const CHAT_ID = "550e8400-e29b-41d4-a716-446655440000";
-
-beforeAll(createTables);
 
 beforeEach(async () => {
   await resetAs(USER_ID);

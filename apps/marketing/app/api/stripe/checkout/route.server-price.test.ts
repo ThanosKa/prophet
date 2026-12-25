@@ -1,15 +1,11 @@
 import type Stripe from "stripe";
-import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
-import { generateDrizzleJson, generateMigration } from "drizzle-kit/api";
-import { sql } from "drizzle-orm";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import * as schema from "@/lib/db/schema";
 import { POST } from "./route";
 
 vi.mock("@/lib/db", async () => {
-  const { PGlite } = await import("@electric-sql/pglite");
-  const { drizzle } = await import("drizzle-orm/pglite");
-  const dbSchema = await import("@/lib/db/schema");
-  return { db: drizzle(new PGlite(), { schema: dbSchema }) };
+  const { openTestDb } = await import("@/lib/db/test-db");
+  return { db: openTestDb() };
 });
 
 const mocks = vi.hoisted(() => ({
@@ -35,16 +31,6 @@ const { TIER_CONFIG, PURCHASED_CREDITS } = await import("@/lib/pricing");
 
 const USER_ID = "user_checkout";
 const FOREIGN_PRICE_ID = "price_cheap_one_time";
-
-beforeAll(async () => {
-  const statements = await generateMigration(
-    generateDrizzleJson({}),
-    generateDrizzleJson(schema),
-  );
-  for (const statement of statements) {
-    await db.execute(sql.raw(statement));
-  }
-});
 
 beforeEach(async () => {
   vi.clearAllMocks();

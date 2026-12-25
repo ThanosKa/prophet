@@ -5,7 +5,6 @@ import {
   CUSTOMER_ID,
   NOW,
   PERIODS,
-  createTables,
   clerkUser,
   deliverClerk,
   deliverStripe,
@@ -187,7 +186,6 @@ const accountStates = {
 beforeAll(async () => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
-  await createTables();
 });
 
 describe("credit events today (golden)", () => {
