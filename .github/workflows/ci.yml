@@ -16,7 +16,7 @@ jobs:
   fast:
     name: Lint & Type Check
     if: ${{ github.base_ref == 'dev' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 5
 
     steps:
@@ -38,10 +38,11 @@ jobs:
       - name: Lint, format and types, at the same time
         run: pnpm run --no-bail "/^(lint|format:check|typecheck)$/"
 
+  # The full check is two jobs on two machines at the same time (free for a public repository).
   full:
-    name: Full check & Build
+    name: Lint, format, types and tests
     if: ${{ github.base_ref == 'main' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 8
 
     steps:
@@ -63,7 +64,29 @@ jobs:
       - name: Lint, format, types and tests, at the same time
         run: pnpm run --no-bail "/^(lint|format:check|typecheck|test)$/"
 
-      # CHECK_BUILD skips the type check inside next build: the step above already ran it.
+  build:
+    name: Build
+    if: ${{ github.base_ref == 'main' }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 8
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # CHECK_BUILD skips the type check inside next build: the job above runs it.
       - name: Build
         run: pnpm build
         env:
