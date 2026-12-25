@@ -1,10 +1,9 @@
-import { describe, it, expect, beforeAll, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { eq } from "drizzle-orm";
 import * as schema from "@/lib/db/schema";
 import {
   AGENT_CHAT_URL,
   anthropicTurn,
-  createTables,
   db,
   loggerMock,
   postAgentChat,
@@ -18,8 +17,6 @@ import {
 
 const USER_ID = "user_limits";
 const CHAT_ID = "3b8e1d4f-6a2c-4f9e-8d7b-5c1a2e3f4b6d";
-
-beforeAll(createTables);
 
 beforeEach(async () => {
   await resetAs(USER_ID);

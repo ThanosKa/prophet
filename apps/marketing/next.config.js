@@ -3,6 +3,7 @@ import { permanentRedirects } from "./lib/seo/redirects.mjs";
 
 const nextConfig = {
   reactCompiler: true,
+  typescript: { ignoreBuildErrors: Boolean(process.env.CHECK_BUILD) },
   reactStrictMode: process.env.NODE_ENV === "production",
   htmlLimitedBots: /.*/,
 

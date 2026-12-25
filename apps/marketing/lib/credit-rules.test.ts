@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import type * as schema from "@/lib/db/schema";
 import { TIER_CONFIG } from "@/lib/pricing";
 import {
@@ -7,7 +7,6 @@ import {
   PERIODS,
   balances,
   clerkUser,
-  createTables,
   deliverClerk,
   deliverStripe,
   insertUser,
@@ -47,7 +46,6 @@ const proRenewalDue = {
 beforeAll(async () => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
-  await createTables();
 });
 
 beforeEach(reset);

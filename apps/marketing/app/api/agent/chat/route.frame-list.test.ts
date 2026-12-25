@@ -1,7 +1,6 @@
-import { describe, it, expect, beforeAll, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import {
   anthropicTurn,
-  createTables,
   frames,
   postAgentChat,
   readUntil,
@@ -17,8 +16,6 @@ import {
 const USER_ID = "user_frame_list";
 const CHAT_ID = "5d1f7c3e-8a2b-4c9d-b6e4-7f0a1b2c3d4e";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-
-beforeAll(createTables);
 
 beforeEach(async () => {
   await resetAs(USER_ID);
