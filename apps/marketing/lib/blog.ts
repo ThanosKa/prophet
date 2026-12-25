@@ -106,7 +106,7 @@ const claudeModelComparison: BlogPost = {
   description:
     "Haiku $0.10/$0.50, Sonnet $2/$10, Opus $4/$20 per million tokens. Which to pick for extraction, chat and hard reasoning, with real per-task costs.",
   date: "2026-02-28",
-  lastModified: "2026-05-19",
+  lastModified: "2026-12-25",
   readingTime: "10 min read",
   category: "Guides",
   keywords: [
@@ -121,12 +121,12 @@ const claudeModelComparison: BlogPost = {
     {
       question: "Which Claude model should I use?",
       answer:
-        "Default to Sonnet 5.6. It handles roughly 80% of professional tasks (code review, document analysis, writing) at $2/$10 per million input/output tokens — about 40% cheaper than Opus. Switch to Haiku 5.5 ($0.10/$0.50 per Mtok) for high-volume or simple tasks, and to Opus 5.6 ($4/$20 per Mtok) only when Sonnet output feels shallow.",
+        "Default to Sonnet 5.6. It handles roughly 80% of professional tasks (code review, document analysis, writing) at $2/$10 per million input/output tokens — half Opus's price per token. Switch to Haiku 5.5 ($0.10/$0.50 per Mtok) for high-volume or simple tasks, and to Opus 5.6 ($4/$20 per Mtok) only when Sonnet output feels shallow.",
     },
     {
       question: "How much does each Claude model cost per message?",
       answer:
-        "On API list prices (May 2026): a typical Haiku 5.5 message costs about $0.0003, Sonnet 5.5 about $0.013, and Opus 5.5 about $0.035. Output tokens cost 3-5× more than input tokens across all three. A user sending 30 mixed-model messages/day spends roughly $10/month in raw API cost.",
+        "At API list prices (December 2026), a message with 800 input and 500 output tokens costs about $0.0003 on Haiku 5.5, $0.0066 on Sonnet 5.6 and $0.013 on Opus 5.6. Output tokens cost 5× more than input tokens on all three.",
     },
     {
       question: "Is Claude Haiku good enough for everyday use?",
@@ -136,7 +136,7 @@ const claudeModelComparison: BlogPost = {
     {
       question: "When is Claude Opus 5.6 worth the cost?",
       answer:
-        "Opus is justified for documents over 15,000 words, mathematical or legal reasoning, architecture-level code decisions, and tasks where missing a nuance is expensive. At $0.05/message in credits it costs roughly 2.5× Sonnet, so reserve it for high-stakes outputs. A user sending 5 Opus messages/day spends about $7.50/month — still less than Claude Pro's $20 flat rate.",
+        "Opus is justified for documents over 15,000 words, mathematical or legal reasoning, architecture-level code decisions, and tasks where missing a nuance is expensive. It costs twice what Sonnet does per token ($4/$20 vs $2/$10), so reserve it for high-stakes outputs.",
     },
     {
       question: "What is the context window for Claude models in 2026?",
@@ -161,13 +161,13 @@ const claudeModelComparison: BlogPost = {
 <p>MTok = million tokens. One token is roughly 3/4 of a word. A typical message (prompt plus response) might use 500-2,000 tokens total. Haiku 5.5's rates apply to prompts up to 100,000 tokens; longer prompts bill at $0.50/$2.50 per MTok.</p>
 
 <h2>Claude Haiku 5.5: The Speed Specialist</h2>
-<p>Haiku 5.5 is Anthropic's fastest model and the most cost-effective option for straightforward tasks. It processes requests 3-4x faster than Opus and costs 40x less per input token.</p>
+<p>Haiku 5.5 is Anthropic's fastest model and the most cost-effective option for straightforward tasks. It costs 40x less per input token than Opus 5.6.</p>
 
 <h3>Where Haiku Excels</h3>
 <p><strong>Quick lookups and simple questions.</strong> When you need a fast answer to a factual question, a definition, or a simple explanation, Haiku responds almost instantly. The quality difference between Haiku and Opus on these tasks is negligible.</p>
 <p><strong>Text transformation.</strong> Reformatting data, converting between formats (JSON to CSV, for example), fixing grammar, and adjusting tone are tasks where Haiku matches the larger models at a fraction of the cost.</p>
 <p><strong>Summarization of short content.</strong> For articles under 2,000 words, Haiku produces summaries that are nearly identical in quality to Sonnet's output. The speed advantage means you get results in under a second.</p>
-<p><strong>High-volume processing.</strong> If you are processing dozens or hundreds of items (emails, support tickets, product descriptions), Haiku's low cost makes batch processing economically viable. Processing 1,000 short emails with Haiku costs roughly $0.50-1.00 in credits, versus $2.50-5.00 with Sonnet.</p>
+<p><strong>High-volume processing.</strong> If you are processing dozens or hundreds of items (emails, support tickets, product descriptions), Haiku's low token price makes batch processing economically viable. In Prophet every Turn costs at least 1 credit, so 1,000 separate Turns cost at least $10 on any model: putting several items into one prompt is what saves money.</p>
 
 <h3>Where Haiku Falls Short</h3>
 <p>Haiku struggles with multi-step reasoning, nuanced analysis, and tasks that require holding many pieces of context in mind simultaneously. It also tends to give shorter, less detailed responses, which can be a drawback when you need comprehensive output.</p>
@@ -180,10 +180,10 @@ const claudeModelComparison: BlogPost = {
 <li>Total: $0.00028 per message</li>
 <li>Converted to Prophet credits, rounded up, with the 1-credit minimum: 1 credit (1 cent) per message</li>
 </ul>
-<p>At this rate, the Prophet Pro plan ($9.99/month for $10 in credits) supports roughly 1,000 Haiku messages per month, or about 33 per day.</p>
+<p>The Prophet Pro plan ($9.99/month for $10 in credits) therefore covers at most 1,000 Haiku Turns a month; larger Turns use more.</p>
 
 <h2>Claude Sonnet 5.6: The Daily Driver</h2>
-<p>Sonnet 5.6 occupies the middle ground and is the model most users should default to. It offers a strong balance between response quality, speed, and cost. For most professional tasks, Sonnet produces output that is indistinguishable from Opus at 40% lower cost.</p>
+<p>Sonnet 5.6 occupies the middle ground and is the model most users should default to. It offers a strong balance between response quality, speed, and cost. For most professional tasks, Sonnet produces output that is indistinguishable from Opus at half the token price.</p>
 
 <h3>Where Sonnet Excels</h3>
 <p><strong>Code generation and review.</strong> Sonnet 5.6 writes clean, well-structured code with appropriate error handling. It understands modern frameworks and follows current best practices. For code review, it identifies bugs, security issues, and performance problems with high accuracy.</p>
@@ -197,12 +197,12 @@ const claudeModelComparison: BlogPost = {
 <h3>Cost Example</h3>
 <p>A typical Sonnet conversation with 1,200 input tokens and 600 output tokens:</p>
 <ul>
-<li>Input: (1,200 / 1,000,000) x $3.00 = $0.0036</li>
-<li>Output: (600 / 1,000,000) x $15.00 = $0.009</li>
-<li>Total: $0.0126 per message</li>
-<li>Converted to Prophet credits, rounded up: roughly 2 credits (2 cents) per message</li>
+<li>Input: (1,200 / 1,000,000) x $2.00 = $0.0024</li>
+<li>Output: (600 / 1,000,000) x $10.00 = $0.006</li>
+<li>Total: $0.0084 per message</li>
+<li>Converted to Prophet credits, rounded up: 2 credits (2 cents) per message</li>
 </ul>
-<p>The Prophet Pro plan supports roughly 500 Sonnet messages per month, or about 16 per day. The Premium plan ($29.99/month for $30 in credits) supports roughly 1,500 messages, or 50 per day.</p>
+<p>At this size the Pro plan covers about 500 Sonnet Turns a month and the Premium plan ($29.99/month for $30 in credits) about 1,500.</p>
 
 <h2>Claude Opus 5.6: The Deep Thinker</h2>
 <p>Opus 5.6 is Anthropic's most capable model and the right choice when quality matters more than speed or cost. It handles complex reasoning, long-context analysis, and nuanced tasks that the smaller models cannot match.</p>
@@ -220,12 +220,12 @@ const claudeModelComparison: BlogPost = {
 <h3>Cost Example</h3>
 <p>A typical Opus conversation with 2,000 input tokens and 1,000 output tokens:</p>
 <ul>
-<li>Input: (2,000 / 1,000,000) x $5.00 = $0.01</li>
-<li>Output: (1,000 / 1,000,000) x $25.00 = $0.025</li>
-<li>Total: $0.035 per message</li>
-<li>Converted to Prophet credits, rounded up: roughly 5 credits (5 cents) per message</li>
+<li>Input: (2,000 / 1,000,000) x $4.00 = $0.008</li>
+<li>Output: (1,000 / 1,000,000) x $20.00 = $0.02</li>
+<li>Total: $0.028 per message</li>
+<li>Converted to Prophet credits, rounded up: 4 credits (4 cents) per message</li>
 </ul>
-<p>The Prophet Premium plan supports roughly 600 Opus messages per month, or about 20 per day. The Ultra plan ($59.99/month for $60 in credits) supports roughly 1,200 messages, or 40 per day.</p>
+<p>At this size the Premium plan covers about 750 Opus Turns a month and the Ultra plan ($59.99/month for $60 in credits) about 1,500.</p>
 
 <h2>A Practical Model Selection Strategy</h2>
 <p>Rather than picking one model for all tasks, the most cost-effective approach is to match the model to the task:</p>
@@ -258,24 +258,24 @@ const claudeModelComparison: BlogPost = {
 </ul>
 
 <h2>Cost Comparison Across Usage Levels</h2>
-<p>The table below shows estimated monthly costs on Prophet's platform for different usage levels, assuming average message lengths:</p>
+<p>The table below shows monthly credit use on Prophet over 30 days, assuming every message is one Turn of 800 input and 500 output tokens:</p>
 <table>
 <thead>
 <tr><th>Usage Level</th><th>Messages/Day</th><th>Haiku/Month</th><th>Sonnet/Month</th><th>Opus/Month</th></tr>
 </thead>
 <tbody>
-<tr><td>Light</td><td>10</td><td>$3</td><td>$6</td><td>$15</td></tr>
-<tr><td>Moderate</td><td>30</td><td>$9</td><td>$18</td><td>$45</td></tr>
-<tr><td>Heavy</td><td>60</td><td>$18</td><td>$36</td><td>$90</td></tr>
+<tr><td>Light</td><td>10</td><td>$3</td><td>$3</td><td>$6</td></tr>
+<tr><td>Moderate</td><td>30</td><td>$9</td><td>$9</td><td>$18</td></tr>
+<tr><td>Heavy</td><td>60</td><td>$18</td><td>$18</td><td>$36</td></tr>
 </tbody>
 </table>
-<p>A mixed strategy &mdash; using Haiku for 60% of messages, Sonnet for 30%, and Opus for 10% &mdash; reduces the moderate user's cost from $18/month (all Sonnet) to roughly $15/month. A light user on the same mix spends about $5/month, well within Prophet's Pro plan.</p>
+<p>Haiku and Sonnet match here because of the 1-credit minimum per Turn. The gap shows on longer Turns: one with 2,000 input and 1,000 output tokens costs 1 credit on Haiku, 2 on Sonnet and 4 on Opus. Real Turns that carry page content or a long chat history cost more; your account's usage page shows what you actually spent.</p>
 
 <h2>How to Switch Models in Prophet</h2>
 <p>Prophet makes model switching simple. In the side panel, you can select your model from a dropdown before sending each message. The model choice persists until you change it, so you can set Sonnet as your default and switch to Haiku or Opus when the task calls for it. Each message in your chat history shows which model generated it, so you can compare output quality across models on the same conversation.</p>
 
 <h2>Bottom Line</h2>
-<p>Start with Sonnet for everything. It handles 80% of tasks well and costs 40% less than Opus. When you notice a response that feels shallow or misses nuance, switch to Opus for that specific conversation. When you are doing something simple and want a faster response, drop to Haiku. This adaptive approach maximizes quality while minimizing cost, and Prophet's per-message pricing makes the switching cost zero.</p>
+<p>Start with Sonnet for everything. It handles 80% of tasks well at half Opus's token price. When you notice a response that feels shallow or misses nuance, switch to Opus for that specific conversation. When you are doing something simple and want a faster response, drop to Haiku. This adaptive approach maximizes quality while minimizing cost, and Prophet's per-message pricing makes the switching cost zero.</p>
 `,
 };
 
@@ -424,7 +424,7 @@ const useClaudeWithoutSubscription: BlogPost = {
   description:
     "Five working routes to Claude with no Pro plan, including a free way to try Haiku in Chrome. What each one costs, what it caps, and who it suits.",
   date: "2026-02-15",
-  lastModified: "2026-12-23",
+  lastModified: "2026-12-25",
   readingTime: "10 min read",
   category: "Guides",
   keywords: [
@@ -443,17 +443,17 @@ const useClaudeWithoutSubscription: BlogPost = {
     {
       question: "Is there a Claude Pro alternative cheaper than $20/month?",
       answer:
-        "Yes. Prophet Pro at $9.99/month includes $10 in credits and access to all three Claude models — half the price of Claude Pro for most usage profiles. A user sending 20 Sonnet messages/day consumes roughly $12/month in credits on Prophet. Claude Pro becomes cheaper only above roughly 33 Sonnet messages/day.",
+        "Yes. Prophet Pro at $9.99/month includes $10 in credits and access to all three Claude models — half the price of Claude Pro. A short Sonnet Turn (800 input, 500 output tokens) costs 1 credit, so 20 a day is about $6 a month in credits; Turns that carry page content or long history cost more.",
     },
     {
       question: "Can I use Claude Opus 5.6 without paying $20/month?",
       answer:
-        "Yes, through pay-per-use. Anthropic locks Opus behind Claude Pro on claude.ai, but the API exposes it to anyone with a deposit. Prophet's pay-per-use credits work the same way: a $10 one-time credit purchase never expires and covers Opus too. For sustained Opus use, expect roughly $0.05 per message — light users still spend under $5/month on Opus this way.",
+        "Yes, through pay-per-use. Anthropic locks Opus behind Claude Pro on claude.ai, but the API exposes it to anyone with a deposit. Prophet's pay-per-use credits work the same way: a $10 one-time credit purchase never expires and covers Opus too. A short Opus Turn (800 input, 500 output tokens) costs 2 credits; longer ones cost more.",
     },
     {
       question: "Is pay-per-use cheaper than Claude Pro for occasional users?",
       answer:
-        "For users sending under 30 messages/day, pay-per-use is almost always cheaper. Pay-per-use credits map 1:1 to consumption: spend $3 if you use $3 worth, not $20.",
+        "It depends on how big your Turns are. 30 short Sonnet Turns a day come to about $9 a month; long pages and long chats cost more. Pay-per-use credits map 1:1 to consumption: spend $3 if you use $3 worth, not $20.",
     },
     {
       question: "What is the cheapest way to use Claude AI in 2026?",
@@ -471,12 +471,12 @@ const useClaudeWithoutSubscription: BlogPost = {
 
 <h2>Option 1: Prophet's Pay-Per-Use Model</h2>
 <p>Prophet is a Chrome extension that provides access to all three Claude models (Haiku 5.5, Sonnet 5.6, and Opus 5.6) through pay-per-use credits, where one credit equals one cent. While Prophet does offer monthly subscription plans, the key advantage is that your credits directly reflect your consumption.</p>
-<p>Here is how the economics work in practice. A user who sends 20 messages per day using Claude Sonnet 5.6 consumes roughly $0.40 per day in credits, or about $12 per month. That same usage on Claude Pro would cost $20/month, so the saving is real but modest at that volume. The Prophet Pro plan at $9.99/month provides $10 in credits, which covers most of it.</p>
-<p>For lighter users, the math is far more compelling:</p>
+<p>Here is how the economics work in practice. In Prophet a short Turn of 800 input and 500 output tokens costs 1 credit on Haiku 5.5 or Sonnet 5.6 and 2 credits on Opus 5.6. So 20 short Sonnet Turns a day is about 20 cents a day, or $6 a month, against $20 for Claude Pro, and the Pro plan's $10 of credits covers it. Real Turns that carry page content or a long chat history cost more; your account's usage page shows what you actually spent.</p>
+<p>For lighter users, counting one short Turn per message over 30 days:</p>
 <ul>
 <li><strong>5 Haiku messages per day:</strong> approximately $1.50/month in credit consumption</li>
-<li><strong>10 Sonnet messages per day:</strong> approximately $6.00/month in credit consumption</li>
-<li><strong>5 Opus messages per day:</strong> approximately $7.50/month in credit consumption</li>
+<li><strong>10 Sonnet messages per day:</strong> approximately $3.00/month in credit consumption</li>
+<li><strong>5 Opus messages per day:</strong> approximately $3.00/month in credit consumption</li>
 </ul>
 <p>Prophet's free tier starts you with a one-time $0.07 in credits, which is enough to try the service on Haiku before committing to any plan. Visit the <a href="/pricing">pricing page</a> for detailed plan comparisons.</p>
 <p>The browser integration is a significant advantage. Prophet runs in Chrome's side panel and can read the current web page, extract content, fill forms, and automate browser tasks. You get capabilities that neither Claude.ai nor the Anthropic API provide, at a fraction of the subscription cost.</p>
@@ -513,8 +513,8 @@ const useClaudeWithoutSubscription: BlogPost = {
 
 <h2>When a Subscription Actually Makes Sense</h2>
 <p>Subscription models are not inherently bad. They make financial sense in specific scenarios:</p>
-<p><strong>Heavy daily usage.</strong> If you send more than 100 messages per day consistently, Claude Pro's flat $20/month may be cheaper than pay-per-use options, especially with Opus-heavy workloads. At 100 Opus messages per day, Prophet's credit consumption would be roughly $150/month, far above Claude Pro's price, so the subscription is clearly the better deal at that volume. Pay-per-use wins below roughly 13 Opus or 33 Sonnet messages per day.</p>
-<p><strong>Team environments.</strong> Claude Team at $30/user/month includes collaboration features, centralized billing, and admin controls that per-use platforms do not offer.</p>
+<p><strong>Heavy daily usage.</strong> If you send more than 100 messages per day consistently, Claude Pro's flat $20/month may be cheaper than pay-per-use options, especially with Opus-heavy workloads. At 100 short Opus Turns a day, Prophet's credit use would be about $60 a month, far above Claude Pro's price, so the subscription is clearly the better deal at that volume. With short Turns, pay-per-use costs less than $20 a month below roughly 66 Sonnet or 33 Opus Turns a day; longer Turns break even sooner.</p>
+<p><strong>Team environments.</strong> Claude Team includes collaboration features, centralized billing, and admin controls that per-use platforms do not offer.</p>
 <p><strong>Predictable budgeting.</strong> Some organizations prefer fixed monthly costs for budgeting purposes, even if pay-per-use would be cheaper in absolute terms.</p>
 <p><strong>Access to Claude.ai-specific features.</strong> Projects, artifacts, and the full Claude.ai web experience are only available through Anthropic's subscription. Prophet offers browser-integrated chat but not the Claude.ai project workspace.</p>
 
@@ -525,7 +525,7 @@ const useClaudeWithoutSubscription: BlogPost = {
 <p>Sarah is a marketing manager who uses AI for drafting emails and summarizing reports a few times per week. She sends about 30 messages per week, mostly using Sonnet.</p>
 <ul>
 <li><strong>Claude Pro:</strong> $20/month (significant overpayment)</li>
-<li><strong>Prophet Pro:</strong> $9.99/month, consuming roughly $2.60/month in credits (most credits go unused)</li>
+<li><strong>Prophet Pro:</strong> $9.99/month, consuming roughly $1.30/month in credits (most credits go unused)</li>
 <li><strong>Prophet Free:</strong> a one-time $0.07 in free credits, enough to try Haiku before choosing a plan</li>
 </ul>
 <p><strong>Best option:</strong> Prophet free tier, then evaluate if Pro is needed.</p>
@@ -534,18 +534,17 @@ const useClaudeWithoutSubscription: BlogPost = {
 <p>Marcus is a software developer who uses Claude for code review, debugging, and documentation. He sends 40-50 messages per day, split between Sonnet (80%) and Opus (20%).</p>
 <ul>
 <li><strong>Claude Pro:</strong> $20/month</li>
-<li><strong>Prophet Premium:</strong> $29.99/month with $30 in credits, consuming roughly $4-6/month in credits</li>
-<li><strong>Prophet Pro:</strong> $9.99/month with $10 in credits, consuming roughly $4-6/month in credits</li>
+<li><strong>Prophet Premium:</strong> $29.99/month with $30 in credits, consuming at least $16/month in credits (45 short Turns a day; more than Pro's $10)</li>
 </ul>
-<p><strong>Best option:</strong> Prophet Pro covers this usage comfortably. The browser integration for code review on GitHub adds value that Claude.ai cannot match.</p>
+<p><strong>Best option:</strong> Claude Pro is cheaper if the chat alone is enough. Prophet Premium makes sense if you want it reading and acting on pages such as GitHub.</p>
 
 <h3>The Heavy Researcher (Dr. Patel)</h3>
 <p>Dr. Patel is an academic researcher who sends 100+ long messages per day, primarily using Opus for analyzing research papers and synthesizing findings.</p>
 <ul>
 <li><strong>Claude Pro:</strong> $20/month (best value at this volume, if rate limits allow)</li>
-<li><strong>Prophet Ultra:</strong> $59.99/month with $60 in credits, consuming roughly $15-25/month in credits</li>
+<li><strong>Prophet:</strong> 100 long Opus Turns a day (2,000 input, 1,000 output tokens) is about $120/month in credits, more than the Ultra plan's $60</li>
 </ul>
-<p><strong>Best option:</strong> Claude Pro is most cost-effective at this extreme volume, but Prophet Ultra provides browser automation and page reading that Claude.ai lacks.</p>
+<p><strong>Best option:</strong> Claude Pro is by far the most cost-effective at this volume, if its rate limits allow it.</p>
 
 <h2>A Practical Strategy</h2>
 <p>For most users, the optimal approach combines multiple access points:</p>
@@ -971,7 +970,7 @@ const payPerUseVsSubscription: BlogPost = {
   description:
     "At what monthly usage does a $20 subscription beat paying per message? We ran the numbers for light, normal and heavy users. Full breakdown.",
   date: "2026-01-25",
-  lastModified: "2026-05-19",
+  lastModified: "2026-12-25",
   readingTime: "10 min read",
   category: "Comparisons",
   keywords: [
@@ -985,18 +984,18 @@ const payPerUseVsSubscription: BlogPost = {
     {
       question: "Is pay-per-use AI cheaper than ChatGPT Plus or Claude Pro?",
       answer:
-        "For most users, yes. The average AI subscriber actively uses the service about 15 days per month, paying $20 for what works out to half the entitled access. Pay-per-use breaks even at roughly 33 Sonnet messages/day or 13 Opus messages/day. Users sending fewer than 15 messages/day typically save $10/month or more switching to per-credit pricing.",
+        "It depends on volume and Turn size. With short Turns (800 input, 500 output tokens), Prophet credits cost less than $20 a month below about 66 Sonnet or 33 Opus Turns a day. Longer Turns, with page content or long history, break even sooner.",
     },
     {
       question: "When do AI subscriptions actually save money?",
       answer:
-        "Subscriptions win above 50 mixed-model messages/day or in Opus-heavy workflows above 20 messages/day. They also win when rate limits are tolerable, when team features or claude.ai's Projects matter, or when fixed monthly budgeting is required for accounting reasons. Below those thresholds, pay-per-use almost always costs less.",
+        "Subscriptions win above about 60 short mixed-model Turns a day, or above about 33 on Opus, and sooner when Turns are long. They also win when rate limits are tolerable, when team features or claude.ai's Projects matter, or when fixed monthly budgeting is required for accounting reasons. Below those thresholds, pay-per-use almost always costs less.",
     },
     {
       question:
         "What is the break-even point between pay-per-use and Claude Pro?",
       answer:
-        "Against Claude Pro's $20/month and current API rates: all-Haiku users break even around 67 messages/day (each Haiku message bills the 1-credit minimum), all-Sonnet around 51 messages/day, all-Opus around 19 messages/day. A typical 60% Sonnet / 30% Haiku / 10% Opus mix breaks even near 55 messages/day. Most knowledge workers send under 30, putting them firmly in pay-per-use's favor.",
+        "Against Claude Pro's $20/month, with every message one short Turn (800 input, 500 output tokens): all-Haiku and all-Sonnet break even around 67 messages/day (both bill 1 credit), all-Opus around 33. A 60% Sonnet / 30% Haiku / 10% Opus mix breaks even near 60. Longer Turns lower all of these.",
     },
     {
       question: "Does pay-per-use AI have hidden costs?",
@@ -1006,7 +1005,7 @@ const payPerUseVsSubscription: BlogPost = {
     {
       question: "Why don't AI companies offer rollover credits?",
       answer:
-        "Most do not because unused subscription value is the primary source of margin — providers price plans assuming average users underuse them by 30-50%. Pay-per-use platforms remove that asymmetry: you pay only what you consume that month. Prophet's Subscription credits do not roll over either, but Purchased credits, bought once outside a plan, never expire.",
+        "A subscription sells a month of access rather than an amount of use. Prophet's Subscription credits do not roll over either, but Purchased credits, bought once outside a plan, never expire.",
     },
   ],
   content: `
@@ -1035,7 +1034,7 @@ const payPerUseVsSubscription: BlogPost = {
 <li>Ultra: $59.99/month for $60 in credits</li>
 <li>Extra credits: $10 one-time for $10 in credits that never expire</li>
 <li>1 credit = 1 cent, and every Turn (one call to Claude) costs at least 1 credit</li>
-<li>Per-message cost varies by model: Haiku ~$0.0003 (billed at the 1-credit minimum), Sonnet ~$0.013, Opus ~$0.035</li>
+<li>Cost varies by model and Turn size: a short Turn of 800 input and 500 output tokens costs 1 credit on Haiku 5.5 or Sonnet 5.6 and 2 credits on Opus 5.6</li>
 </ul>
 <p>Visit the <a href="/pricing">pricing page</a> for current plan details.</p>
 
@@ -1060,11 +1059,11 @@ const payPerUseVsSubscription: BlogPost = {
 <tbody>
 <tr><td>ChatGPT Plus</td><td>$20.00</td><td>$0.067</td><td>High</td></tr>
 <tr><td>Claude Pro</td><td>$20.00</td><td>$0.067</td><td>High</td></tr>
-<tr><td>Prophet Pro</td><td>$9.99</td><td>$0.013</td><td>Low (uses ~$3.90 of $10 credits)</td></tr>
-<tr><td>Prophet Free</td><td>$0.00</td><td>$0.013</td><td>None (one-time $0.07, enough to try Haiku)</td></tr>
+<tr><td>Prophet Pro</td><td>$9.99</td><td>$0.010</td><td>Uses ~$3 of $10 credits</td></tr>
+<tr><td>Prophet Free</td><td>$0.00</td><td>$0.010</td><td>None (one-time $0.07, enough to try Haiku)</td></tr>
 </tbody>
 </table>
-<p><strong>Verdict:</strong> Pay-per-use saves approximately $10/month over subscriptions. The Prophet Pro plan provides more than two months of capacity at this usage level. Subscription credits do not roll over, but a one-time $10 credit purchase never expires, so a light user can skip the plan and buy credits only when they run out.</p>
+<p><strong>Verdict:</strong> The Pro plan saves about $10/month over a subscription. Subscription credits do not roll over, but a one-time $10 credit purchase never expires, so a light user can skip the plan and buy credits only when they run out.</p>
 
 <h2>Moderate User Analysis (20-40 Messages Per Day)</h2>
 <p>A moderate user relies on AI throughout the workday for code review, content writing, research, and communication.</p>
@@ -1077,19 +1076,19 @@ const payPerUseVsSubscription: BlogPost = {
 <tbody>
 <tr><td>ChatGPT Plus</td><td>$20.00</td><td>N/A</td><td>May hit rate limits with heavy Opus equivalent usage</td></tr>
 <tr><td>Claude Pro</td><td>$20.00</td><td>N/A</td><td>May hit rate limits during peak hours</td></tr>
-<tr><td>Prophet Pro</td><td>$9.99</td><td>~$18.00/month</td><td>Exceeds the $10 credit allocation</td></tr>
-<tr><td>Prophet Premium</td><td>$29.99</td><td>~$18.00/month</td><td>Fits inside $30 credits with buffer for heavy weeks</td></tr>
+<tr><td>Prophet Pro</td><td>$9.99</td><td>~$9.90/month</td><td>Only just fits the $10 credit allocation</td></tr>
+<tr><td>Prophet Premium</td><td>$29.99</td><td>~$9.90/month</td><td>Room for longer Turns</td></tr>
 </tbody>
 </table>
-<p>The monthly credit consumption breaks down as follows, at the charged credit rate of 1 credit per Haiku message, 2 per Sonnet message and 5 per Opus message:</p>
+<p>The monthly credit consumption breaks down as follows, counting each message as one short Turn: 1 credit on Haiku or Sonnet, 2 on Opus:</p>
 <ul>
-<li>18 Sonnet messages/day x 30 days x $0.02 = $10.80</li>
+<li>18 Sonnet messages/day x 30 days x $0.01 = $5.40</li>
 <li>9 Haiku messages/day x 30 days x $0.01 = $2.70</li>
-<li>3 Opus messages/day x 30 days x $0.05 = $4.50</li>
-<li>Estimated total: ~$18.00/month</li>
+<li>3 Opus messages/day x 30 days x $0.02 = $1.80</li>
+<li>Estimated total: ~$9.90/month</li>
 </ul>
-<p>At this volume, the mixed-model strategy is critical. Using only Sonnet for all 30 messages would cost $18.00/month. Using only Opus would cost $45.00/month, requiring the Premium plan. The ability to choose the right model for each task is a significant cost advantage of pay-per-use platforms.</p>
-<p><strong>Verdict:</strong> at 30 messages a day, Prophet Premium is the right plan and a $20/month subscription is genuinely competitive. The breakeven point with subscriptions is approximately 33 all-Sonnet messages per day — below that, pay-per-use wins; above it, a flat subscription does.</p>
+<p>At this volume, model choice still matters. Using only Sonnet for all 30 messages would cost $9.00/month. Using only Opus would cost $18.00/month, more than the Pro plan includes. With pay-per-use you choose that trade-off per message.</p>
+<p><strong>Verdict:</strong> at 30 short Turns a day the Pro plan is just enough; with longer Turns, plan on Premium, and then a $20/month subscription is genuinely competitive. Real Turns that carry page content or a long chat history cost more; your account's usage page shows what you actually spent.</p>
 
 <h2>Heavy User Analysis (50-100+ Messages Per Day)</h2>
 <p>A heavy user treats AI as a constant companion for professional work: continuous code review, documentation generation, research synthesis, and complex analysis.</p>
@@ -1102,28 +1101,28 @@ const payPerUseVsSubscription: BlogPost = {
 <tbody>
 <tr><td>ChatGPT Plus</td><td>$20.00</td><td>N/A</td><td>Will frequently hit rate limits on GPT-4o</td></tr>
 <tr><td>Claude Pro</td><td>$20.00</td><td>N/A</td><td>Will frequently hit Opus rate limits</td></tr>
-<tr><td>Prophet Premium</td><td>$29.99</td><td>~$60.75/month</td><td>Well over the $30 credit allocation</td></tr>
-<tr><td>Prophet Ultra</td><td>$59.99</td><td>~$60.75/month</td><td>Roughly matches the $60 credit allocation</td></tr>
+<tr><td>Prophet Premium</td><td>$29.99</td><td>~$29.25/month</td><td>Just inside the $30 credit allocation</td></tr>
+<tr><td>Prophet Ultra</td><td>$59.99</td><td>~$29.25/month</td><td>Room for longer Turns</td></tr>
 </tbody>
 </table>
 <p>The credit breakdown:</p>
 <ul>
-<li>37.5 Sonnet messages/day x 30 days x $0.02 = $22.50</li>
-<li>15 Haiku messages/day x 30 days x $0.01 = $4.50</li>
-<li>22.5 Opus messages/day x 30 days x $0.05 = $33.75</li>
-<li>Estimated total: ~$60.75/month</li>
+<li>37.5 Sonnet messages/day x 30 days x 1 credit = 1,125 credits</li>
+<li>15 Haiku messages/day x 30 days x 1 credit = 450 credits</li>
+<li>22.5 Opus messages/day x 30 days x 2 credits = 1,350 credits</li>
+<li>Estimated total: 2,925 credits, about $29.25/month</li>
 </ul>
-<p><strong>Verdict:</strong> This is the range where subscriptions start competing. Claude Pro at $20/month is cheaper in absolute terms, but comes with rate limits that may throttle your actual usage. Prophet Ultra at $59.99/month is more expensive but provides unthrottled access to all models. The real question is whether subscription rate limits actually constrain your workflow. If you can live within the limits, the subscription wins on price. If rate limits disrupt your productivity, Prophet's guaranteed access is worth the premium.</p>
+<p><strong>Verdict:</strong> This is where the subscription wins on price: Claude Pro costs $20/month, but comes with rate limits that may throttle your actual usage. Prophet costs more here, and more again with long Turns; what it adds is all three models with no message cap while you have credits, only per-minute request limits. If you can live within a subscription's limits, take the subscription.</p>
 
 <h2>The Breakeven Points</h2>
 <p>Here are the approximate breakeven points where pay-per-use costs equal the $20/month subscription price:</p>
 <ul>
-<li><strong>All Haiku:</strong> ~67 messages/day (pay-per-use is almost always cheaper)</li>
-<li><strong>All Sonnet:</strong> ~33 messages/day</li>
-<li><strong>All Opus:</strong> ~13 messages/day</li>
-<li><strong>Mixed (60/30/10 Sonnet/Haiku/Opus):</strong> ~33 messages/day</li>
+<li><strong>All Haiku:</strong> ~67 short Turns/day</li>
+<li><strong>All Sonnet:</strong> ~67 short Turns/day</li>
+<li><strong>All Opus:</strong> ~33 short Turns/day</li>
+<li><strong>Mixed (60/30/10 Sonnet/Haiku/Opus):</strong> ~60 short Turns/day</li>
 </ul>
-<p>Most users send fewer than 30 messages per day, placing them in the zone where pay-per-use is more economical. Use the <a href="/tools/ai-api-cost-calculator">AI API cost calculator</a> to model your specific usage pattern.</p>
+<p>Below these points pay-per-use is cheaper. Longer Turns move every point down. Use the <a href="/tools/ai-api-cost-calculator">AI API cost calculator</a> to model your specific usage pattern.</p>
 
 <h2>Hidden Costs of Subscriptions</h2>
 <p>The sticker price of a subscription does not tell the full story. Consider these factors:</p>
@@ -1142,12 +1141,12 @@ const payPerUseVsSubscription: BlogPost = {
 <ul>
 <li><strong>Occasional users (under 10 messages/day):</strong> Pay-per-use wins decisively. Prophet Free or Pro saves $10-20/month over subscriptions.</li>
 <li><strong>Regular users (10-40 messages/day):</strong> Pay-per-use still wins for most usage patterns. Prophet Pro at $9.99/month handles this range comfortably.</li>
-<li><strong>Power users (40-80 messages/day):</strong> The choice depends on model mix. Haiku-heavy users save with pay-per-use. Opus-heavy users approach subscription parity around 50 messages/day.</li>
+<li><strong>Power users (40-80 messages/day):</strong> The choice depends on model mix. Haiku-heavy users save with pay-per-use. Opus-heavy users pass subscription parity at about 33 short Turns a day.</li>
 <li><strong>Extreme users (100+ messages/day):</strong> Subscriptions are likely cheaper in raw cost, but rate limits may force you to pay-per-use anyway for uninterrupted access.</li>
 </ul>
 
 <h2>The Practical Answer</h2>
-<p>For the majority of AI users, pay-per-use pricing saves money. The typical user sends 15-30 messages per day with a mix of models, placing monthly credit consumption at $4-10. On Prophet Pro at $9.99/month, this leaves unused credits as a buffer for heavier weeks. The same usage on ChatGPT Plus or Claude Pro costs $20/month with no flexibility.</p>
+<p>For light and moderate use, pay-per-use usually costs less than a subscription; for heavy or long-context use, it often does not. On Prophet Pro at $9.99/month, unused plan credits do not roll over, so if you use AI only now and then, a one-time $10 purchase is the cheaper route.</p>
 <p>Start with Prophet's free tier to measure your actual consumption. After a week of normal use, you will know your daily credit burn rate. Multiply by 30 to get your monthly cost, and compare that to $20. The numbers will make the decision obvious for your specific usage pattern. Try the <a href="/tools/ai-api-cost-calculator">cost calculator</a> to run the numbers before committing.</p>
 
 <h2>Where this argument gets tested</h2>
@@ -1905,6 +1904,7 @@ const hiddenCostsOfAiSubscriptions: BlogPost = {
   description:
     "Unused capacity, lock-in, and the data you cannot export. What a $20/mo AI plan really costs in a light month, and the usage-based option.",
   date: "2026-05-18",
+  lastModified: "2026-12-25",
   readingTime: "12 min read",
   category: "Comparisons",
   keywords: [
@@ -1966,7 +1966,7 @@ const hiddenCostsOfAiSubscriptions: BlogPost = {
 <h2>The Case for Usage-Based Pricing</h2>
 <p>Usage-based pricing is not perfect. It introduces cost variability, which can be harder to budget for. Heavy users may pay more than they would with a flat subscription. And without a fixed monthly cost, it is possible to be surprised by a bill during an unusually intensive period.</p>
 <p>But usage-based pricing eliminates the hidden costs outlined above. You never pay for unused capacity. You do not subsidize features you do not use. There are no rate limits hiding behind "unlimited" branding. Lock-in is reduced because you are not pre-committing capital. And your costs always reflect the value you are receiving.</p>
-<p>Prophet's credit system makes this concrete: one credit equals one cent, charged per Turn by the tokens it uses. You can see the cost of every message in your chat history. You can predict your monthly spend based on your actual usage patterns. And you can adjust your usage in real time based on your budget. For a transparent look at how credits map to different models and usage levels, visit the <a href="/pricing">pricing page</a> or compare AI pricing across providers with the <a href="/tools/ai-pricing-comparison">pricing comparison tool</a>.</p>
+<p>Prophet's credit system makes this concrete: one credit equals one cent, charged per Turn by the tokens it uses. Your account's usage page shows what you spend each day. You can predict your monthly spend based on your actual usage patterns. And you can adjust your usage in real time based on your budget. For a transparent look at how credits map to different models and usage levels, visit the <a href="/pricing">pricing page</a> or compare AI pricing across providers with the <a href="/tools/ai-pricing-comparison">pricing comparison tool</a>.</p>
 `,
 };
 
@@ -2163,7 +2163,7 @@ const chatgptPlusVsClaudeProVsProphet: BlogPost = {
   description:
     "Both cost $20/mo. We compare real message limits, model access and rate caps side by side, plus a pay-per-use option that costs far less.",
   date: "2026-04-02",
-  lastModified: "2026-05-19",
+  lastModified: "2026-12-25",
   readingTime: "12 min read",
   category: "Comparisons",
   keywords: [
@@ -2195,7 +2195,7 @@ const chatgptPlusVsClaudeProVsProphet: BlogPost = {
 </table>
 
 <h2>ChatGPT Plus Price vs Claude Pro Price (May 2026 update)</h2>
-<p>Both flagship plans sit at the same $20/month list price in May 2026. ChatGPT Plus buys GPT-4o access with a soft cap around 80 messages per 3-hour rolling window plus unlimited GPT-4o mini. Claude Pro buys "5x" the free-tier allowance (Anthropic does not publish a precise number) plus Opus 5.5 access, larger file uploads, and Projects. Team tiers are $30/user/month on both sides. The $20 list price has held steady since early 2025 on both products despite model upgrades.</p>
+<p>Both flagship plans sit at the same $20/month list price in May 2026. ChatGPT Plus buys GPT-4o access with a soft cap around 80 messages per 3-hour rolling window plus unlimited GPT-4o mini. Claude Pro buys "5x" the free-tier allowance (Anthropic does not publish a precise number) plus Opus 5.6 access, larger file uploads, and Projects. Team tiers are $30/user/month on both sides. The $20 list price has held steady since early 2025 on both products despite model upgrades.</p>
 
 <h2>Understanding the Pricing Models</h2>
 <h3>Flat Subscription: ChatGPT Plus and Claude Pro</h3>
@@ -2203,8 +2203,8 @@ const chatgptPlusVsClaudeProVsProphet: BlogPost = {
 <p>The flat subscription model works best for users whose usage is consistent and moderate. If you send 20-50 messages per day spread throughout the day, you rarely hit limits and get good value. If you have bursty usage patterns (a few hours of intense work followed by days of low usage), you may find yourself paying $20/month for a service you use heavily for three days and barely touch for twenty-seven.</p>
 
 <h3>Pay-Per-Use: Prophet</h3>
-<p>Prophet's model is fundamentally different. You buy credits that correspond directly to API costs. One credit equals one cent. When you send a message, Prophet calculates the token cost, applies its markup, and deducts the result from your balance. You can see the cost of every message after it completes.</p>
-<p>This transparency has two advantages. First, you never pay for usage you do not consume. A month where you barely use AI costs you almost nothing on Prophet, while it costs $20 on ChatGPT Plus or Claude Pro. Second, you can optimize costs by choosing the right model for each task: use Haiku for simple questions at roughly 1 cent per message, Sonnet for standard work at 2 cents, and Opus for complex analysis at 5 cents.</p>
+<p>Prophet's model is fundamentally different. You buy credits that correspond directly to API costs. One credit equals one cent. When you send a message, Prophet calculates the token cost, applies its markup, and deducts the result from your balance. Your account's usage page shows tokens and spend by day.</p>
+<p>This transparency has two advantages. First, you never pay for usage you do not consume. A month where you barely use AI costs you almost nothing on Prophet, while it costs $20 on ChatGPT Plus or Claude Pro. Second, you can optimize costs by choosing the right model for each task: a short Turn of 800 input and 500 output tokens costs 1 credit on Haiku 5.5 or Sonnet 5.6 and 2 credits on Opus 5.6, so Opus is worth saving for complex analysis. The estimates below count each message as one such Turn. Real Turns that carry page content or a long chat history cost more; your account's usage page shows what you actually spent.</p>
 <p>The disadvantage is unpredictability. A month of unusually heavy usage could exhaust your credits faster than expected. However, Prophet's tiered plans mitigate this: the Pro plan at $9.99 gives you $10 in credits, Premium at $29.99 gives $30, and Ultra at $59.99 gives $60. If a month runs over, a one-time $10 credit purchase tops you up, and those credits never expire.</p>
 
 <h2>Cost Comparison by Usage Level</h2>
@@ -2217,12 +2217,12 @@ const chatgptPlusVsClaudeProVsProphet: BlogPost = {
 <tbody>
 <tr><td>ChatGPT Plus</td><td>$20.00</td><td>$0.067</td><td>Well within limits, but paying for unused capacity</td></tr>
 <tr><td>Claude Pro</td><td>$20.00</td><td>$0.067</td><td>Same story: plenty of headroom, low utilization</td></tr>
-<tr><td>Prophet (Haiku)</td><td>$3.00</td><td>$0.010</td><td>Free tier covers ~20 messages; Pro plan lasts 3+ months</td></tr>
-<tr><td>Prophet (Sonnet)</td><td>$6.00</td><td>$0.020</td><td>Pro plan covers this comfortably</td></tr>
-<tr><td>Prophet (Mixed)</td><td>$4.50</td><td>$0.015</td><td>70% Haiku, 30% Sonnet</td></tr>
+<tr><td>Prophet (Haiku)</td><td>$3.00</td><td>$0.010</td><td>$10 of bought credits lasts about 3 months</td></tr>
+<tr><td>Prophet (Sonnet)</td><td>$3.00</td><td>$0.010</td><td>Same: the 1-credit minimum applies</td></tr>
+<tr><td>Prophet (Mixed)</td><td>$3.00</td><td>$0.010</td><td>70% Haiku, 30% Sonnet</td></tr>
 </tbody>
 </table>
-<p>For light users, Prophet saves $14-17/month compared to the flat subscriptions. Over a year, that is $168-204 saved.</p>
+<p>For light users, $10 of bought credits, which never expire, lasts about three months at this volume, against $20 every month for either subscription.</p>
 
 <h3>Moderate User: 30 Messages Per Day</h3>
 <p>A moderate user sends about 900 messages per month. This is a professional who uses AI throughout the workday for writing, coding, and research.</p>
@@ -2234,11 +2234,11 @@ const chatgptPlusVsClaudeProVsProphet: BlogPost = {
 <tr><td>ChatGPT Plus</td><td>$20.00</td><td>$0.022</td><td>Approaching rate limits during peak hours</td></tr>
 <tr><td>Claude Pro</td><td>$20.00</td><td>$0.022</td><td>May hit limits during intensive sessions</td></tr>
 <tr><td>Prophet (Haiku)</td><td>$9.00</td><td>$0.010</td><td>Fits within Pro plan</td></tr>
-<tr><td>Prophet (Sonnet)</td><td>$18.00</td><td>$0.020</td><td>Fits within Premium plan with room to spare</td></tr>
-<tr><td>Prophet (Mixed)</td><td>$12.00</td><td>$0.013</td><td>60% Haiku, 30% Sonnet, 10% Opus</td></tr>
+<tr><td>Prophet (Sonnet)</td><td>$9.00</td><td>$0.010</td><td>Fits within Pro plan</td></tr>
+<tr><td>Prophet (Mixed)</td><td>$9.90</td><td>$0.011</td><td>60% Haiku, 30% Sonnet, 10% Opus</td></tr>
 </tbody>
 </table>
-<p>At moderate usage, Prophet's mixed strategy still costs 40% less than the flat subscriptions while giving you access to three model tiers. The flat subscriptions start offering better value per message but still charge you for the full month even if you take a week off.</p>
+<p>At moderate usage, Prophet's mixed strategy costs about half what a flat subscription does, if Turns stay short, while giving you access to three model tiers. The flat subscriptions start offering better value per message but still charge you for the full month even if you take a week off.</p>
 
 <h3>Heavy User: 80 Messages Per Day</h3>
 <p>A heavy user sends about 2,400 messages per month. This is someone who relies on AI as a core part of their work across multiple tasks daily.</p>
@@ -2250,18 +2250,18 @@ const chatgptPlusVsClaudeProVsProphet: BlogPost = {
 <tr><td>ChatGPT Plus</td><td>$20.00</td><td>$0.008</td><td>Will hit rate limits regularly; may need Team plan ($30)</td></tr>
 <tr><td>Claude Pro</td><td>$20.00</td><td>$0.008</td><td>Will hit rate limits; may need Team plan ($30)</td></tr>
 <tr><td>Prophet (Haiku)</td><td>$24.00</td><td>$0.010</td><td>Premium plan covers this</td></tr>
-<tr><td>Prophet (Sonnet)</td><td>$48.00</td><td>$0.020</td><td>Ultra plan needed</td></tr>
-<tr><td>Prophet (Mixed)</td><td>$31.00</td><td>$0.013</td><td>Premium plan plus some extra</td></tr>
+<tr><td>Prophet (Sonnet)</td><td>$24.00</td><td>$0.010</td><td>Premium plan covers this</td></tr>
+<tr><td>Prophet (Mixed)</td><td>$26.40</td><td>$0.011</td><td>Premium plan covers this</td></tr>
 </tbody>
 </table>
-<p>At heavy usage, the flat subscriptions become more cost-effective per message, but they also start hitting rate limits. If you need unthrottled access, ChatGPT Team at $30/month or Claude Team at $30/month provides higher limits. Prophet's Ultra plan at $59.99/month gives you $60 in credits with no rate throttling beyond the per-minute limits designed for server protection.</p>
+<p>At heavy usage, the flat subscriptions become more cost-effective per message, but they also start hitting rate limits. If you need unthrottled access, ChatGPT Team at $30/month or Claude Team at $30/month provides higher limits. Prophet's Ultra plan at $59.99/month gives you $60 in credits for longer Turns, with no rate throttling beyond the per-minute limits designed for server protection.</p>
 
 <h2>Hidden Costs and Considerations</h2>
 <h3>Rate Limits as a Hidden Cost</h3>
 <p>The flat subscriptions advertise their price clearly but obscure their limits. When you hit a rate limit during a critical work session, the cost is not just the $20/month you paid: it is the productivity you lose waiting for the limit to reset. Prophet does not throttle based on subscription tier in the same way. As long as you have credits, your requests process immediately.</p>
 
 <h3>Model Access</h3>
-<p>ChatGPT Plus gives you GPT-4o, GPT-4o mini, and access to DALL-E for image generation. Claude Pro gives you Claude Opus 5.5, Sonnet 5.5, and Haiku 5.5. Prophet gives you the same three Claude models. If you specifically need GPT-4o or image generation, ChatGPT Plus is your only option among these three. If you prefer Claude's models, Prophet offers them at a lower effective cost for most usage levels.</p>
+<p>ChatGPT Plus gives you GPT-4o, GPT-4o mini, and access to DALL-E for image generation. Claude Pro gives you Claude Opus 5.6 and Sonnet 5.6, plus Haiku. Prophet gives you the same three Claude models. If you specifically need GPT-4o or image generation, ChatGPT Plus is your only option among these three. If you prefer Claude's models, Prophet offers them at a lower effective cost for most usage levels.</p>
 
 <h3>Browser Integration</h3>
 <p>Neither ChatGPT Plus nor Claude Pro include browser automation as part of their subscription. You access both through web interfaces. Prophet, by contrast, lives in your browser as a Chrome extension with full page-reading and automation capabilities. For users who spend most of their AI time working with web content, Prophet's browser-native approach eliminates the constant tab-switching that web-based interfaces require. See our <a href="/pricing">pricing page</a> for the full breakdown of what each plan includes.</p>
@@ -2283,7 +2283,7 @@ const claudeApiPricingExplained: BlogPost = {
   description:
     "Haiku $0.10/$0.50, Sonnet $2/$10, Opus $4/$20 per million tokens. What that means per actual message, and 4 ways to cut the bill. Free calculator.",
   date: "2026-04-04",
-  lastModified: "2026-05-19",
+  lastModified: "2026-12-25",
   readingTime: "10 min read",
   category: "Guides",
   keywords: [
@@ -2297,7 +2297,7 @@ const claudeApiPricingExplained: BlogPost = {
     {
       question: "How much does the Claude API cost in 2026?",
       answer:
-        "Anthropic's published rates as of May 2026: Claude Haiku 5.5 is $0.10 per million input tokens and $0.50 per million output tokens for prompts up to 100,000 tokens, and $0.50 / $2.50 above that. Claude Sonnet 5.5 is $2 / $10. Claude Opus 5.5 is $4 / $20. All three have a 1,000,000-token context window. Output tokens cost 3-5× more than input tokens because generation is sequential.",
+        "Anthropic's published rates as of December 2026: Claude Haiku 5.5 is $0.10 per million input tokens and $0.50 per million output tokens for prompts up to 100,000 tokens, and $0.50 / $2.50 above that. Claude Sonnet 5.6 is $2 / $10. Claude Opus 5.6 is $4 / $20. All three have a 1,000,000-token context window. Output tokens cost 3-5× more than input tokens because generation is sequential.",
     },
     {
       question: "What is a token in the Claude API?",
@@ -2307,7 +2307,7 @@ const claudeApiPricingExplained: BlogPost = {
     {
       question: "What does a typical Claude API message cost?",
       answer:
-        "A standard Sonnet 5.6 message — 860 input tokens (your prompt plus a 500-word article) and 150 output tokens — costs about $0.0048, roughly half a cent. The same call on Haiku 5.5 costs about $0.00016. On Opus 5.6, expect about $0.008. Long-context analysis (5,000-word document) ranges from $0.002 (Haiku) to $0.15 (Opus).",
+        "A Sonnet 5.6 message with 860 input tokens (your prompt plus a 500-word article) and 150 output tokens costs about $0.0032, around a third of a cent. The same call costs about $0.00016 on Haiku 5.5 and $0.0064 on Opus 5.6. A 5,000-word document with a 1,000-token analysis costs about $0.001 (Haiku) to $0.046 (Opus).",
     },
     {
       question: "Why does my Claude API bill grow over a conversation?",
@@ -2322,7 +2322,7 @@ const claudeApiPricingExplained: BlogPost = {
   ],
   content: `
 <aside class="quick-answer" aria-label="Quick answer">
-  <strong>Quick answer:</strong> The Claude API costs $0.10 / $0.50 per million input/output tokens for Haiku 5.5 (prompts up to 100K tokens), $2 / $10 for Sonnet 5.5, and $4 / $20 for Opus 5.5 (Anthropic published rates, May 2026). A typical Sonnet message &mdash; about 860 input plus 150 output tokens &mdash; costs roughly half a cent. Minimum API deposit is $5, with no monthly subscription. All three models have a 1,000,000-token context window.
+  <strong>Quick answer:</strong> The Claude API costs $0.10 / $0.50 per million input/output tokens for Haiku 5.5 (prompts up to 100K tokens), $2 / $10 for Sonnet 5.6, and $4 / $20 for Opus 5.6 (Anthropic published rates, December 2026). A typical Sonnet message &mdash; about 860 input plus 150 output tokens &mdash; costs about a third of a cent. Minimum API deposit is $5, with no monthly subscription. All three models have a 1,000,000-token context window.
 </aside>
 <p>If you have ever looked at Anthropic's API pricing page, you have probably encountered terms like "MTok," "input tokens," and "output tokens" without a clear sense of what they mean for your actual bill. This guide breaks down exactly how Claude API pricing works, what tokens are, how costs are calculated per message, and how tools like Prophet let you access the API without managing any of this complexity yourself.</p>
 
@@ -2352,7 +2352,7 @@ const claudeApiPricingExplained: BlogPost = {
 <tr><td>Claude Opus 5.6</td><td>$4.00</td><td>$20.00</td><td>1M tokens</td></tr>
 </tbody>
 </table>
-<p>To convert MTok pricing to per-token pricing, divide by 1,000,000. For example, Claude Sonnet input costs $3.00 / 1,000,000 = $0.000003 per token. Not particularly intuitive, which is why thinking in terms of message cost is more practical.</p>
+<p>To convert MTok pricing to per-token pricing, divide by 1,000,000. For example, Claude Sonnet input costs $2.00 / 1,000,000 = $0.000002 per token. Not particularly intuitive, which is why thinking in terms of message cost is more practical.</p>
 
 <h2>Anthropic API Free Tier Credits (2026)</h2>
 <p>Anthropic's API does not have a recurring free tier in 2026 &mdash; you pay per token from the first call, with a $5 minimum deposit on console.anthropic.com. New accounts occasionally receive a small one-time evaluation credit (historically $5), but this is not guaranteed and is not advertised as a free tier. For free Claude API access via a third party, AWS Bedrock and Google Cloud Vertex AI new-account credits both apply to Claude calls, and Prophet's one-time $0.07 free credit lets you try Claude Haiku 5.5 in the browser with no card required. Treat these as one-time grants rather than ongoing free quotas.</p>
@@ -2362,15 +2362,15 @@ const claudeApiPricingExplained: BlogPost = {
 <ul>
 <li>Input tokens: 860</li>
 <li>Output tokens: 150</li>
-<li>Input cost: (860 / 1,000,000) x $3.00 = $0.00258</li>
-<li>Output cost: (150 / 1,000,000) x $15.00 = $0.00225</li>
-<li>Total: $0.00483 (about half a cent)</li>
+<li>Input cost: (860 / 1,000,000) x $2.00 = $0.00172</li>
+<li>Output cost: (150 / 1,000,000) x $10.00 = $0.0015</li>
+<li>Total: $0.00322 (about a third of a cent)</li>
 </ul>
-<p>A more complex interaction, where you provide a 5,000-word document and ask for a detailed analysis, might cost 10-15 cents with Opus. The cost scales linearly with token count.</p>
+<p>A more complex interaction, where you provide a 5,000-word document and ask for a detailed analysis, might cost about 5 cents at Opus 5.6 API rates. The cost scales linearly with token count.</p>
 
 <h2>Conversation History Multiplies Costs</h2>
 <p>One aspect of API pricing that surprises new users is that conversation history accumulates. When you send the fifth message in a conversation, the API receives all previous messages as input tokens. A conversation with ten back-and-forth exchanges might have 10,000 input tokens by the final message, even if each individual message was short.</p>
-<p>This means that long conversations get progressively more expensive per message. The first message might cost 1 cent, the fifth message 3 cents, and the twentieth message 10 cents, even if your actual text is the same length each time. Managing conversation length is one of the most effective ways to control API costs.</p>
+<p>This means that long conversations get progressively more expensive per message. The twentieth message can cost several times what the first did, even if your text is the same length each time. Managing conversation length is one of the most effective ways to control API costs.</p>
 
 <h2>How Prophet Simplifies API Access</h2>
 <p>Using the Claude API directly requires creating an Anthropic account, generating API keys, managing billing, writing code to make API calls, handling errors, and implementing streaming. Prophet eliminates all of this complexity.</p>
@@ -2400,10 +2400,10 @@ const claudeApiPricingExplained: BlogPost = {
 
 <h2>API Pricing vs Subscription Pricing</h2>
 <p>The main alternative to API-based pricing is a flat subscription like Claude Pro at $20/month. The subscription gives you rate-limited access without per-message costs. API-based access through Prophet gives you precise cost control and no rate limits beyond basic server protection.</p>
-<p>For users who send fewer than 1,000 messages per month with Sonnet, Prophet's Pro plan at $9.99/month is more economical than Claude Pro. For users who send more than 2,000 Sonnet-equivalent messages per month, Claude Pro's flat rate becomes the better deal. The crossover point depends on your model mix and message length.</p>
+<p>If each message is one short Sonnet Turn (1 credit), fewer than about 1,000 a month fits inside Prophet's $9.99 Pro plan, and above about 2,000 a month Claude Pro's flat $20 costs less. Longer Turns move both points down. The crossover depends on your model mix and message length.</p>
 
 <h2>Key Takeaways</h2>
-<p>Tokens are the fundamental pricing unit, and one token is roughly three-quarters of a word. Output tokens cost 3-5x more than input tokens. Conversation history accumulates input tokens with every message. The most effective cost reduction strategy is choosing the right model for each task. Prophet abstracts away all the complexity of API billing into a simple credit system where one credit equals one cent, and you can see exactly what each conversation costs.</p>
+<p>Tokens are the fundamental pricing unit, and one token is roughly three-quarters of a word. Output tokens cost 3-5x more than input tokens. Conversation history accumulates input tokens with every message. The most effective cost reduction strategy is choosing the right model for each task. Prophet abstracts away all the complexity of API billing into a simple credit system where one credit equals one cent, and your usage page shows what you spend each day.</p>
 
 <h2>Put these numbers to work</h2>
 <p>The fastest way to turn this into a monthly figure is the <a href="/tools/ai-api-cost-calculator">AI API cost calculator</a>, which prices your real message volume against current rates, or the <a href="/tools/ai-pricing-comparison">AI pricing comparison</a> if you want Claude, GPT and Gemini per-token rates side by side. Since model choice is the single biggest lever on cost, <a href="/blog/claude-haiku-vs-sonnet-vs-opus">Claude Haiku vs Sonnet vs Opus</a> is worth reading before you optimise anything else.</p>
@@ -3132,9 +3132,9 @@ const accessibilityTreeVsScreenshots: BlogPost = {
   slug: "accessibility-tree-vs-screenshots-browser-ai",
   title: "Accessibility Tree vs Screenshots: 2-4x Faster AI Agents",
   description:
-    "We timed both. Accessibility-tree reads take 50-200ms, screenshot vision takes 3-8s. A 15-step task costs $0.30 vs $1.20. Benchmarks inside.",
+    "How an accessibility tree and a screenshot each let AI read a page: speed, accuracy, and why the tree usually needs fewer tokens.",
   date: "2026-04-22",
-  lastModified: "2026-05-19",
+  lastModified: "2026-12-25",
   readingTime: "12 min read",
   category: "Guides",
   keywords: [
@@ -3161,7 +3161,7 @@ const accessibilityTreeVsScreenshots: BlogPost = {
       question:
         "How much does screenshot-based browser AI cost vs accessibility-tree AI?",
       answer:
-        "Per perception step (May 2026): a Sonnet 5.5 text call on a 5,000-token accessibility tree costs about $0.015-0.04. The equivalent vision call with a screenshot costs $0.03-0.08 because image tokens are billed at roughly 2× text tokens and add OCR overhead. Over a 15-step task that's $0.30 vs $1.20 — a 4× cost difference.",
+        "An accessibility tree is sent as text: at Claude Sonnet 5.6's $2 per million input tokens, a 5,000-token tree costs about $0.01 of API input. A screenshot is billed as image tokens, so its cost depends on its resolution and on the model.",
     },
     {
       question: "What is the accessibility tree in a web browser?",
@@ -3178,7 +3178,7 @@ const accessibilityTreeVsScreenshots: BlogPost = {
 <p>Every AI browser agent must answer a fundamental question: how does the AI "see" the web page? The answer determines the agent's speed, cost, accuracy, and reliability. There are two dominant approaches in 2026: reading the accessibility tree (a structured text representation of the page) and analyzing screenshots (sending a visual image to a vision model). Prophet uses the accessibility tree. Anthropic's Claude computer use and most screenshot-based agents use the visual approach. This article provides a technical comparison of both methods so you can understand the tradeoffs.</p>
 
 <aside class="methodology-note">
-<p><strong>About these numbers:</strong> Speed and cost figures here are estimates based on Anthropic's published Sonnet 5.5 token pricing, our own Chrome DevTools instrumentation of accessibility-tree extraction latency, and reported response times for vision API calls in Anthropic's and OpenAI's documentation as of May 2026. A full controlled benchmark (five standardized tasks across Prophet, Anthropic's Claude in Chrome, Browser Use, and a manual human baseline — measuring time and cost per step over 3 runs each) is in progress and this page will be updated with measured data when the benchmark is published.</p>
+<p><strong>About these numbers:</strong> Speed and cost figures here are estimates based on Anthropic's published Sonnet 5.6 token pricing, our own Chrome DevTools instrumentation of accessibility-tree extraction latency, and reported response times for vision API calls in Anthropic's and OpenAI's documentation as of May 2026. A full controlled benchmark (five standardized tasks across Prophet, Anthropic's Claude in Chrome, Browser Use, and a manual human baseline — measuring time and cost per step over 3 runs each) is in progress and this page will be updated with measured data when the benchmark is published.</p>
 </aside>
 
 <h2>What Is the Accessibility Tree?</h2>
@@ -3211,13 +3211,13 @@ const accessibilityTreeVsScreenshots: BlogPost = {
 
 <h2>Cost Comparison</h2>
 <h3>Accessibility Tree</h3>
-<p>The tree is sent as text tokens. A typical page's accessibility tree is 3,000-8,000 tokens. At Claude Sonnet's input rate of $3/MTok, this costs $0.009-0.024 per perception step. Output tokens (the model's action decision) add another $0.005-0.015. Total per step: approximately $0.015-0.04.</p>
+<p>The tree is sent as text tokens. A typical page's accessibility tree is 3,000-8,000 tokens. At Claude Sonnet 5.6's input rate of $2/MTok, that is $0.006-0.016 of API input per perception step, plus the output tokens of the model's action.</p>
 
 <h3>Screenshots</h3>
-<p>Image tokens are more expensive. A typical screenshot encoded for a vision model consumes the equivalent of 1,000-2,000 tokens at image pricing rates, but the actual cost varies by provider. With additional text context and output tokens, each vision-based perception step costs approximately $0.03-0.08.</p>
+<p>A screenshot is billed as image tokens, so its cost depends on its resolution and on the model and provider reading it, and it usually travels with text context as well.</p>
 
 <h3>Cost Verdict</h3>
-<p>The accessibility tree approach costs roughly half as much per perception step. Over a 15-step task, this means $0.30-0.60 with the accessibility tree versus $0.50-1.20 with screenshots. For users on credit-based pricing like Prophet, this difference directly affects how many tasks they can complete per dollar.</p>
+<p>For ordinary text-heavy pages the accessibility tree usually needs fewer tokens than a screenshot with the context to read it. On credit-based pricing like Prophet, fewer tokens means fewer credits on longer tasks.</p>
 
 <h2>Accuracy Comparison</h2>
 <h3>Element Identification</h3>

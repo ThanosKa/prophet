@@ -29,7 +29,7 @@ Claude is partly free. Anthropic's claude.ai offers a free tier with usage limit
 
 No. There is no legitimate source of unlimited free Claude Sonnet 5.6. Every provider — Anthropic included — either rate-limits a free tier, caps it by message count, or bills per token. Claims of "unlimited free Claude" are either proxied API keys that get revoked, or trials. The realistic cheapest path for occasional use is pay-per-token: Sonnet 5.6 costs $2.00 per million input tokens and $10.00 per million output tokens, so a typical chat message costs well under a cent.
 
-Prophet bills those API rates plus a margin, rounded up to whole credits with at least 1 credit per Turn, so a $9.99/month plan buys $10 of credits — approximately 500 Sonnet messages at typical message length.
+Prophet bills those API rates plus a margin, rounded up to whole credits with at least 1 credit per Turn, so a $9.99/month plan buys $10 of credits: 1,000 credits, which is at most 1,000 Turns and fewer when Turns are long.
 
 ## What is the best Claude Chrome extension?
 
