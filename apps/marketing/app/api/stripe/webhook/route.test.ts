@@ -1,16 +1,13 @@
-import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import type Stripe from "stripe";
-import { generateDrizzleJson, generateMigration } from "drizzle-kit/api";
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import * as schema from "@/lib/db/schema";
 import { TIER_CONFIG } from "@/lib/pricing";
 import { POST, determineTierFromPrice } from "./route";
 
 vi.mock("@/lib/db", async () => {
-  const { PGlite } = await import("@electric-sql/pglite");
-  const { drizzle } = await import("drizzle-orm/pglite");
-  const dbSchema = await import("@/lib/db/schema");
-  return { db: drizzle(new PGlite(), { schema: dbSchema }) };
+  const { openTestDb } = await import("@/lib/db/test-db");
+  return { db: openTestDb() };
 });
 
 const mocks = vi.hoisted(() => ({
@@ -42,16 +39,6 @@ const PERIOD_START = 1_767_225_600;
 const PERIOD_END = 1_769_904_000;
 const NEXT_PERIOD_END = 1_772_323_200;
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-beforeAll(async () => {
-  const statements = await generateMigration(
-    generateDrizzleJson({}),
-    generateDrizzleJson(schema),
-  );
-  for (const statement of statements) {
-    await db.execute(sql.raw(statement));
-  }
-});
 
 beforeEach(async () => {
   vi.clearAllMocks();

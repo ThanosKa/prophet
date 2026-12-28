@@ -1,9 +1,6 @@
 import { readFileSync } from "node:fs";
-import { describe, it, expect, beforeAll, afterEach, vi } from "vitest";
-import {
-  createTables,
-  streamMock,
-} from "@/app/api/agent/chat/route-test-harness";
+import { describe, it, expect, afterEach, vi } from "vitest";
+import { streamMock } from "@/app/api/agent/chat/route-test-harness";
 import {
   GOLDEN_TURNS,
   captureTurn,
@@ -14,7 +11,6 @@ const { POST: devPost } = await import("./route");
 
 const DEV_URL = "http://localhost:3000/api/agent/chat/dev";
 
-beforeAll(createTables);
 afterEach(() => vi.unstubAllEnvs());
 
 const nothingCharged = `${JSON.stringify(

@@ -1,6 +1,5 @@
 import { vi, type Mock } from "vitest";
-import { generateDrizzleJson, generateMigration } from "drizzle-kit/api";
-import { asc, eq, sql } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import * as schema from "@/lib/db/schema";
 import type { MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resources/messages";
 import type { checkRateLimit } from "@/lib/ratelimit";
@@ -35,10 +34,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/db", async () => {
-  const { PGlite } = await import("@electric-sql/pglite");
-  const { drizzle } = await import("drizzle-orm/pglite");
-  const dbSchema = await import("@/lib/db/schema");
-  return { db: drizzle(new PGlite(), { schema: dbSchema }) };
+  const { openTestDb } = await import("@/lib/db/test-db");
+  return { db: openTestDb() };
 });
 vi.mock("@clerk/nextjs/server", () => ({ auth: mocks.auth }));
 vi.mock("@/lib/ratelimit", () => ({ checkRateLimit: mocks.checkRateLimit }));
@@ -60,16 +57,6 @@ export const loggerMock: Record<
   Mock<(fields: Record<string, unknown>, message: string) => void>
 > = mocks.logger;
 export const logRequestMock: Mock = mocks.logRequest;
-
-export async function createTables(): Promise<void> {
-  const statements = await generateMigration(
-    generateDrizzleJson({}),
-    generateDrizzleJson(schema),
-  );
-  for (const statement of statements) {
-    await db.execute(sql.raw(statement));
-  }
-}
 
 export async function resetAs(userId: string): Promise<void> {
   vi.clearAllMocks();

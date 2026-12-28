@@ -1,16 +1,12 @@
-import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
-import { generateDrizzleJson, generateMigration } from "drizzle-kit/api";
-import { sql } from "drizzle-orm";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { z } from "zod";
 import { userBalanceSchema } from "@prophet/shared/schemas";
 import * as schema from "@/lib/db/schema";
 import { GET } from "./route";
 
 vi.mock("@/lib/db", async () => {
-  const { PGlite } = await import("@electric-sql/pglite");
-  const { drizzle } = await import("drizzle-orm/pglite");
-  const dbSchema = await import("@/lib/db/schema");
-  return { db: drizzle(new PGlite(), { schema: dbSchema }) };
+  const { openTestDb } = await import("@/lib/db/test-db");
+  return { db: openTestDb() };
 });
 
 const { authMock } = vi.hoisted(() => ({
@@ -27,16 +23,6 @@ const { db } = await import("@/lib/db");
 const { checkRateLimit } = await import("@/lib/ratelimit");
 
 const USER_ID = "user_balance";
-
-beforeAll(async () => {
-  const statements = await generateMigration(
-    generateDrizzleJson({}),
-    generateDrizzleJson(schema),
-  );
-  for (const statement of statements) {
-    await db.execute(sql.raw(statement));
-  }
-});
 
 beforeEach(async () => {
   vi.clearAllMocks();
