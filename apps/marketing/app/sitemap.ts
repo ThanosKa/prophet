@@ -62,7 +62,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/best-claude-chrome-extensions`,
-      lastModified: new Date("2026-11-23"),
+      lastModified: new Date("2026-12-28"),
       changeFrequency: "weekly",
       priority: 0.9,
     },
