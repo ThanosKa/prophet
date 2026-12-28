@@ -13,10 +13,10 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Claude Chrome Extension (2026): Official + 4 Alternatives",
+    absolute: "Claude Chrome Extension: Install Claude in Chrome (2026)",
   },
   description:
-    "The official Claude extension is Anthropic's Claude in Chrome: paid plans and Google Chrome only. How to install it, plus 4 Claude alternatives compared.",
+    "Claude in Chrome is Anthropic's official extension, for paid plans in Google Chrome. Install steps, plus 4 alternatives without a Claude subscription.",
   alternates: { canonical: "/best-claude-chrome-extensions" },
 };
 
@@ -50,11 +50,11 @@ const extensions = [
     name: "Claude in Chrome (by Anthropic)",
     tagline: "Official Anthropic browser extension",
     url: "https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn",
-    claudeModels: "All public Claude models (per Anthropic, November 2026)",
+    claudeModels: "All public Claude models (per Anthropic, December 2026)",
     pricing:
       "Included with paid Claude plans (Pro from $20/mo, Max, Ultra, Team, Enterprise); not on the Free plan",
     description:
-      "Claude in Chrome is Anthropic's official browser extension, listed simply as \"Claude\" (publisher: Anthropic) in the Chrome Web Store. It opens Claude in a side panel next to the page you are on. Per Anthropic's help center (November 2026), it reads the text of web pages and, when you ask it to complete a task, controls the browser by clicking buttons, typing text and taking screenshots; you can also share a screenshot of part of the screen. It is available on paid Claude plans only (Pro, Max, Ultra, Team and Enterprise), not on the Free plan, and it runs only in Google Chrome: Anthropic says it is not supported on other Chromium-based browsers or on mobile. On Team and Enterprise plans, admins can turn it off or limit which sites it may visit. Claude in Chrome is the best choice if you already pay for a Claude plan and want first-party support. The trade-off is the subscription: you pay the same whether you use it for 5 minutes or 5 hours a day.",
+      "Claude in Chrome is Anthropic's official browser extension, listed simply as \"Claude\" (publisher: Anthropic) in the Chrome Web Store. It opens Claude in a side panel next to the page you are on. Per Anthropic's help center (December 2026), it reads the text of web pages and, when you ask it to complete a task, controls the browser by clicking buttons, typing text and taking screenshots; you can also share a screenshot of part of the screen. It is available on paid Claude plans only (Pro, Max, Ultra, Team and Enterprise), not on the Free plan, and it runs only in Google Chrome: Anthropic says it is not supported on other Chromium-based browsers or on mobile. On Team and Enterprise plans, admins can turn it off or limit which sites it may visit. Claude in Chrome is the best choice if you already pay for a Claude plan and want first-party support. The trade-off is the subscription: you pay the same whether you use it for 5 minutes or 5 hours a day.",
     pros: [
       "Official Anthropic product with first-party support",
       "Reads pages and acts on them: clicks, types, navigates and fills forms",
@@ -75,7 +75,7 @@ const extensions = [
     claudeModels: "Claude alongside GPT and Gemini (versions set by Monica)",
     pricing: "Free tier (limited), Pro $9.90/mo, Unlimited $19.90/mo",
     description:
-      "Monica is a popular multi-model AI extension that includes Claude among its available models. While not Claude-exclusive, Monica provides a convenient way to access Claude alongside GPT and Gemini in a single extension. You can switch between models based on the task: use Claude for nuanced writing and analysis, GPT for general chat, and Gemini for tasks that benefit from Google's data. The sidebar interface is polished and includes translation, summarization, rewriting, and image generation tools. For users who want Claude as one tool in a broader AI toolkit rather than their primary model, Monica is a solid choice. However, the Claude model version tends to lag behind the latest releases.",
+      "Monica is a popular multi-model AI extension that includes Claude among its available models. While not Claude-exclusive, Monica provides a convenient way to access Claude alongside GPT and Gemini in a single extension. You can switch between models based on the task: use Claude for nuanced writing and analysis, GPT for general chat, and Gemini for tasks that benefit from Google's data. The sidebar interface is polished and includes translation, summarization, rewriting, and image generation tools. For users who want Claude as one tool in a broader AI toolkit rather than their primary model, Monica is a solid choice.",
     pros: [
       "Claude alongside GPT and Gemini in one extension",
       "Polished sidebar with writing and translation tools",
@@ -83,9 +83,8 @@ const extensions = [
       "Easy model switching based on task requirements",
     ],
     cons: [
-      "Claude model updates may lag behind Anthropic releases",
-      "No browser automation capabilities",
-      "Daily caps on Claude usage even on Unlimited plan",
+      "Claude is one model among several",
+      "Which Claude version you get is set by Monica",
     ],
   },
   {
@@ -104,31 +103,31 @@ const extensions = [
       "Competitive pricing starting at $8.99/mo",
     ],
     cons: [
-      "No browser automation from the sidebar",
+      "Which Claude version you get is set by Sider",
       "Unlimited plan at $24.99 is expensive for sidebar access",
       "Claude-specific features are no different from other models in the UI",
     ],
   },
   {
     rank: 5,
-    name: "Harpa AI (Claude via BYOK)",
-    tagline: "Bring your own Claude API key",
+    name: "Harpa AI (your own login or key)",
+    tagline: "Web automation on your own AI account",
     url: "https://harpa.ai",
-    claudeModels: "Any Claude model via your API key",
-    pricing: "Free with your own API key, Pro $12/mo",
+    claudeModels:
+      "Claude through your own login or API key, or HARPA's cloud models",
+    pricing:
+      "Free on your own AI login, S1 $14/mo billed monthly, lifetime plan $240",
     description:
-      "Harpa AI supports Claude through its bring-your-own-key (BYOK) feature. Instead of paying Harpa for Claude access, you enter your own Anthropic API key and pay Anthropic directly for usage. This gives you access to any Claude model available through the API, including the latest releases, at Anthropic's direct pricing without markup. Harpa adds value through its web monitoring features (price tracking, page change alerts) and custom command system. The BYOK approach makes Harpa the most cost-effective way to use Claude in a browser extension if you already have an Anthropic API key. However, the setup requires technical knowledge, and the interface prioritizes power users over simplicity. Harpa's automation is focused on monitoring and alerts rather than interactive browser control.",
+      "Harpa AI is listed in the Chrome Web Store as web automation with ChatGPT, Claude, Gemini and Grok. Per its pricing page (December 2026), the free tier runs on your own ChatGPT, Claude or Gemini login and includes a small number of cloud requests to try. Your own API keys work on every plan, and paid plans add HARPA's cloud models. It also offers page monitoring, such as price tracking and change alerts, and custom commands. It suits people who already have an AI account and want to reuse it inside the browser.",
     pros: [
-      "Access any Claude model through your own API key",
-      "No markup on Claude API pricing",
-      "Web monitoring and custom commands add unique value",
-      "Flexible model selection as new Claude versions release",
+      "Free tier runs on your own ChatGPT, Claude or Gemini login",
+      "Your own API keys work on every plan",
+      "Page monitoring and custom commands",
+      "A one-time lifetime plan is available",
     ],
     cons: [
-      "Requires technical setup with an Anthropic API key",
-      "Interface is complex and not beginner-friendly",
-      "Automation is monitoring-focused, not interactive",
-      "No official Claude integration or support from Anthropic",
+      "Claude is one of several providers",
+      "HARPA's cloud models are mainly a paid-plan feature",
     ],
   },
 ];
@@ -137,7 +136,7 @@ const faqItems = [
   {
     question: "Why use a Chrome extension for Claude instead of claude.ai?",
     answer:
-      "Chrome extensions provide Claude access alongside the web page you are working on. Instead of switching between tabs to copy content to claude.ai, a sidebar extension lets Claude read the current page directly. Extensions with browser automation can go further by letting Claude interact with the page: filling forms, clicking buttons, and extracting data. This context-aware access makes extensions more productive for web-based workflows than the standalone claude.ai interface.",
+      "Chrome extensions provide Claude access alongside the web page you are working on. Instead of switching between tabs to copy content to claude.ai, a sidebar extension lets Claude read the current page directly. Extensions with browser automation can go further by letting Claude interact with the page: filling forms, clicking buttons, and reading page content. This context-aware access makes extensions more productive for web-based workflows than the standalone claude.ai interface.",
   },
   {
     question: "Which Claude model should I choose?",
@@ -152,12 +151,12 @@ const faqItems = [
   {
     question: "Can I use Claude for free in a Chrome extension?",
     answer:
-      "Prophet offers a free tier with a one-time $0.07 in credits, which is enough to try the extension on Claude Haiku. Harpa AI lets you use Claude for free if you have your own Anthropic API key (you pay Anthropic directly for token usage). Monica and Sider have free tiers but limit Claude access on the free plan. There is no fully free, unlimited Claude access in any extension because Anthropic charges for API usage.",
+      "Prophet offers a free tier with a one-time $0.07 in credits, which is enough to try the extension on Claude Haiku. Harpa AI has a free tier that runs on your own ChatGPT, Claude or Gemini login. Monica and Sider also offer free use, with limits. There is no fully free, unlimited Claude access in any extension because Anthropic charges for API usage.",
   },
   {
     question: "What are the best browser extensions for Claude AI in 2026?",
     answer:
-      "As of November 2026, the strongest browser extensions for Claude AI are Prophet (Haiku 5.5, Sonnet 5.6, and Opus 5.6 with pay-per-use credits and accessibility-tree browser automation), Anthropic's official Claude in Chrome (needs a paid Claude plan, from $20/mo for Pro, and runs only in Google Chrome), Monica and Sider (multi-model sidebars that include Claude alongside GPT and Gemini), and Harpa AI (bring-your-own-Anthropic-key for unmarked Claude API access). Prophet is the only one in this list built exclusively around Claude.",
+      "As of December 2026, the strongest browser extensions for Claude AI are Prophet (Haiku 5.5, Sonnet 5.6, and Opus 5.6 with pay-per-use credits and accessibility-tree browser automation), Anthropic's official Claude in Chrome (needs a paid Claude plan, from $20/mo for Pro, and runs only in Google Chrome), Monica and Sider (multi-model sidebars that include Claude alongside GPT and Gemini), and Harpa AI (runs on your own Claude login or API key).",
   },
   {
     question: "Which is the best Claude Chrome extension for 2026?",
@@ -167,7 +166,7 @@ const faqItems = [
   {
     question: "Is there a Claude AI Chrome extension in 2026?",
     answer:
-      "Yes. Anthropic ships an official one, Claude in Chrome, which works on paid Claude plans (Pro, Max, Ultra, Team and Enterprise) but not on the Free plan, as of November 2026. At least four more extensions give you Claude in Chrome. Prophet is a Claude-exclusive open-source side panel with browser automation and pay-per-use pricing. Monica, Sider, and Harpa AI all expose Claude as one model among several. Anthropic's extension is the deepest first-party integration; Prophet needs no Claude plan.",
+      "Yes. Anthropic ships an official one, Claude in Chrome, which works on paid Claude plans (Pro, Max, Ultra, Team and Enterprise) but not on the Free plan, as of December 2026. At least four more extensions bring Claude into Chrome. Prophet is a Claude-exclusive open-source side panel with browser automation and pay-per-use pricing. Monica, Sider, and Harpa AI all expose Claude as one model among several. Anthropic's extension is the deepest first-party integration; Prophet needs no Claude plan.",
   },
 ];
 
@@ -208,22 +207,30 @@ export default function BestClaudeChromeExtensionsPage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-12">
             <h1 className="text-4xl sm:text-5xl font-bold mb-4">
-              Claude Chrome Extensions in 2026: the Official One and 4
-              Alternatives
+              Claude Chrome Extension: Install Claude in Chrome, or Pick an
+              Alternative
             </h1>
             <p className="text-sm text-muted-foreground mb-6">
-              Last updated: December 7, 2026
+              Last updated: December 28, 2026
             </p>
             <p className="text-lg text-muted-foreground leading-relaxed">
-              The official Claude extension for Chrome is Anthropic&apos;s
-              Claude in Chrome, and it only works on a paid Claude plan (Pro
-              from $20/month, Max, Ultra, Team or Enterprise), not on the Free
-              plan, and it runs only in Google Chrome, as of November 2026. If
-              you do not want a Claude subscription, Prophet gives you Claude
-              Haiku, Sonnet and Opus in the Chrome side panel on pay-per-use
-              credits, and Monica, Sider and Harpa AI offer Claude as one model
-              among several. All five are compared below on Claude models,
-              browser automation and price.
+              Claude in Chrome is Anthropic&apos;s official Claude extension. To
+              install it, open its{" "}
+              <a
+                href="https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn"
+                className="text-primary hover:underline"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                Chrome Web Store listing
+              </a>{" "}
+              in Google Chrome, click &quot;Add to Chrome&quot; and sign in with
+              a paid Claude plan (Pro from $20/month, Max, Ultra, Team or
+              Enterprise). It is not available on the Free plan or supported in
+              other browsers, as of December 2026. If you do not want a Claude
+              subscription, Prophet gives you Claude Haiku, Sonnet and Opus in
+              the Chrome side panel on pay-per-use credits, and Monica, Sider
+              and Harpa AI offer Claude as one model among several.
             </p>
             <p className="text-muted-foreground leading-relaxed mt-4">
               We focused this comparison on how well each extension leverages
@@ -250,7 +257,7 @@ export default function BestClaudeChromeExtensionsPage() {
               How to install the official Claude extension for Chrome
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-4">
-              Anthropic&apos;s help center gives these steps (November 2026).
+              Anthropic&apos;s help center gives these steps (December 2026).
               You need a paid Claude plan and Google Chrome.
             </p>
             <ol className="list-decimal pl-6 space-y-2 text-muted-foreground">
@@ -315,7 +322,7 @@ export default function BestClaudeChromeExtensionsPage() {
               are the picks worth installing today. Prophet, Anthropic&apos;s
               official Claude in Chrome, Monica, Sider, and Harpa AI cover the
               full spectrum from Claude-exclusive automation to multi-model
-              sidebars to bring-your-own-key power-user setups.
+              sidebars to setups that reuse your own AI login.
             </p>
           </section>
 
@@ -461,7 +468,7 @@ export default function BestClaudeChromeExtensionsPage() {
                       Monica
                     </td>
                     <td className="py-3 px-3">Claude + GPT + Gemini</td>
-                    <td className="py-3 px-3">No</td>
+                    <td className="py-3 px-3">AI agent (per store title)</td>
                     <td className="py-3 px-3">No</td>
                     <td className="py-3 px-3">$9.90/mo</td>
                   </tr>
@@ -470,7 +477,9 @@ export default function BestClaudeChromeExtensionsPage() {
                       Sider
                     </td>
                     <td className="py-3 px-3">Claude + GPT + Gemini</td>
-                    <td className="py-3 px-3">No</td>
+                    <td className="py-3 px-3">
+                      Browser agent (per store title)
+                    </td>
                     <td className="py-3 px-3">No</td>
                     <td className="py-3 px-3">$8.99/mo</td>
                   </tr>
@@ -478,10 +487,12 @@ export default function BestClaudeChromeExtensionsPage() {
                     <td className="py-3 px-3 font-medium text-foreground">
                       Harpa AI
                     </td>
-                    <td className="py-3 px-3">Any (BYOK)</td>
-                    <td className="py-3 px-3">Monitoring</td>
-                    <td className="py-3 px-3">Partial</td>
-                    <td className="py-3 px-3">Free (BYOK)</td>
+                    <td className="py-3 px-3">Your login or API key</td>
+                    <td className="py-3 px-3">
+                      Web automation (per store title)
+                    </td>
+                    <td className="py-3 px-3">Not listed</td>
+                    <td className="py-3 px-3">Free (own login)</td>
                   </tr>
                 </tbody>
               </table>
@@ -537,8 +548,8 @@ export default function BestClaudeChromeExtensionsPage() {
                 >
                   Prophet vs HARPA AI
                 </Link>{" "}
-                — AI-driven automation against HARPA&apos;s macro recorder and
-                bring-your-own-key model.
+                — AI-driven automation against HARPA&apos;s web automation on
+                your own AI login.
               </li>
               <li>
                 <Link
