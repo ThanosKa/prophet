@@ -285,7 +285,7 @@ const isClaudeAiFree: BlogPost = {
   description:
     "Yes. Free claude.ai runs Sonnet 5.6 by default, with usage limits and no Opus. What you get for $0, and how to reach Opus 5.6 without $20/mo.",
   date: "2026-02-20",
-  lastModified: "2026-12-23",
+  lastModified: "2026-12-30",
   readingTime: "8 min read",
   category: "Guides",
   keywords: [
@@ -314,7 +314,7 @@ const isClaudeAiFree: BlogPost = {
     {
       question: "Is the Claude API free?",
       answer:
-        "No — Anthropic's API is pure pay-per-use with no free tier. Prices as of December 2026: Haiku 5.5 at $0.10/$0.50 per million input/output tokens (prompts up to 100K tokens), Sonnet 5.6 at $2/$10, Opus 5.6 at $4/$20. Minimum deposit is $5. New AWS Bedrock and Google Cloud Vertex AI accounts sometimes include credits applicable to Claude calls.",
+        "No — Anthropic's API is pure pay-per-use with no free tier. Prices as of December 2026: Haiku 5.5 at $0.10/$0.50 per million input/output tokens (prompts up to 100K tokens), Sonnet 5.6 at $2/$10, Opus 5.6 at $4/$20. The smallest credit purchase is $5, and new accounts do not include free credits.",
     },
     {
       question: "Is Claude Pro free?",
@@ -389,8 +389,7 @@ const isClaudeAiFree: BlogPost = {
 
 <h2>Other Ways to Use Claude for Free</h2>
 <p>Beyond the primary options, a few additional paths exist:</p>
-<p><strong>Amazon Bedrock free trial.</strong> AWS offers Claude models through Amazon Bedrock, and new AWS accounts may receive free-tier credits that can be applied to Claude API calls. This requires an AWS account and familiarity with the Bedrock service.</p>
-<p><strong>Google Cloud Vertex AI.</strong> Similar to Bedrock, Claude is available through Google Cloud's Vertex AI platform. New Google Cloud accounts receive $300 in credits that can be used for Claude API calls among other services.</p>
+<p><strong>Amazon Bedrock and Google Cloud.</strong> Claude is also sold through both clouds. Any new-account credit there is set by the cloud provider, so check its current terms before counting on it for Claude.</p>
 <p><strong>Third-party integrations.</strong> Some applications include Claude access within their own free tiers. Tools like Cursor (for coding), Notion AI, and others bundle Claude model access into their products, sometimes with free allocations.</p>
 
 <h2>When Free Is Not Enough</h2>
@@ -424,7 +423,7 @@ const useClaudeWithoutSubscription: BlogPost = {
   description:
     "Five working routes to Claude with no Pro plan, including a free way to try Haiku in Chrome. What each one costs, what it caps, and who it suits.",
   date: "2026-02-15",
-  lastModified: "2026-12-25",
+  lastModified: "2026-12-30",
   readingTime: "10 min read",
   category: "Guides",
   keywords: [
@@ -438,7 +437,7 @@ const useClaudeWithoutSubscription: BlogPost = {
     {
       question: "How can I use Claude AI without a subscription?",
       answer:
-        "Four routes work as of December 2026: (1) claude.ai's free tier with Sonnet 5.6 and usage limits; (2) the Anthropic API at pay-per-use rates starting at $5 minimum deposit; (3) Prophet's $0.07 free credits to try Claude Haiku with browser integration, then pay-per-use access to all three models; (4) cloud platform credits via AWS Bedrock or Google Vertex AI.",
+        "Four routes work as of December 2026: (1) claude.ai's free tier with Sonnet 5.6 and usage limits; (2) the Anthropic API at pay-per-use rates starting at $5 minimum deposit; (3) Prophet's $0.07 free credits to try Claude Haiku with browser integration, then pay-per-use access to all three models; (4) Claude through Amazon Bedrock or Google Cloud, billed by the cloud provider.",
     },
     {
       question: "Is there a Claude Pro alternative cheaper than $20/month?",
@@ -503,13 +502,8 @@ const useClaudeWithoutSubscription: BlogPost = {
 </ul>
 <p>The free tier is not suitable for professional use because the rate limits are unpredictable and you cannot access Opus 5.6 for complex tasks.</p>
 
-<h2>Option 4: Cloud Platform Credits</h2>
-<p>Both AWS (Amazon Bedrock) and Google Cloud (Vertex AI) offer Claude model access through their platforms. New accounts on both platforms receive free credits:</p>
-<ul>
-<li><strong>AWS:</strong> Free-tier eligibility for 12 months, with some Bedrock usage included</li>
-<li><strong>Google Cloud:</strong> $300 in free credits for new accounts, applicable to Vertex AI Claude calls</li>
-</ul>
-<p>These options require cloud platform familiarity and are primarily useful for developers who are already working within these ecosystems. The setup overhead is higher than Prophet or Claude.ai, but the free credits can be substantial.</p>
+<h2>Option 4: Claude Through a Cloud Platform</h2>
+<p>Amazon Bedrock and Google Cloud both sell Claude model access, billed on your cloud account. These options require cloud platform familiarity and are mainly useful for developers who already work within these ecosystems. Any new-account credit is set by the cloud provider and may not cover Claude, so check its current terms first. The setup overhead is higher than Prophet or Claude.ai.</p>
 
 <h2>When a Subscription Actually Makes Sense</h2>
 <p>Subscription models are not inherently bad. They make financial sense in specific scenarios:</p>
@@ -2279,15 +2273,16 @@ const chatgptPlusVsClaudeProVsProphet: BlogPost = {
 
 const claudeApiPricingExplained: BlogPost = {
   slug: "claude-api-pricing-explained",
-  title: "Claude API Pricing 2026: Real Token Cost Per Message",
+  title: "Claude API Pricing: Cost per 1K and 1M Tokens",
   description:
-    "Haiku $0.10/$0.50, Sonnet $2/$10, Opus $4/$20 per million tokens. What that means per actual message, and 4 ways to cut the bill. Free calculator.",
+    "Claude API cost per 1,000 and 1 million tokens for Haiku 5.5, Sonnet 5.6 and Opus 5.6, with batch and cache rates and what one message costs.",
   date: "2026-04-04",
-  lastModified: "2026-12-25",
+  lastModified: "2026-12-30",
   readingTime: "10 min read",
   category: "Guides",
   keywords: [
     "claude api pricing",
+    "claude cost per token",
     "claude tokens",
     "anthropic api cost",
     "claude api tokens explained",
@@ -2295,14 +2290,24 @@ const claudeApiPricingExplained: BlogPost = {
   ],
   faq: [
     {
+      question: "How much do 1,000 Claude tokens cost?",
+      answer:
+        "On the Claude API, 1,000 input tokens cost $0.0001 on Haiku 5.5, $0.002 on Sonnet 5.6 and $0.004 on Opus 5.6. 1,000 output tokens cost $0.0005, $0.01 and $0.02. Haiku 5.5 rates are higher for prompts over 100,000 tokens.",
+    },
+    {
+      question: "Is there a minimum deposit or a free tier for the Claude API?",
+      answer:
+        "The smallest credit purchase in the Claude Console is $5. Anthropic says the Claude API has no free tier or self-serve trial and new accounts do not include free credits (checked December 30, 2026). Some paid Claude plans (Max, Ultra and Team) include monthly API credits.",
+    },
+    {
       question: "How much does the Claude API cost in 2026?",
       answer:
-        "Anthropic's published rates as of December 2026: Claude Haiku 5.5 is $0.10 per million input tokens and $0.50 per million output tokens for prompts up to 100,000 tokens, and $0.50 / $2.50 above that. Claude Sonnet 5.6 is $2 / $10. Claude Opus 5.6 is $4 / $20. All three have a 1,000,000-token context window. Output tokens cost 3-5× more than input tokens because generation is sequential.",
+        "Anthropic's published rates as of December 2026: Claude Haiku 5.5 is $0.10 per million input tokens and $0.50 per million output tokens for prompts up to 100,000 tokens, and $0.50 / $2.50 above that. Claude Sonnet 5.6 is $2 / $10. Claude Opus 5.6 is $4 / $20. All three have a 1,000,000-token context window. On all three, output tokens cost 5× as much as input tokens.",
     },
     {
       question: "What is a token in the Claude API?",
       answer:
-        "A token is a subword unit that the model's tokenizer treats as a single piece. In English, one token is roughly three-quarters of a word, so 1,000 words is about 1,300 tokens. Code and JSON use more tokens per character due to special symbols and short variable names. Punctuation and whitespace also count toward your bill.",
+        "A token is a subword unit that the model's tokenizer treats as a single piece. As a rough rule, an English token is about three-quarters of a word. Anthropic says Claude 4.7 and later models use a newer tokenizer that produces about 30% more tokens for the same text than earlier models. Code and JSON use more tokens per character due to special symbols and short variable names. Punctuation and whitespace also count toward your bill.",
     },
     {
       question: "What does a typical Claude API message cost?",
@@ -2322,12 +2327,24 @@ const claudeApiPricingExplained: BlogPost = {
   ],
   content: `
 <aside class="quick-answer" aria-label="Quick answer">
-  <strong>Quick answer:</strong> The Claude API costs $0.10 / $0.50 per million input/output tokens for Haiku 5.5 (prompts up to 100K tokens), $2 / $10 for Sonnet 5.6, and $4 / $20 for Opus 5.6 (Anthropic published rates, December 2026). A typical Sonnet message &mdash; about 860 input plus 150 output tokens &mdash; costs about a third of a cent. Minimum API deposit is $5, with no monthly subscription. All three models have a 1,000,000-token context window.
+  <strong>Quick answer:</strong> The Claude API costs $0.10 / $0.50 per million input/output tokens for Haiku 5.5 (prompts up to 100K tokens), $2 / $10 for Sonnet 5.6, and $4 / $20 for Opus 5.6 (Anthropic published rates, December 2026). A typical Sonnet message &mdash; about 860 input plus 150 output tokens &mdash; costs about a third of a cent. The smallest API credit purchase is $5, with no monthly subscription. All three models have a 1,000,000-token context window.
 </aside>
+<h2>What 1,000, 10,000 and 1 Million Claude Tokens Cost</h2>
+<table>
+<thead>
+<tr><th>Model</th><th>1,000 tokens (input / output)</th><th>10,000 tokens (input / output)</th><th>1M tokens (input / output)</th></tr>
+</thead>
+<tbody>
+<tr><td>Claude Haiku 5.5</td><td>$0.0001 / $0.0005</td><td>$0.001 / $0.005 per 10K</td><td>$0.10 / $0.50</td></tr>
+<tr><td>Claude Sonnet 5.6</td><td>$0.002 / $0.01</td><td>$0.02 / $0.10 per 10K</td><td>$2 / $10</td></tr>
+<tr><td>Claude Opus 5.6</td><td>$0.004 / $0.02</td><td>$0.04 / $0.20 per 10K</td><td>$4 / $20</td></tr>
+</tbody>
+</table>
+<p>Haiku 5.5 figures are for prompts up to 100,000 tokens. Over that, it costs $0.50 input and $2.50 output per million. Source: <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic's pricing page</a>, checked December 30, 2026.</p>
 <p>If you have ever looked at Anthropic's API pricing page, you have probably encountered terms like "MTok," "input tokens," and "output tokens" without a clear sense of what they mean for your actual bill. This guide breaks down exactly how Claude API pricing works, what tokens are, how costs are calculated per message, and how tools like Prophet let you access the API without managing any of this complexity yourself.</p>
 
 <h2>What Are Tokens?</h2>
-<p>Tokens are the fundamental unit that language models use to process text. A token is not exactly a word: it is a chunk of text that the model's tokenizer recognizes as a single unit. In English, one token is roughly three-quarters of a word. A 1,000-word article is approximately 1,300 tokens. A short email might be 100-200 tokens. A full-length novel is roughly 100,000 tokens.</p>
+<p>Tokens are the fundamental unit that language models use to process text. A token is not exactly a word: it is a chunk of text that the model's tokenizer recognizes as a single unit. In English, one token is roughly three-quarters of a word. A 1,000-word article is very roughly 1,300 tokens, and more on the newer tokenizer: Anthropic says Claude 4.7 and later models produce about 30% more tokens for the same text than earlier ones. A short email might be 100-200 tokens. A full-length novel is roughly 100,000 tokens.</p>
 <p>The reason AI companies price by token rather than by word or message is that tokens directly correspond to computational cost. Processing 1,000 tokens requires a specific amount of GPU compute regardless of whether those tokens form coherent sentences or random characters. Pricing by token ensures that the cost reflects the actual resources consumed.</p>
 
 <h3>How Tokenization Works</h3>
@@ -2338,7 +2355,7 @@ const claudeApiPricingExplained: BlogPost = {
 <p>Every API call has two token counts that matter for pricing:</p>
 <p><strong>Input tokens</strong> are everything you send to the model: your message, the system prompt, any conversation history, and any context (like a web page's content). The more context you provide, the more input tokens you consume.</p>
 <p><strong>Output tokens</strong> are everything the model generates in response. A short one-sentence answer might be 20 output tokens. A detailed analysis could be 2,000 output tokens. You control this partly through your prompt (asking for a "brief" response versus a "comprehensive" one) and partly through the max_tokens parameter.</p>
-<p>Output tokens are significantly more expensive than input tokens across all Claude models. This is because generating each output token requires a full forward pass through the model, while input tokens can be processed in parallel. The cost ratio varies by model but is typically 3-5x.</p>
+<p>Output tokens are significantly more expensive than input tokens across all Claude models. This is because generating each output token requires a full forward pass through the model, while input tokens can be processed in parallel. On the three models below, output costs 5x as much as input.</p>
 
 <h2>Current Claude API Pricing</h2>
 <p>Anthropic prices by MTok, which means "per million tokens." Here are the current rates:</p>
@@ -2354,8 +2371,21 @@ const claudeApiPricingExplained: BlogPost = {
 </table>
 <p>To convert MTok pricing to per-token pricing, divide by 1,000,000. For example, Claude Sonnet input costs $2.00 / 1,000,000 = $0.000002 per token. Not particularly intuitive, which is why thinking in terms of message cost is more practical.</p>
 
-<h2>Anthropic API Free Tier Credits (2026)</h2>
-<p>Anthropic's API does not have a recurring free tier in 2026 &mdash; you pay per token from the first call, with a $5 minimum deposit on console.anthropic.com. New accounts occasionally receive a small one-time evaluation credit (historically $5), but this is not guaranteed and is not advertised as a free tier. For free Claude API access via a third party, AWS Bedrock and Google Cloud Vertex AI new-account credits both apply to Claude calls, and Prophet's one-time $0.07 free credit lets you try Claude Haiku 5.5 in the browser with no card required. Treat these as one-time grants rather than ongoing free quotas.</p>
+<h3>Batch and Prompt Cache Rates</h3>
+<table>
+<thead>
+<tr><th>Model (per MTok)</th><th>Batch input / output</th><th>Cache write, 5 min</th><th>Cache write, 1 hour</th><th>Cache read</th></tr>
+</thead>
+<tbody>
+<tr><td>Claude Haiku 5.5 (up to 100K)</td><td>$0.05 / $0.25</td><td>$0.125</td><td>$0.20 per MTok</td><td>$0.01</td></tr>
+<tr><td>Claude Sonnet 5.6</td><td>$1 / $5</td><td>$2.50</td><td>$4</td><td>$0.10</td></tr>
+<tr><td>Claude Opus 5.6</td><td>$2 / $10</td><td>$5</td><td>$8</td><td>$0.20 per MTok</td></tr>
+</tbody>
+</table>
+<p>The Batch API is for work that can wait: it halves input and output prices. Prompt caching charges more to store a repeated prompt prefix and much less to read it back.</p>
+
+<h2>Is There a Free Claude API Tier?</h2>
+<p>No. Anthropic's pricing page says the Claude API has no free tier or self-serve trial and new accounts do not include free credits (checked December 30, 2026). You start by buying credits in the Claude Console, $5 minimum. Max, Ultra and Team plans include monthly API credits. If you only want to try Claude in the browser, Prophet's one-time $0.07 of free credit covers Claude Haiku 5.5 with no card required.</p>
 
 <h2>What Does a Typical Message Cost?</h2>
 <p>Let us walk through a real example. You paste a 500-word article (about 650 input tokens) into Claude Sonnet and ask it to "summarize this in three bullet points" (about 10 more input tokens). The system prompt adds another 200 tokens. Claude responds with a summary of about 150 tokens.</p>
@@ -2403,7 +2433,7 @@ const claudeApiPricingExplained: BlogPost = {
 <p>If each message is one short Sonnet Turn (1 credit), fewer than about 1,000 a month fits inside Prophet's $9.99 Pro plan, and above about 2,000 a month Claude Pro's flat $20 costs less. Longer Turns move both points down. The crossover depends on your model mix and message length.</p>
 
 <h2>Key Takeaways</h2>
-<p>Tokens are the fundamental pricing unit, and one token is roughly three-quarters of a word. Output tokens cost 3-5x more than input tokens. Conversation history accumulates input tokens with every message. The most effective cost reduction strategy is choosing the right model for each task. Prophet abstracts away all the complexity of API billing into a simple credit system where one credit equals one cent, and your usage page shows what you spend each day.</p>
+<p>Tokens are the fundamental pricing unit, and one token is roughly three-quarters of a word. Output tokens cost 5x as much as input tokens. Conversation history accumulates input tokens with every message. The most effective cost reduction strategy is choosing the right model for each task. Prophet abstracts away all the complexity of API billing into a simple credit system where one credit equals one cent, and your usage page shows what you spend each day.</p>
 
 <h2>Put these numbers to work</h2>
 <p>The fastest way to turn this into a monthly figure is the <a href="/tools/ai-api-cost-calculator">AI API cost calculator</a>, which prices your real message volume against current rates, or the <a href="/tools/ai-pricing-comparison">AI pricing comparison</a> if you want Claude, GPT and Gemini per-token rates side by side. Since model choice is the single biggest lever on cost, <a href="/blog/claude-haiku-vs-sonnet-vs-opus">Claude Haiku vs Sonnet vs Opus</a> is worth reading before you optimise anything else.</p>
