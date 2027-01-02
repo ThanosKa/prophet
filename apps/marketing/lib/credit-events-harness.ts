@@ -1,6 +1,5 @@
 import { vi } from "vitest";
-import { generateDrizzleJson, generateMigration } from "drizzle-kit/api";
-import { asc, sql } from "drizzle-orm";
+import { asc } from "drizzle-orm";
 import { Webhook } from "svix";
 import * as schema from "@/lib/db/schema";
 import { TIER_CONFIG } from "@/lib/pricing";
@@ -39,10 +38,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/db", async () => {
-  const { PGlite } = await import("@electric-sql/pglite");
-  const { drizzle } = await import("drizzle-orm/pglite");
-  const dbSchema = await import("@/lib/db/schema");
-  return { db: drizzle(new PGlite(), { schema: dbSchema }) };
+  const { openTestDb } = await import("@/lib/db/test-db");
+  return { db: openTestDb() };
 });
 vi.mock("@/lib/stripe", async () => {
   const { default: Stripe } = await import("stripe");
@@ -84,16 +81,6 @@ export const emails = {
   purchase: mocks.sendPurchaseEmail,
   welcome: mocks.sendWelcomeEmail,
 };
-
-export async function createTables(): Promise<void> {
-  const statements = await generateMigration(
-    generateDrizzleJson({}),
-    generateDrizzleJson(schema),
-  );
-  for (const statement of statements) {
-    await db.execute(sql.raw(statement));
-  }
-}
 
 export async function reset(): Promise<void> {
   vi.clearAllMocks();

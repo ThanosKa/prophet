@@ -1,10 +1,9 @@
-import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { and, eq } from "drizzle-orm";
 import * as schema from "@/lib/db/schema";
 import {
   anthropicTurn,
   balance as balanceOf,
-  createTables,
   db,
   frames,
   openableGate,
@@ -23,8 +22,6 @@ import {
 
 const USER_ID = "user_live_run";
 const CHAT_ID = "8b3e1d2c-4a5f-4e6d-9c7b-1a2b3c4d5e6f";
-
-beforeAll(createTables);
 
 beforeEach(async () => {
   await resetAs(USER_ID);

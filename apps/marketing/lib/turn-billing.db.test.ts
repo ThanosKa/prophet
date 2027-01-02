@@ -1,9 +1,7 @@
-import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
-import { PGlite } from "@electric-sql/pglite";
-import { drizzle } from "drizzle-orm/pglite";
-import { generateDrizzleJson, generateMigration } from "drizzle-kit/api";
-import { eq, sql } from "drizzle-orm";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { eq } from "drizzle-orm";
 import * as schema from "@/lib/db/schema";
+import { openTestDb } from "@/lib/db/test-db";
 import { openRun } from "@/lib/agent/run-record";
 import { takeHold } from "./turn-billing";
 
@@ -15,19 +13,11 @@ const logger = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/logger", () => ({ logger }));
 
-const db = drizzle(new PGlite(), { schema });
+const db = openTestDb();
 
 const USER_ID = "user_hold";
 const CHAT_ID = "550e8400-e29b-41d4-a716-446655440000";
 const MODEL = "claude-sonnet-5-6";
-
-beforeAll(async () => {
-  const statements = await generateMigration(
-    generateDrizzleJson({}),
-    generateDrizzleJson(schema),
-  );
-  for (const statement of statements) await db.execute(sql.raw(statement));
-});
 
 beforeEach(async () => {
   vi.clearAllMocks();

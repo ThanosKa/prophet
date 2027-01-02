@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeAll, afterEach, vi } from "vitest";
-import { AGENT_CHAT_URL, createTables, postRaw } from "./route-test-harness";
+import { describe, it, expect, afterEach, vi } from "vitest";
+import { AGENT_CHAT_URL, postRaw } from "./route-test-harness";
 import {
   GOLDEN_TURNS,
   captureTurn,
@@ -7,7 +7,6 @@ import {
   type GoldenFiles,
 } from "./turn-golden";
 
-beforeAll(createTables);
 afterEach(() => vi.unstubAllEnvs());
 
 const FILES: Array<keyof GoldenFiles> = [

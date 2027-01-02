@@ -1,10 +1,9 @@
-import { describe, it, expect, beforeAll, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { eq } from "drizzle-orm";
 import * as schema from "@/lib/db/schema";
 import {
   anthropicTurn,
   balance as balanceOf,
-  createTables,
   db,
   loggerMock,
   postAgentChat,
@@ -18,8 +17,6 @@ import {
 const USER_ID = "user_cache_hold";
 const CHAT_ID = "5b2e8f1a-3c4d-4e6f-8a7b-9c0d1e2f3a4b";
 const OPENING_ID = "6d1c9e2b-4f3a-4b5c-8d7e-0f1a2b3c4d5e";
-
-beforeAll(createTables);
 
 beforeEach(async () => {
   await resetAs(USER_ID);

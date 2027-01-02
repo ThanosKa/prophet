@@ -1,9 +1,8 @@
-import { describe, it, expect, beforeAll, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { z } from "zod";
 import * as schema from "@/lib/db/schema";
 import {
   anthropicTurn as harnessTurn,
-  createTables,
   db,
   postAgentChat,
   resetAs,
@@ -15,8 +14,6 @@ import {
 
 const USER_ID = "user_cache";
 const CHAT_ID = "6f1c2a5e-8b4d-4c7a-9e21-3d5f7a9b1c2e";
-
-beforeAll(createTables);
 
 beforeEach(async () => {
   await resetAs(USER_ID);

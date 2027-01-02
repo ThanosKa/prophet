@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import {
   anthropicTurn,
   balance as balanceOf,
-  createTables,
   frames,
   postAgentChat,
   resetAs,
@@ -19,8 +18,6 @@ import {
 const USER_ID = "user_tool_release";
 const CHAT_ID = "3c9e1b7a-2d4f-4a6b-9c8d-1e2f3a4b5c6d";
 const STARTING_CREDITS = 1000;
-
-beforeAll(createTables);
 
 beforeEach(async () => {
   await resetAs(USER_ID);
